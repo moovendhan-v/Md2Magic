@@ -35,6 +35,8 @@ export class Config {
   readonly products: Product[];
   readonly github: { clientId: string; clientSecret: string; web: string; api: string };
   readonly sessionSecret: string;
+  /** Holds the session store. */
+  readonly dataDir: string;
   /** Vite in development; otherwise the built files in webRoot are served. */
   readonly webUpstream: string;
   readonly webRoot: string;
@@ -48,6 +50,7 @@ export class Config {
     this.secure = hub.protocol === "https:";
     this.cookieDomain = (env.COOKIE_DOMAIN || hub.hostname).replace(/^\./, "").toLowerCase();
     this.sessionSecret = env.SESSION_SECRET || "";
+    this.dataDir = path.resolve(env.DATA_DIR || path.resolve(import.meta.dirname, "../../../data"));
     this.webUpstream = env.WEB_UPSTREAM || "";
     this.webRoot = path.resolve(import.meta.dirname, "../../web/dist");
     this.github = {

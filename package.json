@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=22" },
+  "engines": { "node": ">=22.13" },
   "workspaces": ["apps/*"],
   "scripts": {
     "setup": "git submodule update --init && node scripts/products.mjs install",

@@ -1,7 +1,7 @@
 import crypto from "node:crypto";
 import type { Config, Product } from "./config.js";
 
-/** Signed-in user and GitHub token. Only ever leaves the server encrypted, in an httpOnly cookie. */
+/** Signed-in user and GitHub token. Stays on this machine: see sessions.service.ts. */
 export interface Session {
   token: string;
   login: string;
@@ -11,6 +11,9 @@ export interface Session {
   since: number;
   /** Expiry, in ms. Checked here and by md2docs. */
   until: number;
+  /** Only with tokens that GitHub lets expire: when, in ms, and what renews them. */
+  expires?: number;
+  refresh?: string;
 }
 
 export const SESSION_COOKIE = "md2magic_session";
@@ -26,7 +29,7 @@ function encrypt(data: unknown, secret: string) {
   return { iv, body, tag: c.getAuthTag() };
 }
 
-/** The format of md2slides and md2arch: base64url(iv + tag + body). Also used for the hub's own cookie. */
+/** The format of md2slides and md2arch: base64url(iv + tag + body). Also used for the session store. */
 export function seal(data: unknown, secret: string) {
   const { iv, tag, body } = encrypt(data, secret);
   return Buffer.concat([iv, tag, body]).toString("base64url");
@@ -56,21 +59,19 @@ const parse = (header: string | undefined) => (header || "").split(/;\s*/).filte
 export const readCookie = (header: string | undefined, name: string) =>
   parse(header).find((c) => c.startsWith(`${name}=`))?.slice(name.length + 1);
 
-export const readSession = (header: string | undefined, config: Config) =>
-  unseal(readCookie(header, SESSION_COOKIE), config.sessionSecret);
-
 /**
  * The Cookie header a product gets: the central session in the form its own code reads.
  * Session cookies the browser sent for the product itself (from before the hub) are dropped,
  * so they can't hide the central login or outlive a central sign-out.
  */
-export function cookiesFor(product: Product, header: string | undefined, config: Config) {
+export function cookiesFor(product: Product, header: string | undefined, session: Session | null, config: Config) {
   const own = [SESSION_COOKIE, STATE_COOKIE, ...config.products.map((p) => p.cookie.name)];
   const rest = parse(header).filter((c) => !own.includes(c.split("=", 1)[0]));
-  const session = readSession(header, config);
   if (session) {
+    // The hub does the renewing, so products never get what it takes.
+    const { refresh: _refresh, expires: _expires, ...handed } = session;
     const write = product.cookie.format === "node" ? seal : sealWebCrypto;
-    rest.push(`${product.cookie.name}=${write(session, config.sessionSecret)}`);
+    rest.push(`${product.cookie.name}=${write(handed, config.sessionSecret)}`);
   }
   return rest.join("; ");
 }
