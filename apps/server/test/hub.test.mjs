@@ -55,8 +55,9 @@ async function github(req) {
     return new Response(null, { status: 204 });
   }
   if (revoked || !["Bearer tok", "Bearer tok2"].includes(auth)) return send(401, { message: "Bad credentials" });
+  if (pathname === `/repos/ada/notes/git/blobs/${"a".repeat(40)}`) return req.headers.get("accept").includes("raw") ? new Response("<svg/>") : send(200, {});
   if (pathname === "/repos/ada/notes/git/trees/HEAD") {
-    return send(200, { truncated: false, tree: [...Object.keys(FILES), "logo.svg"].map((path, i) => ({ path, type: "blob", sha: String(i).padStart(40, "0"), size: 10 })) });
+    return send(200, { truncated: false, tree: [...Object.keys(FILES), "logo.svg", "system.all.svg", "system.sub/x.svg", "README.dark.svg"].map((path, i) => ({ path, type: "blob", sha: String(i).padStart(40, "0"), size: 10 })) });
   }
   if (pathname === "/repos/ada/empty/git/trees/HEAD") return send(409, { message: "Git Repository is empty." });
   if (pathname.startsWith("/repos/")) return send(404, { message: "Not Found" });
@@ -157,6 +158,7 @@ test("a repository lists what each app can open", async () => {
     ["old.arch", "arch", false, "Old"],
     ["odd.md", "docs", false, "Odd"],
   ]);
+  assert.deepEqual(files.filter((f) => f.pictures).map((f) => [f.path, f.pictures.map((p) => [p.path, p.name])]), [["system.md", [["system.all.svg", "All"]]]]);
   assert.deepEqual((await list("ada/empty")).json(), { files: [], truncated: false });
   assert.equal((await list("ada/gone")).status, 404);
   for (const bad of ["ada/..%2f..%2fuser", "..%2e/x", "ada/a%20b"]) assert.equal((await list(bad)).status, 400, bad);
@@ -166,6 +168,19 @@ test("a repository lists what each app can open", async () => {
   const guessed = (await list("ada/notes")).json().files;
   unreadable = false;
   assert.deepEqual(guessed.slice(0, 4).map((f) => f.app), ["docs", "docs", "slides", "slides"]);
+});
+
+test("a diagram's picture is shown to who may see it, and never as a page", async () => {
+  const { cookie } = await signIn();
+  const picture = (repo, sha, headers = { cookie }) => ask("hub.localhost", `/api/repos/${repo}/pictures/${sha}`, { headers });
+  const res = await picture("ada/notes", "a".repeat(40));
+  assert.equal(res.status, 200);
+  assert.match(res.headers["content-type"], /^image\/svg\+xml/);
+  assert.equal(res.headers["content-disposition"], "attachment");
+  assert.match(res.headers["cache-control"], /^private/);
+  assert.equal((await picture("ada/notes", "b".repeat(40))).status, 404);
+  assert.equal((await picture("ada/notes", "..%2f..%2fx")).status, 400);
+  assert.equal((await picture("ada/notes", "a".repeat(40), {})).status, 401);
 });
 
 test("signing in for a product ends there, and never on another site", async () => {
