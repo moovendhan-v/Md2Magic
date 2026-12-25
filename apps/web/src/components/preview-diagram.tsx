@@ -1,5 +1,5 @@
 import { Box, Cloud, Database, Globe, HardDrive, ListOrdered, type LucideIcon, Server, Users, Zap } from "lucide-react";
-import { useSyncExternalStore } from "react";
+import { useId, useSyncExternalStore } from "react";
 
 interface Item { id: string; label: string; icon: string; group?: string }
 
@@ -37,8 +37,10 @@ const useNarrow = () => useSyncExternalStore((done) => (narrow.addEventListener(
 
 const W = 128, H = 88;
 
-export function DiagramPreview({ text }: { text: string }) {
-  const down = useNarrow();
+/** `bare` is the drawing alone, always from left to right, to put on a page or slide. */
+export function DiagramPreview({ text, bare }: { text: string; bare?: boolean }) {
+  const tip = useId();
+  const down = useNarrow() && !bare;
   const { title, nodes, groups, edges } = parse(text);
 
   // Each box goes one step further than whatever points at it. The number of rounds is limited, so circles end too.
@@ -64,41 +66,45 @@ export function DiagramPreview({ text }: { text: string }) {
   const right = Math.max(W, ...places.map((p) => p.x + W), ...boxes.map((b) => b.x + b.w));
   const bottom = Math.max(H, ...places.map((p) => p.y + H), ...boxes.map((b) => b.y + b.h));
 
+  const drawing = (
+    <svg viewBox={`${left - 2} ${top - 2} ${right - left + 4} ${bottom - top + 4}`} role="img" aria-label={`Diagram: ${nodes.map((n) => n.label).join(", ")}`} className="mx-auto max-h-[30rem] w-full" style={{ maxWidth: (right - left) * 1.25 }}>
+      <defs><marker id={tip} viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 8 4 0 8z" className="fill-arch-field" /></marker></defs>
+      {boxes.map((b) => (
+        <g key={b.id}>
+          <rect x={b.x} y={b.y} width={b.w} height={b.h} rx={14} className="fill-violet-100 stroke-arch-field" />
+          <text x={b.x + 16} y={b.y + 25} className="fill-violet-900 text-[13px] font-semibold">{b.label}</text>
+        </g>
+      ))}
+      {edges.map(({ from, to, label }, i) => {
+        const a = at.get(from)!, b = at.get(to)!;
+        if (from === to) return null;
+        const [x1, y1, x2, y2] = down ? [a.x + W / 2, a.y + H, b.x + W / 2, b.y - 2] : [a.x + W, a.y + H / 2, b.x - 2, b.y + H / 2];
+        const [mx, my] = [(x1 + x2) / 2, (y1 + y2) / 2];
+        return (
+          <g key={i}>
+            <path d={down ? `M${x1} ${y1}C${x1} ${my} ${x2} ${my} ${x2} ${y2}` : `M${x1} ${y1}C${mx} ${y1} ${mx} ${y2} ${x2} ${y2}`} fill="none" strokeWidth={2} markerEnd={`url(#${tip})`} className="stroke-arch-field" />
+            {label && <text x={down ? mx + 10 : x1 + 8} y={down ? y1 + 16 : y1 - 9} className="fill-zinc-600 text-[12px]">{label}</text>}
+          </g>
+        );
+      })}
+      {nodes.map((n) => {
+        const { x, y } = at.get(n.id)!;
+        const Icon = ICONS.find(([names]) => names.test(n.icon))?.[1] ?? Box;
+        return (
+          <g key={n.id}>
+            <rect x={x} y={y} width={W} height={H} rx={12} className="fill-white stroke-zinc-300" />
+            <Icon x={x + W / 2 - 13} y={y + 17} width={26} height={26} className="text-arch-field" aria-hidden />
+            <text x={x + W / 2} y={y + 67} textAnchor="middle" className="fill-zinc-900 text-[13px] font-medium">{n.label.length > 17 ? `${n.label.slice(0, 16)}…` : n.label}</text>
+          </g>
+        );
+      })}
+    </svg>
+  );
+  if (bare) return drawing;
   return (
     <figure className="mx-auto w-full max-w-3xl rounded-xl bg-white p-5 text-zinc-900 shadow-[0_24px_48px_-12px_rgb(0_0_0/.4)] sm:p-8">
       <figcaption className="mb-5 font-display text-xl font-bold">{title || "Untitled"}</figcaption>
-      <svg viewBox={`${left - 2} ${top - 2} ${right - left + 4} ${bottom - top + 4}`} role="img" aria-label={`Diagram: ${nodes.map((n) => n.label).join(", ")}`} className="mx-auto max-h-[30rem] w-full" style={{ maxWidth: (right - left) * 1.25 }}>
-        <defs><marker id="tip" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 8 4 0 8z" className="fill-arch-field" /></marker></defs>
-        {boxes.map((b) => (
-          <g key={b.id}>
-            <rect x={b.x} y={b.y} width={b.w} height={b.h} rx={14} className="fill-violet-100 stroke-arch-field" />
-            <text x={b.x + 16} y={b.y + 25} className="fill-violet-900 text-[13px] font-semibold">{b.label}</text>
-          </g>
-        ))}
-        {edges.map(({ from, to, label }, i) => {
-          const a = at.get(from)!, b = at.get(to)!;
-          if (from === to) return null;
-          const [x1, y1, x2, y2] = down ? [a.x + W / 2, a.y + H, b.x + W / 2, b.y - 2] : [a.x + W, a.y + H / 2, b.x - 2, b.y + H / 2];
-          const [mx, my] = [(x1 + x2) / 2, (y1 + y2) / 2];
-          return (
-            <g key={i}>
-              <path d={down ? `M${x1} ${y1}C${x1} ${my} ${x2} ${my} ${x2} ${y2}` : `M${x1} ${y1}C${mx} ${y1} ${mx} ${y2} ${x2} ${y2}`} fill="none" strokeWidth={2} markerEnd="url(#tip)" className="stroke-arch-field" />
-              {label && <text x={down ? mx + 10 : x1 + 8} y={down ? y1 + 16 : y1 - 9} className="fill-zinc-600 text-[12px]">{label}</text>}
-            </g>
-          );
-        })}
-        {nodes.map((n) => {
-          const { x, y } = at.get(n.id)!;
-          const Icon = ICONS.find(([names]) => names.test(n.icon))?.[1] ?? Box;
-          return (
-            <g key={n.id}>
-              <rect x={x} y={y} width={W} height={H} rx={12} className="fill-white stroke-zinc-300" />
-              <Icon x={x + W / 2 - 13} y={y + 17} width={26} height={26} className="text-arch-field" aria-hidden />
-              <text x={x + W / 2} y={y + 67} textAnchor="middle" className="fill-zinc-900 text-[13px] font-medium">{n.label.length > 17 ? `${n.label.slice(0, 16)}…` : n.label}</text>
-            </g>
-          );
-        })}
-      </svg>
+      {drawing}
     </figure>
   );
 }

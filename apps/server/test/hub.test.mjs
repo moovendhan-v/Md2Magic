@@ -159,6 +159,10 @@ test("a repository lists what each app can open", async () => {
     ["odd.md", "docs", false, "Odd"],
   ]);
   assert.deepEqual(files.filter((f) => f.pictures).map((f) => [f.path, f.pictures.map((p) => [p.path, p.name])]), [["system.md", [["system.all.svg", "All"]]]]);
+  const excerpt = Object.fromEntries(files.map((f) => [f.path, f.excerpt]));
+  assert.equal(excerpt["README.md"], "# **Notes** of [Ada](x)");
+  assert.ok(!excerpt["talks/q3.md"]?.includes("app: md2slides"), "without its front matter");
+  assert.equal(excerpt["system.md"], undefined, "a diagram has a picture instead");
   assert.deepEqual((await list("ada/empty")).json(), { files: [], truncated: false });
   assert.equal((await list("ada/gone")).status, 404);
   for (const bad of ["ada/..%2f..%2fuser", "..%2e/x", "ada/a%20b"]) assert.equal((await list(bad)).status, 400, bad);
@@ -259,6 +263,9 @@ test("signed-in people get the app switcher in the products' pages", async () =>
   const data = JSON.parse(res.text.match(/data-md2magic="([^"]+)"/)[1].replaceAll("&quot;", '"').replaceAll("&amp;", "&"));
   assert.equal(data.current, "slides");
   assert.equal(data.apps.docs, "http://docs.hub.localhost/app?github=1");
+  assert.equal(data.apps.hub, "http://hub.localhost/dashboard");
+  const fromRepo = await ask("slides.hub.localhost", `/page?repo=${encodeURIComponent('ada/notes"><b>')}`, { headers: { cookie, ...document } });
+  assert.ok(fromRepo.text.includes("/dashboard?repo=ada%2Fnotes%22%3E%3Cb%3E&quot;"), "back to the same repository, as text only");
   assert.equal(res.headers["cache-control"], "private, no-store");
   assert.equal(res.headers.etag, undefined);
   for (const headers of [document, { cookie, "sec-fetch-dest": "iframe" }]) assert.ok(!(await page(headers)).text.includes("md2magic"));

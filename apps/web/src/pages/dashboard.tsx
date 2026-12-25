@@ -1,8 +1,11 @@
 import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { useSearch } from "@tanstack/react-router";
-import { AppBar } from "@/components/app-bar";
+import { AppNav } from "@/components/app-nav";
 import { Logo } from "@/components/brand";
 import { FileList } from "@/components/file-list";
+import { Finder } from "@/components/finder";
+import { NewTiles } from "@/components/new-tiles";
+import { RecentFiles } from "@/components/recent-files";
 import { RepoList } from "@/components/repo-list";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { UserMenu } from "@/components/user-menu";
@@ -13,21 +16,33 @@ export function Dashboard() {
   const { repo, show } = useSearch({ from: "/dashboard" });
   const repos = useQuery(reposQuery);
   if (!user) return null;
-  // Wide windows show both lists, so the last pushed repository is open from the start.
+  // Wide windows show both sides, so the last pushed repository is open from the start.
   const current = repo ?? repos.data?.[0]?.id;
   return (
-    <div className="mx-auto flex min-h-dvh max-w-7xl flex-col px-4 sm:px-8 lg:h-dvh">
-      <header className="flex h-16 shrink-0 items-center gap-2">
-        <Logo />
+    <div className="flex min-h-dvh flex-col lg:h-dvh">
+      <header className="flex h-14 shrink-0 items-center gap-1 border-b px-3 sm:px-4">
+        <Logo short />
+        <span className="mx-2 h-5 w-px bg-border max-sm:mx-1" aria-hidden />
+        <AppNav />
         <span className="flex-1" />
+        <Finder user={user.login} repo={current} />
         <ThemeToggle />
         <UserMenu user={user} />
       </header>
-      <div className={`shrink-0 pt-2 pb-6 ${repo ? "max-lg:hidden" : ""}`}><AppBar repo={current} /></div>
-      <main className="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)] content-start gap-8 pb-6 lg:grid-cols-[17rem_minmax(0,1fr)] lg:content-stretch lg:pb-0">
-        <div className={`min-h-0 lg:pb-6 ${repo ? "max-lg:hidden" : ""}`}><RepoList current={current} /></div>
-        <div className={`min-h-0 lg:-mx-1 lg:overflow-y-auto lg:px-1 lg:pb-6 ${repo ? "" : "max-lg:hidden"}`}>{current && <FileList key={current} repo={current} show={show} />}</div>
-      </main>
+      <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)] content-start lg:grid-cols-[17rem_minmax(0,1fr)] lg:content-stretch">
+        <aside className={`min-h-0 p-4 lg:border-r lg:p-3 ${repo ? "max-lg:hidden" : ""}`}>
+          <div className="mb-6 empty:hidden lg:hidden"><RecentFiles user={user.login} /></div>
+          <RepoList current={current} />
+        </aside>
+        <main className={`min-h-0 lg:overflow-y-auto ${repo ? "" : "max-lg:hidden"}`}>
+          {current && (
+            <div className="mx-auto max-w-6xl space-y-7 p-4 pb-12 sm:p-6 lg:px-8">
+              <div className="empty:hidden max-lg:hidden"><RecentFiles user={user.login} /></div>
+              <FileList key={current} user={user.login} repo={current} show={show}><NewTiles repo={current} /></FileList>
+            </div>
+          )}
+        </main>
+      </div>
     </div>
   );
 }

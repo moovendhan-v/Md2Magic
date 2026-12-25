@@ -14,10 +14,10 @@ export function RepoList({ current }: { current?: string }) {
   const shown = repos.data?.filter((r) => `${r.id} ${r.description}`.toLowerCase().includes(query.trim().toLowerCase()));
   return (
     <section aria-labelledby="repos" className="flex min-h-0 flex-col lg:h-full">
-      <h2 id="repos" className="px-1 pb-2 text-sm font-medium text-muted-foreground">Repositories</h2>
+      <h2 id="repos" className="px-1 pt-1 pb-2 text-sm font-medium text-muted-foreground">Repositories</h2>
       <div className="relative mb-2">
         <Search className="pointer-events-none absolute top-2.5 left-3 size-4 text-muted-foreground" aria-hidden />
-        <Input type="search" aria-label="Search repositories" placeholder="Search" className="h-9 pl-9" value={query} onChange={(e) => setQuery(e.target.value)} />
+        <Input type="search" aria-label="Filter repositories" placeholder="Filter" className="h-9 pl-9" value={query} onChange={(e) => setQuery(e.target.value)} />
       </div>
       {repos.isPending && Array.from({ length: 6 }, (_, i) => <div key={i} className="mb-1 h-13 animate-pulse rounded-lg bg-muted/60 motion-reduce:animate-none" />)}
       {repos.isError && (
@@ -40,16 +40,15 @@ export function RepoList({ current }: { current?: string }) {
                   resetScroll={false}
                   aria-current={on || undefined}
                   title={r.description || r.id}
-                  className={`flex items-center gap-3 rounded-lg px-3 py-2 outline-none focus-visible:ring-3 focus-visible:ring-ring/50 ${on ? "lg:bg-accent" : "hover:bg-accent/60"}`}
+                  className={`flex items-center gap-3 rounded-lg px-3 py-1.5 outline-none focus-visible:ring-3 focus-visible:ring-ring/50 ${on ? "lg:bg-accent" : "text-foreground/85 hover:bg-accent/60 hover:text-foreground"}`}
                 >
                   <span className="min-w-0 flex-1">
                     <span className="flex items-center gap-1.5">
-                      <span className="truncate font-medium">{name}</span>
+                      <span className="truncate text-sm font-medium">{name}</span>
                       {r.private && <Lock className="size-3 shrink-0 text-muted-foreground" aria-label="Private" />}
                     </span>
-                    <span className="block truncate text-xs text-muted-foreground">{owner}</span>
+                    <span className="block truncate text-xs text-muted-foreground">{owner} · <time dateTime={r.pushedAt}>{ago(r.pushedAt)}</time></span>
                   </span>
-                  <time dateTime={r.pushedAt} className="shrink-0 text-xs text-muted-foreground">{ago(r.pushedAt)}</time>
                 </Link>
               </li>
             );
