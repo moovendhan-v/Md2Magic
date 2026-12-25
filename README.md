@@ -25,11 +25,13 @@ Once, before people can sign in:
 | Worker | `SESSION_SECRET` (secret) | `GITHUB_CLIENT_ID` (text) | `GITHUB_CLIENT_SECRET` (secret) |
 | --- | --- | --- | --- |
 | `md2magic` | the new one | from step 1 | from step 1 |
-| `md2docx`, `md2-slides` | the same one | keep | keep |
-| `md2arcch` | the same one | from step 1 | from step 1 |
+| `md2docx`, `md2-slides`, `md2arcch` | the same one | from step 1 | from step 1 |
 
 All four must have the **same** `SESSION_SECRET`, or the products don't accept the hub's login. Changing it signs out
 everyone who is signed in to that product now.
+
+To keep signing in at the products' own domains as well, add each one's callback to the OAuth App's redirect URIs,
+such as `https://md2slides.cybertechmind.com/api/auth/github/callback`.
 
 ## Run it on your computer
 
@@ -72,10 +74,13 @@ an httpOnly cookie with a random session id and nothing else. On the way to a pr
 session cookie the product already reads. Sign-in and sign-out buttons inside the products
 are answered by the hub, so signing out anywhere signs out everywhere. Pages that work without an account, such as share links, stay public.
 
-**Tokens.** Signing out deletes the session and revokes its token on GitHub. The tokens of a GitHub *OAuth App* do not expire, so
-there is nothing to refresh. To have tokens that last 8 hours, register a *GitHub App* with "Expire user authorization tokens"
-on and use its client ID and secret: the hub then renews them by itself. A GitHub App only sees repositories it is installed
-on, and needs read and write access to contents and pull requests.
+If a product doesn't accept the login, the dashboard says so: its `SESSION_SECRET` is not the hub's.
+
+**App switcher.** The gateway adds a small button at the left edge of every product page for people who are signed in
+(`apps/web/public/switcher.js`). It leads to the other products and the dashboard. The products need no code for it.
+
+**Tokens.** Signing out deletes the session and revokes its token on GitHub. With "Expire user access tokens" on in the GitHub
+OAuth App, the hub renews tokens by itself. Products opened at their own domains don't, so people sign in there again when a token expires.
 
 **If a page has an XSS hole,** its script cannot read the token or the cookie. It can still act as the user in that app while
 the page is open. It gets no session in the other apps, because the gateway drops it from requests that another app makes.

@@ -35,6 +35,11 @@ export function Dashboard() {
                 </span>
                 <span className="mt-1 text-sm leading-relaxed text-muted-foreground">{p.text}</span>
                 {offline && <span role="status" className="mt-3 text-sm font-medium text-destructive">Not running right now</span>}
+                {status?.accepts === false && (
+                  <span role="status" className="mt-3 text-sm font-medium text-destructive">
+                    Doesn’t accept your login yet. Its Worker needs the same <code className="font-mono text-xs">SESSION_SECRET</code> as md2magic.
+                  </span>
+                )}
               </>
             );
             const box = "group flex flex-col rounded-xl border bg-card p-5";

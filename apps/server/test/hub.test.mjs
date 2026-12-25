@@ -47,13 +47,16 @@ async function github(req) {
 }
 
 /** Stands in for a product: tells what reached it, and tries to set cookies of its own. */
-const ECHO = `export default { async fetch(req) {
+const ECHO = `export default { async fetch(req, env) {
   if (req.headers.get("upgrade") === "websocket") {
     const [client, server] = Object.values(new WebSocketPair());
     server.accept();
     server.addEventListener("message", (e) => server.send("echo " + e.data));
     return new Response(null, { status: 101, webSocket: client });
   }
+  const url = new URL(req.url);
+  if (url.pathname === "/api/auth/me") return Response.json({ user: /_session=/.test(req.headers.get("cookie")) && !env.REFUSES ? {} : null });
+  if (url.pathname === "/page") return new Response("<html><head></head><body>hi</body></html>", { headers: { "content-type": "text/html", etag: "x" } });
   const headers = new Headers([["set-cookie", "sw_session=evil"], ["set-cookie", "theme=dark"]]);
   return new Response(JSON.stringify({ url: req.url, method: req.method, headers: Object.fromEntries(req.headers), body: await req.text() }), { headers });
 } }`;
@@ -87,11 +90,12 @@ before(async () => {
         compatibilityDate,
         bindings: settings,
         durableObjects: { SESSIONS: { className: "UserSession", useSQLite: true } },
-        serviceBindings: { DOCS: "echo", SLIDES: "echo", ARCH: "broken" },
+        serviceBindings: { DOCS: "refusing", SLIDES: "echo", ARCH: "broken" },
         assets: { directory: path.join(root, "apps/web/dist"), binding: "ASSETS", assetConfig: { not_found_handling: "single-page-application" }, routerConfig: { invoke_user_worker_ahead_of_assets: true, has_user_worker: true } },
         outboundService: github,
       },
       { name: "echo", modules: true, script: ECHO, compatibilityDate },
+      { name: "refusing", modules: true, script: ECHO, compatibilityDate, bindings: { REFUSES: true } },
       { name: "broken", modules: true, script: `export default { fetch() { throw new Error("down"); } }`, compatibilityDate },
     ],
   }));
@@ -172,6 +176,28 @@ test("a product that is down answers 502 and shows as offline", async () => {
   assert.equal((await ask("arch.hub.localhost", "/")).status, 502);
   const list = (await ask("hub.localhost", "/api/products")).json();
   assert.deepEqual(list.map((p) => [p.id, p.online]), [["docs", true], ["slides", true], ["arch", false]]);
+});
+
+test("a product that refuses the login is named on the dashboard, and doesn't ask for it in a loop", async () => {
+  const { cookie } = await signIn();
+  const list = (await ask("hub.localhost", "/api/products", { headers: { cookie } })).json();
+  assert.deepEqual(list.map((p) => p.accepts), [false, true, null]);
+  assert.equal((await signIn("docs")).back.headers.location, "/dashboard");
+});
+
+test("signed-in people get the app switcher in the products' pages", async () => {
+  const { cookie } = await signIn();
+  const page = (headers) => ask("slides.hub.localhost", "/page", { headers });
+  const document = { "sec-fetch-dest": "document" };
+  const res = await page({ cookie, ...document });
+  const data = JSON.parse(res.text.match(/data-md2magic="([^"]+)"/)[1].replaceAll("&quot;", '"').replaceAll("&amp;", "&"));
+  assert.equal(data.current, "slides");
+  assert.equal(data.apps.docs, "http://docs.hub.localhost/app?github=1");
+  assert.equal(res.headers["cache-control"], "private, no-store");
+  assert.equal(res.headers.etag, undefined);
+  for (const headers of [document, { cookie, "sec-fetch-dest": "iframe" }]) assert.ok(!(await page(headers)).text.includes("md2magic"));
+  const script = await ask("slides.hub.localhost", "/_md2magic/switcher.js");
+  assert.match(script.headers["content-type"], /javascript/);
 });
 
 test("unknown hosts are sent to the hub", async () => {

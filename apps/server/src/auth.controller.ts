@@ -3,7 +3,8 @@ import { Controller, ForbiddenException, Get, HttpCode, Logger, Post, Query, Req
 import type { Request, Response } from "express";
 import { Config } from "./config.js";
 import { GitHubService } from "./github.service.js";
-import { STATE_COOKIE, clearedSession, readCookie, sessionCookie, stateCookie } from "./session.js";
+import { check } from "./products.js";
+import { SESSION_COOKIE, STATE_COOKIE, clearedSession, readCookie, sessionCookie, stateCookie } from "./session.js";
 import { SessionsService } from "./sessions.service.js";
 
 const same = (a: string, b: string) => a.length === b.length && crypto.timingSafeEqual(Buffer.from(a), Buffer.from(b));
@@ -51,7 +52,10 @@ export class AuthController {
       const id = await this.sessions.create(grant, user);
       res.setHeader("set-cookie", [sessionCookie(this.config, id), stateCookie(this.config, "", 0)]);
       const product = this.config.product(next);
-      res.redirect(product ? product.origin + product.start : "/dashboard");
+      // A product that refuses the login would only ask for it again. The dashboard says what is wrong.
+      const session = product && (await this.sessions.find(`${SESSION_COOKIE}=${id}`));
+      const refused = product && session && (await check(product, session, this.config)).accepts === false;
+      res.redirect(product && !refused ? product.origin + product.start : "/dashboard");
     } catch (err) {
       this.log.error(err);
       this.failed(res, "GitHub could not be reached. Please try again.", next);
