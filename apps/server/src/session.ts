@@ -1,0 +1,87 @@
+import crypto from "node:crypto";
+import type { Config, Product } from "./config.js";
+
+/** Signed-in user and GitHub token. Only ever leaves the server encrypted, in an httpOnly cookie. */
+export interface Session {
+  token: string;
+  login: string;
+  name: string;
+  avatar: string;
+  scope: string;
+  since: number;
+  /** Expiry, in ms. Checked here and by md2docs. */
+  until: number;
+}
+
+export const SESSION_COOKIE = "md2magic_session";
+export const STATE_COOKIE = "md2magic_oauth_state";
+export const SESSION_SECONDS = 60 * 60 * 24 * 14;
+
+const keyOf = (secret: string) => crypto.createHash("sha256").update(secret).digest();
+
+function encrypt(data: unknown, secret: string) {
+  const iv = crypto.randomBytes(12);
+  const c = crypto.createCipheriv("aes-256-gcm", keyOf(secret), iv);
+  const body = Buffer.concat([c.update(JSON.stringify(data), "utf8"), c.final()]);
+  return { iv, body, tag: c.getAuthTag() };
+}
+
+/** The format of md2slides and md2arch: base64url(iv + tag + body). Also used for the hub's own cookie. */
+export function seal(data: unknown, secret: string) {
+  const { iv, tag, body } = encrypt(data, secret);
+  return Buffer.concat([iv, tag, body]).toString("base64url");
+}
+
+/** The format of md2docs (WebCrypto): base64(iv).base64(body + tag). */
+export function sealWebCrypto(data: unknown, secret: string) {
+  const { iv, tag, body } = encrypt(data, secret);
+  return `${iv.toString("base64")}.${Buffer.concat([body, tag]).toString("base64")}`;
+}
+
+export function unseal(value: string | undefined, secret: string): Session | null {
+  if (!value || !secret) return null;
+  try {
+    const raw = Buffer.from(value, "base64url");
+    const d = crypto.createDecipheriv("aes-256-gcm", keyOf(secret), raw.subarray(0, 12), { authTagLength: 16 });
+    d.setAuthTag(raw.subarray(12, 28));
+    const s = JSON.parse(Buffer.concat([d.update(raw.subarray(28)), d.final()]).toString("utf8")) as Session;
+    return s.token && s.until > Date.now() ? s : null;
+  } catch {
+    return null;
+  }
+}
+
+const parse = (header: string | undefined) => (header || "").split(/;\s*/).filter(Boolean);
+
+export const readCookie = (header: string | undefined, name: string) =>
+  parse(header).find((c) => c.startsWith(`${name}=`))?.slice(name.length + 1);
+
+export const readSession = (header: string | undefined, config: Config) =>
+  unseal(readCookie(header, SESSION_COOKIE), config.sessionSecret);
+
+/**
+ * The Cookie header a product gets: the central session in the form its own code reads.
+ * Session cookies the browser sent for the product itself (from before the hub) are dropped,
+ * so they can't hide the central login or outlive a central sign-out.
+ */
+export function cookiesFor(product: Product, header: string | undefined, config: Config) {
+  const own = [SESSION_COOKIE, STATE_COOKIE, ...config.products.map((p) => p.cookie.name)];
+  const rest = parse(header).filter((c) => !own.includes(c.split("=", 1)[0]));
+  const session = readSession(header, config);
+  if (session) {
+    const write = product.cookie.format === "node" ? seal : sealWebCrypto;
+    rest.push(`${product.cookie.name}=${write(session, config.sessionSecret)}`);
+  }
+  return rest.join("; ");
+}
+
+export function sessionCookie(config: Config, value: string, maxAge = SESSION_SECONDS) {
+  return `${SESSION_COOKIE}=${value}; Domain=${config.cookieDomain}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${maxAge}${config.secure ? "; Secure" : ""}`;
+}
+
+export const clearedSession = (config: Config) => sessionCookie(config, "", 0);
+
+/** Only the hub needs this one, so it stays on the hub's own host. */
+export function stateCookie(config: Config, value: string, maxAge = 600) {
+  return `${STATE_COOKIE}=${value}; Path=/api/auth; HttpOnly; SameSite=Lax; Max-Age=${maxAge}${config.secure ? "; Secure" : ""}`;
+}

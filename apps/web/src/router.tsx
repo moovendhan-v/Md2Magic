@@ -1,0 +1,54 @@
+import type { QueryClient } from "@tanstack/react-query";
+import { createRootRouteWithContext, createRoute, createRouter, Link, Outlet, redirect } from "@tanstack/react-router";
+import { Button } from "@/components/ui/button";
+import { meQuery } from "@/lib/api";
+import { Dashboard } from "@/pages/dashboard";
+import { Landing } from "@/pages/landing";
+import { Login } from "@/pages/login";
+
+const text = (v: unknown) => (typeof v === "string" && v ? v : undefined);
+
+const Message = ({ title, action }: { title: string; action: React.ReactNode }) => (
+  <main className="mx-auto flex min-h-dvh max-w-sm flex-col items-start justify-center gap-4 px-5">
+    <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
+    {action}
+  </main>
+);
+
+const root = createRootRouteWithContext<{ client: QueryClient }>()({
+  component: Outlet,
+  notFoundComponent: () => <Message title="This page does not exist" action={<Button asChild><Link to="/">Go to the start page</Link></Button>} />,
+  errorComponent: () => <Message title="The server could not be reached" action={<Button onClick={() => location.reload()}>Try again</Button>} />,
+});
+
+const landing = createRoute({ getParentRoute: () => root, path: "/", component: Landing });
+
+const login = createRoute({
+  getParentRoute: () => root,
+  path: "/login",
+  validateSearch: (s: Record<string, unknown>): { next?: string; error?: string } => ({ next: text(s.next), error: text(s.error) }),
+  beforeLoad: async ({ context, search }) => {
+    const me = await context.client.ensureQueryData(meQuery);
+    if (me.user && !search.error) throw redirect({ to: "/dashboard" });
+  },
+  component: Login,
+});
+
+const dashboard = createRoute({
+  getParentRoute: () => root,
+  path: "/dashboard",
+  beforeLoad: async ({ context }) => {
+    const me = await context.client.ensureQueryData(meQuery);
+    if (!me.user) throw redirect({ to: "/login" });
+  },
+  component: Dashboard,
+});
+
+export const createAppRouter = (client: QueryClient) =>
+  createRouter({ routeTree: root.addChildren([landing, login, dashboard]), context: { client }, scrollRestoration: true });
+
+declare module "@tanstack/react-router" {
+  interface Register {
+    router: ReturnType<typeof createAppRouter>;
+  }
+}

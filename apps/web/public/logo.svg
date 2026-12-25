@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Md2Magic">
+  <rect width="64" height="64" rx="14" fill="#09090b"/>
+  <rect x="0.5" y="0.5" width="63" height="63" rx="13.5" fill="none" stroke="#27272a"/>
+  <path d="M12 45V20l11 12 11-12v25" fill="none" stroke="#fafafa" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="48" cy="21" r="4" fill="#f59e0b"/>
+  <circle cx="48" cy="33" r="4" fill="#3b82f6"/>
+  <circle cx="48" cy="45" r="4" fill="#8b5cf6"/>
+</svg>
