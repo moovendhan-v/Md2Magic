@@ -31,9 +31,11 @@ for (const name of only.length ? only : Object.keys(commands)) {
     process.exit(code);
   }
   if (action === "build" && name === "slides") {
-    // Next.js leaves the browser's files out of a standalone build.
+    // Next.js leaves the browser's files out of a standalone build. It keeps the path from the
+    // outermost package-lock.json, which is the one of this repository.
     const app = path.join(root, "slides");
-    cpSync(path.join(app, ".next/static"), path.join(app, ".next/standalone/.next/static"), { recursive: true });
-    cpSync(path.join(app, "public"), path.join(app, ".next/standalone/public"), { recursive: true });
+    const out = path.join(app, ".next/standalone/products/slides");
+    cpSync(path.join(app, ".next/static"), path.join(out, ".next/static"), { recursive: true });
+    cpSync(path.join(app, "public"), path.join(out, "public"), { recursive: true });
   }
 }

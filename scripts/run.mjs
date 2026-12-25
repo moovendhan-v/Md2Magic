@@ -21,7 +21,7 @@ const services = {
   arch: next("arch", PORT.arch),
   slides: dev
     ? next("slides", PORT.slides, "--webpack")
-    : { cwd: at("products/slides/.next/standalone"), args: ["server.js"], env: { PORT: PORT.slides, HOSTNAME: "127.0.0.1" } },
+    : { cwd: at("products/slides/.next/standalone/products/slides"), args: ["server.js"], env: { PORT: PORT.slides, HOSTNAME: "127.0.0.1" } },
   gateway: { cwd: at("apps/server"), args: dev ? [at("node_modules/@nestjs/cli/bin/nest.js"), "start", "--watch"] : ["dist/main.js"] },
 };
 if (dev) {
@@ -34,7 +34,7 @@ const needed = dev
   ? { "products/docs/node_modules": "npm run setup", "products/slides/node_modules": "npm run setup", "products/arch/node_modules": "npm run setup" }
   : {
       "products/docs/out/index.html": "npm run build",
-      "products/slides/.next/standalone/server.js": "npm run build",
+      "products/slides/.next/standalone/products/slides/server.js": "npm run build",
       "products/arch/.next/BUILD_ID": "npm run build",
       "apps/web/dist/index.html": "npm run build",
       "apps/server/dist/main.js": "npm run build",
