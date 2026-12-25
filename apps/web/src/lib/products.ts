@@ -6,11 +6,15 @@ export interface ProductInfo {
   id: ProductId;
   name: string;
   makes: string;
+  make: string;
   icon: LucideIcon;
   text: string;
   points: string[];
   color: string;
-  tint: string;
+  /** A flat field of the product's colour, with the text colour that is readable on it. */
+  field: string;
+  /** The colour on the dark editor. */
+  accent: string;
 }
 
 /** What the hub says about each product. Addresses and status come from the server. */
@@ -18,32 +22,38 @@ export const PRODUCTS: ProductInfo[] = [
   {
     id: "docs",
     name: "md2docs",
-    makes: "Documents",
+    makes: "Document",
+    make: "document",
     icon: FileText,
     text: "Turn Markdown into a finished Word or PDF document, with templates, math and diagrams.",
     points: ["Word, PDF and HTML export", "Click any part to restyle it", "View-only share links"],
     color: "text-docs",
-    tint: "bg-docs/10",
+    field: "bg-docs-field text-zinc-950",
+    accent: "text-amber-400",
   },
   {
     id: "slides",
     name: "md2slides",
-    makes: "Decks",
+    makes: "Deck",
+    make: "deck",
     icon: Presentation,
     text: "One Markdown file is one deck. Edit on the slide or in the text, then present it.",
     points: ["Presenter view and phone remote", "PowerPoint import", "Charts from CSV files"],
     color: "text-slides",
-    tint: "bg-slides/10",
+    field: "bg-slides-field text-white",
+    accent: "text-blue-400",
   },
   {
     id: "arch",
     name: "md2arch",
-    makes: "Diagrams",
+    makes: "Diagram",
+    make: "diagram",
     icon: Network,
     text: "Describe a system in a few lines, or have the diagram drawn from a repository.",
     points: ["AWS, Azure, Google Cloud and Kubernetes icons", "Flowcharts, ERDs and sequences", "PNG and SVG export"],
     color: "text-arch",
-    tint: "bg-arch/10",
+    field: "bg-arch-field text-white",
+    accent: "text-violet-400",
   },
 ];
 

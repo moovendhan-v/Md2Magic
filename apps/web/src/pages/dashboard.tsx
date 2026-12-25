@@ -13,39 +13,39 @@ export function Dashboard() {
   if (!user) return null;
   return (
     <>
-      <header className="border-b">
-        <div className="mx-auto flex h-14 max-w-6xl items-center gap-2 px-5">
+      <header>
+        <div className="mx-auto flex h-16 max-w-7xl items-center gap-2 px-4 sm:px-8">
           <Logo />
           <span className="flex-1" />
           <ThemeToggle />
           <UserMenu user={user} />
         </div>
       </header>
-      <main className="mx-auto max-w-6xl px-5 py-10">
-        <h1 className="text-2xl font-semibold tracking-tight">What do you want to make, {user.name.split(" ")[0]}?</h1>
+      <main className="mx-auto max-w-7xl px-4 py-10 sm:px-8">
+        <h1 className="font-display text-3xl font-extrabold tracking-tight text-balance sm:text-4xl">What do you want to make, {user.name.split(" ")[0]}?</h1>
         <div className="mt-6 mb-12 grid gap-4 md:grid-cols-3">
           {PRODUCTS.map((p) => {
             const status = products.data?.find((s) => s.id === p.id);
             const offline = products.isError || status?.online === false;
             const body = (
               <>
-                <span className={`grid size-10 place-items-center rounded-lg ${p.tint} ${p.color}`}><p.icon className="size-5" aria-hidden /></span>
-                <span className="mt-5 flex items-center justify-between text-lg font-semibold tracking-tight">
-                  {p.name} {!offline && <ArrowRight className="size-4 text-muted-foreground transition-transform group-hover:translate-x-1 motion-reduce:transition-none" aria-hidden />}
+                <p.icon className="size-9" strokeWidth={1.5} aria-hidden />
+                <span className="mt-8 flex items-center justify-between font-display text-2xl font-extrabold tracking-tight">
+                  {p.name} {!offline && <ArrowRight className="size-5 transition-transform group-hover:translate-x-1 motion-reduce:transition-none" aria-hidden />}
                 </span>
-                <span className="mt-1 text-sm leading-relaxed text-muted-foreground">{p.text}</span>
-                {offline && <span role="status" className="mt-3 text-sm font-medium text-destructive">Not running right now</span>}
+                <span className="mt-2 leading-relaxed">{p.text}</span>
+                {offline && <span role="status" className="mt-4 rounded-md bg-zinc-950 px-3 py-2 text-sm font-medium text-white">Not running right now</span>}
                 {status?.accepts === false && (
-                  <span role="status" className="mt-3 text-sm font-medium text-destructive">
+                  <span role="status" className="mt-4 rounded-md bg-zinc-950 px-3 py-2 text-sm font-medium text-white">
                     Doesn’t accept your login yet. Its Worker needs the same <code className="font-mono text-xs">SESSION_SECRET</code> as md2magic.
                   </span>
                 )}
               </>
             );
-            const box = "group flex flex-col rounded-xl border bg-card p-5";
+            const box = `group flex flex-col rounded-xl p-6 ${p.field}`;
             return offline || !status
-              ? <div key={p.id} aria-disabled className={`${box} opacity-70`}>{body}</div>
-              : <a key={p.id} href={status.startUrl} className={`${box} transition-colors outline-none hover:border-foreground/30 focus-visible:ring-3 focus-visible:ring-ring/50`}>{body}</a>;
+              ? <div key={p.id} aria-disabled className={`${box} opacity-60`}>{body}</div>
+              : <a key={p.id} href={status.startUrl} className={`${box} outline-none focus-visible:ring-3 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background`}>{body}</a>;
           })}
         </div>
         <RepoTable />

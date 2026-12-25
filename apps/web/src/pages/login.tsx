@@ -12,15 +12,25 @@ export function Login() {
   const { configured } = useSuspenseQuery(meQuery).data;
   const product = productInfo(next);
   return (
-    <main className="mx-auto flex min-h-dvh max-w-sm flex-col justify-center px-5 py-10">
+    <div className="grid min-h-dvh max-lg:grid-rows-[auto_1fr] lg:grid-cols-2">
+      <aside aria-label="Apps" className="grid grid-cols-3 lg:grid-cols-1">
+        {PRODUCTS.map((p) => (
+          <div key={p.id} className={`flex flex-col justify-end gap-1 p-4 lg:px-12 lg:py-10 ${p.field}`}>
+            <p.icon className="mb-2 size-7 lg:size-10" strokeWidth={1.5} aria-hidden />
+            <span className="font-display font-extrabold tracking-tight lg:text-3xl">{p.name}</span>
+            <span className="max-w-md max-lg:hidden">{p.text}</span>
+          </div>
+        ))}
+      </aside>
+      <main className="mx-auto flex w-full max-w-md flex-col justify-center px-5 py-10">
       <Logo />
-      <h1 className="mt-8 text-2xl font-semibold tracking-tight">{product ? `Sign in to open ${product.name}` : "Sign in to Md2Magic"}</h1>
+      <h1 className="mt-8 font-display text-3xl font-extrabold tracking-tight">{product ? `Sign in to open ${product.name}` : "Sign in to Md2Magic"}</h1>
       <p className="mt-2 text-muted-foreground">One GitHub login for all three apps.</p>
 
       {error && configured && <p role="alert" className="mt-6 rounded-lg bg-destructive/10 px-3 py-2 text-sm text-destructive">{error}</p>}
 
       {configured ? (
-        <Button size="lg" className="mt-6 h-11" asChild><a href={loginUrl(product?.id)}><GitHubIcon /> Continue with GitHub</a></Button>
+        <Button size="lg" className="mt-6 h-12 text-base" asChild><a href={loginUrl(product?.id)}><GitHubIcon /> Continue with GitHub</a></Button>
       ) : (
         <div role="alert" className="mt-6 rounded-lg border bg-card px-4 py-3 text-sm">
           <p className="font-medium">GitHub sign-in is not set up yet</p>
@@ -30,14 +40,8 @@ export function Login() {
         </div>
       )}
 
-      <ul className="mt-8 space-y-3 border-t pt-6 text-sm">
-        {PRODUCTS.map((p) => (
-          <li key={p.id} className="flex items-center gap-3">
-            <p.icon className={`size-4 ${p.color}`} aria-hidden /> <span className="font-medium">{p.name}</span> <span className="text-muted-foreground">{p.makes}</span>
-          </li>
-        ))}
-      </ul>
-      <p className="mt-6 text-xs leading-relaxed text-muted-foreground">GitHub will ask for access to your repositories, so the apps can open your files and commit your changes.</p>
-    </main>
+      <p className="mt-6 text-sm leading-relaxed text-muted-foreground">GitHub will ask for access to your repositories, so the apps can open your files and commit your changes.</p>
+      </main>
+    </div>
   );
 }

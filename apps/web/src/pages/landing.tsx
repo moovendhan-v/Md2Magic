@@ -1,89 +1,102 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { ArrowRight, Check } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { GitHubIcon, Logo } from "@/components/brand";
+import { Playground } from "@/components/playground";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
-import { Workbench } from "@/components/workbench";
 import { meQuery, productsQuery } from "@/lib/api";
-import { PRODUCTS } from "@/lib/products";
+import { PRODUCTS, type ProductId } from "@/lib/products";
+
+const PROMISES = [
+  ["Sign in once", "One GitHub login opens all three apps. Sign out in one and you are signed out everywhere."],
+  ["Move between them", "A switcher in every app takes you to the others, without another login page."],
+  ["Keep your files", "Your work is committed to your own GitHub repositories, as text you can read without us."],
+  ["Keep your token safe", "Your GitHub access stays encrypted on the server. It never reaches your browser."],
+];
 
 export function Landing() {
   const signedIn = !!useQuery(meQuery).data?.user;
   const products = useQuery(productsQuery).data;
-  const start = (size: "default" | "lg", className?: string) => (
-    <Button size={size} className={className} asChild>
-      {signedIn ? <Link to="/dashboard">Open dashboard <ArrowRight /></Link> : <Link to="/login"><GitHubIcon /> Sign in</Link>}
+  const linkTo = (id: ProductId) => {
+    const p = products?.find((s) => s.id === id);
+    return signedIn ? p?.startUrl : p?.url;
+  };
+  const start = (className?: string) => (
+    <Button size="lg" className={className} asChild>
+      {signedIn ? <Link to="/dashboard">Open dashboard <ArrowRight /></Link> : <Link to="/login"><GitHubIcon /> Sign in with GitHub</Link>}
     </Button>
   );
 
   return (
     <>
-      <header className="sticky top-0 z-10 border-b bg-background/85 backdrop-blur">
-        <div className="mx-auto flex h-14 max-w-6xl items-center gap-2 px-5">
-          <Logo />
-          <span className="flex-1" />
-          <ThemeToggle />
-          {start("default")}
-        </div>
+      <header className="mx-auto flex h-16 max-w-7xl items-center gap-2 px-4 sm:px-8">
+        <Logo />
+        <nav aria-label="Page" className="ml-6 flex gap-6 text-sm text-muted-foreground max-sm:hidden">
+          <a href="#apps" className="hover:text-foreground">Apps</a>
+          <a href="#together" className="hover:text-foreground">How it works together</a>
+        </nav>
+        <span className="flex-1" />
+        <ThemeToggle />
+        <Button variant="outline" className="h-10 px-4" asChild>{signedIn ? <Link to="/dashboard">Dashboard</Link> : <Link to="/login">Sign in</Link>}</Button>
       </header>
 
       <main>
-        <section className="mx-auto max-w-6xl px-5 pt-16 pb-20 sm:pt-24">
-          <h1 className="max-w-3xl text-[clamp(2.4rem,6vw,4.25rem)] leading-[1.02] font-semibold tracking-[-0.04em] text-balance">
-            Docs, decks and diagrams, all from plain text.
-          </h1>
-          <p className="mt-5 max-w-xl text-lg leading-relaxed text-muted-foreground">
-            Md2Magic brings md2docs, md2slides and md2arch together. Sign in once with GitHub and use all three on your own repositories.
-          </p>
-          <div className="mt-8 flex flex-wrap gap-3">
-            {start("lg", "h-11 px-5")}
-            <Button size="lg" variant="outline" className="h-11 px-5" asChild><a href="#apps">See the apps</a></Button>
-          </div>
-          <div className="mt-14"><Workbench /></div>
-        </section>
-
-        <section id="apps" className="scroll-mt-14 border-t">
-          <div className="mx-auto max-w-6xl px-5">
-            {PRODUCTS.map((p) => {
-              const url = products?.find((s) => s.id === p.id)?.url;
-              return (
-                <article key={p.id} className="grid gap-6 border-b py-12 last:border-b-0 md:grid-cols-[14rem_1fr_16rem] md:gap-10">
-                  <h2 className="flex items-center gap-3 self-start text-2xl font-semibold tracking-tight">
-                    <span className={`grid size-10 place-items-center rounded-lg ${p.tint} ${p.color}`}><p.icon className="size-5" aria-hidden /></span>
-                    {p.name}
-                  </h2>
-                  <div>
-                    <p className="max-w-md text-lg leading-relaxed">{p.text}</p>
-                    {url && <Button variant="link" className="mt-3 px-0 text-foreground" asChild><a href={url}>Visit {p.name} <ArrowRight /></a></Button>}
-                  </div>
-                  <ul className="space-y-2 text-sm text-muted-foreground">
-                    {p.points.map((t) => <li key={t} className="flex gap-2"><Check className={`mt-0.5 size-4 shrink-0 ${p.color}`} aria-hidden /> {t}</li>)}
-                  </ul>
-                </article>
-              );
-            })}
-          </div>
-        </section>
-
-        <section className="border-t bg-muted/50">
-          <div className="mx-auto grid max-w-6xl gap-8 px-5 py-16 md:grid-cols-2 md:items-center">
-            <h2 className="max-w-md text-3xl font-semibold tracking-tight text-balance">Your files stay in your GitHub repositories.</h2>
-            <div className="max-w-md">
-              <p className="leading-relaxed text-muted-foreground">
-                Your GitHub token stays encrypted on the server and never reaches your browser. Your work is committed to your own repositories. Signing out in one app signs you out of all of them.
-              </p>
-              <div className="mt-6">{start("lg")}</div>
+        <section>
+          <div className="mx-auto grid max-w-7xl gap-6 px-4 pt-8 pb-9 sm:px-8 sm:pt-12 sm:pb-12 lg:grid-cols-[minmax(0,7fr)_minmax(0,4fr)] lg:items-end lg:gap-12">
+            <h1 className="font-display text-[clamp(2.25rem,5.2vw,4rem)] leading-[1.03] font-extrabold tracking-[-0.02em] text-balance">
+              Write plain text. Get a document, a deck or a diagram.
+            </h1>
+            <div>
+              <p className="text-lg leading-relaxed text-muted-foreground">Three apps that work from the files in your GitHub repositories, behind one login.</p>
+              {start("mt-5 h-12 px-6 text-base")}
             </div>
           </div>
+          <Playground linkTo={linkTo} />
+        </section>
+
+        <section id="apps" className="scroll-mt-4">
+          <h2 className="mx-auto max-w-7xl px-4 pt-20 pb-10 font-display text-3xl font-extrabold tracking-tight text-balance sm:px-8 sm:pt-28 sm:text-5xl">Pick the app that fits the job</h2>
+          <div className="grid lg:grid-cols-3">
+            {PRODUCTS.map((p) => (
+              <article key={p.id} className={`flex flex-col px-4 py-10 sm:px-8 sm:py-14 xl:px-12 ${p.field}`}>
+                <p.icon className="size-12" strokeWidth={1.5} aria-hidden />
+                <h3 className="mt-8 font-display text-3xl font-extrabold tracking-tight">{p.name}</h3>
+                <p className="mt-3 max-w-md text-lg leading-relaxed">{p.text}</p>
+                <ul className="mt-7 mb-9 max-w-md divide-y divide-current/25 border-y border-current/25">
+                  {p.points.map((t) => <li key={t} className="py-3">{t}</li>)}
+                </ul>
+                {linkTo(p.id) && (
+                  <a href={linkTo(p.id)} className="mt-auto flex h-12 items-center gap-2 self-start rounded-lg bg-zinc-950 px-5 font-medium text-white outline-none transition-colors hover:bg-zinc-800 focus-visible:ring-3 focus-visible:ring-current">
+                    Open {p.name} <ArrowRight className="size-4" aria-hidden />
+                  </a>
+                )}
+              </article>
+            ))}
+          </div>
+        </section>
+
+        <section id="together" className="mx-auto grid max-w-7xl scroll-mt-4 gap-12 px-4 py-20 sm:px-8 sm:py-28 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-20">
+          <div>
+            <h2 className="font-display text-3xl font-extrabold tracking-tight text-balance sm:text-5xl">Three apps that act like one</h2>
+            {start("mt-8 h-12 px-6 text-base")}
+          </div>
+          <dl className="grid gap-x-12 gap-y-10 sm:grid-cols-2">
+            {PROMISES.map(([title, text]) => (
+              <div key={title}>
+                <dt className="text-xl font-semibold tracking-tight">{title}</dt>
+                <dd className="mt-2 leading-relaxed text-muted-foreground">{text}</dd>
+              </div>
+            ))}
+          </dl>
         </section>
       </main>
 
       <footer className="border-t">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-5 py-8 text-sm text-muted-foreground">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-8 text-sm text-muted-foreground sm:px-8">
           <Logo />
-          <nav aria-label="Apps" className="flex flex-wrap gap-5">
-            {products?.map((s) => <a key={s.id} href={s.url} className="hover:text-foreground">{PRODUCTS.find((p) => p.id === s.id)?.name}</a>)}
+          <nav aria-label="Apps" className="flex flex-wrap gap-6">
+            {PRODUCTS.map((p) => linkTo(p.id) && <a key={p.id} href={linkTo(p.id)} className="py-2 hover:text-foreground">{p.name}</a>)}
           </nav>
         </div>
       </footer>
