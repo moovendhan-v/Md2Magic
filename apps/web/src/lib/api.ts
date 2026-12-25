@@ -1,0 +1,43 @@
+import { queryOptions } from "@tanstack/react-query";
+import type { ProductId } from "./products";
+
+export interface Me {
+  configured: boolean;
+  user: { login: string; name: string; avatar: string } | null;
+}
+export interface ProductStatus {
+  id: ProductId;
+  url: string;
+  startUrl: string;
+  online: boolean;
+}
+export interface Repo {
+  id: string;
+  description: string;
+  language: string;
+  private: boolean;
+  url: string;
+  pushedAt: string;
+}
+
+export class ApiError extends Error {
+  constructor(
+    public status: number,
+    message: string,
+  ) {
+    super(message);
+  }
+}
+
+async function call<T>(url: string, init?: RequestInit): Promise<T> {
+  const res = await fetch(url, init);
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new ApiError(res.status, data.message || res.statusText);
+  return data as T;
+}
+
+export const meQuery = queryOptions({ queryKey: ["me"], queryFn: () => call<Me>("/api/auth/me") });
+export const productsQuery = queryOptions({ queryKey: ["products"], queryFn: () => call<ProductStatus[]>("/api/products"), refetchInterval: 30_000 });
+export const reposQuery = queryOptions({ queryKey: ["repos"], queryFn: () => call<Repo[]>("/api/repos") });
+export const signOut = () => call("/api/auth/logout", { method: "POST" });
+export const loginUrl = (next?: ProductId) => `/api/auth/github/login${next ? `?next=${next}` : ""}`;
