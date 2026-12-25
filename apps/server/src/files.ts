@@ -7,6 +7,14 @@ export interface FileEntry {
   app: ProductId;
   /** The file says itself which app it is for, with `app: md2slides` in its front matter. */
   tagged: boolean;
+  /** What md2arch drew of each page, saved beside the file. */
+  pictures?: Picture[];
+}
+
+export interface Picture {
+  path: string;
+  name: string;
+  sha: string;
 }
 
 export interface Entry {
@@ -19,6 +27,17 @@ const APPS: Record<string, ProductId> = { md2docs: "docs", md2slides: "slides", 
 const OTHERS = /(^|\/)(\.[^/]+|node_modules|vendor|dist|build)\//;
 
 export const isOurs = (path: string) => /\.(md|markdown|arch)$/i.test(path) && !OTHERS.test(path);
+
+/** `shop.md` → `shop.checkout.svg`, which is named "Checkout". */
+export function picturesOf(path: string, svgs: Entry[]): Picture[] {
+  const stem = path.replace(/\.(md|arch)$/, ".");
+  return svgs.flatMap(({ path: p, sha }) => {
+    const page = p.startsWith(stem) ? /^([a-z0-9-]+)\.svg$/.exec(p.slice(stem.length))?.[1] : undefined;
+    if (!page) return [];
+    const name = page.replace(/-/g, " ");
+    return [{ path: p, name: name.charAt(0).toUpperCase() + name.slice(1), sha }];
+  });
+}
 
 /** `title: "Q3"` in the lines between two `---` at the top of a file. */
 function frontMatter(text: string): Map<string, string> {

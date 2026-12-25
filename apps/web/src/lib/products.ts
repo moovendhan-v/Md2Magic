@@ -61,11 +61,14 @@ export const PRODUCTS: ProductInfo[] = [
 export const appsFor = (path: string): ProductInfo[] =>
   PRODUCTS.filter((p) => (/\.arch$/i.test(path) ? p.id === "arch" : /\.markdown$/i.test(path) ? p.id === "docs" : true));
 
-/** The address that opens a file in an app. */
-export function openUrl(startUrl: string, repo: string, path: string) {
+const link = (startUrl: string, query: Record<string, string>) => {
   const url = new URL(startUrl);
-  url.search = new URLSearchParams({ repo, file: path }).toString();
+  url.search = new URLSearchParams(query).toString();
   return url.href;
-}
+};
+/** The address that opens a file in an app. */
+export const openUrl = (startUrl: string, repo: string, file: string) => link(startUrl, { repo, file });
+/** The address that starts something new in a repository, with a diagram in it if there is one. */
+export const newUrl = (startUrl: string, repo: string, diagram?: string) => link(startUrl, { repo, ...(diagram ? { diagram } : {}) });
 
 export const productInfo = (id: unknown) => PRODUCTS.find((p) => p.id === id);

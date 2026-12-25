@@ -29,6 +29,8 @@ export interface FileEntry {
   app: ProductId;
   /** The file itself says which app it is for. */
   tagged: boolean;
+  /** Of a diagram: a picture of each page. */
+  pictures?: { path: string; name: string; sha: string }[];
 }
 
 export class ApiError extends Error {

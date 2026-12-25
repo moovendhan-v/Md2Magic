@@ -6,6 +6,12 @@ import { check } from "./products.js";
 import { clearedSession } from "./session.js";
 import { SessionsService } from "./sessions.service.js";
 
+/** Names become part of an address at GitHub. */
+function repoOf(owner: string, name: string) {
+  if (![owner, name].every((n) => /^[\w.-]+$/.test(n) && !/^\.+$/.test(n))) throw new BadRequestException("That is not a repository");
+  return `${owner}/${name}`;
+}
+
 @Controller()
 export class HubController {
   constructor(
@@ -28,9 +34,19 @@ export class HubController {
 
   @Get("api/repos/:owner/:name/files")
   files(@Param("owner") owner: string, @Param("name") name: string, @Req() req: Request, @Res({ passthrough: true }) res: Response) {
-    // Names become part of an address at GitHub.
-    if (![owner, name].every((n) => /^[\w.-]+$/.test(n) && !/^\.+$/.test(n))) throw new BadRequestException("That is not a repository");
-    return this.asUser(req, res, (token) => this.github.files(token, `${owner}/${name}`));
+    return this.asUser(req, res, (token) => this.github.files(token, repoOf(owner, name)));
+  }
+
+  /** A diagram's picture, to show on the dashboard. */
+  @Get("api/repos/:owner/:name/pictures/:sha")
+  async picture(@Param("owner") owner: string, @Param("name") name: string, @Param("sha") sha: string, @Req() req: Request, @Res() res: Response) {
+    if (!/^[0-9a-f]{40,64}$/.test(sha)) throw new BadRequestException("That is not a picture");
+    const svg = await this.asUser(req, res, (token) => this.github.picture(token, repoOf(owner, name), sha));
+    // Someone else may have written it: it is shown as an image and never opens as a page of this site.
+    res.setHeader("content-disposition", "attachment");
+    // The sha names this very content, so it never changes.
+    res.setHeader("cache-control", "private, max-age=3600");
+    res.type("image/svg+xml").send(svg);
   }
 
   private async asUser<T>(req: Request, res: Response, work: (token: string) => Promise<T>): Promise<T> {

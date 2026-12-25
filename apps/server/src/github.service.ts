@@ -1,6 +1,6 @@
 import { HttpException, Injectable } from "@nestjs/common";
 import { Config } from "./config.js";
-import { type Entry, type FileEntry, describe, isOurs } from "./files.js";
+import { type Entry, type FileEntry, describe, isOurs, picturesOf } from "./files.js";
 import type { Session } from "./session.js";
 
 const WEB = "https://github.com";
@@ -102,9 +102,21 @@ export class GitHubService {
       if (err instanceof HttpException && err.getStatus() === 409) return { files: [], truncated: false };
       throw err;
     }
-    const entries = tree.tree.filter((e) => e.type === "blob" && isOurs(e.path)).map(({ path, sha, size = 0 }) => ({ path, sha, size }));
+    const blobs = tree.tree.filter((e) => e.type === "blob").map(({ path, sha, size = 0 }) => ({ path, sha, size }));
+    const entries = blobs.filter((e) => isOurs(e.path));
+    const svgs = blobs.filter((e) => e.path.endsWith(".svg"));
     const texts = await this.texts(token, repo, entries);
-    return { files: entries.map((e) => describe(e.path, texts.get(e.sha) ?? "")), truncated: tree.truncated };
+    const files = entries.map((e) => {
+      const file = describe(e.path, texts.get(e.sha) ?? "");
+      const pictures = file.app === "arch" ? picturesOf(e.path, svgs) : [];
+      return pictures.length ? { ...file, pictures } : file;
+    });
+    return { files, truncated: tree.truncated };
+  }
+
+  async picture(token: string, repo: string, sha: string): Promise<Buffer> {
+    const res = await this.ask(token, `/repos/${repo}/git/blobs/${sha}`, undefined, "application/vnd.github.raw+json");
+    return Buffer.from(await res.arrayBuffer());
   }
 
   /** The text of many files, by their sha. What can't be read is left out: the app is then guessed from the path. */
@@ -130,15 +142,19 @@ export class GitHubService {
   }
 
   private async get<T>(token: string, path: string, body?: unknown): Promise<T> {
+    return (await (await this.ask(token, path, body)).json()) as T;
+  }
+
+  private async ask(token: string, path: string, body?: unknown, accept = "application/vnd.github+json"): Promise<globalThis.Response> {
     const res = await fetch(API + path, {
       ...(body ? { method: "POST", body: JSON.stringify(body) } : {}),
-      headers: { authorization: `Bearer ${token}`, accept: "application/vnd.github+json", "x-github-api-version": "2022-11-28", "user-agent": "md2magic" },
+      headers: { authorization: `Bearer ${token}`, accept, "x-github-api-version": "2022-11-28", "user-agent": "md2magic" },
       signal: AbortSignal.timeout(10_000),
     });
     if (!res.ok) {
       const { message } = (await res.json().catch(() => ({}))) as { message?: string };
       throw new HttpException(message || `GitHub answered ${res.status}`, res.status >= 500 ? 502 : res.status);
     }
-    return (await res.json()) as T;
+    return res;
   }
 }

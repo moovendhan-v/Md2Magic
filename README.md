@@ -105,7 +105,8 @@ app: md2slides
 ```
 
 `md2docs`, `md2slides` and `md2arch` are known. Without a tag, the app is guessed from the content and the folder
-(`apps/server/src/files.ts`). Files open through a link that every product understands: `?repo=owner/name&file=path/to/file.md`.
+(`apps/server/src/files.ts`). Files open through a link that every product understands: `?repo=owner/name&file=path/to/file.md`. Without `file` it
+starts something new in that repository, and md2docs and md2slides also take `&diagram=path/to/picture.svg` to start with a diagram.
 
 **Diagrams.** md2arch saves a picture beside each diagram's file. md2docs and md2slides insert that picture as a normal image, so it
 also shows on GitHub, and link back to the diagram with "Edit in md2arch".
