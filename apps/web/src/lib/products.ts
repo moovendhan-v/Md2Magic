@@ -57,4 +57,15 @@ export const PRODUCTS: ProductInfo[] = [
   },
 ];
 
+/** Which apps can open a file, by its name. */
+export const appsFor = (path: string): ProductInfo[] =>
+  PRODUCTS.filter((p) => (/\.arch$/i.test(path) ? p.id === "arch" : /\.markdown$/i.test(path) ? p.id === "docs" : true));
+
+/** The address that opens a file in an app. */
+export function openUrl(startUrl: string, repo: string, path: string) {
+  const url = new URL(startUrl);
+  url.search = new URLSearchParams({ repo, file: path }).toString();
+  return url.href;
+}
+
 export const productInfo = (id: unknown) => PRODUCTS.find((p) => p.id === id);

@@ -1,55 +1,33 @@
 import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
-import { ArrowRight } from "lucide-react";
+import { useSearch } from "@tanstack/react-router";
+import { AppBar } from "@/components/app-bar";
 import { Logo } from "@/components/brand";
-import { RepoTable } from "@/components/repo-table";
+import { FileList } from "@/components/file-list";
+import { RepoList } from "@/components/repo-list";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { UserMenu } from "@/components/user-menu";
-import { meQuery, productsQuery } from "@/lib/api";
-import { PRODUCTS } from "@/lib/products";
+import { meQuery, reposQuery } from "@/lib/api";
 
 export function Dashboard() {
   const { user } = useSuspenseQuery(meQuery).data;
-  const products = useQuery(productsQuery);
+  const { repo, show } = useSearch({ from: "/dashboard" });
+  const repos = useQuery(reposQuery);
   if (!user) return null;
+  // Wide windows show both lists, so the last pushed repository is open from the start.
+  const current = repo ?? repos.data?.[0]?.id;
   return (
-    <>
-      <header>
-        <div className="mx-auto flex h-16 max-w-7xl items-center gap-2 px-4 sm:px-8">
-          <Logo />
-          <span className="flex-1" />
-          <ThemeToggle />
-          <UserMenu user={user} />
-        </div>
+    <div className="mx-auto flex min-h-dvh max-w-7xl flex-col px-4 sm:px-8 lg:h-dvh">
+      <header className="flex h-16 shrink-0 items-center gap-2">
+        <Logo />
+        <span className="flex-1" />
+        <ThemeToggle />
+        <UserMenu user={user} />
       </header>
-      <main className="mx-auto max-w-7xl px-4 py-10 sm:px-8">
-        <h1 className="font-display text-3xl font-extrabold tracking-tight text-balance sm:text-4xl">What do you want to make, {user.name.split(" ")[0]}?</h1>
-        <div className="mt-6 mb-12 grid gap-4 md:grid-cols-3">
-          {PRODUCTS.map((p) => {
-            const status = products.data?.find((s) => s.id === p.id);
-            const offline = products.isError || status?.online === false;
-            const body = (
-              <>
-                <p.icon className="size-9" strokeWidth={1.5} aria-hidden />
-                <span className="mt-8 flex items-center justify-between font-display text-2xl font-extrabold tracking-tight">
-                  {p.name} {!offline && <ArrowRight className="size-5 transition-transform group-hover:translate-x-1 motion-reduce:transition-none" aria-hidden />}
-                </span>
-                <span className="mt-2 leading-relaxed">{p.text}</span>
-                {offline && <span role="status" className="mt-4 rounded-md bg-zinc-950 px-3 py-2 text-sm font-medium text-white">Not running right now</span>}
-                {status?.accepts === false && (
-                  <span role="status" className="mt-4 rounded-md bg-zinc-950 px-3 py-2 text-sm font-medium text-white">
-                    Doesn’t accept your login yet. Its Worker needs the same <code className="font-mono text-xs">SESSION_SECRET</code> as md2magic.
-                  </span>
-                )}
-              </>
-            );
-            const box = `group flex flex-col rounded-xl p-6 ${p.field}`;
-            return offline || !status
-              ? <div key={p.id} aria-disabled className={`${box} opacity-60`}>{body}</div>
-              : <a key={p.id} href={status.startUrl} className={`${box} outline-none focus-visible:ring-3 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background`}>{body}</a>;
-          })}
-        </div>
-        <RepoTable />
+      <div className={`shrink-0 pt-2 pb-6 ${repo ? "max-lg:hidden" : ""}`}><AppBar /></div>
+      <main className="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)] content-start gap-8 pb-6 lg:grid-cols-[17rem_minmax(0,1fr)] lg:content-stretch lg:pb-0">
+        <div className={`min-h-0 lg:pb-6 ${repo ? "max-lg:hidden" : ""}`}><RepoList current={current} /></div>
+        <div className={`min-h-0 lg:-mx-1 lg:overflow-y-auto lg:px-1 lg:pb-6 ${repo ? "" : "max-lg:hidden"}`}>{current && <FileList key={current} repo={current} show={show} />}</div>
       </main>
-    </>
+    </div>
   );
 }

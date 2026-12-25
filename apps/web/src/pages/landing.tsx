@@ -9,8 +9,10 @@ import { meQuery, productsQuery } from "@/lib/api";
 import { PRODUCTS, type ProductId } from "@/lib/products";
 
 const PROMISES = [
-  ["Sign in once", "One GitHub login opens all three apps. Sign out in one and you are signed out everywhere."],
-  ["Move between them", "A switcher in every app takes you to the others, without another login page."],
+  ["Sign in once", "One GitHub login opens all three apps, and a switcher in each takes you to the others."],
+  ["See everything in one list", "The dashboard shows a repository's documents, decks and diagrams together. Each opens in its own app."],
+  ["Draw it once", "Put a diagram from md2arch into a deck or a document. Change the diagram, and both show the new version."],
+  ["Say what a file is for", "Write “app: md2slides” at the top of a file and it always opens as a deck."],
   ["Keep your files", "Your work is committed to your own GitHub repositories, as text you can read without us."],
   ["Keep your token safe", "Your GitHub access stays encrypted on the server. It never reaches your browser."],
 ];

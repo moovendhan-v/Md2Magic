@@ -20,6 +20,19 @@ let mf, revoked = false;
 /** What the stand-in GitHub hands out and has been asked. */
 let expiring = false, renewals = 0, renewable = true, down = false;
 const forgotten = [];
+let unreadable = false;
+const FILES = {
+  "README.md": "# **Notes** of [Ada](x)\n",
+  "talks/q3.md": "---\napp: md2slides\ntitle: \"Q3 review\"\n---\n# Hello\n",
+  "decks/plan.md": "---\napp: md2docs\n---\n",
+  "decks/team-update.md": "Nothing here says what it is",
+  "intro.md": "# Intro\n:::cards\n- a\n:::\n",
+  "system.md": "# System\n\n## All\n\n```md2arch\na -> b\n```\n",
+  "docs/architecture/shop.md": "",
+  "old.arch": "a -> b",
+  "odd.md": "---\napp: constructor\n---\n",
+  "node_modules/x/README.md": "# X",
+};
 
 /** Stands in for GitHub: every request that leaves the Worker ends up here. */
 async function github(req) {
@@ -42,6 +55,18 @@ async function github(req) {
     return new Response(null, { status: 204 });
   }
   if (revoked || !["Bearer tok", "Bearer tok2"].includes(auth)) return send(401, { message: "Bad credentials" });
+  if (pathname === "/repos/ada/notes/git/trees/HEAD") {
+    return send(200, { truncated: false, tree: [...Object.keys(FILES), "logo.svg"].map((path, i) => ({ path, type: "blob", sha: String(i).padStart(40, "0"), size: 10 })) });
+  }
+  if (pathname === "/repos/ada/empty/git/trees/HEAD") return send(409, { message: "Git Repository is empty." });
+  if (pathname.startsWith("/repos/")) return send(404, { message: "Not Found" });
+  if (pathname === "/graphql") {
+    if (unreadable) return send(502, {});
+    const { query, variables } = await req.json();
+    assert.deepEqual(variables, { owner: "ada", name: "notes" });
+    const asked = [...query.matchAll(/(f\d+): object\(oid: "0*(\d+)"\)/g)];
+    return send(200, { data: { repository: Object.fromEntries(asked.map(([, key, i]) => [key, { text: Object.values(FILES)[i || 0] }])) } });
+  }
   if (pathname === "/user") return send(200, { login: "ada", name: "Ada", avatar_url: "https://example.com/a.png" });
   return send(200, [{ full_name: "ada/notes", private: true, html_url: "https://github.com/ada/notes", pushed_at: "2026-01-01T00:00:00Z", description: null, language: null }]);
 }
@@ -115,6 +140,32 @@ test("signing in gives one session for the hub and everything below it", async (
     configured: true, user: { login: "ada", name: "Ada", avatar: "https://example.com/a.png" },
   });
   assert.equal((await ask("hub.localhost", "/api/repos", { headers: { cookie } })).json()[0].id, "ada/notes");
+});
+
+test("a repository lists what each app can open", async () => {
+  const { cookie } = await signIn();
+  const list = async (repo) => ask("hub.localhost", `/api/repos/${repo}/files`, { headers: { cookie } });
+  const { files } = (await list("ada/notes")).json();
+  assert.deepEqual(files.map((f) => [f.path, f.app, f.tagged, f.title]), [
+    ["README.md", "docs", false, "Notes of Ada"],
+    ["talks/q3.md", "slides", true, "Q3 review"],
+    ["decks/plan.md", "docs", true, "Plan"],
+    ["decks/team-update.md", "slides", false, "Team update"],
+    ["intro.md", "slides", false, "Intro"],
+    ["system.md", "arch", false, "System"],
+    ["docs/architecture/shop.md", "arch", false, "Shop"],
+    ["old.arch", "arch", false, "Old"],
+    ["odd.md", "docs", false, "Odd"],
+  ]);
+  assert.deepEqual((await list("ada/empty")).json(), { files: [], truncated: false });
+  assert.equal((await list("ada/gone")).status, 404);
+  for (const bad of ["ada/..%2f..%2fuser", "..%2e/x", "ada/a%20b"]) assert.equal((await list(bad)).status, 400, bad);
+  assert.equal((await ask("hub.localhost", "/api/repos/ada/notes/files")).status, 401);
+
+  unreadable = true;
+  const guessed = (await list("ada/notes")).json().files;
+  unreadable = false;
+  assert.deepEqual(guessed.slice(0, 4).map((f) => f.app), ["docs", "docs", "slides", "slides"]);
 });
 
 test("signing in for a product ends there, and never on another site", async () => {
