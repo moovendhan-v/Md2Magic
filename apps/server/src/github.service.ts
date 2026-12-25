@@ -2,6 +2,9 @@ import { HttpException, Injectable } from "@nestjs/common";
 import { Config } from "./config.js";
 import type { Session } from "./session.js";
 
+const WEB = "https://github.com";
+const API = "https://api.github.com";
+
 export type Grant = Pick<Session, "token" | "scope" | "expires" | "refresh">;
 
 export interface Repo {
@@ -19,7 +22,7 @@ export class GitHubService {
 
   authorizeUrl(state: string) {
     const q = new URLSearchParams({ client_id: this.config.github.clientId, redirect_uri: this.callbackUrl, scope: "repo read:user", state });
-    return `${this.config.github.web}/login/oauth/authorize?${q}`;
+    return `${WEB}/login/oauth/authorize?${q}`;
   }
 
   private get callbackUrl() {
@@ -36,8 +39,8 @@ export class GitHubService {
 
   /** Null when GitHub refuses; throws when it can't be asked. */
   private async grant(params: Record<string, string>): Promise<Grant | null> {
-    const { clientId, clientSecret, web } = this.config.github;
-    const res = await fetch(`${web}/login/oauth/access_token`, {
+    const { clientId, clientSecret } = this.config.github;
+    const res = await fetch(`${WEB}/login/oauth/access_token`, {
       method: "POST",
       headers: { accept: "application/json", "content-type": "application/json" },
       body: JSON.stringify({ client_id: clientId, client_secret: clientSecret, ...params }),
@@ -54,8 +57,8 @@ export class GitHubService {
   }
 
   async revoke(token: string) {
-    const { clientId, clientSecret, api } = this.config.github;
-    const res = await fetch(`${api}/applications/${encodeURIComponent(clientId)}/token`, {
+    const { clientId, clientSecret } = this.config.github;
+    const res = await fetch(`${API}/applications/${encodeURIComponent(clientId)}/token`, {
       method: "DELETE",
       headers: {
         authorization: `Basic ${Buffer.from(`${clientId}:${clientSecret}`).toString("base64")}`,
@@ -86,7 +89,7 @@ export class GitHubService {
   }
 
   private async get<T>(token: string, path: string): Promise<T> {
-    const res = await fetch(this.config.github.api + path, {
+    const res = await fetch(API + path, {
       headers: { authorization: `Bearer ${token}`, accept: "application/vnd.github+json", "x-github-api-version": "2022-11-28", "user-agent": "md2magic" },
       signal: AbortSignal.timeout(10_000),
     });

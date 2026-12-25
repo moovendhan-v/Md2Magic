@@ -25,7 +25,7 @@ export function Login() {
         <div role="alert" className="mt-6 rounded-lg border bg-card px-4 py-3 text-sm">
           <p className="font-medium">GitHub sign-in is not set up yet</p>
           <p className="mt-1 text-muted-foreground">
-            Add <code className="font-mono">GITHUB_CLIENT_ID</code>, <code className="font-mono">GITHUB_CLIENT_SECRET</code> and <code className="font-mono">SESSION_SECRET</code> to <code className="font-mono">.env</code>, then restart. The apps also work without signing in.
+            Add <code className="font-mono">GITHUB_CLIENT_ID</code>, <code className="font-mono">GITHUB_CLIENT_SECRET</code> and <code className="font-mono">SESSION_SECRET</code> to the md2magic Worker (see the README). The apps also work without signing in.
           </p>
         </div>
       )}
