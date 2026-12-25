@@ -96,7 +96,10 @@ export function Landing() {
 
       <footer className="border-t">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-8 text-sm text-muted-foreground sm:px-8">
-          <Logo />
+          <div className="space-y-2">
+            <Logo />
+            <p>Built by <a href="https://profile.cybertechmind.com" className="text-foreground underline underline-offset-4">Moovendhan V</a></p>
+          </div>
           <nav aria-label="Apps" className="flex flex-wrap gap-6">
             {PRODUCTS.map((p) => linkTo(p.id) && <a key={p.id} href={linkTo(p.id)} className="py-2 hover:text-foreground">{p.name}</a>)}
           </nav>
