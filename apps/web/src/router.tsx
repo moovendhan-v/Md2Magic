@@ -2,6 +2,7 @@ import type { QueryClient } from "@tanstack/react-query";
 import { createRootRouteWithContext, createRoute, createRouter, Link, Outlet, redirect } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { meQuery } from "@/lib/api";
+import { productInfo, type ProductId } from "@/lib/products";
 import { Dashboard } from "@/pages/dashboard";
 import { Landing } from "@/pages/landing";
 import { Login } from "@/pages/login";
@@ -37,6 +38,7 @@ const login = createRoute({
 const dashboard = createRoute({
   getParentRoute: () => root,
   path: "/dashboard",
+  validateSearch: (s: Record<string, unknown>): { repo?: string; show?: ProductId } => ({ repo: /^[\w.-]+\/[\w.-]+$/.test(String(s.repo)) ? String(s.repo) : undefined, show: productInfo(s.show)?.id }),
   beforeLoad: async ({ context }) => {
     const me = await context.client.ensureQueryData(meQuery);
     if (!me.user) throw redirect({ to: "/login" });

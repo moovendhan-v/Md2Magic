@@ -1,4 +1,4 @@
-import { Controller, Get, HttpException, Req, Res, UnauthorizedException } from "@nestjs/common";
+import { BadRequestException, Controller, Get, HttpException, Param, Req, Res, UnauthorizedException } from "@nestjs/common";
 import type { Request, Response } from "express";
 import { Config } from "./config.js";
 import { GitHubService } from "./github.service.js";
@@ -22,12 +22,23 @@ export class HubController {
   }
 
   @Get("api/repos")
-  async repos(@Req() req: Request, @Res({ passthrough: true }) res: Response) {
+  repos(@Req() req: Request, @Res({ passthrough: true }) res: Response) {
+    return this.asUser(req, res, (token) => this.github.repos(token));
+  }
+
+  @Get("api/repos/:owner/:name/files")
+  files(@Param("owner") owner: string, @Param("name") name: string, @Req() req: Request, @Res({ passthrough: true }) res: Response) {
+    // Names become part of an address at GitHub.
+    if (![owner, name].every((n) => /^[\w.-]+$/.test(n) && !/^\.+$/.test(n))) throw new BadRequestException("That is not a repository");
+    return this.asUser(req, res, (token) => this.github.files(token, `${owner}/${name}`));
+  }
+
+  private async asUser<T>(req: Request, res: Response, work: (token: string) => Promise<T>): Promise<T> {
     res.setHeader("cache-control", "no-store");
     const session = await this.sessions.find(req.headers.cookie);
     if (!session) throw new UnauthorizedException("Sign in with GitHub first");
     try {
-      return await this.github.repos(session.token);
+      return await work(session.token);
     } catch (err) {
       // The token was revoked on GitHub, so the session is of no use to any product either.
       if (err instanceof HttpException && err.getStatus() === 401) {

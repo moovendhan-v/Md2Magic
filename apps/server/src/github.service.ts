@@ -1,9 +1,13 @@
 import { HttpException, Injectable } from "@nestjs/common";
 import { Config } from "./config.js";
+import { type Entry, type FileEntry, describe, isOurs } from "./files.js";
 import type { Session } from "./session.js";
 
 const WEB = "https://github.com";
 const API = "https://api.github.com";
+
+/** To find out what a file is for, it has to be read. At most this much of a repository is. */
+const READ = { files: 300, perRequest: 100, fileBytes: 100_000, bytes: 4_000_000 };
 
 export type Grant = Pick<Session, "token" | "scope" | "expires" | "refresh">;
 
@@ -88,8 +92,46 @@ export class GitHubService {
     }));
   }
 
-  private async get<T>(token: string, path: string): Promise<T> {
+  /** The files on the default branch that a product can open. */
+  async files(token: string, repo: string): Promise<{ files: FileEntry[]; truncated: boolean }> {
+    let tree: { tree: { path: string; type: string; sha: string; size?: number }[]; truncated: boolean };
+    try {
+      tree = await this.get(token, `/repos/${repo}/git/trees/HEAD?recursive=1`);
+    } catch (err) {
+      // GitHub's answer for a repository without any commits.
+      if (err instanceof HttpException && err.getStatus() === 409) return { files: [], truncated: false };
+      throw err;
+    }
+    const entries = tree.tree.filter((e) => e.type === "blob" && isOurs(e.path)).map(({ path, sha, size = 0 }) => ({ path, sha, size }));
+    const texts = await this.texts(token, repo, entries);
+    return { files: entries.map((e) => describe(e.path, texts.get(e.sha) ?? "")), truncated: tree.truncated };
+  }
+
+  /** The text of many files, by their sha. What can't be read is left out: the app is then guessed from the path. */
+  private async texts(token: string, repo: string, entries: Entry[]) {
+    let bytes = 0;
+    const wanted = entries.filter((e) => e.size <= READ.fileBytes && /^[0-9a-f]{40,64}$/.test(e.sha)).slice(0, READ.files).filter((e) => (bytes += e.size) <= READ.bytes);
+    const shas = [...new Set(wanted.map((e) => e.sha))];
+    const [owner, name] = repo.split("/");
+    const found = new Map<string, string>();
+    const batches = Array.from({ length: Math.ceil(shas.length / READ.perRequest) }, (_, i) => shas.slice(i * READ.perRequest, (i + 1) * READ.perRequest));
+    await Promise.all(batches.map(async (batch) => {
+      const blobs = batch.map((sha, i) => `f${i}: object(oid: "${sha}") { ... on Blob { text } }`).join("\n");
+      const query = `query($owner: String!, $name: String!) { repository(owner: $owner, name: $name) { ${blobs} } }`;
+      try {
+        const res = await this.get<{ data?: { repository: Record<string, { text?: string | null } | null> | null } }>(token, "/graphql", { query, variables: { owner, name } });
+        batch.forEach((sha, i) => found.set(sha, res.data?.repository?.[`f${i}`]?.text ?? ""));
+      } catch (err) {
+        if (err instanceof HttpException && err.getStatus() === 401) throw err;
+        console.warn(`Files could not be read: ${err instanceof Error ? err.message : err}`);
+      }
+    }));
+    return found;
+  }
+
+  private async get<T>(token: string, path: string, body?: unknown): Promise<T> {
     const res = await fetch(API + path, {
+      ...(body ? { method: "POST", body: JSON.stringify(body) } : {}),
       headers: { authorization: `Bearer ${token}`, accept: "application/vnd.github+json", "x-github-api-version": "2022-11-28", "user-agent": "md2magic" },
       signal: AbortSignal.timeout(10_000),
     });

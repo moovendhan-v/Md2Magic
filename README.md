@@ -5,7 +5,7 @@ One place and one GitHub login for [md2docs](https://github.com/moovendhan-v/md2
 
 | Folder | What it is |
 | --- | --- |
-| `apps/web` | Landing page, login and dashboard: React, TanStack Router, Query and Table, shadcn/ui |
+| `apps/web` | Landing page, login and dashboard: React, TanStack Router and Query, shadcn/ui |
 | `apps/server` | The Worker: NestJS for the login and the hub's API, and the gateway to the products |
 | `products/*` | The three products as git submodules, unchanged. Each is deployed from its own repository |
 | `wrangler.jsonc` | Addresses, and the connections to the products' Workers |
@@ -95,3 +95,17 @@ npm run products:update
 ```
 
 Then commit the new submodule versions. This does not deploy them. If a product changes its session cookie, update `PRODUCTS` in `apps/server/src/config.ts`.
+
+**Workspace.** The dashboard lists the Markdown files of a repository with the app each one is for. A file can say so itself:
+
+```markdown
+---
+app: md2slides
+---
+```
+
+`md2docs`, `md2slides` and `md2arch` are known. Without a tag, the app is guessed from the content and the folder
+(`apps/server/src/files.ts`). Files open through a link that every product understands: `?repo=owner/name&file=path/to/file.md`.
+
+**Diagrams.** md2arch saves a picture beside each diagram's file. md2docs and md2slides insert that picture as a normal image, so it
+also shows on GitHub, and link back to the diagram with "Edit in md2arch".

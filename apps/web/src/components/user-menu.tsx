@@ -13,6 +13,7 @@ export function UserMenu({ user }: { user: NonNullable<Me["user"]> }) {
     mutationFn: signOut,
     onSuccess: async () => {
       client.removeQueries({ queryKey: reposQuery.queryKey });
+      client.removeQueries({ queryKey: ["files"] });
       await client.fetchQuery({ ...meQuery, staleTime: 0 });
       await navigate({ to: "/" });
     },

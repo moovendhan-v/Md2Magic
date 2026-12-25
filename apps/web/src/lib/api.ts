@@ -22,6 +22,15 @@ export interface Repo {
   pushedAt: string;
 }
 
+/** A file that one of the apps can open. */
+export interface FileEntry {
+  path: string;
+  title: string;
+  app: ProductId;
+  /** The file itself says which app it is for. */
+  tagged: boolean;
+}
+
 export class ApiError extends Error {
   constructor(
     public status: number,
@@ -41,5 +50,6 @@ async function call<T>(url: string, init?: RequestInit): Promise<T> {
 export const meQuery = queryOptions({ queryKey: ["me"], queryFn: () => call<Me>("/api/auth/me") });
 export const productsQuery = queryOptions({ queryKey: ["products"], queryFn: () => call<ProductStatus[]>("/api/products"), refetchInterval: 30_000 });
 export const reposQuery = queryOptions({ queryKey: ["repos"], queryFn: () => call<Repo[]>("/api/repos") });
+export const filesQuery = (repo: string) => queryOptions({ queryKey: ["files", repo], queryFn: () => call<{ files: FileEntry[]; truncated: boolean }>(`/api/repos/${repo}/files`), staleTime: 30_000 });
 export const signOut = () => call("/api/auth/logout", { method: "POST" });
 export const loginUrl = (next?: ProductId) => `/api/auth/github/login${next ? `?next=${next}` : ""}`;
