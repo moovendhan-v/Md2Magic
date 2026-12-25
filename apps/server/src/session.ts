@@ -1,7 +1,7 @@
 import crypto from "node:crypto";
 import type { Config, Product } from "./config.js";
 
-/** Signed-in user and GitHub token. Stays on this machine: see sessions.service.ts. */
+/** Signed-in user and GitHub token. Stays on the server: see sessions.service.ts. */
 export interface Session {
   token: string;
   login: string;
@@ -54,9 +54,9 @@ export function unseal(value: string | undefined, secret: string): Session | nul
   }
 }
 
-const parse = (header: string | undefined) => (header || "").split(/;\s*/).filter(Boolean);
+const parse = (header: string | null | undefined) => (header || "").split(/;\s*/).filter(Boolean);
 
-export const readCookie = (header: string | undefined, name: string) =>
+export const readCookie = (header: string | null | undefined, name: string) =>
   parse(header).find((c) => c.startsWith(`${name}=`))?.slice(name.length + 1);
 
 /**
@@ -64,7 +64,7 @@ export const readCookie = (header: string | undefined, name: string) =>
  * Session cookies the browser sent for the product itself (from before the hub) are dropped,
  * so they can't hide the central login or outlive a central sign-out.
  */
-export function cookiesFor(product: Product, header: string | undefined, session: Session | null, config: Config) {
+export function cookiesFor(product: Product, header: string | null | undefined, session: Session | null, config: Config) {
   const own = [SESSION_COOKIE, STATE_COOKIE, ...config.products.map((p) => p.cookie.name)];
   const rest = parse(header).filter((c) => !own.includes(c.split("=", 1)[0]));
   if (session) {

@@ -48,7 +48,7 @@ export class AuthController {
       const user = await this.github.user(grant.token);
       // Signing in again replaces the session this browser had.
       await this.sessions.end(req.headers.cookie);
-      const id = this.sessions.create(grant, user);
+      const id = await this.sessions.create(grant, user);
       res.setHeader("set-cookie", [sessionCookie(this.config, id), stateCookie(this.config, "", 0)]);
       const product = this.config.product(next);
       res.redirect(product ? product.origin + product.start : "/dashboard");

@@ -5,29 +5,17 @@ import { GitHubService } from "./github.service.js";
 import { clearedSession } from "./session.js";
 import { SessionsService } from "./sessions.service.js";
 
-const STATUS_MS = 10_000;
-
 @Controller()
 export class HubController {
-  private status?: { at: number; value: Promise<boolean[]> };
-
   constructor(
     private readonly config: Config,
     private readonly github: GitHubService,
     private readonly sessions: SessionsService,
   ) {}
 
-  @Get("healthz")
-  health() {
-    return { ok: true };
-  }
-
   @Get("api/products")
   async products() {
-    if (!this.status || Date.now() - this.status.at > STATUS_MS) {
-      this.status = { at: Date.now(), value: Promise.all(this.config.products.map(isOnline)) };
-    }
-    const online = await this.status.value;
+    const online = await Promise.all(this.config.products.map(isOnline));
     return this.config.products.map((p, i) => ({ id: p.id, url: p.origin, startUrl: p.origin + p.start, online: online[i] }));
   }
 
@@ -51,8 +39,7 @@ export class HubController {
 
 async function isOnline(p: Product) {
   try {
-    const res = await fetch(p.upstream, { signal: AbortSignal.timeout(3000), redirect: "manual" });
-    await res.body?.cancel();
+    const res = await p.service.fetch(p.origin, { method: "HEAD", signal: AbortSignal.timeout(3000), redirect: "manual" });
     return res.status < 500;
   } catch {
     return false;

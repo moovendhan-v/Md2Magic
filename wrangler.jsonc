@@ -1,0 +1,40 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // The hub: its website, the login, and the gateway in front of the products.
+  "name": "md2magic",
+  // Compiled by "npm run build": NestJS needs the type information that Wrangler's own bundler leaves out.
+  "main": "apps/server/dist/worker.js",
+  "compatibility_date": "2026-09-25",
+  "alias": {
+    "class-transformer": "./apps/server/not-installed.js",
+    "class-validator": "./apps/server/not-installed.js",
+    "@nestjs/microservices": "./apps/server/not-installed.js",
+    "@nestjs/microservices/microservices-module.js": "./apps/server/not-installed.js",
+    "@nestjs/websockets/socket-module.js": "./apps/server/not-installed.js"
+  },
+  "assets": {
+    "directory": "apps/web/dist",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": true
+  },
+  "routes": [
+    { "pattern": "md2magic.cybertechmind.com", "custom_domain": true },
+    { "pattern": "docs.md2magic.cybertechmind.com", "custom_domain": true },
+    { "pattern": "slides.md2magic.cybertechmind.com", "custom_domain": true },
+    { "pattern": "arch.md2magic.cybertechmind.com", "custom_domain": true }
+  ],
+  // The products' own Workers, each deployed from its own repository.
+  "services": [
+    { "binding": "DOCS", "service": "md2docx" },
+    { "binding": "SLIDES", "service": "md2-slides" },
+    { "binding": "ARCH", "service": "md2arcch" }
+  ],
+  // One object per signed-in browser (apps/server/src/user-session.ts).
+  "durable_objects": { "bindings": [{ "name": "SESSIONS", "class_name": "UserSession" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["UserSession"] }],
+  "vars": { "PUBLIC_URL": "https://md2magic.cybertechmind.com" },
+  // GITHUB_CLIENT_ID is set in the dashboard. Secrets: GITHUB_CLIENT_SECRET and SESSION_SECRET.
+  "keep_vars": true,
+  "observability": { "enabled": true, "traces": { "enabled": true } }
+}
