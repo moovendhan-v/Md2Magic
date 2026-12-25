@@ -26,6 +26,8 @@ export class Config {
   readonly origin: string;
   readonly host: string;
   readonly secure: boolean;
+  /** Serve the website at any address, not only its own. */
+  readonly preview: boolean;
   /** The central session is sent to this domain and everything below it. */
   readonly cookieDomain: string;
   readonly products: Product[];
@@ -36,6 +38,7 @@ export class Config {
     const hub = new URL(env.PUBLIC_URL || "http://md2magic.localhost:3000");
     this.origin = hub.origin;
     this.host = hub.host;
+    this.preview = Boolean(env.PREVIEW);
     this.secure = hub.protocol === "https:";
     this.cookieDomain = (env.COOKIE_DOMAIN || hub.hostname).replace(/^\./, "").toLowerCase();
     this.sessionSecret = env.SESSION_SECRET || "";

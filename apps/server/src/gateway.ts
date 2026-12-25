@@ -24,7 +24,7 @@ export class Gateway {
     const url = new URL(request.url);
     const product = this.config.productAt(url.host);
     if (product) return this.toProduct(product, request, url);
-    if (url.host !== this.config.host) {
+    if (url.host !== this.config.host && !this.config.preview) {
       // Such as the workers.dev address, where the login's cookie would not be accepted.
       return redirect(this.config.origin + (url.pathname.startsWith("/api/") ? "/" : url.pathname));
     }

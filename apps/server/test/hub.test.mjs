@@ -6,6 +6,7 @@ import { after, before, test } from "node:test";
 import { Miniflare, convertV4MiniflareOptions } from "miniflare";
 import docsWorker from "../../../products/docs/worker/index.js";
 import { Config } from "../dist/config.js";
+import { Gateway } from "../dist/gateway.js";
 import { cookiesFor, seal, unseal } from "../dist/session.js";
 
 // Runs the bundle that gets deployed, in Cloudflare's own runtime.
@@ -175,6 +176,15 @@ test("a product that is down answers 502 and shows as offline", async () => {
 
 test("unknown hosts are sent to the hub", async () => {
   assert.equal((await ask("localhost", "/dashboard")).headers.location, `http://hub.localhost/dashboard`);
+});
+
+test("a branch preview shows the website at its own address", async () => {
+  const at = async (env) => {
+    const gateway = new Gateway(new Config({ PUBLIC_URL: "https://hub.example.com", ...env }), null, { fetch: async () => new Response("page") }, null);
+    return (await gateway.handle(new Request("https://branch.example.workers.dev/"))).status;
+  };
+  assert.equal(await at({}), 302);
+  assert.equal(await at({ PREVIEW: "1" }), 200);
 });
 
 test("a token revoked on GitHub ends the session", async () => {
