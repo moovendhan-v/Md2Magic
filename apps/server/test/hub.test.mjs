@@ -1,5 +1,8 @@
 import assert from "node:assert/strict";
+import { mkdtempSync, readFileSync, readdirSync, rmSync, statSync } from "node:fs";
 import http from "node:http";
+import os from "node:os";
+import path from "node:path";
 import { after, before, test } from "node:test";
 import { WebSocket } from "ws";
 import docsWorker from "../../../products/docs/worker/index.js";
@@ -8,6 +11,7 @@ import { Config } from "../dist/config.js";
 import { cookiesFor, seal, unseal } from "../dist/session.js";
 
 const SECRET = "x".repeat(40);
+const DATA_DIR = path.join(mkdtempSync(path.join(os.tmpdir(), "md2magic-")), "data");
 const started = [];
 const listen = (handler) =>
   new Promise((done) => {
@@ -16,6 +20,9 @@ const listen = (handler) =>
   });
 
 let port, config, revoked = false, app;
+/** What the stand-in GitHub hands out and has been asked. */
+let expiring = false, renewals = 0, renewable = true, down = false;
+const forgotten = [];
 
 /** A request by host name, without following redirects. */
 function ask(host, path, { method = "GET", headers = {}, body } = {}) {
@@ -41,8 +48,20 @@ before(async () => {
     let body = "";
     req.on("data", (t) => (body += t)).on("end", () => {
       const send = (status, data) => res.writeHead(status, { "content-type": "application/json" }).end(JSON.stringify(data));
-      if (req.url === "/login/oauth/access_token") return send(200, JSON.parse(body).code === "good" ? { access_token: "tok", scope: "repo" } : { error: "bad" });
-      if (revoked || req.headers.authorization !== "Bearer tok") return send(401, { message: "Bad credentials" });
+      if (req.url === "/login/oauth/access_token") {
+        if (down) return send(503, {});
+        const ask = JSON.parse(body);
+        if (ask.grant_type === "refresh_token") {
+          renewals++;
+          return setTimeout(() => send(200, renewable && ask.refresh_token === "ref" ? { access_token: "tok2", scope: "", expires_in: 28800, refresh_token: "ref2" } : { error: "bad_refresh_token" }), 20);
+        }
+        return send(200, ask.code === "good" ? { access_token: "tok", scope: "repo", ...(expiring ? { expires_in: 60, refresh_token: "ref" } : {}) } : { error: "bad" });
+      }
+      if (req.method === "DELETE" && req.url === "/applications/id/token") {
+        forgotten.push([JSON.parse(body).access_token, req.headers.authorization]);
+        return res.writeHead(204).end();
+      }
+      if (revoked || !["Bearer tok", "Bearer tok2"].includes(req.headers.authorization)) return send(401, { message: "Bad credentials" });
       if (req.url === "/user") return send(200, { login: "ada", name: "Ada", avatar_url: "https://example.com/a.png" });
       send(200, [{ full_name: "ada/notes", private: true, html_url: "https://github.com/ada/notes", pushed_at: "2026-01-01T00:00:00Z", description: null, language: null }]);
     });
@@ -59,7 +78,7 @@ before(async () => {
   port = probe.address().port;
   await new Promise((r) => probe.close(r));
   config = new Config({
-    PUBLIC_URL: `http://hub.localhost:${port}`, SESSION_SECRET: SECRET, GITHUB_CLIENT_ID: "id", GITHUB_CLIENT_SECRET: "secret",
+    PUBLIC_URL: `http://hub.localhost:${port}`, SESSION_SECRET: SECRET, GITHUB_CLIENT_ID: "id", GITHUB_CLIENT_SECRET: "secret", DATA_DIR,
     GITHUB_WEB: `http://127.0.0.1:${github}`, GITHUB_API: `http://127.0.0.1:${github}`,
     DOCS_UPSTREAM: `http://127.0.0.1:${echo}`, SLIDES_UPSTREAM: `http://127.0.0.1:${echo}`, ARCH_UPSTREAM: "http://127.0.0.1:1",
   });
@@ -69,13 +88,14 @@ before(async () => {
 after(async () => {
   await app?.close();
   started.forEach((s) => s.close());
+  rmSync(path.dirname(DATA_DIR), { recursive: true });
 });
 
 test("signing in gives one session for the hub and everything below it", async () => {
   const { back, cookie } = await signIn();
   assert.equal(back.headers.location, "/dashboard");
   assert.match(back.headers["set-cookie"][0], /Domain=hub\.localhost; Path=\/; HttpOnly; SameSite=Lax/);
-  assert.ok(!cookie.includes("tok"));
+  assert.match(cookie, /^md2magic_session=[\w-]{43}$/);
   assert.deepEqual((await ask("hub.localhost", "/api/auth/me", { headers: { cookie } })).json(), {
     configured: true, user: { login: "ada", name: "Ada", avatar: "https://example.com/a.png" },
   });
@@ -114,10 +134,10 @@ test("products get the login in their own cookie, and stale or planted ones are 
 
 test("md2docs' own code accepts the login", async () => {
   const until = Date.now() + 60_000;
-  const central = `md2magic_session=${seal({ token: "tok", login: "ada", avatar: "a", until }, SECRET)}`;
+  const session = { token: "tok", login: "ada", avatar: "a", until, refresh: "ref" };
   const env = { GITHUB_CLIENT_ID: "id", GITHUB_CLIENT_SECRET: "s", SESSION_SECRET: SECRET };
   const me = (cookie) => docsWorker.fetch(new Request("http://docs/api/auth/me", { headers: { cookie } }), env).then((r) => r.json());
-  assert.deepEqual((await me(cookiesFor(config.product("docs"), central, config))).user, { login: "ada", avatar: "a" });
+  assert.deepEqual((await me(cookiesFor(config.product("docs"), "", session, config))).user, { login: "ada", avatar: "a" });
 });
 
 test("expired and tampered sessions are no session", () => {
@@ -185,4 +205,64 @@ test("the phone remote passes messages between a computer and a phone", async ()
   computer.close();
   await until(() => phone.inbox.includes('{"computer":false,"phones":1}'));
   phone.close();
+});
+
+/** What a product is handed for a session. */
+async function handed(cookie, headers = {}) {
+  const got = (await ask("slides.hub.localhost", "/api/x", { headers: { cookie, ...headers } })).json().headers.cookie;
+  return got ? unseal(got.slice("sw_session=".length), SECRET) : null;
+}
+
+test("the store holds no readable token or session id, and only its owner may read it", async () => {
+  const { cookie } = await signIn();
+  const files = readdirSync(DATA_DIR);
+  assert.ok(files.includes("sessions.db"));
+  for (const f of files) {
+    const text = readFileSync(path.join(DATA_DIR, f), "latin1");
+    assert.ok(!text.includes(cookie.split("=")[1]) && !text.includes('"token"'));
+    assert.equal(statSync(path.join(DATA_DIR, f)).mode & 0o077, 0);
+  }
+  assert.equal(statSync(DATA_DIR).mode & 0o077, 0);
+});
+
+test("signing out ends the session on the server and revokes the token", async () => {
+  for (const host of ["hub.localhost", "arch.hub.localhost"]) {
+    const { cookie } = await signIn();
+    forgotten.length = 0;
+    await ask(host, "/api/auth/logout", { method: "POST", headers: { cookie, origin: `http://${host}:${port}` } });
+    assert.deepEqual(forgotten, [["tok", `Basic ${btoa("id:secret")}`]]);
+    // a copy of the cookie made earlier is dead too
+    assert.equal((await ask("hub.localhost", "/api/auth/me", { headers: { cookie } })).json().user, null);
+  }
+});
+
+test("an expiring token is renewed once, and products never see the refresh token", async () => {
+  expiring = true;
+  renewals = 0;
+  const { cookie } = await signIn();
+  const seen = await Promise.all([handed(cookie), handed(cookie), handed(cookie)]);
+  expiring = false;
+  assert.deepEqual(seen.map((s) => s.token), ["tok2", "tok2", "tok2"]);
+  assert.ok(seen.every((s) => !("refresh" in s) && !("expires" in s)));
+  assert.equal((await handed(cookie)).token, "tok2");
+  assert.equal(renewals, 1);
+});
+
+test("a refused renewal ends the session, an unreachable GitHub does not", async () => {
+  expiring = true;
+  const { cookie } = await signIn();
+  expiring = false;
+  down = true;
+  assert.equal((await handed(cookie)).token, "tok");
+  down = false;
+  renewable = false;
+  assert.equal(await handed(cookie), null);
+  renewable = true;
+  assert.equal(await handed(cookie), null);
+});
+
+test("a page of one app gets no session in another", async () => {
+  const { cookie } = await signIn();
+  assert.equal((await handed(cookie, { origin: `http://slides.hub.localhost:${port}` })).login, "ada");
+  assert.equal(await handed(cookie, { origin: `http://docs.hub.localhost:${port}` }), null);
 });

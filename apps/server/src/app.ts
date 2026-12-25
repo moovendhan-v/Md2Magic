@@ -7,6 +7,7 @@ import { Config } from "./config.js";
 import { Gateway } from "./gateway.js";
 import { GitHubService } from "./github.service.js";
 import { HubController } from "./hub.controller.js";
+import { SessionsService } from "./sessions.service.js";
 
 @Module({})
 export class AppModule {
@@ -14,7 +15,7 @@ export class AppModule {
     return {
       module: AppModule,
       controllers: [AuthController, HubController],
-      providers: [{ provide: Config, useValue: config }, GitHubService, Gateway],
+      providers: [{ provide: Config, useValue: config }, GitHubService, SessionsService, Gateway],
     };
   }
 }

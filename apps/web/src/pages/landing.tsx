@@ -71,7 +71,7 @@ export function Landing() {
             <h2 className="max-w-md text-3xl font-semibold tracking-tight text-balance">Your files stay in your GitHub repositories.</h2>
             <div className="max-w-md">
               <p className="leading-relaxed text-muted-foreground">
-                Md2Magic has no database. Your login is kept in an encrypted cookie in your browser, and your work is committed to your own repositories. Signing out in one app signs you out of all of them.
+                Your GitHub token stays encrypted on the server and never reaches your browser. Your work is committed to your own repositories. Signing out in one app signs you out of all of them.
               </p>
               <div className="mt-6">{start("lg")}</div>
             </div>

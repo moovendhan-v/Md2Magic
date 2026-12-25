@@ -1,5 +1,8 @@
 import { HttpException, Injectable } from "@nestjs/common";
 import { Config } from "./config.js";
+import type { Session } from "./session.js";
+
+export type Grant = Pick<Session, "token" | "scope" | "expires" | "refresh">;
 
 export interface Repo {
   id: string;
@@ -23,16 +26,46 @@ export class GitHubService {
     return `${this.config.origin}/api/auth/github/callback`;
   }
 
-  async exchange(code: string): Promise<{ token: string; scope: string } | null> {
+  exchange(code: string) {
+    return this.grant({ code, redirect_uri: this.callbackUrl });
+  }
+
+  refresh(refreshToken: string) {
+    return this.grant({ grant_type: "refresh_token", refresh_token: refreshToken });
+  }
+
+  /** Null when GitHub refuses; throws when it can't be asked. */
+  private async grant(params: Record<string, string>): Promise<Grant | null> {
     const { clientId, clientSecret, web } = this.config.github;
     const res = await fetch(`${web}/login/oauth/access_token`, {
       method: "POST",
       headers: { accept: "application/json", "content-type": "application/json" },
-      body: JSON.stringify({ client_id: clientId, client_secret: clientSecret, code, redirect_uri: this.callbackUrl }),
+      body: JSON.stringify({ client_id: clientId, client_secret: clientSecret, ...params }),
       signal: AbortSignal.timeout(10_000),
     });
-    const body = (await res.json().catch(() => ({}))) as { access_token?: string; scope?: string };
-    return body.access_token ? { token: body.access_token, scope: body.scope || "" } : null;
+    if (res.status >= 500 || res.status === 429) throw new Error(`GitHub answered ${res.status}`);
+    const body = (await res.json()) as { access_token?: string; scope?: string; expires_in?: number; refresh_token?: string };
+    if (!body.access_token) return null;
+    return {
+      token: body.access_token,
+      scope: body.scope || "",
+      ...(body.expires_in && body.refresh_token ? { expires: Date.now() + body.expires_in * 1000, refresh: body.refresh_token } : {}),
+    };
+  }
+
+  async revoke(token: string) {
+    const { clientId, clientSecret, api } = this.config.github;
+    const res = await fetch(`${api}/applications/${encodeURIComponent(clientId)}/token`, {
+      method: "DELETE",
+      headers: {
+        authorization: `Basic ${Buffer.from(`${clientId}:${clientSecret}`).toString("base64")}`,
+        accept: "application/vnd.github+json", "content-type": "application/json", "user-agent": "md2magic",
+      },
+      body: JSON.stringify({ access_token: token }),
+      signal: AbortSignal.timeout(5000),
+    });
+    // 404 and 422: GitHub no longer knows the token, which is just as good.
+    if (!res.ok && res.status !== 404 && res.status !== 422) throw new Error(`GitHub answered ${res.status}`);
   }
 
   async user(token: string) {

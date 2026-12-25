@@ -13,7 +13,9 @@ RUN node scripts/products.mjs install && npm run build \
 
 FROM node:22-bookworm-slim
 WORKDIR /app
-ENV NODE_ENV=production HOST=0.0.0.0
+ENV NODE_ENV=production HOST=0.0.0.0 DATA_DIR=/data
+RUN install -d -o node -g node -m 700 /data
+VOLUME /data
 COPY --from=build --chown=node:node /app ./
 USER node
 EXPOSE 3000

@@ -3,7 +3,8 @@ import { Controller, ForbiddenException, Get, HttpCode, Logger, Post, Query, Req
 import type { Request, Response } from "express";
 import { Config } from "./config.js";
 import { GitHubService } from "./github.service.js";
-import { STATE_COOKIE, SESSION_SECONDS, clearedSession, readCookie, readSession, seal, sessionCookie, stateCookie } from "./session.js";
+import { STATE_COOKIE, clearedSession, readCookie, sessionCookie, stateCookie } from "./session.js";
+import { SessionsService } from "./sessions.service.js";
 
 const same = (a: string, b: string) => a.length === b.length && crypto.timingSafeEqual(Buffer.from(a), Buffer.from(b));
 
@@ -14,12 +15,13 @@ export class AuthController {
   constructor(
     private readonly config: Config,
     private readonly github: GitHubService,
+    private readonly sessions: SessionsService,
   ) {}
 
   @Get("me")
-  me(@Req() req: Request, @Res({ passthrough: true }) res: Response) {
+  async me(@Req() req: Request, @Res({ passthrough: true }) res: Response) {
     res.setHeader("cache-control", "no-store");
-    const s = readSession(req.headers.cookie, this.config);
+    const s = await this.sessions.find(req.headers.cookie);
     return { configured: this.config.authConfigured, user: s ? { login: s.login, name: s.name, avatar: s.avatar } : null };
   }
 
@@ -44,9 +46,10 @@ export class AuthController {
       const grant = await this.github.exchange(code);
       if (!grant) return this.failed(res, "GitHub did not accept the sign-in. Please try again.", next);
       const user = await this.github.user(grant.token);
-      const now = Date.now();
-      const session = { ...grant, ...user, since: now, until: now + SESSION_SECONDS * 1000 };
-      res.setHeader("set-cookie", [sessionCookie(this.config, seal(session, this.config.sessionSecret)), stateCookie(this.config, "", 0)]);
+      // Signing in again replaces the session this browser had.
+      await this.sessions.end(req.headers.cookie);
+      const id = this.sessions.create(grant, user);
+      res.setHeader("set-cookie", [sessionCookie(this.config, id), stateCookie(this.config, "", 0)]);
       const product = this.config.product(next);
       res.redirect(product ? product.origin + product.start : "/dashboard");
     } catch (err) {
@@ -57,8 +60,9 @@ export class AuthController {
 
   @Post("logout")
   @HttpCode(200)
-  logout(@Req() req: Request, @Res({ passthrough: true }) res: Response) {
+  async logout(@Req() req: Request, @Res({ passthrough: true }) res: Response) {
     if (req.headers.origin !== this.config.origin) throw new ForbiddenException("Wrong origin");
+    await this.sessions.end(req.headers.cookie);
     res.setHeader("set-cookie", clearedSession(this.config));
     return { ok: true };
   }
