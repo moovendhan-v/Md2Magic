@@ -9,6 +9,8 @@ export interface Env {
   SLIDES: Fetcher;
   ARCH: Fetcher;
   PUBLIC_URL?: string;
+  /** Set in branch previews, which have an address of their own. */
+  PREVIEW?: string;
   DOCS_URL?: string;
   SLIDES_URL?: string;
   ARCH_URL?: string;

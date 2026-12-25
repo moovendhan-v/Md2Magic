@@ -36,5 +36,10 @@
   "vars": { "PUBLIC_URL": "https://md2magic.cybertechmind.com" },
   // GITHUB_CLIENT_ID is set in the dashboard. Secrets: GITHUB_CLIENT_SECRET and SESSION_SECRET.
   "keep_vars": true,
+  // Cloudflare's preview of a branch: the website only, without sign-in and products.
+  "previews": {
+    "vars": { "PUBLIC_URL": "https://md2magic.cybertechmind.com", "PREVIEW": "1" },
+    "durable_objects": { "bindings": [{ "name": "SESSIONS", "class_name": "UserSession" }] }
+  },
   "observability": { "enabled": true, "traces": { "enabled": true } }
 }

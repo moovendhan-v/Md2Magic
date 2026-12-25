@@ -10,6 +10,8 @@ export interface ProductStatus {
   url: string;
   startUrl: string;
   online: boolean;
+  /** Whether it accepts this login. Null when that is not known. */
+  accepts: boolean | null;
 }
 export interface Repo {
   id: string;

@@ -1,6 +1,6 @@
 import type { Config, Product } from "./config.js";
 import type { SessionsService } from "./sessions.service.js";
-import { clearedSession, cookiesFor } from "./session.js";
+import { SESSION_COOKIE, clearedSession, cookiesFor, readCookie } from "./session.js";
 
 /** Scripts only from the hub itself, so text that sneaks into a page can't run as one. */
 const HUB_CSP = [
@@ -9,6 +9,8 @@ const HUB_CSP = [
 ].join("; ");
 
 const redirect = (location: string) => new Response(null, { status: 302, headers: { location, "cache-control": "no-store" } });
+
+const SWITCHER = "/_md2magic/switcher.js";
 
 /** Sends each request to the hub or to a product, by the host name it was made to. */
 export class Gateway {
@@ -24,7 +26,7 @@ export class Gateway {
     const url = new URL(request.url);
     const product = this.config.productAt(url.host);
     if (product) return this.toProduct(product, request, url);
-    if (url.host !== this.config.host) {
+    if (url.host !== this.config.host && !this.config.preview) {
       // Such as the workers.dev address, where the login's cookie would not be accepted.
       return redirect(this.config.origin + (url.pathname.startsWith("/api/") ? "/" : url.pathname));
     }
@@ -56,7 +58,15 @@ export class Gateway {
       return Response.json({ ok: true }, { headers: { "set-cookie": clearedSession(this.config) } });
     }
 
+    if (url.pathname === SWITCHER) return this.assets.fetch(new Request(`${this.config.origin}/switcher.js`));
+
     const headers = new Headers(request.headers);
+    const switcher = this.wantsSwitcher(request, url);
+    if (switcher) {
+      // An unchanged page may still need the switcher added or taken away, so always get all of it.
+      headers.delete("if-none-match");
+      headers.delete("if-modified-since");
+    }
     const cookie = cookiesFor(product, headers.get("cookie"), await this.sessionFor(product, request, url), this.config);
     if (cookie) headers.set("cookie", cookie);
     else headers.delete("cookie");
@@ -67,7 +77,30 @@ export class Gateway {
       console.error(`${product.id}: ${err instanceof Error ? err.message : err}`);
       return new Response("This app is not running right now. Please try again in a moment.", { status: 502 });
     }
-    return this.withoutSessions(res);
+    res = this.withoutSessions(res);
+    return switcher && res.headers.get("content-type")?.startsWith("text/html") ? this.withSwitcher(product, res) : res;
+  }
+
+  /** Whole pages, for people who are signed in. Not what is embedded elsewhere, nor md2slides' remote control on a phone. */
+  private wantsSwitcher(request: Request, url: URL) {
+    return (
+      request.method === "GET" &&
+      request.headers.get("sec-fetch-dest") === "document" &&
+      !url.pathname.startsWith("/remote") &&
+      Boolean(readCookie(request.headers.get("cookie"), SESSION_COOKIE))
+    );
+  }
+
+  private withSwitcher(product: Product, res: Response) {
+    const apps = { hub: `${this.config.origin}/dashboard`, ...Object.fromEntries(this.config.products.map((p) => [p.id, p.origin + p.start])) };
+    const data = JSON.stringify({ apps, current: product.id }).replaceAll("&", "&amp;").replaceAll('"', "&quot;");
+    const page = new HTMLRewriter()
+      .on("head", { element: (head) => void head.append(`<script defer src="${SWITCHER}" data-md2magic="${data}"></script>`, { html: true }) })
+      .transform(res);
+    page.headers.delete("etag");
+    page.headers.delete("last-modified");
+    page.headers.set("cache-control", "private, no-store");
+    return page;
   }
 
   private async sessionFor(product: Product, request: Request, url: URL) {

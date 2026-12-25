@@ -1,7 +1,8 @@
 import { Controller, Get, HttpException, Req, Res, UnauthorizedException } from "@nestjs/common";
 import type { Request, Response } from "express";
-import { Config, type Product } from "./config.js";
+import { Config } from "./config.js";
 import { GitHubService } from "./github.service.js";
+import { check } from "./products.js";
 import { clearedSession } from "./session.js";
 import { SessionsService } from "./sessions.service.js";
 
@@ -14,9 +15,10 @@ export class HubController {
   ) {}
 
   @Get("api/products")
-  async products() {
-    const online = await Promise.all(this.config.products.map(isOnline));
-    return this.config.products.map((p, i) => ({ id: p.id, url: p.origin, startUrl: p.origin + p.start, online: online[i] }));
+  async products(@Req() req: Request, @Res({ passthrough: true }) res: Response) {
+    res.setHeader("cache-control", "no-store");
+    const session = await this.sessions.find(req.headers.cookie);
+    return Promise.all(this.config.products.map(async (p) => ({ id: p.id, url: p.origin, startUrl: p.origin + p.start, ...(await check(p, session, this.config)) })));
   }
 
   @Get("api/repos")
@@ -34,14 +36,5 @@ export class HubController {
       }
       throw err;
     }
-  }
-}
-
-async function isOnline(p: Product) {
-  try {
-    const res = await p.service.fetch(p.origin, { method: "HEAD", signal: AbortSignal.timeout(3000), redirect: "manual" });
-    return res.status < 500;
-  } catch {
-    return false;
   }
 }
