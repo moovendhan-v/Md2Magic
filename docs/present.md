@@ -34,6 +34,23 @@ The natural voices speak English. They are open models that run in your browser,
 
 Once you have chosen a natural voice, opening a file with diagrams is enough: their steps are prepared while you read, and the presenter shows how many are ready and about how long the others take. Nothing is downloaded before you choose one.
 
+### Slides
+
+Press **Read aloud** or `V` in the slide presenter. It says the title and then each point, and the point it is at stands out while the rest of the slide steps back. Click any point to read from there.
+
+The options beside the voice say where it stops and waits for you: never, after every slide, or after every point. There you can also switch the highlight off, or have your speaker notes read instead of the slide.
+
+To decide it for one slide, write marks in its notes, each on its own line:
+
+| In the notes | What happens |
+| --- | --- |
+| `@audio 2: ...` | Says this about the second point instead of its text |
+| `@pause 2: 3` | Waits 3 seconds after the second point |
+| `@stop 2` | Waits after the second point until you press **Play** |
+| `@skip 2` | Leaves the second point out |
+
+Without a number, `@audio` is about the title, and `@pause` and `@stop` are about the end of the slide. The marks are not shown among your notes.
+
 ## Live traffic
 
 **Live traffic** sends requests through the diagram. What is busy glows, copies start and stop, queues fill up until enough workers run, and limits turn requests away. Press **Rush** to see what happens on a busy day.
