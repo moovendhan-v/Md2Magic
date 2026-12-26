@@ -1,0 +1,49 @@
+# Publishes the extension pack. Publish md2arch, md2slides and md2docs first: the pack only names them.
+# To release: raise "version" in vscode-extension/package.json, merge, then push the tag vscode-v<version>.
+# The Marketplace trusts this file by its name ("Trusted publishing" of the publisher), so there is no token to store.
+name: Release VS Code pack
+
+on:
+  pull_request:
+    paths: ["vscode-extension/**", ".github/workflows/release-vscode.yml"]
+  push:
+    tags: ["vscode-v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: The tag matches the version
+        if: github.ref_type == 'tag'
+        run: test "$GITHUB_REF_NAME" = "vscode-v$(node -p "require('./vscode-extension/package.json').version")"
+      - run: npx --yes @vscode/vsce@4.1.1 package --no-dependencies --allow-missing-repository --skip-license --out md2magic.vsix
+        working-directory: vscode-extension
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vsix
+          path: vscode-extension/md2magic.vsix
+          if-no-files-found: error
+
+  publish:
+    needs: build
+    if: github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v4
+        with:
+          name: vsix
+      - run: npx --yes @vscode/vsce@4.1.1 publish --oidc --packagePath md2magic.vsix
