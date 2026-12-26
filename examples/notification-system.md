@@ -193,6 +193,77 @@ bulk "notif.bulk" [icon: kafka]
 - **The id is worked out, not random:** `hash(campaign_id, user_id)`. When a part runs twice, the second message has the same id and is dropped.
 - **Pace:** 10 million at 10,000 a second takes about 17 minutes. That is on purpose: everyone who opens the app at once also hits your own servers.
 
+## A million likes on one photo
+
+In a social app one post can get a million likes in an hour. The author should read "Ana and 999,999 others", not a million messages.
+
+@summary: Likes are counted together first. Only a few of them become a message.
+
+```md2arch
+direction right
+like "Like service" [icon: services]
+social "social.events | key = post_id" [icon: kafka]
+combine "Combiner | Adds up 1 second in memory" [icon: aws-fargate]
+count "Group | Count and last 3 people" [icon: redis]
+ask "1st, 10th, 100th, 1,000th?" [shape: diamond]
+inbox "inbox | One row for post and day" [icon: aws-dynamodb]
+badge "Unread | Counter for each person" [icon: redis]
+normal "notif.normal" [icon: kafka]
+1. like --> social
+2. social --> combine
+3. combine -> count : HINCRBY 412
+4. count -> ask
+5a. count -> inbox : Upsert
+5b. ask --> normal : yes
+6. inbox -> badge : Only for a new row
+```
+
+@audio 2: All likes of one photo are read by the same worker.
+@audio 3: It adds them up for a second, so four hundred likes become one write.
+@audio 5: The inbox always shows the new number, but the phone rings only at the first, the tenth, the hundredth and the thousandth like.
+
+- **One row, not a million:** the id of the row is `hash(user_id, "like", post_id, day)`. The next like updates it, with the new count and the last three names.
+- **Taking a like back** lowers the count. When it reaches zero, the row is deleted.
+- **The key is the post, not the author,** so that the likes of one photo meet in one worker. A post that is too much for one worker is split into `post_id#0` to `post_id#15`, and the 16 sums are added up in Redis.
+- **The red number on the bell** is a counter: one more for a new row, zero when the list is opened. If Redis loses it, it is counted again from the rows after `last_seen_at`.
+
+## An author with 100 million followers
+
+Writing a row for each follower is right for almost everyone, and impossible for a few. So there are two ways, and the app does not notice.
+
+```md2arch
+direction right
+author "New post" [icon: user]
+big "More than 10,000 followers?" [shape: diamond]
+graph "Follow graph | Pages of 1,000" [icon: aws-dynamodb]
+fan "Fan-out workers" [icon: aws-fargate]
+inbox "inbox | One row for each follower" [icon: aws-dynamodb]
+outbox "outbox | One row for the post" [icon: aws-dynamodb, color: #f59e0b]
+bell "Turned on the bell? | Like a campaign, paced" [icon: queue]
+read "Inbox API | Merges both by time" [icon: aws-fargate]
+cache "Big accounts I follow | 5 min" [icon: redis]
+app "App" [icon: mobile]
+1. author -> big
+2a. big --> fan : no
+fan -> graph
+3a. fan -> inbox : Batch of 25
+2b. big -> outbox : yes
+3b. outbox --> bell
+4. app -> read : GET /inbox
+5. read -> inbox
+read -> outbox
+read -> cache
+```
+
+| | Write for each follower | Read when the app opens |
+| --- | --- | --- |
+| Work for one post with 500 followers | 500 rows | None before |
+| Work for one post with 100 million | 100 million rows | 1 row |
+| Opening the list | One query | One query, and one for each big account followed |
+| Used for | Up to 10,000 followers | More than that |
+
+Push goes only to followers who turned on the bell for this author. They are sent like a campaign, at the pace of `notif.bulk`.
+
 ## Deciding what to send
 
 The router turns one message into none, one or several. It reads, decides, and writes to the queue of the channel.
@@ -571,6 +642,34 @@ Note: The condition is checked inside the database, so two workers cannot both w
 > [!TIP] It takes 17 minutes on purpose. Everyone who opens the app at once also hits our own servers.
 
 Note: The message id is a hash of campaign and person, so a part can run twice.
+
+---
+
+## A million likes, a handful of messages
+
+:::flow style=pipeline
+- heart | Likes | by post
+- stack | Combine | 1 second
+- hash | Count | last 3 people
+- bell | Ring | 1, 10, 100, 1,000
+:::
+
+> "Ana and 999,999 others liked your photo"
+
+Note: The inbox row is updated each time. Only the phone stays quiet.
+
+---
+
+## Few followers, or a hundred million
+
+:::cards cols=2
+- pencil-simple | Up to 10,000 | One row for each follower, so that reading is quick
+- book-open | More than that | One row for the post, merged when the app opens
+:::
+
+The app asks one address and does not notice which way it was.
+
+Note: Writing a hundred million rows for one post would block everyone else.
 
 ---
 
