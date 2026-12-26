@@ -40,7 +40,7 @@ group callers "Who sends" [icon: users] {
 }
 group ingest "Accept" [icon: aws-api-gateway, color: #3b82f6] {
   gateway "API gateway | Auth, limit per team" [icon: aws-api-gateway]
-  api "Notification API | Validate, dedupe" [icon: aws-fargate, handles: 1000/s, scale: 6-80]
+  api "Notification API | Validate, dedupe" [icon: aws-fargate, handles: 2000/s, scale: 30-60]
 }
 group log "Kafka, by priority" [icon: kafka, color: #8b5cf6] {
   critical "critical | Codes, security" [icon: kafka]
@@ -52,6 +52,7 @@ group decide "Decide" [icon: function, color: #f59e0b] {
   prefs "Preferences | Redis over DynamoDB" [icon: redis]
 }
 group send "Send, one pool for each channel" [icon: workflow, color: #16a34a] {
+  ready "Ready to send | A queue per channel" [icon: queue]
   push "Push workers" [icon: mobile, handles: 500/s, scale: 8-96]
   sms "SMS workers" [icon: aws-sns, handles: 100/s, scale: 2-20]
   email "Email workers" [icon: aws-ses, handles: 200/s, scale: 4-40]
@@ -69,14 +70,15 @@ campaigns -> gateway
 normal --> router
 bulk --> router
 5. router -> prefs : May I?
-6a. router --> push : 70%
-6b. router --> inbox : 20%
-6c. router --> email : 8%
-6d. router --> sms : 2%
-7. push -> providers
+6. router -> ready
+7a. ready --> push : 70%
+7b. ready --> inbox : 20%
+7c. ready --> email : 8%
+7d. ready --> sms : 2%
+8. push -> providers
 sms -> providers
 email -> providers
-8. providers -> people
+9. providers -> people
 inbox -> people : WebSocket
 ```
 
@@ -87,7 +89,10 @@ inbox -> people : WebSocket
 @audio 5: It asks what this person wants, and whether it is night there.
 @audio 6: Then the message goes to the queue of its channel.
 @audio 7: Each channel has its own workers, so a slow email provider does not hold up push.
-@audio 8: And the provider brings it to the person.
+@audio 8: The workers hand it to the provider.
+@audio 9: And the provider brings it to the person.
+
+The API has enough servers for the peak from the start, because nothing can wait in front of it. Everything behind the log may grow slowly: messages wait there, and none is turned away. Press **Live traffic**, then **Rush**, to see it.
 
 ## Accepting a message
 
