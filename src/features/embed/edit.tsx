@@ -65,7 +65,8 @@ export function Edit({ source: first, palette }: { source: string; palette: Pale
 
   if (!scene) return null;
   return (
-    <div data-full="" className="relative flex h-dvh bg-background">
+    // Someone works here: the page around it hears nothing of what happens inside.
+    <div data-full="" onPointerDownCapture={() => tell("touched")} className="relative flex h-dvh bg-background">
       <div className="flex min-w-0 flex-1 flex-col">
         {!small && <CanvasBar tool={tool} onTool={setTool} grouped={diagram.kind === "architecture" || diagram.kind === "flowchart"} off={false} onAdd={() => adder.current?.()} handy={handy(diagram.kind, diagram.nodes.map((n) => n.icon))} onPick={pick} open={open} onOpen={() => setOpen(!open)} />}
         <div className="min-h-0 flex-1">
