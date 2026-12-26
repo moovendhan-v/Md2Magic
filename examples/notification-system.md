@@ -62,9 +62,9 @@ people "People" [icon: users]
 1. product -> gateway : HTTPS
 campaigns -> gateway
 2. gateway -> api
-3a. api --> critical
-3b. api --> normal
-3c. api --> bulk
+3a. api --> critical : 5%
+3b. api --> normal : 65%
+3c. api --> bulk : 30%
 4. critical --> router
 normal --> router
 bulk --> router
