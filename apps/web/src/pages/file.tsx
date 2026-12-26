@@ -1,9 +1,9 @@
 import { useInfiniteQuery, useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { Link, useNavigate, useSearch } from "@tanstack/react-router";
-import { Activity, ArrowLeft, Check, FileText, GitCompareArrows, History, ListTree, type LucideIcon, Network, Play, Presentation, RefreshCw, Search, Sparkles } from "lucide-react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { Activity, ArrowLeft, Check, FileText, GitCompareArrows, History, ListTree, type LucideIcon, Network, Pencil, Play, Presentation, RefreshCw, Search, Sparkles } from "lucide-react";
+import { createContext, type ReactNode, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { GitHubIcon, Logo } from "@/components/brand";
-import { DocumentText } from "@/components/document-text";
+import { DocumentText, FileAt } from "@/components/document-text";
 import { Embed, PresentFrame, type Showing } from "@/components/embed";
 import { Finder } from "@/components/finder";
 import { ThemeToggle } from "@/components/theme-toggle";
@@ -20,6 +20,9 @@ const KINDS: { id: ProductId; icon: LucideIcon; one: string; many: string }[] = 
   { id: "slides", icon: Presentation, one: "slide", many: "slides" },
   { id: "arch", icon: Network, one: "diagram", many: "diagrams" },
 ];
+const EDIT: Record<ProductId, string> = { docs: "Document", slides: "Slides", arch: "Diagram" };
+/** Where a part of the file is edited; nowhere in an earlier version or an example. */
+const EditAt = createContext<(app: ProductId) => string | undefined>(() => undefined);
 const day = (iso: string) => new Date(iso).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
 
 /** One Markdown file as a canvas: its text, diagrams and slides by topic, as it is now or was in any version. */
@@ -81,6 +84,7 @@ export function FilePage() {
     return () => { document.title = "Md2Magic"; };
   }, [canvas]);
 
+  const fileAt = useMemo(() => ({ repo, file }), [repo, file]);
   if (!user) return null;
   const go = (id: string) => {
     clicked.current = id;
@@ -93,7 +97,10 @@ export function FilePage() {
   const starts = Object.fromEntries((products ?? []).filter((p) => p.online).map((p) => [p.id, p.startUrl])) as Partial<Record<ProductId, string>>;
   const apps = appsFor(file);
   const current = versions[Math.max(0, at)];
+  const editAt = (id: ProductId) => (version || !starts[id] ? undefined : openUrl(starts[id], repo, file));
   return (
+    <FileAt value={fileAt}>
+    <EditAt value={editAt}>
     <div className="flex min-h-dvh flex-col lg:h-dvh">
       <header className="flex h-14 shrink-0 items-center gap-1 border-b px-3 sm:px-4">
         <Logo short />
@@ -129,9 +136,12 @@ export function FilePage() {
                 {counts && <ul aria-label="In this file" className="mt-3 flex flex-wrap gap-2">{KINDS.map((k) => counts[k.id] > 0 && <Chip key={k.id} kind={k} count={counts[k.id]} />)}</ul>}
               </div>
               <div className="flex flex-wrap items-center gap-2">
-                {apps.filter((p) => p.id === app || (counts && counts[p.id] > 0 && !(p.id === "slides"))).map((p) => starts[p.id] && (
-                  <Button key={p.id} variant="outline" asChild><a href={openUrl(starts[p.id]!, repo, file)}><p.icon className={p.color} /> Edit in {p.name}</a></Button>
-                ))}
+                {apps.some((p) => starts[p.id]) && (
+                  <div role="group" aria-label="Edit this file as" className="flex items-center rounded-lg border bg-background p-0.5 dark:bg-input/30">
+                    <span className="flex items-center gap-1.5 px-2.5 text-sm text-muted-foreground"><Pencil className="size-3.5" aria-hidden /> Edit as</span>
+                    {apps.map((p) => starts[p.id] && <Button key={p.id} variant="ghost" size="sm" asChild><a href={openUrl(starts[p.id]!, repo, file)} title={`Edit in ${p.name}`}><p.icon className={p.color} /> {EDIT[p.id]}</a></Button>)}
+                  </div>
+                )}
                 <CopyForAi repo={repo} file={file} />
               </div>
             </div>
@@ -164,6 +174,8 @@ export function FilePage() {
       </div>
       {showing && <PresentFrame show={showing} onClose={() => setShowing(null)} />}
     </div>
+    </EditAt>
+    </FileAt>
   );
 }
 
@@ -217,8 +229,27 @@ function TopicCard({ topic: t, change, was, present }: { topic: Topic; change?: 
   );
 }
 
+/** An example of the format in a document, drawn like a file of its own. */
+function SampleView({ source, present }: { source: string; present(s: Showing): void }) {
+  const canvas = useMemo(() => canvasOf({ text: source, app: "docs", path: "example.md" }), [source]);
+  return (
+    <EditAt value={() => undefined}>
+      <div className="space-y-4 rounded-xl border border-dashed p-4">
+        {canvas.topics.map((t) => (
+          <div key={t.id} className="space-y-3">
+            <p className="font-semibold">{t.title}</p>
+            {t.parts.map((p, i) => <PartView key={`${p.kind}${i}`} part={p} present={present} />)}
+          </div>
+        ))}
+      </div>
+    </EditAt>
+  );
+}
+
 function PartView({ part: p, present }: { part: Part; present(s: Showing): void }) {
-  if (p.kind === "text") return <DocumentText md={p.md} />;
+  const preview = useCallback((source: string): ReactNode => <SampleView source={source} present={present} />, [present]);
+  const edit = useContext(EditAt);
+  if (p.kind === "text") return <DocumentText md={p.md} preview={preview} />;
   const app = p.kind === "slides" ? "slides" : p.app;
   const info = productInfo(app)!;
   const base = { app, name: p.name, md: p.md } as const;
@@ -229,6 +260,7 @@ function PartView({ part: p, present }: { part: Part; present(s: Showing): void 
         <span className="min-w-0 flex-1 truncate">{p.kind === "slides" ? `${p.titles.length} ${p.titles.length === 1 ? "slide" : "slides"}` : "Diagram"}</span>
         {p.kind === "diagram" && p.app === "arch" && <Button variant="ghost" size="sm" onClick={() => present({ ...base, mode: "live" })}><Activity /> Live traffic</Button>}
         <Button variant="ghost" size="sm" onClick={() => present({ ...base, mode: "present" })}><Play /> Present</Button>
+        {edit(app) && <Button variant="ghost" size="sm" asChild><a href={edit(app)} title={`Edit in ${info.name}`}><Pencil /> Edit</a></Button>}
       </figcaption>
       <Embed show={{ ...base, mode: "view" }} onOpen={(index) => present({ ...base, mode: "present", index })} />
     </figure>

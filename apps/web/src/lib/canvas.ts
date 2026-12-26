@@ -74,8 +74,9 @@ export function slideTitles(deck: string): string[] {
   });
 }
 
-/** The lines `@note`, `@summary` and `@audio`, which md2arch reads out: shown as quotes, or not at all. */
-export const remarks = (text: string) =>
+/** The lines `@note`, `@summary` and `@audio`, which md2arch reads out: shown as quotes, or not at all. Code stays as it is. */
+export const remarks = (text: string) => pieces(text).map((p) => (p.fence ? p.lines.join("\n") : remarked(p.lines.join("\n")))).join("\n");
+const remarked = (text: string) =>
   text
     .replace(/<!--[\s\S]*?-->/g, "")
     .replace(/^ {0,3}@audio\b.*$/gim, "")
@@ -176,6 +177,17 @@ function partsOf(ps: Piece[], topic: string): Part[] {
   }
   return parts;
 }
+
+/** Where a link in a file leads: to a file here, to anything else in the repository on GitHub, or out. */
+export function linkIn(href: string, { repo, file }: { repo: string; file: string }): { file?: string; href: string } {
+  if (!href || /^([a-z][a-z\d+.-]*:|\/\/|#)/i.test(href)) return { href };
+  const { pathname, hash } = new URL(href, `https://x/${file.split("/").map(encodeURIComponent).join("/")}`);
+  const path = decodeURIComponent(pathname.slice(1));
+  return { ...(/\.(md|markdown|arch)$/i.test(path) && { file: path }), href: `https://github.com/${repo}/blob/HEAD${pathname}${hash}` };
+}
+
+/** An example of the format, written as code: it has a diagram or slides in it that can be shown. */
+export const isSample = (language: string, source: string) => /^(md|markdown)$/i.test(language) && pieces(source).some((p) => p.fence && ["md2arch", "arch", "md2slides", "slides"].includes(p.fence.language));
 
 /** What there is in a file or topic. */
 export function countOf(topics: Topic[]) {
