@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { canvasOf, changesOf, countOf, remarks, slideTitles } from "../../web/src/lib/canvas.ts";
+import { canvasOf, changesOf, countOf, isSample, linkIn, remarks, slideTitles } from "../../web/src/lib/canvas.ts";
 
 const FILE = `---
 app: md2docs
@@ -110,4 +110,22 @@ test("the example that AI tools learn from is taken apart as they are told", () 
   const { tools } = JSON.parse(read("utcp.json"));
   assert.equal(new Set(tools.map((t) => t.name)).size, tools.length);
   for (const t of tools) assert.match(t.tool_call_template.url, /^https:\/\/md2(magic|docs|arch|slides)\.cybertechmind\.com\//);
+});
+
+test("an example written as code stays as it is, and can be shown", () => {
+  const sample = "## Shop\n\n@summary: How it runs.\n\n```md2arch\na -> b\n```\n";
+  const text = `@summary: Outside.\n\n\`\`\`\`md\n${sample}\`\`\`\``;
+  assert.match(remarks(text), /> \*\*Summary:\*\* Outside\./);
+  assert.ok(remarks(text).includes(sample));
+  assert.ok(isSample("md", sample));
+  assert.ok(!isSample("md", "# Only text"));
+  assert.ok(!isSample("bash", sample));
+});
+
+test("links in a file lead to files here, or out", () => {
+  const at = { repo: "a/b", file: "docs/shop.md" };
+  assert.equal(linkIn("../examples/one%20shop.md#talk", at).file, "examples/one shop.md");
+  assert.deepEqual(linkIn("run.sh", at), { href: "https://github.com/a/b/blob/HEAD/docs/run.sh" });
+  assert.deepEqual(linkIn("https://x.y/z.md", at), { href: "https://x.y/z.md" });
+  assert.deepEqual(linkIn("#talk", at), { href: "#talk" });
 });
