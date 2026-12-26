@@ -88,8 +88,8 @@ export class GitHubService {
   }
 
   async user(token: string) {
-    const u = await this.get<{ login: string; name: string | null; avatar_url: string }>(token, "/user");
-    return { login: u.login, name: u.name || u.login, avatar: u.avatar_url };
+    const u = await this.get<{ id: number; login: string; name: string | null; avatar_url: string }>(token, "/user");
+    return { id: u.id, login: u.login, name: u.name || u.login, avatar: u.avatar_url };
   }
 
   async repos(token: string): Promise<Repo[]> {

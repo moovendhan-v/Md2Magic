@@ -1,28 +1,24 @@
 import { useInfiniteQuery, useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { Link, useNavigate, useSearch } from "@tanstack/react-router";
-import { ArrowLeft, Check, FileText, GitCompareArrows, History, ListTree, type LucideIcon, Network, Pencil, Presentation, RefreshCw, Route, Search, Sparkles } from "lucide-react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { ArrowLeft, Check, GitCompareArrows, History, ListTree, Pencil, RefreshCw, Route, Sparkles } from "lucide-react";
+import { useMemo, useRef, useState } from "react";
 import { GitHubIcon, Logo } from "@/components/brand";
+import { ShareButton } from "@/components/share";
+import { Chip, KINDS, TopicCard, Topics, useReading } from "@/components/topics";
 import { FileAt } from "@/components/document-text";
-import { PresentFrame, type Showing, VoiceFrame } from "@/components/embed";
-import { EditAt, PartView } from "@/components/file-part";
+import { PresentFrame, type Showing } from "@/components/embed";
+import { EditAt } from "@/components/file-part";
 import { Finder } from "@/components/finder";
-import { firstWords, Tour } from "@/components/tour";
+import { TourOf } from "@/components/tour";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { UserMenu } from "@/components/user-menu";
 import { fileQuery, filesQuery, meQuery, productsQuery, type Version, versionsQuery } from "@/lib/api";
-import { type Canvas, canvasOf, type Change, changesOf, countOf, plain, type Topic } from "@/lib/canvas";
-import { appsFor, openUrl, type ProductId, productInfo } from "@/lib/products";
+import { canvasOf, changesOf, countOf } from "@/lib/canvas";
+import { appsFor, openUrl, type ProductId } from "@/lib/products";
 import { ago } from "@/lib/time";
 import { unlock } from "@/lib/voices";
 
-const KINDS: { id: ProductId; icon: LucideIcon; one: string; many: string }[] = [
-  { id: "docs", icon: FileText, one: "document", many: "document" },
-  { id: "slides", icon: Presentation, one: "slide", many: "slides" },
-  { id: "arch", icon: Network, one: "diagram", many: "diagrams" },
-];
 const EDIT: Record<ProductId, string> = { docs: "Document", slides: "Slides", arch: "Diagram" };
 const day = (iso: string) => new Date(iso).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
 
@@ -43,11 +39,8 @@ export function FilePage() {
   const [panel, setPanel] = useState<"topics" | "versions">("topics");
   const [query, setQuery] = useState("");
   const [showing, setShowing] = useState<Showing | null>(null);
-  const [active, setActive] = useState("");
   const [touring, setTouring] = useState(false);
   const main = useRef<HTMLElement>(null);
-  /** The topic that was clicked. Near the end of a file it can't get to the top, so it stays marked until the person scrolls. */
-  const clicked = useRef("");
 
   // Without the list of files, what the file says itself is enough to go by.
   const app = known?.app ?? (/^---\n[\s\S]*?^app:\s*["']?md2slides/m.test(text.data?.text ?? "") ? "slides" : "docs");
@@ -55,50 +48,10 @@ export function FilePage() {
   const was = useMemo(() => (old.data && before ? canvasOf({ text: old.data.text, app, path: file }) : null), [old.data, before, app, file]);
   const compared = useMemo(() => (canvas && was ? changesOf(canvas, was) : null), [canvas, was]);
 
-  // The topic that is being read is marked in the list.
-  useEffect(() => {
-    const root = main.current;
-    if (!root || !canvas) return;
-    const sections = [...root.querySelectorAll<HTMLElement>("[data-topic]")];
-    const mark = () => {
-      const top = root.scrollHeight > root.clientHeight ? root.getBoundingClientRect().top : 0;
-      const chosen = sections.find((s) => s.dataset.topic === clicked.current);
-      const now = chosen ?? sections.findLast((s) => s.getBoundingClientRect().top - top < 140) ?? sections[0];
-      setActive(now?.dataset.topic ?? "");
-    };
-    const free = () => { clicked.current = ""; };
-    mark();
-    for (const by of ["wheel", "touchmove", "keydown"]) addEventListener(by, free, { passive: true });
-    root.addEventListener("scroll", mark, { passive: true });
-    addEventListener("scroll", mark, { passive: true });
-    return () => {
-      for (const by of ["wheel", "touchmove", "keydown"]) removeEventListener(by, free);
-      root.removeEventListener("scroll", mark);
-      removeEventListener("scroll", mark);
-    };
-  }, [canvas]);
-  useEffect(() => {
-    const id = decodeURIComponent(location.hash.slice(1));
-    if (canvas && id) document.getElementById(id)?.scrollIntoView();
-  }, [canvas === null]); // eslint-disable-line
-  useEffect(() => {
-    if (canvas) document.title = `${canvas.title} · Md2Magic`;
-    return () => { document.title = "Md2Magic"; };
-  }, [canvas]);
+  const { active, go, mark, free } = useReading(main, canvas);
 
   const fileAt = useMemo(() => ({ repo, file }), [repo, file]);
   if (!user) return null;
-  const go = (id: string) => {
-    clicked.current = id;
-    setActive(id);
-    document.getElementById(id)?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
-    window.history.replaceState(window.history.state, "", `#${encodeURIComponent(id)}`);
-  };
-  /** The tour is there. */
-  const mark = (id: string) => {
-    clicked.current = id;
-    setActive(id);
-  };
   const choose = (v?: Version) => void navigate({ to: "/file", search: { repo, file, version: v && v.id !== versions[0]?.id ? v.id : undefined }, resetScroll: false });
   const counts = canvas && countOf(canvas.topics);
   const starts = Object.fromEntries((products ?? []).filter((p) => p.online).map((p) => [p.id, p.startUrl])) as Partial<Record<ProductId, string>>;
@@ -150,6 +103,7 @@ export function FilePage() {
                   </div>
                 )}
                 {!!canvas?.topics.length && <Button title="Reads the file aloud from top to end, and plays its diagrams and slides" onClick={() => { unlock(); setShowing(null); setTouring(true); }}><Route /> Take a tour</Button>}
+                {!!canvas?.topics.length && !version && <ShareButton repo={repo} file={file} title={canvas.title} app={app} />}
                 <CopyForAi repo={repo} file={file} />
               </div>
             </div>
@@ -180,8 +134,7 @@ export function FilePage() {
           </div>
         </main>
       </div>
-      {canvas && <VoiceFrame key={file} ahead={touring ? null : () => (main.current ? firstWords(canvas, main.current) : [])} />}
-      {touring && canvas && main.current && <Tour key={canvas.title + (version ?? "")} canvas={canvas} root={main.current} onTopic={mark} onClose={() => { setTouring(false); clicked.current = ""; }} />}
+      {canvas && <TourOf key={file + (version ?? "")} canvas={canvas} main={main} touring={touring} early onTopic={mark} onClose={() => { setTouring(false); free(); }} />}
       {showing && <PresentFrame show={showing} onClose={() => setShowing(null)} />}
     </div>
     </EditAt>
@@ -203,79 +156,6 @@ function CopyForAi({ repo, file }: { repo: string; file: string }) {
     setTimeout(() => setState(""), 2500);
   };
   return <Button variant="outline" title="Copy instructions for ChatGPT, Claude, Codex and others" onClick={() => void copy()}>{state === "copied" ? <Check /> : <Sparkles />} <span aria-live="polite">{state === "copied" ? "Copied, now paste it" : state === "failed" ? "Could not copy" : "Copy for AI"}</span></Button>;
-}
-
-function Chip({ kind: k, count }: { kind: (typeof KINDS)[number]; count: number }) {
-  const app = productInfo(k.id)!;
-  return <li className="flex h-7 items-center gap-1.5 rounded-full border bg-card px-2.5 text-xs font-medium"><k.icon className={`size-3.5 ${app.color}`} aria-hidden /> {k.id === "docs" ? "Document" : `${count} ${count === 1 ? k.one : k.many}`}</li>;
-}
-
-const CHANGE: Record<Change | "removed", [string, string]> = {
-  new: ["New", "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"],
-  changed: ["Changed", "bg-docs/15 text-docs"],
-  removed: ["Removed", "bg-destructive/15 text-destructive"],
-};
-
-function TopicCard({ topic: t, change, was, present }: { topic: Topic; change?: Change | "removed"; was?: Topic; present(s: Showing): void }) {
-  const [then, setThen] = useState(false);
-  const changed = change === "changed" && !!was;
-  const shown = changed && then ? was! : t;
-  return (
-    <section id={change === "removed" ? undefined : t.id} data-topic={change === "removed" ? undefined : t.id} aria-label={t.title} className={`scroll-mt-4 overflow-hidden rounded-2xl border bg-card ${change === "removed" ? "opacity-70" : ""}`}>
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 pt-4 sm:px-6 sm:pt-5">
-        <h2 className="min-w-0 text-lg font-semibold tracking-tight text-balance sm:text-xl">{t.title}</h2>
-        {change && <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${CHANGE[change][1]}`}>{CHANGE[change][0]}</span>}
-        {changed && (
-          <div role="group" aria-label="Show this topic" className="ml-auto flex rounded-lg border p-0.5">
-            {([[true, "Before"], [false, "After"]] as const).map(([v, name]) => <button key={name} type="button" aria-pressed={then === v} onClick={() => setThen(v)} className={`h-7 rounded-md px-3 text-xs font-medium outline-none focus-visible:ring-3 focus-visible:ring-ring/50 ${then === v ? "bg-accent text-foreground" : "text-muted-foreground hover:text-foreground"}`}>{name}</button>)}
-          </div>
-        )}
-      </div>
-      <div data-parts="" className="space-y-5 px-4 pt-3 pb-5 sm:px-6 sm:pb-6">
-        {/* A part that stays the same keeps its frame when only the text around it changes. */}
-        {shown.parts.map((p, i) => <PartView key={`${p.kind}${i}`} part={p} place={i} present={present} />)}
-      </div>
-    </section>
-  );
-}
-
-function Topics({ canvas, query, setQuery, active, changes, go, present }: { canvas: Canvas | null; query: string; setQuery(q: string): void; active: string; changes?: Map<string, Change>; go(id: string): void; present(s: Showing): void }) {
-  const words = query.toLowerCase().split(/\s+/).filter(Boolean);
-  const has = (s: string) => words.every((w) => s.toLowerCase().includes(w));
-  const deck = canvas?.topics.length === 1 && canvas.topics[0].parts.length === 1 && canvas.topics[0].parts[0].kind === "slides" ? canvas.topics[0].parts[0] : undefined;
-  const topics = canvas?.topics.filter((t) => !words.length || has(`${t.title} ${t.raw}`)) ?? [];
-  /** Where a word stands in the text, when it is not in the title. */
-  const found = (t: Topic) => {
-    if (!words.length || has(t.title)) return "";
-    const line = t.raw.split("\n").find((l) => words.some((w) => l.toLowerCase().includes(w))) ?? "";
-    return plain(line.replace(/^[\s#>|-]+/, "")).slice(0, 90);
-  };
-  const row = "flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/50";
-  return (
-    <>
-      <div className="relative shrink-0 p-2 pb-1">
-        <Search className="pointer-events-none absolute top-4.5 left-4.5 size-4 text-muted-foreground" aria-hidden />
-        <Input type="search" aria-label="Search this file" placeholder="Search this file" className="h-9 pl-9" value={query} onChange={(e) => setQuery(e.target.value)} onKeyDown={(e) => e.key === "Enter" && topics[0] && go(topics[0].id)} />
-      </div>
-      <nav aria-label="Topics" className="relative min-h-0 flex-1 overflow-y-auto p-2">
-        {canvas && !topics.length && <p className="px-2.5 py-6 text-center text-sm text-muted-foreground">{words.length ? `Nothing in this file matches “${query}”.` : "There are no topics yet."}</p>}
-        {deck ? deck.titles.map((title, i) => has(title) && (
-          <button key={i} type="button" onClick={() => present({ app: "slides", name: deck.name, md: deck.md, mode: "present", index: i })} className={`${row} hover:bg-accent/60`}><span className="w-6 shrink-0 text-xs text-muted-foreground tabular-nums">{i + 1}</span><span className="min-w-0 truncate">{title}</span></button>
-        )) : topics.map((t) => {
-          const counts = countOf([t]);
-          const change = changes?.get(t.id);
-          const hit = found(t);
-          return (
-            <button key={t.id} type="button" aria-current={active === t.id ? "location" : undefined} onClick={() => go(t.id)} className={`${row} ${active === t.id ? "bg-accent font-medium" : "text-muted-foreground hover:bg-accent/60 hover:text-foreground"}`}>
-              <span className="min-w-0 flex-1"><span className="block truncate">{t.title}</span>{hit && <span className="block truncate text-xs font-normal text-muted-foreground">{hit}</span>}</span>
-              {change && <span className={`size-1.5 shrink-0 rounded-full ${change === "new" ? "bg-emerald-500" : "bg-docs"}`}><span className="sr-only">{CHANGE[change][0]}</span></span>}
-              <span className="flex shrink-0 gap-1">{KINDS.map((k) => counts[k.id] > 0 && <k.icon key={k.id} className={`size-3.5 ${productInfo(k.id)!.color}`} aria-label={`has ${k.many}`} />)}</span>
-            </button>
-          );
-        })}
-      </nav>
-    </>
-  );
 }
 
 function Versions({ list, current, history, choose }: { list: Version[]; current?: Version; history: { isPending: boolean; isError: boolean; hasNextPage: boolean; isFetchingNextPage: boolean; fetchNextPage(): unknown }; choose(v: Version): void }) {

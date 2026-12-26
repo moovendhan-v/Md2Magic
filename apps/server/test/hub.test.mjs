@@ -78,7 +78,7 @@ async function github(req) {
     const asked = [...query.matchAll(/(f\d+): object\(oid: "0*(\d+)"\)/g)];
     return send(200, { data: { repository: Object.fromEntries(asked.map(([, key, i]) => [key, { text: Object.values(FILES)[i || 0] }])) } });
   }
-  if (pathname === "/user") return send(200, { login: "ada", name: "Ada", avatar_url: "https://example.com/a.png" });
+  if (pathname === "/user") return send(200, { id: auth.endsWith("tok2") ? 2 : 1, login: "ada", name: "Ada", avatar_url: "https://example.com/a.png" });
   return send(200, [{ full_name: "ada/notes", private: true, html_url: "https://github.com/ada/notes", pushed_at: "2026-01-01T00:00:00Z", description: null, language: null }]);
 }
 
@@ -125,7 +125,7 @@ before(async () => {
         modulesRoot: path.join(root, "dist"), // or it depends on where the tests are started
         compatibilityDate,
         bindings: settings,
-        durableObjects: { SESSIONS: { className: "UserSession", useSQLite: true } },
+        durableObjects: { SESSIONS: { className: "UserSession", useSQLite: true }, SHARED: { className: "SharedFile", useSQLite: true }, SHARE_LISTS: { className: "ShareList", useSQLite: true } },
         serviceBindings: { DOCS: "refusing", SLIDES: "echo", ARCH: "broken" },
         assets: { directory: path.join(root, "apps/web/dist"), binding: "ASSETS", assetConfig: { not_found_handling: "single-page-application" }, routerConfig: { invoke_user_worker_ahead_of_assets: true, has_user_worker: true } },
         outboundService: github,
@@ -215,6 +215,65 @@ test("a diagram's picture is shown to who may see it, and never as a page", asyn
   assert.equal((await picture("ada/notes", "b".repeat(40))).status, 404);
   assert.equal((await picture("ada/notes", "..%2f..%2fx")).status, 400);
   assert.equal((await picture("ada/notes", "a".repeat(40), {})).status, 401);
+});
+
+test("a shared file opens with its password only, for as long as its owner wants", async () => {
+  const { cookie } = await signIn();
+  const origin = "http://hub.localhost";
+  const send = (path, body, headers = {}, method = "POST") => ask("hub.localhost", path, { method, headers: { origin, ...headers }, body: body && JSON.stringify(body) });
+  const file = { repo: "ada/notes", file: "talks/a b.md", title: "Now", app: "docs" };
+  const share = (more, headers = { cookie }) => send("/api/shares", { ...file, ...more }, headers);
+
+  assert.equal((await share({ password: "correct horse" }, {})).status, 401);
+  assert.equal((await share({ password: "correct horse" }, { cookie, origin: "http://evil.example" })).status, 403);
+  assert.equal((await share({})).status, 400, "it has to be said that there is no password");
+  assert.equal((await share({ password: "short" })).status, 400);
+  assert.equal((await share({ password: null, days: 0 })).status, 400);
+  assert.equal((await share({ password: null, file: "../x.md" })).status, 400);
+  assert.equal((await share({ password: null, file: "gone.md" })).status, 404, "only what the person can open");
+
+  const made = (await share({ password: "correct horse", days: 7 })).json();
+  assert.match(made.id, /^[\w-]{22}$/);
+  assert.equal(made.password, true);
+  const list = async () => (await ask("hub.localhost", "/api/shares", { headers: { cookie } })).json();
+  assert.deepEqual((await list()).map((s) => [s.id, s.repo, s.file]), [[made.id, "ada/notes", "talks/a b.md"]]);
+
+  const open = (body, headers = {}, id = made.id) => send(`/api/shared/${id}`, body, headers);
+  assert.deepEqual((await open({})).json(), { locked: true }, "and nothing about the file");
+  assert.equal((await open({ password: "wrong horse" })).status, 403);
+  const opened = await open({ password: "correct horse" });
+  assert.deepEqual({ ...opened.json(), updated: 0 }, { title: "Now", file: "a b.md", app: "docs", text: "# Now\n", updated: 0 });
+  assert.match(opened.headers["set-cookie"][0], /; Path=\/api\/shared\/[\w-]{22}; HttpOnly; SameSite=Strict/);
+  const ticket = pair(opened.headers["set-cookie"][0]);
+  assert.equal((await open({}, { cookie: ticket })).json().text, "# Now\n");
+  assert.deepEqual((await open({}, { cookie: `${ticket.slice(0, -2)}xx` })).json(), { locked: true });
+
+  // The same link, with its password, when the text is put there again.
+  assert.equal((await share({})).json().id, made.id);
+  assert.equal((await open({}, { cookie: ticket })).json().title, "Now");
+  // Another password ends what the old one opened.
+  await share({ password: "another horse" });
+  assert.deepEqual((await open({}, { cookie: ticket })).json(), { locked: true });
+  assert.equal((await open({ password: "correct horse" })).status, 403);
+
+  const from = (ip) => ({ "cf-connecting-ip": ip });
+  const many = await Promise.all(Array.from({ length: 14 }, () => open({ password: "guess guess" }, from("1.1.1.1"))));
+  assert.equal(many.filter((r) => r.status === 403).length, 10);
+  assert.equal((await open({ password: "another horse" }, from("1.1.1.1"))).status, 429);
+  assert.equal((await open({ password: "another horse" }, from("2.2.2.2"))).status, 200, "others can still open it");
+
+  // Nobody else can end it.
+  assert.equal((await send(`/api/shares/${made.id}`, null, {}, "DELETE")).status, 401);
+  assert.equal((await send(`/api/shares/${"x".repeat(22)}`, null, { cookie }, "DELETE")).status, 404);
+  assert.equal((await send(`/api/shares/${made.id}`, null, { cookie }, "DELETE")).status, 200);
+  assert.equal((await open({ password: "another horse" }, from("2.2.2.2"))).status, 404);
+  assert.deepEqual(await list(), []);
+
+  const free = (await share({ password: null })).json();
+  assert.equal((await open({}, {}, free.id)).json().text, "# Now\n");
+  const page = await ask("hub.localhost", `/s/${free.id}`);
+  assert.match(page.headers["x-robots-tag"], /noindex/);
+  assert.equal(page.headers["referrer-policy"], "no-referrer");
 });
 
 test("signing in for a product ends there, and never on another site", async () => {

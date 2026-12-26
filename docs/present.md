@@ -6,6 +6,7 @@ Open a file in Md2Magic and press **Take a tour**. It goes through the file from
 
 - **Pause**, and the arrows for the previous and the next topic, are in the bar below.
 - Click any text to go on from there.
+- The voice for the whole file is prepared first, with its progress on the screen. The tour begins when it can play to the end without a stop. What was prepared is kept in your browser, so the next time it begins at once.
 - `Esc` ends the tour. While a diagram or slides are open, it closes them and goes on.
 
 The tour reads a summary: the beginning of each topic, its first points, and what you wrote for the steps of a diagram with `@note` and `@audio`. Choose **Everything** beside the voice to hear all of it. Code is never read.
@@ -28,7 +29,9 @@ The tour reads a summary: the beginning of each topic, its first points, and wha
 
 ## Present a diagram
 
-The diagram stays where it is, and its arrows draw themselves, one step after the other. Steps follow the numbers on the connections. Use the arrow keys, or press Play.
+The diagram stays where it is, and its arrows draw themselves, one step after the other. **Auto zoom** goes closer to where each step happens, and back to the whole diagram at the end. Turn it off in the corner or with `Z`; your browser remembers it. Steps follow the numbers on the connections. Use the arrow keys, or press Play.
+
+The list of steps shows what is said in each. Click a step to see and hear it again. The button with the list puts it on the right, below the diagram, or away.
 
 Say what happens with `@summary`, `@note` and `@audio` lines. They are described in [The file format](file-format.md).
 

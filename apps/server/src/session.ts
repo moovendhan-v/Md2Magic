@@ -4,6 +4,8 @@ import type { Config, Product } from "./config.js";
 /** Signed-in user and GitHub token. Stays on the server: see sessions.service.ts. */
 export interface Session {
   token: string;
+  /** The number of the person at GitHub. Sessions from before it was kept have none. */
+  id?: number;
   login: string;
   name: string;
   avatar: string;
@@ -42,13 +44,18 @@ export function sealWebCrypto(data: unknown, secret: string) {
 }
 
 export function unseal(value: string | undefined, secret: string): Session | null {
+  const s = openSealed<Session>(value, secret);
+  return s?.token && s.until > Date.now() ? s : null;
+}
+
+/** What `seal` made of something, or null when it isn't from here. */
+export function openSealed<T>(value: string | undefined, secret: string): T | null {
   if (!value || !secret) return null;
   try {
     const raw = Buffer.from(value, "base64url");
     const d = crypto.createDecipheriv("aes-256-gcm", keyOf(secret), raw.subarray(0, 12), { authTagLength: 16 });
     d.setAuthTag(raw.subarray(12, 28));
-    const s = JSON.parse(Buffer.concat([d.update(raw.subarray(28)), d.final()]).toString("utf8")) as Session;
-    return s.token && s.until > Date.now() ? s : null;
+    return JSON.parse(Buffer.concat([d.update(raw.subarray(28)), d.final()]).toString("utf8")) as T;
   } catch {
     return null;
   }

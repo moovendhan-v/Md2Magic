@@ -15,7 +15,7 @@ export function UserMenu({ user }: { user: NonNullable<Me["user"]> }) {
     onSuccess: async () => {
       forgetRecent(user.login);
       client.removeQueries({ queryKey: reposQuery.queryKey });
-      for (const kept of ["files", "file", "versions"]) client.removeQueries({ queryKey: [kept] });
+      for (const kept of ["files", "file", "versions", "shares"]) client.removeQueries({ queryKey: [kept] });
       await client.fetchQuery({ ...meQuery, staleTime: 0 });
       await navigate({ to: "/" });
     },

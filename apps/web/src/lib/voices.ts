@@ -17,11 +17,31 @@ interface Ask {
   win: Window;
   origin: string;
 }
-type Made = { loading?: number | null; broken?: boolean; text?: string; voice?: string; audio?: Blob; bad?: boolean };
+type Made = { loading?: number | null; broken?: boolean; speed?: number | null; text?: string; voice?: string; audio?: Blob; bad?: boolean };
 
 const keyOf = (text: string, voice: string) => `${voice} ${text}`;
-/** So many lines are asked for at once. */
-const MOST = 40;
+/** Making a line may take longer than the ones before it did. */
+const SAFE = 1.4;
+/** Milliseconds to say a letter, and the pause after a line. */
+const LETTER = 60;
+const PAUSE = 400;
+
+/**
+ * How long to wait, in milliseconds, until all of these can be said without a stop: each has to be made by the time the
+ * ones before it are said. `speed` is the milliseconds to make one letter; null, while that is unknown, waits for all.
+ */
+export function waitFor(lines: { text: string; made: boolean }[], speed: number | null): number | null {
+  let [work, said, wait] = [0, 0, 0];
+  for (const { text, made } of lines) {
+    if (!made) {
+      if (speed === null) return null;
+      work += text.length * speed * SAFE;
+      wait = Math.max(wait, work - said);
+    }
+    said += text.length * LETTER + PAUSE;
+  }
+  return wait;
+}
 
 /**
  * One voice for the whole page. A hidden frame of md2arch makes it, and the diagrams and slides on the page get theirs
@@ -36,16 +56,16 @@ class Voices {
   private urgent = 0;
   private later = false;
   private listeners = new Set<() => void>();
-  private sent = "";
+  private sent: { keys: string[]; later: boolean } = { keys: [], later: false };
   /** What a component shows: a new object whenever something changed. */
-  state: { voice: string; loading: number | null; broken: boolean };
+  state: { voice: string; loading: number | null; broken: boolean; speed: number | null };
 
   constructor() {
     let voice: string | null = null;
     try {
       voice = localStorage.getItem(KEY);
     } catch {} // Private windows may refuse.
-    this.state = { voice: known(voice) ? voice : "af_heart", loading: null, broken: false };
+    this.state = { voice: known(voice) ? voice : "af_heart", loading: null, broken: false, speed: null };
   }
 
   watch = (tell: () => void) => {
@@ -62,12 +82,19 @@ class Voices {
       localStorage.setItem(KEY, voice);
     } catch {}
     this.own = [];
-    this.set({ voice, broken: false, loading: null });
+    this.set({ voice, broken: false, loading: null, speed: null });
   }
 
   sound = (text: string) => this.sounds.get(keyOf(text, this.state.voice))?.url;
   /** It can't be said with this voice, so the device has to. */
   fails = (text: string) => this.state.voice === DEVICE || this.state.broken || this.bad.has(keyOf(text, this.state.voice));
+
+  private has = (text: string) => this.fails(text) || this.sounds.has(keyOf(text, this.state.voice));
+  /** How much of this can be said, and how long until all of it can without a stop. */
+  prepared(texts: string[]) {
+    const lines = texts.map((text) => ({ text, made: this.has(text) }));
+    return { made: lines.filter((l) => l.made).length, of: lines.length, wait: waitFor(lines, this.state.speed) };
+  }
 
   /** What the page itself says next. The first `urgent` lines come before what its frames ask for. `later`: perhaps, so without hurry. */
   want(texts: string[], urgent: number, later = false) {
@@ -82,22 +109,24 @@ class Voices {
     const own = this.state.voice === DEVICE ? [] : this.own.map((text) => ({ text, voice: this.state.voice }));
     const all = [...own.slice(0, this.urgent), ...this.asks.map(({ text, voice }) => ({ text, voice })), ...own.slice(this.urgent)];
     const open = [...new Map(all.map((l) => [keyOf(l.text, l.voice), l]))].flatMap(([key, l]) => (this.sounds.has(key) || this.bad.has(key) ? [] : [l]));
-    const lines = open.filter((l) => l.voice === open[0].voice).slice(0, MOST);
+    const lines = open.filter((l) => l.voice === open[0].voice);
     const later = this.later && !this.asks.length;
-    const sent = JSON.stringify([later, lines]);
-    if (sent === this.sent) return;
-    this.sent = sent;
+    const keys = lines.map((l) => keyOf(l.text, l.voice));
+    // It goes through the list by itself, so only another list has to be sent.
+    const left = this.sent.keys.filter((key) => !this.sounds.has(key) && !this.bad.has(key));
+    if (this.sent.later === later && left.length === keys.length && left.every((key, i) => key === keys[i])) return;
+    this.sent = { keys, later };
     this.maker.win.postMessage({ type: "md2magic:make", lines, later }, this.maker.origin);
   }
 
   /** The frame that makes the voices is there, or is gone. */
   attach(maker?: { win: Window; origin: string }) {
     this.maker = maker;
-    this.sent = "";
+    this.sent = { keys: [], later: false };
     this.push();
   }
 
-  heard({ loading, broken, text, voice, audio, bad }: Made) {
+  heard({ loading, broken, speed, text, voice, audio, bad }: Made) {
     if (text !== undefined && voice !== undefined) {
       const key = keyOf(text, voice);
       if (audio instanceof Blob && !this.sounds.has(key)) this.sounds.set(key, { audio, url: URL.createObjectURL(audio) });
@@ -106,6 +135,7 @@ class Voices {
       this.push();
       return this.set({});
     }
+    if (typeof speed === "number" && speed !== this.state.speed) this.set({ speed });
     if (broken) this.fail();
     else if (loading !== undefined && loading !== this.state.loading) {
       const waiting = new Map(this.asks.map((a) => [a.win, a.origin]));

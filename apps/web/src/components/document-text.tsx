@@ -13,6 +13,8 @@ function TextLink({ href = "", children }: { href?: string; children?: ReactNode
   const to = at ? linkIn(href, at) : { href };
   if (at && to.file) return <Link to="/file" search={{ repo: at.repo, file: to.file }}>{children}</Link>;
   if (href.startsWith("#")) return <a href={href}>{children}</a>;
+  // Beside a shared file there is nothing to open.
+  if (!/^(https?:|mailto:)/i.test(to.href ?? "")) return <span>{children}</span>;
   return <a href={to.href} target="_blank" rel="noopener noreferrer">{children}</a>;
 }
 

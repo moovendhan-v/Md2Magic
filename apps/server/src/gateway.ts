@@ -47,6 +47,11 @@ export class Gateway {
     res.headers.set("content-security-policy", hubCsp(this.config.products.map((p) => `${p.origin}/embed`)));
     res.headers.set("x-content-type-options", "nosniff");
     res.headers.set("referrer-policy", "strict-origin-when-cross-origin");
+    if (url.pathname.startsWith("/s/")) {
+      // A shared file is for those who got the link: not for search engines, nor for the sites it links to.
+      res.headers.set("x-robots-tag", "noindex, nofollow");
+      res.headers.set("referrer-policy", "no-referrer");
+    }
     // Without it, a browser shows the arrows and dashes in plain text wrongly.
     const type = res.headers.get("content-type");
     if (type && /^text\/(plain|markdown)$/.test(type)) res.headers.set("content-type", `${type}; charset=utf-8`);

@@ -153,7 +153,7 @@ export function PresentFrame({ show, onClose, tour, ahead = false, onPlayed, onS
 }
 
 /** Out of sight: makes the voice for this page. Shortly after the page has opened, it gets the voice and prepares the words that `ahead` gives. */
-export function VoiceFrame({ ahead }: { /** Null while something else is said. */ ahead: (() => string[]) | null }) {
+export function VoiceFrame({ ahead }: { /** Null while something else is said, or nothing is to be made yet. Another function, for other words. */ ahead: (() => string[]) | null }) {
   const status = useQuery(productsQuery).data?.find((p) => p.id === "arch");
   const frame = useRef<HTMLIFrameElement>(null);
   const { voice } = useVoices();
@@ -181,13 +181,51 @@ export function VoiceFrame({ ahead }: { /** Null while something else is said. *
     const timer = setTimeout(() => voices.fail(), offline ? 0 : PATIENCE);
     return () => clearTimeout(timer);
   }, [ready, offline]);
-  const first = useEffectEvent(() => ahead?.() ?? []);
-  const free = !!ahead;
   useEffect(() => {
     const { saveData, type, effectiveType } = (navigator as { connection?: { saveData?: boolean; type?: string; effectiveType?: string } }).connection ?? {};
-    if (!ready || !free || saveData || type === "cellular" || effectiveType?.includes("2g")) return;
-    const timer = setTimeout(() => voices.want(first(), 0, true), 2000);
+    if (!ready || !ahead || saveData || type === "cellular" || effectiveType?.includes("2g")) return;
+    const timer = setTimeout(() => voices.want(ahead(), 0, true), 2000);
     return () => clearTimeout(timer);
-  }, [ready, free, voice]);
+  }, [ready, ahead, voice]);
   return origin ? <iframe ref={frame} title="Voice" src={`${origin}/embed`} aria-hidden tabIndex={-1} className="pointer-events-none fixed bottom-0 left-0 -z-10 size-px opacity-0" /> : null;
+}
+
+export const scriptKey = (show: Showing) => `${show.app} ${show.md}`;
+/** An app that does not answer is not waited for. The tour gets its words when it opens. */
+const ANSWER = 10_000;
+
+/** Out of sight: asks the apps what a tour says in these diagrams and slides, so that all of it can be made before it begins. */
+export function Scripts({ shows, brief, onLines }: { shows: Showing[]; brief: boolean; onLines(lines: Map<string, string[]>): void }) {
+  const products = useQuery(productsQuery).data;
+  const frames = useRef(new Map<string, HTMLIFrameElement>());
+  const done = useEffectEvent(onLines);
+  const known = !!products;
+  const apps = [...new Set(shows.map((s) => s.app))].flatMap((id) => products?.filter((p) => p.id === id && p.online) ?? []);
+  useEffect(() => {
+    if (!known) return;
+    const lines = new Map<string, string[]>();
+    const open = new Set(shows.flatMap((s, i) => (apps.some((p) => p.id === s.app) ? [i] : [])));
+    const look = () => !open.size && done(lines);
+    const listen = (e: MessageEvent) => {
+      const app = apps.find((p) => frames.current.get(p.id)?.contentWindow === e.source && new URL(p.url).origin === e.origin);
+      if (!app) return;
+      if (e.data?.type === "md2magic:ready") {
+        shows.forEach((s, id) => s.app === app.id && (e.source as Window).postMessage({ type: "md2magic:lines", id, md: s.md, brief }, e.origin));
+      } else if (e.data?.type === "md2magic:lines" && open.has(e.data.id) && shows[e.data.id].app === app.id && Array.isArray(e.data.lines)) {
+        open.delete(e.data.id);
+        lines.set(scriptKey(shows[e.data.id]), e.data.lines.filter((l: unknown) => typeof l === "string"));
+        look();
+      }
+    };
+    addEventListener("message", listen);
+    const timer = setTimeout(() => {
+      open.clear();
+      look();
+    }, open.size ? ANSWER : 0);
+    return () => {
+      removeEventListener("message", listen);
+      clearTimeout(timer);
+    };
+  }, [shows, brief, known]); // eslint-disable-line
+  return apps.map((p) => <iframe key={`${p.id}${brief}`} ref={(el) => void (el ? frames.current.set(p.id, el) : frames.current.delete(p.id))} title="Script" src={`${new URL(p.url).origin}/embed`} aria-hidden tabIndex={-1} className="pointer-events-none fixed bottom-0 left-0 -z-10 size-px opacity-0" />);
 }

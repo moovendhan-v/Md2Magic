@@ -1,9 +1,12 @@
+import type { ShareList, SharedFile } from "./shared-file.js";
 import type { UserSession } from "./user-session.js";
 
 /** Bindings, variables and secrets of the Worker (wrangler.jsonc). */
 export interface Env {
   ASSETS: Fetcher;
   SESSIONS: DurableObjectNamespace<UserSession>;
+  SHARED: DurableObjectNamespace<SharedFile>;
+  SHARE_LISTS: DurableObjectNamespace<ShareList>;
   // The products' own Workers.
   DOCS: Fetcher;
   SLIDES: Fetcher;
