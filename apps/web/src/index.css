@@ -168,7 +168,10 @@
 .document pre { overflow-x: auto; border-radius: 0.6rem; background: var(--muted); padding: 0.9rem 1rem; line-height: 1.55; }
 .document pre code { padding: 0; background: none; }
 .document table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
-.document :is(th, td) { border-bottom: 1px solid var(--border); padding: 0.5rem 0.75rem; text-align: left; vertical-align: top; }
+.document :is(th, td) { border-bottom: 1px solid var(--border); padding: 0.5rem 0.75rem; text-align: left; vertical-align: top; overflow-wrap: break-word; }
+.document td code { white-space: nowrap; }
 .document th { font-weight: 650; }
+.docs .document { font-size: 1rem; }
+.docs .document > h2 { margin-top: 2.6rem; font-size: 1.4rem; letter-spacing: -0.01em; }
 .document hr { margin-block: 1.6rem; }
 .document img { max-width: 100%; border-radius: 0.6rem; }

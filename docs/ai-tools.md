@@ -1,0 +1,89 @@
+# AI tools
+
+An assistant only has to write a Markdown file. These addresses tell it how. They need no account and no key.
+
+| Address | What it holds |
+| --- | --- |
+| [md2magic: llms.txt](https://md2magic.cybertechmind.com/llms.txt) | Where everything is |
+| [md2magic: llms-full.txt](https://md2magic.cybertechmind.com/llms-full.txt) | The file format, with a complete example. Start here |
+| [md2magic: llms-docs.txt](https://md2magic.cybertechmind.com/llms-docs.txt) | This whole documentation in one file |
+| [md2docs: llms-full.txt](https://md2docs.cybertechmind.com/llms-full.txt) | Documents |
+| [md2slides: llms-full.txt](https://md2slides.cybertechmind.com/llms-full.txt) | Slides |
+| [md2arch: llms-full.txt](https://md2arch.cybertechmind.com/llms-full.txt) | Diagrams |
+| [md2arch: icons.txt](https://md2arch.cybertechmind.com/icons.txt) | Names of icons for diagrams |
+
+Every page here is also plain Markdown: add `.md` to its address, or press **Copy page**.
+
+## In a chat
+
+ChatGPT, Claude, Gemini and others: paste this, and add your own request.
+
+```text
+Read https://md2magic.cybertechmind.com/llms-full.txt first.
+Then write one Md2Magic file about: ...
+Give me only the file.
+```
+
+If the assistant cannot open web pages, open the address yourself and paste its text.
+
+**Copy for AI** beside a file on the canvas copies such a request for that file.
+
+## In a repository
+
+No tool looks these addresses up by itself. Tell it once, in `AGENTS.md` (Codex, Cursor and others) or `CLAUDE.md` (Claude Code):
+
+```md
+Documentation is written as Md2Magic files: one Markdown file holds the text, the architecture diagrams and the slides of a subject.
+Read https://md2magic.cybertechmind.com/llms-full.txt before you write or change one.
+```
+
+## MCP
+
+MCP servers run on your computer.
+
+**Slides.** Finds templates, checks decks, and writes them into your project.
+
+```bash
+claude mcp add md2slides -- npx -y md2slides-mcp
+```
+
+**Diagrams.** Reads and changes the diagram that is open in your browser. Open md2arch on the same computer and turn on **Agents**. There you choose whether an agent may only read, propose changes for you to accept, or edit at once. It can never commit.
+
+```bash
+claude mcp add md2arch -- npx -y md2arch-mcp
+```
+
+Codex takes the same with `codex mcp add md2arch -- npx -y md2arch-mcp`. Other clients, such as Cursor and Claude Desktop, take this:
+
+```json
+{
+  "mcpServers": {
+    "md2slides": { "command": "npx", "args": ["-y", "md2slides-mcp"] },
+    "md2arch": { "command": "npx", "args": ["-y", "md2arch-mcp"] }
+  }
+}
+```
+
+Documents need no server. The assistant writes the file.
+
+## UTCP
+
+With [UTCP](https://utcp.io), an agent calls the tools directly over HTTP. The manual is at <https://md2magic.cybertechmind.com/utcp.json>.
+
+| Tool | Does |
+| --- | --- |
+| `get_file_format` | How to write a file |
+| `get_document_syntax`, `get_slides_syntax`, `get_diagram_syntax` | The language of each part |
+| `list_diagram_icons` | Names of icons |
+| `search_slides`, `get_slides_example` | Finds ready-made slides, and gets their Markdown |
+| `validate_slides` | Checks slides, and names problems with their line |
+
+To check slides without any client:
+
+```bash
+curl -s https://md2slides.cybertechmind.com/api/tools/validate \
+  -H "content-type: application/json" \
+  -d '{"markdown":"# Hello\n\n---\n\n# Bye"}'
+```
+
+The deck is sent to the website to be checked, and is not stored.

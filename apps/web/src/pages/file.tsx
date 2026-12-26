@@ -1,17 +1,18 @@
 import { useInfiniteQuery, useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { Link, useNavigate, useSearch } from "@tanstack/react-router";
-import { Activity, ArrowLeft, Check, FileText, GitCompareArrows, History, ListTree, type LucideIcon, Network, Pencil, Play, Presentation, RefreshCw, Search, Sparkles } from "lucide-react";
-import { createContext, type ReactNode, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
+import { ArrowLeft, Check, FileText, GitCompareArrows, History, ListTree, type LucideIcon, Network, Pencil, Presentation, RefreshCw, Search, Sparkles } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { GitHubIcon, Logo } from "@/components/brand";
-import { DocumentText, FileAt } from "@/components/document-text";
-import { Embed, PresentFrame, type Showing } from "@/components/embed";
+import { FileAt } from "@/components/document-text";
+import { PresentFrame, type Showing } from "@/components/embed";
+import { EditAt, PartView } from "@/components/file-part";
 import { Finder } from "@/components/finder";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { UserMenu } from "@/components/user-menu";
 import { fileQuery, filesQuery, meQuery, productsQuery, type Version, versionsQuery } from "@/lib/api";
-import { type Canvas, canvasOf, type Change, changesOf, countOf, type Part, plain, type Topic } from "@/lib/canvas";
+import { type Canvas, canvasOf, type Change, changesOf, countOf, plain, type Topic } from "@/lib/canvas";
 import { appsFor, openUrl, type ProductId, productInfo } from "@/lib/products";
 import { ago } from "@/lib/time";
 
@@ -21,8 +22,6 @@ const KINDS: { id: ProductId; icon: LucideIcon; one: string; many: string }[] = 
   { id: "arch", icon: Network, one: "diagram", many: "diagrams" },
 ];
 const EDIT: Record<ProductId, string> = { docs: "Document", slides: "Slides", arch: "Diagram" };
-/** Where a part of the file is edited; nowhere in an earlier version or an example. */
-const EditAt = createContext<(app: ProductId) => string | undefined>(() => undefined);
 const day = (iso: string) => new Date(iso).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
 
 /** One Markdown file as a canvas: its text, diagrams and slides by topic, as it is now or was in any version. */
@@ -226,44 +225,6 @@ function TopicCard({ topic: t, change, was, present }: { topic: Topic; change?: 
         {shown.parts.map((p, i) => <PartView key={`${p.kind}${i}`} part={p} present={present} />)}
       </div>
     </section>
-  );
-}
-
-/** An example of the format in a document, drawn like a file of its own. */
-function SampleView({ source, present }: { source: string; present(s: Showing): void }) {
-  const canvas = useMemo(() => canvasOf({ text: source, app: "docs", path: "example.md" }), [source]);
-  return (
-    <EditAt value={() => undefined}>
-      <div className="space-y-4 rounded-xl border border-dashed p-4">
-        {canvas.topics.map((t) => (
-          <div key={t.id} className="space-y-3">
-            <p className="font-semibold">{t.title}</p>
-            {t.parts.map((p, i) => <PartView key={`${p.kind}${i}`} part={p} present={present} />)}
-          </div>
-        ))}
-      </div>
-    </EditAt>
-  );
-}
-
-function PartView({ part: p, present }: { part: Part; present(s: Showing): void }) {
-  const preview = useCallback((source: string): ReactNode => <SampleView source={source} present={present} />, [present]);
-  const edit = useContext(EditAt);
-  if (p.kind === "text") return <DocumentText md={p.md} preview={preview} />;
-  const app = p.kind === "slides" ? "slides" : p.app;
-  const info = productInfo(app)!;
-  const base = { app, name: p.name, md: p.md } as const;
-  return (
-    <figure className="overflow-hidden rounded-xl border">
-      <figcaption className="flex items-center gap-2 border-b bg-muted/40 py-1.5 pr-1.5 pl-3 text-xs text-muted-foreground">
-        <info.icon className={`size-3.5 shrink-0 ${info.color}`} aria-hidden />
-        <span className="min-w-0 flex-1 truncate">{p.kind === "slides" ? `${p.titles.length} ${p.titles.length === 1 ? "slide" : "slides"}` : "Diagram"}</span>
-        {p.kind === "diagram" && p.app === "arch" && <Button variant="ghost" size="sm" onClick={() => present({ ...base, mode: "live" })}><Activity /> Live traffic</Button>}
-        <Button variant="ghost" size="sm" onClick={() => present({ ...base, mode: "present" })}><Play /> Present</Button>
-        {edit(app) && <Button variant="ghost" size="sm" asChild><a href={edit(app)} title={`Edit in ${info.name}`}><Pencil /> Edit</a></Button>}
-      </figcaption>
-      <Embed show={{ ...base, mode: "view" }} onOpen={(index) => present({ ...base, mode: "present", index })} />
-    </figure>
   );
 }
 

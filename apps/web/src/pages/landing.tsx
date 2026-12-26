@@ -36,6 +36,7 @@ export function Landing() {
         <nav aria-label="Page" className="ml-6 flex gap-6 text-sm text-muted-foreground max-sm:hidden">
           <a href="#together" className="hover:text-foreground">How it works together</a>
           <a href="#apps" className="hover:text-foreground">Apps</a>
+          <Link to="/docs" className="hover:text-foreground">Documentation</Link>
         </nav>
         <span className="flex-1" />
         <ThemeToggle />
@@ -108,6 +109,7 @@ export function Landing() {
             <p>Built by <a href="https://profile.cybertechmind.com" className="text-foreground underline underline-offset-4">Moovendhan V</a></p>
           </div>
           <nav aria-label="Apps" className="flex flex-wrap gap-6">
+            <Link to="/docs" className="py-2 hover:text-foreground">Documentation</Link>
             {PRODUCTS.map((p) => linkTo(p.id) && <a key={p.id} href={linkTo(p.id)} className="py-2 hover:text-foreground">{p.name}</a>)}
           </nav>
         </div>

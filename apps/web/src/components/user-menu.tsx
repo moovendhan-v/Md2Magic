@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useNavigate } from "@tanstack/react-router";
-import { LogOut } from "lucide-react";
+import { Link, useNavigate } from "@tanstack/react-router";
+import { BookOpen, LogOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { GitHubIcon } from "@/components/brand";
@@ -34,6 +34,7 @@ export function UserMenu({ user }: { user: NonNullable<Me["user"]> }) {
         <DropdownMenuItem asChild>
           <a href={`https://github.com/${user.login}`} target="_blank" rel="noreferrer"><GitHubIcon /> GitHub profile</a>
         </DropdownMenuItem>
+        <DropdownMenuItem asChild><Link to="/docs"><BookOpen /> Documentation</Link></DropdownMenuItem>
         <DropdownMenuItem onSelect={(e) => { e.preventDefault(); out.mutate(); }} disabled={out.isPending}>
           <LogOut /> {out.isError ? "Couldn't sign out. Try again" : "Sign out of all apps"}
         </DropdownMenuItem>

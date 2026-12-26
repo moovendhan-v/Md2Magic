@@ -63,8 +63,12 @@ const file = createRoute({
   component: lazyRouteComponent(() => import("@/pages/file"), "FilePage"),
 });
 
+const DocsPage = lazyRouteComponent(() => import("@/pages/docs"), "DocsPage");
+const docs = createRoute({ getParentRoute: () => root, path: "/docs", component: DocsPage });
+const doc = createRoute({ getParentRoute: () => root, path: "/docs/$page", component: DocsPage });
+
 export const createAppRouter = (client: QueryClient) =>
-  createRouter({ routeTree: root.addChildren([landing, login, dashboard, file]), context: { client }, scrollRestoration: true });
+  createRouter({ routeTree: root.addChildren([landing, login, dashboard, file, docs, doc]), context: { client }, scrollRestoration: true });
 
 declare module "@tanstack/react-router" {
   interface Register {
