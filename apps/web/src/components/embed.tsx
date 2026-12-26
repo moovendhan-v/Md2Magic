@@ -80,7 +80,7 @@ export function Embed({ show, onOpen }: { show: Showing; onOpen?(index: number):
   const [lost, setLost] = useState(false);
   const status = useQuery(productsQuery).data?.find((p) => p.id === show.app);
   useEffect(() => {
-    const watch = new IntersectionObserver(([e]) => e.isIntersecting && setNear(true), { rootMargin: "700px" });
+    const watch = new IntersectionObserver((seen) => seen.at(-1)!.isIntersecting && setNear(true), { rootMargin: "700px" });
     if (box.current) watch.observe(box.current);
     return () => watch.disconnect();
   }, []);

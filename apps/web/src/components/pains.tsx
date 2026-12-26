@@ -105,12 +105,33 @@ const Versions: Scene = ({ on }) => (
   </>
 );
 
-const PAINS: { pain: string; fix: string; scene: Scene; wide?: boolean; /** What the stage looks like once it is solved. */ field?: string }[] = [
-  { pain: "Wiki, deck, drawing", fix: "One file", scene: OneFile, wide: true },
-  { pain: "Slides are out of date", fix: "Change it once", scene: InStep, wide: true, field: "bg-slides-field text-white" },
+const LINE = [92, 100, 84, 96, 70, 98, 88, 94, 60];
+/** A wall of text in a chat shrinks to a link, and a page opens out of it. */
+const Learn: Scene = ({ on }) => (
+  <>
+    <g className={MOVE} style={on ? at(82, 164, "scale(.62)") : at(200, 112, "scale(1)")}>
+      <rect x={-112} y={-96} width={224} height={192} rx={16} className="fill-zinc-300" />
+      <g className={FADE} style={seen(!on)}>{LINE.map((w, i) => <rect key={i} x={-94} y={-78 + i * 18} width={w * 1.88} height={8} rx={4} className="fill-zinc-500" />)}</g>
+      <g className={`${FADE} fill-none stroke-slides-field`} style={seen(on)} strokeWidth={12} strokeLinecap="round"><path d="M-14 14L14-14M-4-30l12-12a24 24 0 0 1 34 34l-12 12M4 30l-12 12a24 24 0 0 1-34-34l12-12" /></g>
+    </g>
+    <g className={MOVE} style={{ ...at(on ? 262 : 82, on ? 110 : 164, `scale(${on ? 1 : 0})`), transitionDelay: on ? "350ms" : "0ms" }}>
+      <rect x={-98} y={-90} width={196} height={180} rx={12} className="fill-white stroke-zinc-300" />
+      <rect x={-80} y={-72} width={92} height={11} rx={4} className="fill-zinc-900" /><rect x={-80} y={-52} width={150} height={6} rx={3} className="fill-zinc-300" />
+      <rect x={-80} y={-34} width={160} height={58} rx={7} className="fill-arch-field" />
+      <path d="M-52-5H52" strokeWidth={2.5} className="stroke-white" />{[-52, 0, 52].map((x) => <rect key={x} x={x - 13} y={-15} width={26} height={20} rx={4} className="fill-white" />)}
+      {[["fill-slides-field", -80], ["fill-docs-field", 4]].map(([fill, x]) => <rect key={x} x={x as number} y={34} width={76} height={42} rx={6} className={fill as string} />)}
+      <path d="M-50 47l14 8-14 8z" className="fill-white" /><path d="M20 48H64M20 57H54" strokeWidth={4} strokeLinecap="round" className="stroke-zinc-950" />
+    </g>
+  </>
+);
+
+const PAINS: { pain: string; fix: string; scene: Scene; /** What the stage looks like once it is solved. */ field?: string }[] = [
+  { pain: "Wiki, deck, drawing", fix: "One file", scene: OneFile },
+  { pain: "Slides are out of date", fix: "Change it once", scene: InStep, field: "bg-slides-field text-white" },
   { pain: "Too big to follow", fix: "It plays step by step", scene: StepByStep, field: "bg-arch-field text-white" },
   { pain: "“You had to be there”", fix: "The file explains itself", scene: Speaks, field: "bg-docs-field text-zinc-950" },
   { pain: "What was it in March?", fix: "Every version is there", scene: Versions },
+  { pain: "The AI’s answer is a wall of text", fix: "A page you can follow", scene: Learn },
 ];
 
 /** What developers struggle with when they explain a system, each solved in front of their eyes. */
@@ -124,20 +145,22 @@ export function Pains() {
       <div role="group" aria-label="Show it" className="mt-8 flex w-fit rounded-xl border p-1">
         {([[false, "Without"], [true, "With Md2Magic"]] as const).map(([v, name]) => <button key={name} type="button" aria-pressed={on === v} onClick={() => setAll(v)} className={`h-10 rounded-lg px-4 font-medium outline-none transition-colors duration-300 focus-visible:ring-3 focus-visible:ring-ring/50 ${on === v ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"}`}>{name}</button>)}
       </div>
-      <ul className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-6">
-        {PAINS.map((p, i) => <Pain key={p.fix} {...p} all={all} last={i === PAINS.length - 1} onSolved={() => setSolved((n) => n + 1)} />)}
+      <ul className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        {PAINS.map((p) => <Pain key={p.fix} {...p} all={all} onSolved={() => setSolved((n) => n + 1)} />)}
       </ul>
     </>
   );
 }
 
-function Pain({ pain, fix, scene: Scene, wide, field, all, last, onSolved }: (typeof PAINS)[number] & { all: boolean | null; last: boolean; onSolved(): void }) {
+function Pain({ pain, fix, scene: Scene, field, all, onSolved }: (typeof PAINS)[number] & { all: boolean | null; onSolved(): void }) {
   const box = useRef<HTMLLIElement>(null);
   const [done, setDone] = useState(false);
   const tell = useRef(onSolved);
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout>;
-    const watch = new IntersectionObserver(([e]) => {
+    const watch = new IntersectionObserver((seen) => {
+      // The newest one: a busy page gets several at once.
+      const e = seen.at(-1)!;
       if (!e.isIntersecting) return;
       watch.disconnect();
       timer = setTimeout(() => {
@@ -153,8 +176,8 @@ function Pain({ pain, fix, scene: Scene, wide, field, all, last, onSolved }: (ty
   }, []);
   const on = all ?? done;
   return (
-    <li ref={box} className={`flex flex-col overflow-hidden rounded-2xl border transition-colors duration-700 motion-reduce:transition-none ${wide ? "lg:col-span-3" : "lg:col-span-2"} ${last ? "sm:max-lg:col-span-2" : ""} ${on && field ? `${field} border-transparent` : "bg-card"}`}>
-      <svg viewBox="0 0 400 220" aria-hidden className={`mx-auto w-full flex-1 overflow-hidden ${wide || last ? "max-h-72" : ""}`}><Scene on={on} /></svg>
+    <li ref={box} className={`flex flex-col overflow-hidden rounded-2xl border transition-colors duration-700 motion-reduce:transition-none ${on && field ? `${field} border-transparent` : "bg-card"}`}>
+      <svg viewBox="0 0 400 220" aria-hidden className="mx-auto w-full flex-1 overflow-hidden"><Scene on={on} /></svg>
       <div className="px-5 pt-1 pb-5 sm:px-6 sm:pb-6">
         <p className={`relative w-fit transition-opacity duration-500 ${on ? "opacity-70" : ""}`}>{pain}<span aria-hidden className={`absolute top-1/2 left-0 h-0.5 bg-current transition-[width] duration-500 motion-reduce:transition-none ${on ? "w-full" : "w-0"}`} /></p>
         <p className={`mt-1 font-display text-2xl font-bold tracking-tight ${MOVE} ${on ? "" : "translate-y-3 opacity-0"}`}>{fix}</p>

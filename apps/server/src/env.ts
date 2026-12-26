@@ -7,6 +7,8 @@ export interface Env {
   SESSIONS: DurableObjectNamespace<UserSession>;
   SHARED: DurableObjectNamespace<SharedFile>;
   SHARE_LISTS: DurableObjectNamespace<ShareList>;
+  /** Counts how many pages someone makes (pages.controller.ts). */
+  PAGES_LIMIT?: RateLimit;
   // The products' own Workers.
   DOCS: Fetcher;
   SLIDES: Fetcher;

@@ -126,6 +126,7 @@ before(async () => {
         compatibilityDate,
         bindings: settings,
         durableObjects: { SESSIONS: { className: "UserSession", useSQLite: true }, SHARED: { className: "SharedFile", useSQLite: true }, SHARE_LISTS: { className: "ShareList", useSQLite: true } },
+        ratelimits: { PAGES_LIMIT: { namespace_id: "2101", simple: { limit: 20, period: 60 } } },
         serviceBindings: { DOCS: "refusing", SLIDES: "echo", ARCH: "broken" },
         assets: { directory: path.join(root, "apps/web/dist"), binding: "ASSETS", assetConfig: { not_found_handling: "single-page-application" }, routerConfig: { invoke_user_worker_ahead_of_assets: true, has_user_worker: true } },
         outboundService: github,
@@ -274,6 +275,69 @@ test("a shared file opens with its password only, for as long as its owner wants
   const page = await ask("hub.localhost", `/s/${free.id}`);
   assert.match(page.headers["x-robots-tag"], /noindex/);
   assert.equal(page.headers["referrer-policy"], "no-referrer");
+});
+
+test("an AI tool makes a page that ends by itself, and gets its link", async () => {
+  const post = (path, body, headers = {}) => ask("hub.localhost", path, { method: "POST", headers, body });
+  const from = (ip) => ({ "cf-connecting-ip": ip });
+  const md = "---\napp: md2docs\n---\n# How `DNS` works\n\n## Names\n\nA name leads to a number.\n";
+  const res = await post("/api/pages", md, { "content-type": "text/markdown", ...from("3.3.3.3") });
+  assert.equal(res.status, 201);
+  const made = res.json();
+  assert.match(made.url, /^http:\/\/hub\.localhost\/s\/[\w-]{22}$/);
+  assert.ok(Math.abs(Date.parse(made.expires) - Date.now() - 30 * 86_400_000) < 60_000);
+  const id = made.url.split("/").pop();
+  const open = async () => (await post(`/api/shared/${id}`, "{}")).json();
+  const page = await open();
+  assert.deepEqual([page.title, page.text, page.app, page.until], ["How DNS works", md, "docs", Date.parse(made.expires)]);
+  assert.equal((await post("/api/pages", JSON.stringify({ markdown: "# A" }), { "content-type": "application/json" })).status, 201);
+
+  assert.equal((await post("/api/pages", "")).status, 400);
+  assert.equal((await post("/api/pages", "no title")).status, 400);
+  assert.equal((await post("/api/pages", `# A\n${"x".repeat(200_000)}`)).status, 413);
+  assert.equal((await post("/api/pages", `# A\n${"x".repeat(500_000)}`)).status, 413);
+  assert.equal((await post("/api/pages", md, { origin: "http://evil.example" })).status, 403, "not with the browsers of a website's visitors");
+
+  // Only who made it can end it early.
+  const end = (key) => ask("hub.localhost", `/api/pages/${id}?key=${key}`, { method: "DELETE" });
+  assert.equal((await end("wrong")).status, 404);
+  assert.equal((await ask("hub.localhost", made.remove.replace("http://hub.localhost", ""), { method: "DELETE" })).status, 200);
+  assert.equal((await open()).message, "This link does not work any more");
+
+  const many = await Promise.all(Array.from({ length: 30 }, () => post("/api/pages", md, from("4.4.4.4"))));
+  assert.ok(many.some((r) => r.status === 429));
+  assert.equal((await post("/api/pages", md, from("5.5.5.5"))).status, 201);
+});
+
+test("the same over MCP", async () => {
+  const send = (body, headers = {}) => ask("hub.localhost", "/api/mcp", { method: "POST", headers: { "content-type": "application/json", accept: "application/json, text/event-stream", ...headers }, body: JSON.stringify({ jsonrpc: "2.0", ...body }) });
+  const call = async (method, params) => (await send({ id: 1, method, params })).json();
+  assert.equal((await call("initialize", { protocolVersion: "2025-03-26" })).result.protocolVersion, "2025-03-26");
+  assert.equal((await call("initialize", { protocolVersion: "1999-01-01" })).result.protocolVersion, "2025-06-18");
+  assert.equal((await send({ method: "notifications/initialized" })).status, 202);
+  assert.deepEqual((await call("tools/list")).result.tools.map((t) => t.name), ["get_file_format", "make_page"]);
+  assert.match((await call("tools/call", { name: "get_file_format" })).result.content[0].text, /^# Md2Magic files/);
+  const made = (await call("tools/call", { name: "make_page", arguments: { markdown: "# Queues\n\nText" } })).result;
+  assert.equal(made.isError, false);
+  const id = /\/s\/([\w-]{22})\n/.exec(made.content[0].text)[1];
+  assert.equal((await ask("hub.localhost", `/api/shared/${id}`, { method: "POST" })).json().title, "Queues");
+  assert.equal((await call("tools/call", { name: "make_page", arguments: {} })).result.isError, true);
+  assert.equal((await call("tools/call", { name: "other" })).error.code, -32602);
+  assert.equal((await call("resources/list")).error.code, -32601);
+  assert.equal((await send({ id: 1, method: "ping" }, { origin: "http://evil.example" })).status, 403);
+  assert.equal((await ask("hub.localhost", "/api/mcp", { method: "POST", body: "no" })).json().error.code, -32600);
+  assert.equal((await ask("hub.localhost", "/api/mcp")).status, 405);
+});
+
+test("other apps can show files in /view, and no other page of the hub", async () => {
+  const csp = async (path) => (await ask("hub.localhost", path)).headers["content-security-policy"];
+  assert.match(await csp("/view"), /frame-ancestors \*$/);
+  for (const path of ["/", "/dashboard", "/view/x", "/viewer", "/s/x"]) assert.match(await csp(path), /frame-ancestors 'none'$/, path);
+  const page = await ask("hub.localhost", "/view");
+  assert.equal(page.status, 200);
+  assert.match(page.text, /<title>View a file · Md2Magic/);
+  assert.match(page.headers["x-robots-tag"], /noindex/);
+  for (const path of ["/skill.md", "/examples/https.md"]) assert.match((await ask("hub.localhost", path)).headers["content-type"], /^text\/markdown/, path);
 });
 
 test("signing in for a product ends there, and never on another site", async () => {

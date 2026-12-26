@@ -14,7 +14,10 @@ const API_PORT = 3000;
 const bindings = env as unknown as Env;
 const config = new Config(bindings);
 const sessions = new SessionsService(bindings.SESSIONS);
-await startApi(config, sessions, new SharesService(bindings.SHARED, bindings.SHARE_LISTS), API_PORT);
+await startApi(config, sessions, new SharesService(bindings.SHARED, bindings.SHARE_LISTS), {
+  format: async () => (await bindings.ASSETS.fetch(new Request(`${config.origin}/llms-full.txt`))).text(),
+  limit: bindings.PAGES_LIMIT ?? null,
+}, API_PORT);
 const gateway = new Gateway(config, sessions, bindings.ASSETS, (request) => handleAsNodeRequest(API_PORT, request));
 
 export default {

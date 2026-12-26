@@ -1,18 +1,14 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useParams } from "@tanstack/react-router";
-import { ArrowRight, Eye, EyeOff, Lock, Route } from "lucide-react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { ArrowRight, Eye, EyeOff, Lock } from "lucide-react";
+import { useRef, useState } from "react";
 import { Logo } from "@/components/brand";
-import { PresentFrame, type Showing } from "@/components/embed";
+import { Reader, SaveFile } from "@/components/reader";
 import { ThemeToggle } from "@/components/theme-toggle";
-import { Chip, KINDS, TopicCard, Topics, useReading } from "@/components/topics";
-import { TourOf } from "@/components/tour";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ApiError, openShared, type Shared, sharedQuery } from "@/lib/api";
-import { canvasOf, countOf } from "@/lib/canvas";
 import { ago } from "@/lib/time";
-import { unlock } from "@/lib/voices";
 
 const Header = () => (
   <header className="flex h-14 shrink-0 items-center gap-1 border-b px-3 sm:px-4">
@@ -73,42 +69,13 @@ function Unlock({ id }: { id: string }) {
   );
 }
 
+const day = (ms: number) => new Date(ms).toLocaleDateString(undefined, { dateStyle: "medium" });
+
 function SharedFile({ file }: { file: Extract<Shared, { text: string }> }) {
-  const main = useRef<HTMLElement>(null);
-  const canvas = useMemo(() => canvasOf({ text: file.text, app: file.app, path: file.file }), [file]);
-  const [query, setQuery] = useState("");
-  const [showing, setShowing] = useState<Showing | null>(null);
-  const [touring, setTouring] = useState(false);
-  const { active, go, mark, free } = useReading(main, canvas);
-  const counts = countOf(canvas.topics);
-  useEffect(() => {
-    document.title = `${canvas.title} · Md2Magic`;
-    return () => { document.title = "Md2Magic"; };
-  }, [canvas]);
   return (
-    <div className="flex min-h-dvh flex-col lg:h-dvh">
-      <Header />
-      <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)] content-start lg:grid-cols-[18rem_minmax(0,1fr)] lg:content-stretch">
-        <aside className="flex min-h-0 flex-col border-b max-lg:max-h-72 lg:border-r lg:border-b-0">
-          <Topics canvas={canvas} query={query} setQuery={setQuery} active={active} go={go} present={setShowing} />
-        </aside>
-        <main ref={main} className="relative min-h-0 bg-muted/40 lg:overflow-y-auto">
-          <div className="mx-auto max-w-6xl space-y-5 p-3 pb-16 sm:p-6 lg:px-8">
-            <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
-              <div className="min-w-0">
-                <h1 className="font-display text-2xl font-extrabold tracking-tight text-balance sm:text-3xl">{canvas.title}</h1>
-                <p className="mt-1 text-sm text-muted-foreground">As it was {ago(new Date(file.updated).toISOString())}</p>
-                <ul aria-label="In this file" className="mt-3 flex flex-wrap gap-2">{KINDS.map((k) => counts[k.id] > 0 && <Chip key={k.id} kind={k} count={counts[k.id]} />)}</ul>
-              </div>
-              {canvas.topics.length > 0 && <Button size="lg" className="px-4" title="Reads the file aloud from top to end, and plays its diagrams and slides" onClick={() => { unlock(); setShowing(null); setTouring(true); }}><Route /> Take a tour</Button>}
-            </div>
-            {canvas.topics.map((t) => <TopicCard key={t.id} topic={t} present={setShowing} />)}
-          </div>
-        </main>
-      </div>
-      {/* A voice is a large download, which a visitor has to ask for. */}
-      <TourOf canvas={canvas} main={main} touring={touring} early={false} onTopic={mark} onClose={() => { setTouring(false); free(); }} />
-      {showing && <PresentFrame show={showing} onClose={() => setShowing(null)} />}
-    </div>
+    <Reader file={file} header={<Header />} titled
+      note={file.until ? <>Written with an AI tool, so check what matters. This page is deleted on {day(file.until)}.</> : <>As it was {ago(new Date(file.updated).toISOString())}</>}
+      // Someone's own page, to be kept after that day.
+      actions={file.until && <SaveFile text={file.text} title={file.title} />} />
   );
 }

@@ -10,7 +10,7 @@ This is how it works on `md2magic.cybertechmind.com` and the apps below it. An a
 
 ## Your files
 
-- Files stay in your repositories. Md2Magic reads them when you open them, and keeps no copy, except of a file that you share with a link.
+- Files stay in your repositories. Md2Magic reads them when you open them, and keeps no copy, except of a file that you share with a link, or that an AI tool makes into a page.
 - What you have not saved yet is kept in your browser.
 - An app changes a repository only when you save, commit or open a pull request.
 
@@ -24,6 +24,16 @@ This is how it works on `md2magic.cybertechmind.com` and the apps below it. An a
 - The link does not give access to your repository, to other files or to later changes. Press **Update** to share the newest text.
 - Search engines are told not to list these pages.
 
+## Pages made by AI tools
+
+An AI tool can make a page without a login, and so can **Make a link** in [View a file](https://md2magic.cybertechmind.com/view).
+
+- The server keeps an encrypted copy for 30 days, and then deletes it. Whoever made the page also gets an address that deletes it at once.
+- Everyone who has the link can read it. There is no password, so nothing private belongs there. For that, commit the file and use **Share**.
+- Anyone can make such a page, so it says that an AI tool wrote it.
+
+What you only paste into **View a file**, or what another app shows there, is not sent to a server.
+
 ## Share links of the apps
 
 A share link of md2docs, md2slides or md2arch carries the document, the slides or the diagram inside itself, after the `#`. Browsers do not send that part to a server, so nothing is uploaded.
@@ -34,7 +44,7 @@ A share link of md2docs, md2slides or md2arch carries the document, the slides o
 ## AI
 
 - The text files for AI tools contain only documentation.
-- MCP servers run on your computer.
+- The MCP servers of md2slides and md2arch run on your computer. The one of Md2Magic is on the website, and only gets the page that it is to make.
 - **Generate with AI** in md2slides sends your request to the AI service of the website.
 
 ## Report a problem

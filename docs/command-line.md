@@ -66,6 +66,24 @@ export function DeckEditor({ markdown, save }: { markdown: string; save: (md: st
 
 `readOnly` shows the slides without editing. All properties are in the [package's readme](https://www.npmjs.com/package/@cybertechmind/md2slides-react).
 
+## Md2Magic in your app
+
+Show a file with its topics, diagrams, slides and tour inside another app. The text goes from your page to the frame, and to no server.
+
+```html
+<iframe id="page" src="https://md2magic.cybertechmind.com/view" allow="autoplay; fullscreen; clipboard-write" title="Page"></iframe>
+<script>
+  const frame = document.getElementById("page");
+  const origin = "https://md2magic.cybertechmind.com";
+  const show = (text) => frame.contentWindow.postMessage({ type: "md2magic:file", text, name: "Shop", dark: true }, origin);
+  addEventListener("message", (e) => {
+    if (e.source === frame.contentWindow && e.data.type === "md2magic:ready") show("# Shop");
+  });
+</script>
+```
+
+Call `show` again whenever the text changes. `app` can be `docs`, `slides` or `arch`; without it, the text says itself what it is. If your website has a Content Security Policy, allow the address in `frame-src`.
+
 ## Check slides in CI
 
 The checker of [AI tools](ai-tools.md) is plain HTTP. It answers with the number of slides, their titles, and problems with their line.
