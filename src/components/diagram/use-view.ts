@@ -13,8 +13,8 @@ const TRAVEL = 900;
 const soft = (t: number) => (t < 0.5 ? 4 * t ** 3 : 1 - (2 - 2 * t) ** 3 / 2);
 const clamp = (z: number) => Math.min(3, Math.max(0.1, z));
 
-/** Pan and zoom, with this much `room` above and below. The drawing stays fitted to the canvas until the user moves it. */
-export function useView(scene: Scene, room = 60) {
+/** Pan and zoom, with this much `room` above and below. The drawing stays fitted to the canvas until the user moves it. With `inPage` a wheel scrolls the page around it, unless Ctrl is held. */
+export function useView(scene: Scene, room = 60, inPage = false) {
   const svg = useRef<SVGSVGElement>(null);
   const [view, setView] = useState<View>({ x: 0, y: 0, z: 1 });
   const current = useRef(view);
@@ -139,6 +139,7 @@ export function useView(scene: Scene, room = 60) {
     const el = svg.current!;
     // React's wheel listener is passive, so the page would scroll too.
     const wheel = (e: WheelEvent) => {
+      if (inPage && !e.ctrlKey && !e.metaKey) return;
       e.preventDefault();
       const r = el.getBoundingClientRect();
       // A pinch arrives as a wheel with ctrl held, in smaller steps.
@@ -152,7 +153,7 @@ export function useView(scene: Scene, room = 60) {
       el.removeEventListener("wheel", wheel);
       resize.disconnect();
     };
-  }, [fit, look, zoom]);
+  }, [fit, look, zoom, inPage]);
 
   return { svg, view, fit, look, pan, zoom, reveal, hold };
 }

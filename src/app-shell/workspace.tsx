@@ -8,9 +8,7 @@ import { toast } from "sonner";
 import { Canvas, type Marks } from "@/components/diagram/canvas";
 import { ServicePalette } from "@/components/diagram/service-picker";
 import { MyIcons } from "@/components/diagram/my-icons";
-import { handy, serviceOf, type Service } from "@/data/services";
-import type { CanvasActions } from "@/components/diagram/selection-bar";
-import type { Selection } from "@/components/diagram/selection";
+import { handy, type Service } from "@/data/services";
 import { EXPORTS, Header, type ExportFormat } from "@/components/shell/header";
 import { PageTabs } from "@/components/shell/page-tabs";
 import { FilesDrawer } from "@/components/shell/files-drawer";
@@ -18,12 +16,9 @@ import { CanvasBar, type CanvasTool } from "@/components/shell/canvas-bar";
 import { WorkspaceList } from "@/components/shell/workspace-list";
 import { Split } from "@/components/shell/split";
 import { Button } from "@/components/ui/button";
-import { fullLabel, parse } from "@/domain/dsl/parse";
 import type { Direction } from "@/domain/dsl/types";
-import { addGroup, addNode, connect, duplicateNode, editEdge, editGroup, editNode, moveTo, nameNode, nudge, removeNode, setDirection, splitEdge, tidy, ungroup, type Look, type Place } from "@/domain/editor/node-edit";
-import { clearSteps, continueSteps, numberSteps, shiftSteps, tidySteps } from "@/domain/editor/steps";
-import { layout } from "@/domain/layout";
-import { freeSteps, isMoved } from "@/domain/layout/moved";
+import { setDirection, tidy } from "@/domain/editor/node-edit";
+import { isMoved } from "@/domain/layout/moved";
 import { PALETTES } from "@/domain/render/palette";
 import { AgentsPanel, ReviewBar, WaitingBar } from "@/features/agents/agents-panel";
 import { accepted } from "@/features/agents/link";
@@ -33,6 +28,7 @@ import { CommandMenu, type Command } from "@/features/command/command-menu";
 import { DocumentView } from "@/features/document/document-view";
 import { IconsPanel } from "@/features/editor/icons-panel";
 import { ComponentsPanel } from "@/features/editor/components-panel";
+import { useCanvasEdit } from "@/features/editor/use-canvas-edit";
 import { CodeEditor, type EditorHandle } from "@/features/editor/code-editor";
 import { download, toPng, toSvg } from "@/features/export/export";
 import { CommitDialog } from "@/features/github/commit-dialog";
@@ -151,11 +147,16 @@ function Studio() {
   };
   const [drawer, setDrawer] = useState(false);
 
-  // What is selected and what is being named belong to one document.
-  const [picked, setPicked] = useState<{ doc: string; selection: Selection; naming?: string; fresh?: boolean } | null>(null);
-  const mine = picked?.doc === doc.id ? picked : null;
-  const selection = looking ? null : (mine?.selection ?? null);
-  const choose = (next: Selection | null) => setPicked(next && { doc: doc.id, selection: next });
+  /** A phone may show it turned. What is then moved by hand belongs to that direction. */
+  const asSeen = phone && phoneDirection !== written ? setDirection(doc.source, phoneDirection) : doc.source;
+  /** Change the source from the canvas, as an undo step of its own. */
+  const change = (next: string, joined = false) => {
+    hideTips();
+    if (joined) joinStep();
+    else breakStep();
+    setSource(next);
+  };
+  const { selection, choose, actions, pick, naming, setNaming } = useCanvasEdit({ id: doc.id, source: doc.source, asSeen, diagram, scene, off: looking, latest: () => selectActive(useDocuments.getState()).source, change, onLine: (line) => showLine(line) });
   const selectedNode = selection?.kind === "node" ? scene?.nodes.find((n) => n.id === selection.id) : undefined;
   const marked = selection?.kind === "node" || selection?.kind === "group" ? (selection.kind === "node" ? selectedNode : scene?.groups.find((g) => g.id === selection.id))?.line : undefined;
 
@@ -164,28 +165,6 @@ function Studio() {
   if (scene !== shown.scene) setShown({ scene, id: proposed && review?.proposal.kind === "create" ? review.proposal.id : doc.id, kind: diagram.kind, marks: proposed && review?.proposal.kind !== "create" ? review?.changes.marks : undefined });
 
   const steps = useHistory((s) => s.steps[doc.id]);
-
-  /** Change the source from the canvas, as an undo step of its own. */
-  const change = (next: string) => {
-    hideTips();
-    breakStep();
-    setSource(next);
-  };
-  /** Select something just added; a placeholder name is asked for at once. */
-  const added = (kind: "node" | "group", r: { source: string; id: string }, name = false) => {
-    change(r.source);
-    setPicked({ doc: doc.id, selection: { kind, id: r.id }, ...(name ? { naming: r.id, fresh: true } : {}) });
-  };
-  const lookOf = (s: Service): Look => ({ label: s.name, icon: s.icon, shape: s.shape, color: s.color });
-  const place = (s: Service, at: Place) => {
-    if (s.boundary) return addGroup(doc.source, lookOf(s), { group: at.group });
-    const r = addNode(doc.source, diagram.kind, lookOf(s), at);
-    // In a numbered diagram, what is added is the next step.
-    return at.from ? { ...r, source: continueSteps(r.source, diagram.edges.length) } : r;
-  };
-  /** After something went, the numbers close up, if they had no gaps before. */
-  const without = (next: string) => (tidySteps(doc.source) === doc.source ? tidySteps(next) : next);
-  const wrap = (ids: string[], s: Service) => added("group", addGroup(doc.source, lookOf(s), { around: ids }), s.unnamed);
 
   const openReview = (p: (typeof proposals)[number]) => {
     choose(null);
@@ -202,14 +181,7 @@ function Studio() {
       setReplacing(null);
       return actions.replace(replacing, s);
     }
-    const sel = selection?.kind === "node" && selection.quiet ? null : selection;
-    if (s.boundary && (sel?.kind === "node" || sel?.kind === "many")) return wrap(sel.kind === "node" ? [sel.id] : sel.ids, s);
-    if (sel?.kind === "edge") return actions.insert(sel.index, s);
-    const at: Place = sel?.kind === "node" ? { from: sel.id } : sel?.kind === "group" ? { group: sel.id } : {};
-    const r = place(s, at);
-    if (s.boundary || s.unnamed) return added(s.boundary ? "group" : "node", r, s.unnamed);
-    change(r.source);
-    if (!sel || sel.kind === "many") choose({ kind: "node", id: r.id, quiet: true });
+    pick(s);
   };
   const hint = ((): string => {
     const name = selection?.kind === "node" && !selection.quiet ? selectedNode?.label : selection?.kind === "group" ? scene?.groups.find((g) => g.id === selection.id)?.label : undefined;
@@ -218,69 +190,6 @@ function Studio() {
     if (name) return selection?.kind === "group" ? `Click to add inside ${name}.` : `Click to add after ${name}.`;
     return phone ? "Tap to add." : "Click to add, or drag onto the diagram.";
   })();
-
-  /** A phone may show it turned. What is then moved by hand belongs to that direction. */
-  const asSeen = phone && phoneDirection !== written ? setDirection(doc.source, phoneDirection) : doc.source;
-  const actions: CanvasActions = {
-    add: (s, at) => added(s.boundary ? "group" : "node", place(s, at), s.unnamed),
-    insert: (index, s) => {
-      const r = splitEdge(doc.source, index, diagram.kind, lookOf(s));
-      added("node", { ...r, source: shiftSteps(r.source, index) }, s.unnamed);
-    },
-    number: (clear) => change(clear ? clearSteps(doc.source) : numberSteps(doc.source)),
-    replace: (id, s) => {
-      const node = scene?.nodes.find((n) => n.id === id);
-      // Keep a name the user gave; a service's own name follows the service.
-      const own = !node || node.label === serviceOf(node.icon)?.name;
-      change(editNode(doc.source, id, { icon: s.icon, shape: s.shape ?? (s.provider === "general" ? undefined : "box"), ...(own ? { label: node ? fullLabel({ ...node, label: s.name }) : s.name } : {}) }));
-    },
-    write: (at) => added("node", addNode(doc.source, diagram.kind, { label: "Text", shape: "text" }, at), true),
-    wrap,
-    duplicate: (id) => added("node", duplicateNode(doc.source, id)),
-    connect: (from, to, at) => {
-      change(continueSteps(connect(doc.source, from, to, at), diagram.edges.length));
-      choose({ kind: "edge", index: diagram.edges.length });
-    },
-    rename: (id, label) => {
-      if (!mine) return;
-      const kind = mine.selection.kind === "group" ? "group" : "node";
-      if (mine.fresh) {
-        const named = nameNode(doc.source, id, label);
-        // Naming completes the adding, so one undo takes back both.
-        joinStep();
-        setSource(named.source);
-        return choose({ kind, id: named.id });
-      }
-      change(kind === "group" ? editGroup(doc.source, id, { label }) : editNode(doc.source, id, { label }));
-    },
-    style: (s, look) => {
-      if (s.kind === "group") change(editGroup(doc.source, s.id, look));
-      else if (s.kind !== "edge") change((s.kind === "many" ? s.ids : [s.id]).reduce((text, id) => editNode(text, id, look), doc.source));
-    },
-    move: (ids, dx, dy) => change(ids.reduce((text, id) => nudge(text, id, dx, dy), asSeen)),
-    moveTo: (id, group, at) => {
-      const next = moveTo(asSeen, id, group);
-      // Its new place is counted from where it would go by itself in there.
-      void layout(parse(next).diagram).then((there) => {
-        if (selectActive(useDocuments.getState()).source !== doc.source) return;
-        const own = [...there.nodes, ...there.groups].find((x) => x.id === id);
-        const into = there.groups.find((g) => g.id === group);
-        if (!own || !at) return change(next);
-        change(nudge(next, id, ...freeSteps(there, id, at.x + (into?.x ?? 0) - own.x, at.y + (into?.y ?? 0) - own.y)));
-      }, () => change(next));
-    },
-    edge: (index, look) => change(editEdge(look.path ? asSeen : doc.source, index, look)),
-    remove: (s, deep) => {
-      if (s.kind === "edge") change(without(editEdge(doc.source, s.index, null)));
-      else if (s.kind === "group" && !deep) change(without(ungroup(doc.source, s.id)));
-      else change(without((s.kind === "many" ? s.ids : [s.id]).reduce(removeNode, doc.source)));
-      choose(null);
-    },
-    showCode: (s) => {
-      const line = (s.kind === "node" || s.kind === "group") && (scene?.nodes.find((n) => n.id === s.id) ?? scene?.groups.find((g) => g.id === s.id))?.line;
-      if (line) showLine(line);
-    },
-  };
 
   const showLine = (line: number) => {
     setUi({ writing: "code" });
@@ -318,6 +227,11 @@ function Studio() {
   };
 
   const onSave = useEffectEvent(save);
+  const onEscape = useEffectEvent(() => {
+    choose(null);
+    setReplacing(null);
+    setTool("select");
+  });
   useEffect(() => {
     const keys = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
@@ -327,9 +241,7 @@ function Studio() {
         e.preventDefault();
         if (!document.querySelector("[role=dialog]")) onSave();
       } else if (e.key === "Escape" && !e.defaultPrevented) {
-        setPicked(null);
-        setReplacing(null);
-        setTool("select");
+        onEscape();
       } else if ((e.ctrlKey || e.metaKey) && /^[zy]$/i.test(e.key)) {
         // One history for the text and the canvas; other fields keep their own.
         const el = e.target as HTMLElement;
@@ -466,18 +378,13 @@ function Studio() {
                 onDirection={looking || diagram.kind === "sequence" ? undefined : phone ? setPhoneDirection : (d) => change(setDirection(doc.source, d))}
                 selection={selection}
                 onSelect={choose}
-                naming={mine?.naming ?? null}
-                onNaming={(id) => {
-                  if (id) {
-                    const group = !scene.nodes.some((n) => n.id === id);
-                    setPicked({ doc: doc.id, selection: { kind: group ? "group" : "node", id }, naming: id });
-                  } else setPicked((p) => p && { doc: p.doc, selection: p.selection });
-                }}
+                naming={naming}
+                onNaming={setNaming}
                 actions={actions}
                 history={looking ? {} : { undo: steps?.past.length ? undo : undefined, redo: steps?.future.length ? redo : undefined }}
               >
                 {looking && review && <ReviewBar review={review} before={before} onBefore={setBefore} onAccept={reviewing.accept} onReject={reviewing.reject}/>}
-                {!review && proposals.length > 0 && !mine?.naming && <WaitingBar proposals={proposals} onReview={openReview} />}
+                {!review && proposals.length > 0 && !naming && <WaitingBar proposals={proposals} onReview={openReview} />}
                 {!scene.nodes.length && !scene.groups.length && (
                   <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-3 p-6 text-center">
                     <p className="font-medium">Nothing here yet</p>
