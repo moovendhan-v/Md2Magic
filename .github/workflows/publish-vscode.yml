@@ -1,12 +1,12 @@
-# Publishes the extension pack. Publish md2arch, md2slides and md2docs first: the pack only names them.
+# Builds, tests and publishes the extension. Its page is made from the sources of the website.
 # To release: raise "version" in vscode-extension/package.json and merge. "Run workflow" on main does the same by hand.
 # A version that is already in the Marketplace is left alone.
 # The Marketplace trusts this file by its name ("Trusted publishing" of the publisher), so there is no token to store.
-name: Publish VS Code pack
+name: Publish VS Code extension
 
 on:
   pull_request:
-    paths: ["vscode-extension/**", ".github/workflows/publish-vscode.yml"]
+    paths: ["vscode-extension/**", "apps/web/**", "apps/server/src/files.ts", "package.json", "package-lock.json", ".github/workflows/publish-vscode.yml"]
   push:
     branches: [main]
     paths: ["vscode-extension/package.json"]
@@ -18,20 +18,24 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: npx --yes @vscode/vsce@4.1.1 package --no-dependencies --allow-missing-repository --out md2magic.vsix
-        working-directory: vscode-extension
+          cache: npm
+      - run: npm ci
+      - name: Run it in VS Code
+        run: xvfb-run -a npm run vscode:test
+      - run: npm run vscode:package
       - uses: actions/upload-artifact@v4
         with:
           name: vsix
           path: vscode-extension/md2magic.vsix
           if-no-files-found: error
 
+  # Apart from the build, so that no dependency's code runs where publishing is allowed.
   publish:
     needs: build
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'

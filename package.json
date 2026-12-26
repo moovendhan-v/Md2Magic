@@ -16,9 +16,14 @@
     "deploy": "npm run build && wrangler deploy",
     "typecheck": "npm run typecheck --workspaces",
     "test": "npm run build && wrangler deploy --dry-run --outdir dist && npm test -w @md2magic/server",
-    "products:update": "git submodule update --remote --merge"
+    "products:update": "git submodule update --remote --merge",
+    "vscode:build": "tsc -p vscode-extension && node vscode-extension/scripts/build.mjs",
+    "vscode:test": "npm run vscode:build && node vscode-extension/test/run.mjs",
+    "vscode:package": "npm run vscode:build && cd vscode-extension && npx --yes @vscode/vsce@4.1.1 package --no-dependencies --allow-missing-repository --out md2magic.vsix"
   },
   "devDependencies": {
+    "@types/vscode": "^1.90.0",
+    "@vscode/test-electron": "^3.1.0",
     "wrangler": "^4.177.0"
   }
 }

@@ -53,8 +53,12 @@ export class ApiError extends Error {
   }
 }
 
+let ask: (url: string, init?: RequestInit) => Promise<Response> = (url, init) => fetch(url, init);
+/** In VS Code, the extension answers instead of the server. */
+export const answerWith = (other: typeof ask) => void (ask = other);
+
 async function call<T>(url: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(url, init);
+  const res = await ask(url, init);
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw new ApiError(res.status, data.message || res.statusText);
   return data as T;

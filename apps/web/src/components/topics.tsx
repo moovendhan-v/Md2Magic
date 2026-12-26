@@ -13,11 +13,16 @@ export const KINDS: { id: ProductId; icon: LucideIcon; one: string; many: string
   { id: "arch", icon: Network, one: "diagram", many: "diagrams" },
 ];
 
+/** How long a topic is followed after a click on it. */
+const FOLLOWED = 6000;
+
 /** Which topic is being read, and going to another one. */
 export function useReading(main: RefObject<HTMLElement | null>, canvas: Canvas | null) {
   const [active, setActive] = useState("");
   /** The topic that was clicked. Near the end of a file it can't get to the top, so it stays marked until the person scrolls. */
   const clicked = useRef("");
+  const settle = useRef<() => void>(undefined);
+  useEffect(() => () => settle.current?.(), []);
   useSmooth(main);
 
   // The topic that is being read is marked in the list.
@@ -54,7 +59,17 @@ export function useReading(main: RefObject<HTMLElement | null>, canvas: Canvas |
   const go = (id: string) => {
     clicked.current = id;
     setActive(id);
-    document.getElementById(id)?.scrollIntoView({ behavior: isSmooth() ? "smooth" : "auto" });
+    const to = document.getElementById(id);
+    to?.scrollIntoView({ behavior: isSmooth() ? "smooth" : "auto" });
+    // Diagrams that it passes are drawn on the way and move the topic, so it is followed until they are.
+    settle.current?.();
+    const grown = new ResizeObserver(() => clicked.current === id && to?.scrollIntoView({ behavior: isSmooth() ? "smooth" : "auto" }));
+    if (to?.parentElement) grown.observe(to.parentElement);
+    const timer = setTimeout(() => settle.current?.(), FOLLOWED);
+    settle.current = () => {
+      grown.disconnect();
+      clearTimeout(timer);
+    };
     history.replaceState(history.state, "", `#${encodeURIComponent(id)}`);
   };
   /** The tour is there. */

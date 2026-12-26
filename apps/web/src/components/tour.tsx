@@ -33,7 +33,10 @@ const saidIn = (s: Step, lines: Lines | null) => ("say" in s ? [s.say] : (lines?
  */
 export function TourOf({ canvas, main, touring, early, onTopic, onClose }: { canvas: Canvas; main: RefObject<HTMLElement | null>; touring: boolean; early: boolean; onTopic(id: string): void; onClose(): void }) {
   const [full, setFull] = useState(wasFull);
-  const shows = useMemo<Showing[]>(() => canvas.topics.flatMap((t) => t.parts).filter((p): p is Exclude<Part, { kind: "text" }> => p.kind !== "text").map(showOf), [canvas]);
+  const found = canvas.topics.flatMap((t) => t.parts).filter((p): p is Exclude<Part, { kind: "text" }> => p.kind !== "text").map(showOf);
+  // The same as long as only the text around them changes.
+  const key = JSON.stringify(found);
+  const shows = useMemo<Showing[]>(() => JSON.parse(key), [key]);
   const [script, setScript] = useState<{ shows: Showing[]; full: boolean; lines: Lines } | null>(null);
   const lines = !shows.length ? NONE : script?.shows === shows && script.full === full ? script.lines : null;
   const ahead = useCallback(() => (main.current ? stepsIn(main.current, canvas, !full).flatMap((s) => saidIn(s, lines)) : []), [main, canvas, full, lines]);

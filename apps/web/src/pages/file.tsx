@@ -1,181 +1,31 @@
-import { useInfiniteQuery, useQuery, useSuspenseQuery } from "@tanstack/react-query";
+import { useSuspenseQuery } from "@tanstack/react-query";
 import { Link, useNavigate, useSearch } from "@tanstack/react-router";
-import { ArrowLeft, Check, GitCompareArrows, History, ListTree, Pencil, RefreshCw, Route, Sparkles } from "lucide-react";
-import { useMemo, useRef, useState } from "react";
-import { GitHubIcon, Logo } from "@/components/brand";
-import { ShareButton } from "@/components/share";
-import { Chip, KINDS, TopicCard, Topics, useReading } from "@/components/topics";
-import { FileAt } from "@/components/document-text";
-import { PresentFrame, type Showing } from "@/components/embed";
-import { EditAt } from "@/components/file-part";
+import { ArrowLeft } from "lucide-react";
+import { Logo } from "@/components/brand";
+import { FileView } from "@/components/file-view";
 import { Finder } from "@/components/finder";
-import { TourOf } from "@/components/tour";
+import { ShareButton } from "@/components/share";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
 import { UserMenu } from "@/components/user-menu";
-import { fileQuery, filesQuery, meQuery, productsQuery, type Version, versionsQuery } from "@/lib/api";
-import { canvasOf, changesOf, countOf } from "@/lib/canvas";
-import { appsFor, openUrl, type ProductId } from "@/lib/products";
-import { ago } from "@/lib/time";
-import { unlock } from "@/lib/voices";
+import { meQuery } from "@/lib/api";
 
-const EDIT: Record<ProductId, string> = { docs: "Document", slides: "Slides", arch: "Diagram" };
-const day = (iso: string) => new Date(iso).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
-
-/** One Markdown file as a canvas: its text, diagrams and slides by topic, as it is now or was in any version. */
+/** A file of a repository. */
 export function FilePage() {
   const { user } = useSuspenseQuery(meQuery).data;
   const { repo, file, version } = useSearch({ from: "/file" });
   const navigate = useNavigate();
-  const known = useQuery({ ...filesQuery(repo) }).data?.files.find((f) => f.path === file);
-  const text = useQuery(fileQuery(repo, file, version));
-  const history = useInfiniteQuery(versionsQuery(repo, file));
-  const products = useQuery(productsQuery).data;
-  const versions = useMemo(() => history.data?.pages.flatMap((p) => p.versions) ?? [], [history.data]);
-  const at = version ? versions.findIndex((v) => v.id === version) : 0;
-  const before = at >= 0 ? versions[at + 1] : undefined;
-  const [comparing, setComparing] = useState(false);
-  const old = useQuery({ ...fileQuery(repo, file, before?.id), enabled: !!before });
-  const [panel, setPanel] = useState<"topics" | "versions">("topics");
-  const [query, setQuery] = useState("");
-  const [showing, setShowing] = useState<Showing | null>(null);
-  const [touring, setTouring] = useState(false);
-  const main = useRef<HTMLElement>(null);
-
-  // Without the list of files, what the file says itself is enough to go by.
-  const app = known?.app ?? (/^---\n[\s\S]*?^app:\s*["']?md2slides/m.test(text.data?.text ?? "") ? "slides" : "docs");
-  const canvas = useMemo(() => (text.data ? canvasOf({ text: text.data.text, app, path: file }) : null), [text.data, app, file]);
-  const was = useMemo(() => (old.data && before ? canvasOf({ text: old.data.text, app, path: file }) : null), [old.data, before, app, file]);
-  const compared = useMemo(() => (canvas && was ? changesOf(canvas, was) : null), [canvas, was]);
-
-  const { active, go, mark, free } = useReading(main, canvas);
-
-  const fileAt = useMemo(() => ({ repo, file }), [repo, file]);
   if (!user) return null;
-  const choose = (v?: Version) => void navigate({ to: "/file", search: { repo, file, version: v && v.id !== versions[0]?.id ? v.id : undefined }, resetScroll: false });
-  const counts = canvas && countOf(canvas.topics);
-  const starts = Object.fromEntries((products ?? []).filter((p) => p.online).map((p) => [p.id, p.startUrl])) as Partial<Record<ProductId, string>>;
-  const apps = appsFor(file);
-  const current = versions[Math.max(0, at)];
-  const editAt = (id: ProductId) => (version || !starts[id] ? undefined : openUrl(starts[id], repo, file));
-  return (
-    <FileAt value={fileAt}>
-    <EditAt value={editAt}>
-    <div className="flex min-h-dvh flex-col lg:h-dvh">
-      <header className="flex h-14 shrink-0 items-center gap-1 border-b px-3 sm:px-4">
-        <Logo short />
-        <span className="mx-2 h-5 w-px shrink-0 bg-border max-sm:mx-1" aria-hidden />
-        <Button variant="ghost" size="sm" asChild className="min-w-0 shrink text-muted-foreground"><Link to="/dashboard" search={{ repo }}><ArrowLeft /> <span className="truncate">{repo.split("/")[1]}</span></Link></Button>
-        <span className="flex-1" />
-        <Finder user={user.login} repo={repo} />
-        <ThemeToggle />
-        <UserMenu user={user} />
-      </header>
-      <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)] content-start lg:grid-cols-[18rem_minmax(0,1fr)] lg:content-stretch">
-        <aside className="flex min-h-0 flex-col border-b lg:border-r lg:border-b-0">
-          <div role="tablist" aria-label="Beside the canvas" className="flex shrink-0 gap-1 border-b p-2">
-            {([["topics", "Topics", ListTree], ["versions", "Versions", History]] as const).map(([id, name, Icon]) => (
-              <button key={id} type="button" role="tab" id={`tab-${id}`} aria-selected={panel === id} aria-controls="panel" onClick={() => setPanel(id)} className={`flex h-8 flex-1 items-center justify-center gap-1.5 rounded-lg text-sm font-medium outline-none focus-visible:ring-3 focus-visible:ring-ring/50 ${panel === id ? "bg-accent" : "text-muted-foreground hover:text-foreground"}`}><Icon className="size-4" aria-hidden /> {name}</button>
-            ))}
-          </div>
-          <div id="panel" role="tabpanel" aria-labelledby={`tab-${panel}`} className="flex min-h-0 flex-1 flex-col max-lg:max-h-72">
-            {panel === "topics"
-              ? <Topics canvas={canvas} query={query} setQuery={setQuery} active={active} changes={compared?.changes} go={go} present={setShowing} />
-              : <Versions list={versions} current={current} history={history} choose={choose} />}
-          </div>
-        </aside>
-        <main ref={main} className="relative min-h-0 bg-muted/40 lg:overflow-y-auto">
-          <div className="mx-auto max-w-6xl space-y-5 p-3 pb-16 sm:p-6 lg:px-8">
-            <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
-              <div className="min-w-0">
-                <h1 className="font-display text-2xl font-extrabold tracking-tight text-balance sm:text-3xl">{canvas?.title ?? known?.title ?? file.split("/").pop()}</h1>
-                <p className="mt-1 flex flex-wrap items-center gap-x-2 text-sm text-muted-foreground">
-                  <a href={`https://github.com/${repo}/blob/${version ?? "HEAD"}/${file.split("/").map(encodeURIComponent).join("/")}`} target="_blank" rel="noreferrer" className="inline-flex min-w-0 items-center gap-1.5 hover:text-foreground"><span className="shrink-0 [&_svg]:size-3.5"><GitHubIcon /></span><span className="truncate">{file}</span></a>
-                  {current && <span>· changed {ago(current.date)} by {current.author}</span>}
-                </p>
-                {counts && <ul aria-label="In this file" className="mt-3 flex flex-wrap gap-2">{KINDS.map((k) => counts[k.id] > 0 && <Chip key={k.id} kind={k} count={counts[k.id]} />)}</ul>}
-              </div>
-              <div className="flex flex-wrap items-center gap-2">
-                {apps.some((p) => starts[p.id]) && (
-                  <div role="group" aria-label="Edit this file as" className="flex items-center rounded-lg border bg-background p-0.5 dark:bg-input/30">
-                    <span className="flex items-center gap-1.5 px-2.5 text-sm text-muted-foreground"><Pencil className="size-3.5" aria-hidden /> Edit as</span>
-                    {apps.map((p) => starts[p.id] && <Button key={p.id} variant="ghost" size="sm" asChild><a href={openUrl(starts[p.id]!, repo, file)} title={`Edit in ${p.name}`}><p.icon className={p.color} /> {EDIT[p.id]}</a></Button>)}
-                  </div>
-                )}
-                {!!canvas?.topics.length && <Button title="Reads the file aloud from top to end, and plays its diagrams and slides" onClick={() => { unlock(); setShowing(null); setTouring(true); }}><Route /> Take a tour</Button>}
-                {!!canvas?.topics.length && !version && <ShareButton repo={repo} file={file} title={canvas.title} app={app} />}
-                <CopyForAi repo={repo} file={file} />
-              </div>
-            </div>
-
-            {version && (
-              <div role="status" className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-docs/40 bg-docs/10 px-4 py-3 text-sm">
-                <p className="min-w-0"><strong className="font-semibold">An earlier version</strong>{current && at >= 0 ? <> from {day(current.date)}: {current.message}</> : <> ({version.slice(0, 7)})</>}</p>
-                <Button size="sm" onClick={() => choose()}>Back to the latest</Button>
-              </div>
-            )}
-            {compared && (compared.changes.size > 0 || compared.removed.length > 0) && (
-              <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-card px-4 py-2.5 text-sm">
-                <p className="min-w-0 text-muted-foreground"><GitCompareArrows className="mr-2 inline size-4" aria-hidden />{current?.message ? <>“{current.message}”</> : "This version"} changed {[...compared.changes.keys()].map((id) => canvas!.topics.find((t) => t.id === id)!.title).concat(compared.removed.map((t) => `${t.title} (removed)`)).slice(0, 4).join(", ")}{compared.changes.size + compared.removed.length > 4 ? " and more" : ""}</p>
-                <Button size="sm" variant={comparing ? "default" : "outline"} aria-pressed={comparing} onClick={() => setComparing(!comparing)}>{comparing ? "Hide what it was" : "Show what it was"}</Button>
-              </div>
-            )}
-
-            {text.isPending && Array.from({ length: 3 }, (_, i) => <div key={i} className="h-56 animate-pulse rounded-2xl bg-muted motion-reduce:animate-none" />)}
-            {text.isError && !text.data && (
-              <div className="flex flex-col items-center gap-3 rounded-2xl border bg-card px-4 py-14 text-center text-sm">
-                <p>{text.error.message === "Not Found" ? (version ? "The file was not there in this version." : "This file is not in the repository. It may have been moved or renamed.") : `The file could not be loaded: ${text.error.message}`}</p>
-                <Button variant="outline" onClick={() => void text.refetch()}><RefreshCw /> Try again</Button>
-              </div>
-            )}
-            {canvas && !canvas.topics.length && <p className="rounded-2xl border border-dashed bg-card px-4 py-14 text-center text-sm text-muted-foreground">This file is empty.</p>}
-            {canvas?.topics.map((t) => <TopicCard key={t.id} topic={t} change={compared?.changes.get(t.id)} was={comparing ? was?.topics.find((o) => o.id === t.id) : undefined} present={setShowing} />)}
-            {comparing && compared?.removed.map((t) => <TopicCard key={`gone-${t.id}`} topic={t} change="removed" present={setShowing} />)}
-          </div>
-        </main>
-      </div>
-      {canvas && <TourOf key={file + (version ?? "")} canvas={canvas} main={main} touring={touring} early onTopic={mark} onClose={() => { setTouring(false); free(); }} />}
-      {showing && <PresentFrame show={showing} onClose={() => setShowing(null)} />}
-    </div>
-    </EditAt>
-    </FileAt>
+  const header = (
+    <header className="flex h-14 shrink-0 items-center gap-1 border-b px-3 sm:px-4">
+      <Logo short />
+      <span className="mx-2 h-5 w-px shrink-0 bg-border max-sm:mx-1" aria-hidden />
+      <Button variant="ghost" size="sm" asChild className="min-w-0 shrink text-muted-foreground"><Link to="/dashboard" search={{ repo }}><ArrowLeft /> <span className="truncate">{repo.split("/")[1]}</span></Link></Button>
+      <span className="flex-1" />
+      <Finder user={user.login} repo={repo} />
+      <ThemeToggle />
+      <UserMenu user={user} />
+    </header>
   );
-}
-
-/** What to paste into an AI tool, so that it learns the format before it changes the file. */
-function CopyForAi({ repo, file }: { repo: string; file: string }) {
-  const [state, setState] = useState<"" | "copied" | "failed">("");
-  const copy = async () => {
-    const text = `Work on the file ${file} in the GitHub repository ${repo}. It holds a document, its architecture diagrams and its slides in one Markdown file.\n\nFirst read ${location.origin}/llms-full.txt, which explains the format and links to the full languages of diagrams and slides. Tools for UTCP clients are listed at ${location.origin}/utcp.json. Keep the headings of the topics, and only write facts that are in the repository or that I gave you.\n\nWhat I want: `;
-    try {
-      await navigator.clipboard.writeText(text);
-      setState("copied");
-    } catch {
-      setState("failed");
-    }
-    setTimeout(() => setState(""), 2500);
-  };
-  return <Button variant="outline" title="Copy instructions for ChatGPT, Claude, Codex and others" onClick={() => void copy()}>{state === "copied" ? <Check /> : <Sparkles />} <span aria-live="polite">{state === "copied" ? "Copied, now paste it" : state === "failed" ? "Could not copy" : "Copy for AI"}</span></Button>;
-}
-
-function Versions({ list, current, history, choose }: { list: Version[]; current?: Version; history: { isPending: boolean; isError: boolean; hasNextPage: boolean; isFetchingNextPage: boolean; fetchNextPage(): unknown }; choose(v: Version): void }) {
-  if (history.isPending) return <div className="space-y-2 p-3">{Array.from({ length: 5 }, (_, i) => <div key={i} className="h-12 animate-pulse rounded-lg bg-muted motion-reduce:animate-none" />)}</div>;
-  if (history.isError) return <p className="p-5 text-sm text-muted-foreground">The versions could not be loaded from GitHub.</p>;
-  if (!list.length) return <p className="p-5 text-sm text-muted-foreground">No commit has changed this file yet.</p>;
-  return (
-    <div className="relative min-h-0 flex-1 overflow-y-auto p-2">
-      <ol aria-label="Versions">
-        {list.map((v, i) => (
-          <li key={v.id} className="relative">
-            {i + 1 < list.length && <span aria-hidden className="absolute top-7 -bottom-2 left-[1.05rem] w-px bg-border" />}
-            <button type="button" aria-current={v.id === current?.id || undefined} title={day(v.date)} onClick={() => choose(v)} className={`flex w-full gap-3 rounded-lg px-2.5 py-2 text-left outline-none focus-visible:ring-3 focus-visible:ring-ring/50 ${v.id === current?.id ? "bg-accent" : "hover:bg-accent/60"}`}>
-              <span aria-hidden className={`relative z-1 mt-1.5 size-3 shrink-0 rounded-full border-2 ${v.id === current?.id ? "border-primary bg-primary" : "border-muted-foreground/60 bg-background"}`} />
-              <span className="min-w-0"><span className="line-clamp-2 text-sm leading-snug">{v.message || "No message"}</span><span className="mt-0.5 block truncate text-xs text-muted-foreground">{i === 0 && "Latest · "}{ago(v.date)} · {v.author}</span></span>
-            </button>
-          </li>
-        ))}
-      </ol>
-      {history.hasNextPage && <Button variant="ghost" className="mt-1 w-full" disabled={history.isFetchingNextPage} onClick={() => history.fetchNextPage()}>Older versions</Button>}
-    </div>
-  );
+  return <FileView repo={repo} file={file} version={version} header={header} onVersion={(id) => void navigate({ to: "/file", search: { repo, file, version: id }, resetScroll: false })} actions={(about) => <ShareButton repo={repo} file={file} {...about} />} />;
 }

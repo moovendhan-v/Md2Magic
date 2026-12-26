@@ -1,15 +1,110 @@
 {
   "name": "md2magic",
   "displayName": "Md2Magic: Documents, Slides and Diagrams",
-  "description": "Installs md2docs, md2slides and md2arch: Word and PDF documents, slides, and architecture diagrams from your Markdown files.",
-  "version": "0.1.0",
+  "description": "Opens a Markdown file as one page: its text, diagrams and slides by topic, with a tour that reads it aloud and every version from Git. With md2docs, md2slides and md2arch.",
+  "version": "0.2.0",
   "license": "MIT",
   "publisher": "moovendhan-the-cybertechmind",
   "homepage": "https://md2magic.cybertechmind.com",
   "icon": "icon.png",
-  "engines": { "vscode": "^1.90.0" },
-  "categories": ["Extension Packs"],
-  "keywords": ["markdown", "slides", "docx", "architecture", "diagram"],
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "categories": [
+    "Visualization",
+    "Extension Packs"
+  ],
+  "keywords": [
+    "markdown",
+    "preview",
+    "slides",
+    "docx",
+    "architecture",
+    "diagram"
+  ],
+  "main": "./dist/extension.js",
+  "activationEvents": [],
+  "contributes": {
+    "commands": [
+      {
+        "command": "md2magic.open",
+        "title": "Open with Md2Magic",
+        "icon": {
+          "light": "media/magic-light.svg",
+          "dark": "media/magic-dark.svg"
+        }
+      },
+      {
+        "command": "md2magic.text",
+        "title": "Show the Text",
+        "category": "Md2Magic",
+        "icon": "$(go-to-file)"
+      }
+    ],
+    "customEditors": [
+      {
+        "viewType": "md2magic.file",
+        "displayName": "Md2Magic",
+        "selector": [
+          {
+            "filenamePattern": "*.md"
+          },
+          {
+            "filenamePattern": "*.markdown"
+          },
+          {
+            "filenamePattern": "*.arch"
+          }
+        ],
+        "priority": "option"
+      }
+    ],
+    "menus": {
+      "editor/title": [
+        {
+          "command": "md2magic.open",
+          "when": "resourceExtname =~ /^\\.(md|markdown|arch)$/i && activeCustomEditorId != md2magic.file && !isInDiffEditor && !notebookEditorFocused",
+          "group": "navigation@0"
+        },
+        {
+          "command": "md2magic.text",
+          "when": "activeCustomEditorId == md2magic.file",
+          "group": "navigation@0"
+        }
+      ],
+      "editor/title/context": [
+        {
+          "command": "md2magic.open",
+          "when": "resourceExtname =~ /^\\.(md|markdown|arch)$/i"
+        }
+      ],
+      "explorer/context": [
+        {
+          "command": "md2magic.open",
+          "when": "resourceExtname =~ /^\\.(md|markdown|arch)$/i",
+          "group": "navigation@19"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "md2magic.open",
+          "when": "resourceExtname =~ /^\\.(md|markdown|arch)$/i"
+        },
+        {
+          "command": "md2magic.text",
+          "when": "activeCustomEditorId == md2magic.file"
+        }
+      ]
+    },
+    "keybindings": [
+      {
+        "command": "md2magic.open",
+        "key": "ctrl+k shift+m",
+        "mac": "cmd+k shift+m",
+        "when": "resourceExtname =~ /^\\.(md|markdown|arch)$/i && editorTextFocus"
+      }
+    ]
+  },
   "extensionPack": [
     "moovendhan-the-cybertechmind.md-to-docs",
     "moovendhan-the-cybertechmind.md2slides",
