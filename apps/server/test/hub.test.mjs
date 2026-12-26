@@ -363,6 +363,13 @@ async function handed(cookie, headers = {}) {
   return got ? unseal(got.slice("sw_session=".length), SECRET) : null;
 }
 
+test("the documentation can be read as plain text, with its arrows and dashes", async () => {
+  for (const [address, type] of [["/docs/present.md", "text/markdown"], ["/llms-docs.txt", "text/plain"], ["/llms-full.txt", "text/plain"]]) {
+    const res = await mf.dispatchFetch(`http://hub.localhost${address}`);
+    assert.equal(res.headers.get("content-type"), `${type}; charset=utf-8`, address);
+  }
+});
+
 test("the store holds no readable token or session id", async () => {
   const { cookie } = await signIn();
   const id = cookie.split("=")[1];

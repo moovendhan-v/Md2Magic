@@ -45,6 +45,9 @@ export class Gateway {
     res.headers.set("content-security-policy", hubCsp(this.config.products.map((p) => `${p.origin}/embed`)));
     res.headers.set("x-content-type-options", "nosniff");
     res.headers.set("referrer-policy", "strict-origin-when-cross-origin");
+    // Without it, a browser shows the arrows and dashes in plain text wrongly.
+    const type = res.headers.get("content-type");
+    if (type && /^text\/(plain|markdown)$/.test(type)) res.headers.set("content-type", `${type}; charset=utf-8`);
     if (file) res.headers.set("cache-control", "public, max-age=31536000, immutable");
     return res;
   }
