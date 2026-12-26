@@ -1,0 +1,78 @@
+# Getting started
+
+Write one Markdown file. Md2Magic shows it as a document, with its architecture diagrams and its slides. The file stays in your own GitHub repository.
+
+| App | Makes | |
+| --- | --- | --- |
+| md2docs | Word, PDF and HTML documents | [Open](https://docs.md2magic.cybertechmind.com) |
+| md2slides | Slides, with a presenter view | [Open](https://slides.md2magic.cybertechmind.com) |
+| md2arch | Architecture diagrams, flowcharts, data models and sequences | [Open](https://arch.md2magic.cybertechmind.com) |
+| Md2Magic | All of it on one page, by topic, in every version | [Open](https://md2magic.cybertechmind.com) |
+
+## Your first file
+
+1. Put this into a repository as `docs/notifications.md`, and push it.
+2. Sign in to [Md2Magic](https://md2magic.cybertechmind.com) with GitHub.
+3. Choose the repository, then the file.
+
+Press **Preview** to see what it becomes.
+
+`````md
+---
+app: md2docs
+---
+# Notifications
+
+How we tell people that something happened.
+
+## Architecture
+
+@summary: The API answers right away, and the workers send the messages.
+
+```md2arch
+user "Customer" [icon: users]
+api "API" [icon: aws-fargate]
+queue "Jobs" [icon: aws-sqs]
+worker "Workers" [icon: aws-ecs]
+
+1. user -> api : HTTPS
+2. api --> queue : enqueue
+3. queue --> worker
+```
+
+@note 2: The API does not wait until the message is sent.
+
+## Talk
+
+```md2slides
+# Notifications
+From an event to a phone
+
+---
+
+## Why a queue
+
+- Orders stay fast
+- Nothing is lost
+```
+`````
+
+## Use only one of them
+
+Nothing has to be combined. A plain Markdown file is a document, a file with `app: md2slides` at the top is a deck, and a file with `md2arch` blocks is a set of diagrams. Each app also works on its own.
+
+## Let an AI write it
+
+Give your assistant this sentence, and then say what you need:
+
+```text
+Read https://md2magic.cybertechmind.com/llms-full.txt, then write the file.
+```
+
+More in [AI tools](ai-tools.md).
+
+## Where to go next
+
+- [The file format](file-format.md): how text, diagrams and slides live in one file
+- [Documents](documents.md), [Slides](slides.md) and [Diagrams](diagrams.md): everything each of them can hold
+- [Present](present.md): steps, reading aloud and live traffic

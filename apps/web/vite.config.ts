@@ -1,9 +1,30 @@
+import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
-import { defineConfig } from "vite";
+import { defineConfig, type Plugin } from "vite";
+import { DOC_ORDER } from "./src/lib/doc-order";
+
+const DOCS = path.resolve(import.meta.dirname, "../../docs");
+const SITE = "https://md2magic.cybertechmind.com";
+
+/** The documentation as plain text too: each page at /docs/<name>.md, and all of it in /llms-docs.txt. */
+function plainDocs(): Plugin {
+  const page = (name: string) => readFileSync(path.join(DOCS, `${name}.md`), "utf8");
+  const all = () => DOC_ORDER.map((name) => `<!-- ${SITE}/docs/${name} -->\n\n${page(name)}`).join("\n\n");
+  return {
+    name: "plain-docs",
+    generateBundle() {
+      const files = readdirSync(DOCS).filter((f) => f.endsWith(".md")).map((f) => f.slice(0, -3));
+      const lost = files.filter((f) => !DOC_ORDER.includes(f));
+      if (lost.length) this.error(`Not in src/lib/doc-order.ts: ${lost.join(", ")}`);
+      for (const name of DOC_ORDER) this.emitFile({ type: "asset", fileName: `docs/${name}.md`, source: page(name) });
+      this.emitFile({ type: "asset", fileName: "llms-docs.txt", source: all() });
+    },
+  };
+}
 
 export default defineConfig({
-  plugins: [react(), tailwindcss()],
+  plugins: [react(), tailwindcss(), plainDocs()],
   resolve: { alias: { "@": path.resolve(import.meta.dirname, "src") } },
 });

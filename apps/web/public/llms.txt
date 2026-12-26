@@ -13,6 +13,16 @@
 - [Documents](https://md2docs.cybertechmind.com/llms-full.txt): what the text can hold when it becomes a Word or PDF file
 - [Slides](https://md2slides.cybertechmind.com/llms-full.txt): the language of `md2slides` blocks: cards, charts, timelines, code and more
 
+## Guides
+
+- [All of the documentation in one file](https://md2magic.cybertechmind.com/llms-docs.txt): for questions about the apps, not needed to write a file
+- [Getting started](https://md2magic.cybertechmind.com/docs/start.md)
+- [Present, read aloud and live traffic](https://md2magic.cybertechmind.com/docs/present.md): keys, voices, and what the numbers in a diagram do
+- [AI tools](https://md2magic.cybertechmind.com/docs/ai-tools.md): MCP, UTCP and `AGENTS.md`
+- [Command line, CI and React](https://md2magic.cybertechmind.com/docs/command-line.md)
+- [VS Code](https://md2magic.cybertechmind.com/docs/vscode.md)
+- [Run an app yourself](https://md2magic.cybertechmind.com/docs/self-hosting.md)
+
 ## Tools
 
 - [UTCP manual](https://md2magic.cybertechmind.com/utcp.json): read the formats, search slide templates and check slides over plain HTTP, without a key

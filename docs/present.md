@@ -1,0 +1,54 @@
+# Present, read aloud and live traffic
+
+## Present slides
+
+| Key | Does |
+| --- | --- |
+| `→`, `Space`, `Page Down` | Next |
+| `←`, `Page Up` | Back |
+| `O` | All slides |
+| `D`, `C`, `L` | Pen, clear, laser pointer |
+| `B` | Black screen |
+| `F` | Full screen |
+| `Z`, `T` | Zoom, strip of slides |
+| `S` | Only the slide, without your notes |
+| `Esc` | End |
+
+**Phone** shows a code. Scan it with your phone to change slides and read your notes there. No app and no login are needed.
+
+## Present a diagram
+
+The diagram stays where it is, and its arrows draw themselves, one step after the other. Steps follow the numbers on the connections. Use the arrow keys, or press Play.
+
+Say what happens with `@summary`, `@note` and `@audio` lines. They are described in [The file format](file-format.md).
+
+## Reading aloud
+
+Reading is off until you turn it on, and `V` mutes it. There are two kinds of voices:
+
+- The voices of your device, which start at once.
+- A natural voice, [Kokoro](https://github.com/hexgrad/kokoro). It is an open model that is downloaded once and then runs in your browser, so your text is not sent anywhere.
+
+## Live traffic
+
+**Live traffic** sends requests through the diagram. What is busy glows, copies start and stop, queues fill up until enough workers run, and limits turn requests away. Press **Rush** to see what happens on a busy day.
+
+````md
+## Try it
+
+```md2arch
+users "Users" [icon: users, sends: 80/s]
+api "API" [icon: aws-fargate, handles: 50/s, scale: 2-10]
+jobs "Jobs" [icon: aws-sqs]
+workers "Workers" [icon: aws-ecs, handles: 30/s, scale: 1-20]
+db "Database" [icon: aws-aurora]
+1. users -> api : HTTPS
+2. api --> jobs
+3. jobs --> workers
+4. workers -> db
+```
+````
+
+Open the preview and press **Live traffic**. Without numbers, one copy takes 50 requests a second, and there are at most 10.
+
+This is a model with a few plain rules. It explains how a system behaves, and does not replace a load test: 100 requests a second need two copies of what takes 50.

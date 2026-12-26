@@ -11,6 +11,8 @@ One place and one GitHub login for [md2docs](https://github.com/moovendhan-v/md2
 | `vscode-extension` | A VS Code pack that installs the extensions of the three products |
 | `wrangler.jsonc` | Addresses, and the connections to the products' Workers |
 
+[**Documentation**](https://md2magic.cybertechmind.com/docs). Its pages are the Markdown files in [`docs`](docs/start.md).
+
 ## One file, one canvas
 
 Opening a Markdown file from the dashboard shows all of it on one page: its text, its diagrams and its slides, by topic.
@@ -54,6 +56,7 @@ An AI tool only needs to write the Markdown file. What it has to know is on the 
 | --- | --- |
 | `/llms.txt` | Where everything is |
 | `/llms-full.txt` | The file format, with a complete example. A test takes this example apart, so it stays right |
+| `/llms-docs.txt`, `/docs/<page>.md` | The documentation as plain text, made from `docs` by the build |
 | `/utcp.json` | A [UTCP](https://utcp.io) manual: read the formats, search slide templates and check slides over HTTP, without a key |
 
 No tool looks these up by itself. **Copy for AI** beside a file copies a request that points to them. To have coding agents know it always, put
