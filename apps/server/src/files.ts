@@ -56,6 +56,8 @@ function frontMatter(text: string): Map<string, string> {
 
 function guess(path: string, text: string): ProductId {
   if (/\.arch$/i.test(path) || /^ {0,3}(`{3,}|~{3,})[ \t]*md2arch\b/m.test(text)) return "arch";
+  // md2slides also has ```arch blocks, in a language of its own that never starts with the kind of diagram.
+  if (/^ {0,3}(`{3,}|~{3,})[ \t]*arch[ \t]*\r?\n\s*diagram[ \t]+\w/m.test(text)) return "arch";
   if (/^:::\w/m.test(text) || /^<!--\s*(layout|transition|split)\s*:/m.test(text)) return "slides";
   if (/(^|\/)(decks?|slides?|presentations?)\//i.test(path) || /(^|[/._-])(deck|slides|presentation)\.md$/i.test(path)) return "slides";
   // Without the text there is only the folder that md2arch saves to.
