@@ -3,6 +3,7 @@
   "displayName": "Md2Magic: Documents, Slides and Diagrams",
   "description": "Installs md2docs, md2slides and md2arch: Word and PDF documents, slides, and architecture diagrams from your Markdown files.",
   "version": "0.1.0",
+  "license": "MIT",
   "publisher": "moovendhan-the-cybertechmind",
   "homepage": "https://md2magic.cybertechmind.com",
   "icon": "icon.png",
