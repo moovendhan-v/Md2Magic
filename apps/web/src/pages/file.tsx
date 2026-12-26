@@ -1,6 +1,6 @@
 import { useInfiniteQuery, useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { Link, useNavigate, useSearch } from "@tanstack/react-router";
-import { Activity, ArrowLeft, FileText, GitCompareArrows, History, ListTree, type LucideIcon, Network, Play, Presentation, RefreshCw, Search } from "lucide-react";
+import { Activity, ArrowLeft, Check, FileText, GitCompareArrows, History, ListTree, type LucideIcon, Network, Play, Presentation, RefreshCw, Search, Sparkles } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { GitHubIcon, Logo } from "@/components/brand";
 import { DocumentText } from "@/components/document-text";
@@ -132,6 +132,7 @@ export function FilePage() {
                 {apps.filter((p) => p.id === app || (counts && counts[p.id] > 0 && !(p.id === "slides"))).map((p) => starts[p.id] && (
                   <Button key={p.id} variant="outline" asChild><a href={openUrl(starts[p.id]!, repo, file)}><p.icon className={p.color} /> Edit in {p.name}</a></Button>
                 ))}
+                <CopyForAi repo={repo} file={file} />
               </div>
             </div>
 
@@ -164,6 +165,22 @@ export function FilePage() {
       {showing && <PresentFrame show={showing} onClose={() => setShowing(null)} />}
     </div>
   );
+}
+
+/** What to paste into an AI tool, so that it learns the format before it changes the file. */
+function CopyForAi({ repo, file }: { repo: string; file: string }) {
+  const [state, setState] = useState<"" | "copied" | "failed">("");
+  const copy = async () => {
+    const text = `Work on the file ${file} in the GitHub repository ${repo}. It holds a document, its architecture diagrams and its slides in one Markdown file.\n\nFirst read ${location.origin}/llms-full.txt, which explains the format and links to the full languages of diagrams and slides. Tools for UTCP clients are listed at ${location.origin}/utcp.json. Keep the headings of the topics, and only write facts that are in the repository or that I gave you.\n\nWhat I want: `;
+    try {
+      await navigator.clipboard.writeText(text);
+      setState("copied");
+    } catch {
+      setState("failed");
+    }
+    setTimeout(() => setState(""), 2500);
+  };
+  return <Button variant="outline" title="Copy instructions for ChatGPT, Claude, Codex and others" onClick={() => void copy()}>{state === "copied" ? <Check /> : <Sparkles />} <span aria-live="polite">{state === "copied" ? "Copied, now paste it" : state === "failed" ? "Could not copy" : "Copy for AI"}</span></Button>;
 }
 
 function Chip({ kind: k, count }: { kind: (typeof KINDS)[number]; count: number }) {

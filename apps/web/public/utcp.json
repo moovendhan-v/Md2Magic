@@ -1,0 +1,331 @@
+{
+  "utcp_version": "1.0.1",
+  "manual_version": "1.0.0",
+  "tools": [
+    {
+      "name": "get_file_format",
+      "description": "How to write one Markdown file that holds a document, its architecture diagrams and its slides, with a complete example. Read this first.",
+      "inputs": {
+        "type": "object",
+        "properties": {},
+        "required": []
+      },
+      "outputs": {
+        "type": "string"
+      },
+      "tags": [
+        "markdown",
+        "documentation",
+        "architecture",
+        "slides"
+      ],
+      "tool_call_template": {
+        "call_template_type": "http",
+        "http_method": "GET",
+        "url": "https://md2magic.cybertechmind.com/llms-full.txt",
+        "content_type": "text/plain"
+      }
+    },
+    {
+      "name": "get_document_syntax",
+      "description": "What the text around diagrams and slides can hold when it becomes a Word or PDF document in md2docs: callouts, math, page breaks, cover.",
+      "inputs": {
+        "type": "object",
+        "properties": {},
+        "required": []
+      },
+      "outputs": {
+        "type": "string"
+      },
+      "tags": [
+        "markdown",
+        "documentation",
+        "architecture",
+        "slides"
+      ],
+      "tool_call_template": {
+        "call_template_type": "http",
+        "http_method": "GET",
+        "url": "https://md2docs.cybertechmind.com/llms-full.txt",
+        "content_type": "text/plain"
+      }
+    },
+    {
+      "name": "get_diagram_syntax",
+      "description": "The whole language of md2arch diagrams.",
+      "inputs": {
+        "type": "object",
+        "properties": {},
+        "required": []
+      },
+      "outputs": {
+        "type": "string"
+      },
+      "tags": [
+        "markdown",
+        "documentation",
+        "architecture",
+        "slides"
+      ],
+      "tool_call_template": {
+        "call_template_type": "http",
+        "http_method": "GET",
+        "url": "https://md2arch.cybertechmind.com/llms-full.txt",
+        "content_type": "text/plain"
+      }
+    },
+    {
+      "name": "list_diagram_icons",
+      "description": "Every icon name that a diagram can use, one per line.",
+      "inputs": {
+        "type": "object",
+        "properties": {},
+        "required": []
+      },
+      "outputs": {
+        "type": "string"
+      },
+      "tags": [
+        "markdown",
+        "documentation",
+        "architecture",
+        "slides"
+      ],
+      "tool_call_template": {
+        "call_template_type": "http",
+        "http_method": "GET",
+        "url": "https://md2arch.cybertechmind.com/icons.txt",
+        "content_type": "text/plain"
+      }
+    },
+    {
+      "name": "get_slides_syntax",
+      "description": "The whole language of md2slides slides. With topics you get only those parts, which saves context.",
+      "inputs": {
+        "type": "object",
+        "properties": {
+          "topics": {
+            "type": "string",
+            "description": "Only these parts, separated by commas, e.g. basics, chart, code. Leave out for the whole specification"
+          }
+        },
+        "required": []
+      },
+      "outputs": {
+        "type": "string",
+        "description": "The specification, as Markdown"
+      },
+      "tags": [
+        "slides",
+        "presentation",
+        "markdown"
+      ],
+      "tool_call_template": {
+        "call_template_type": "http",
+        "http_method": "GET",
+        "url": "https://md2slides.cybertechmind.com/api/tools/syntax",
+        "content_type": "application/json"
+      }
+    },
+    {
+      "name": "search_slides",
+      "description": "Find ready-made decks, layouts and blocks that fit a topic. Returns a short list without Markdown, best match first. Then call get_slides_example with an id.",
+      "inputs": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "description": "What the slides are about, in a few words, e.g. kubernetes rollout or incident review"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "deck",
+              "layout",
+              "block"
+            ],
+            "description": "deck = a whole talk, layout = one designed slide, block = a piece of a slide. Leave out for all"
+          },
+          "limit": {
+            "type": "number",
+            "description": "How many results, 1 to 20. Default 5"
+          }
+        },
+        "required": [
+          "query"
+        ]
+      },
+      "outputs": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "kind": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            },
+            "category": {
+              "type": "string"
+            },
+            "description": {
+              "type": "string"
+            },
+            "slides": {
+              "type": "number"
+            }
+          },
+          "required": []
+        }
+      },
+      "tags": [
+        "slides",
+        "presentation",
+        "markdown",
+        "search",
+        "templates"
+      ],
+      "tool_call_template": {
+        "call_template_type": "http",
+        "http_method": "GET",
+        "url": "https://md2slides.cybertechmind.com/api/tools/search",
+        "content_type": "application/json"
+      }
+    },
+    {
+      "name": "get_slides_example",
+      "description": "The Markdown of one deck, layout or block from search_slides, and how to use it.",
+      "inputs": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "An id from search_library"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "outputs": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "slots": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "use": {
+            "type": "string"
+          },
+          "markdown": {
+            "type": "string"
+          }
+        },
+        "required": []
+      },
+      "tags": [
+        "slides",
+        "presentation",
+        "markdown",
+        "templates"
+      ],
+      "tool_call_template": {
+        "call_template_type": "http",
+        "http_method": "GET",
+        "url": "https://md2slides.cybertechmind.com/api/tools/example",
+        "content_type": "application/json"
+      }
+    },
+    {
+      "name": "validate_slides",
+      "description": "Check slides: how many there are, their titles, and problems with line numbers. Send only what is inside the md2slides block.",
+      "inputs": {
+        "type": "object",
+        "properties": {
+          "body": {
+            "type": "object",
+            "properties": {
+              "markdown": {
+                "type": "string",
+                "description": "The complete deck in md2slides Markdown"
+              }
+            },
+            "required": [
+              "markdown"
+            ]
+          }
+        },
+        "required": [
+          "body"
+        ]
+      },
+      "outputs": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean",
+            "description": "True when there are slides and no errors"
+          },
+          "slides": {
+            "type": "number"
+          },
+          "titles": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "problems": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "line": {
+                  "type": "number"
+                },
+                "severity": {
+                  "type": "string"
+                },
+                "message": {
+                  "type": "string"
+                }
+              },
+              "required": []
+            }
+          }
+        },
+        "required": []
+      },
+      "tags": [
+        "slides",
+        "presentation",
+        "markdown"
+      ],
+      "tool_call_template": {
+        "call_template_type": "http",
+        "http_method": "POST",
+        "url": "https://md2slides.cybertechmind.com/api/tools/validate",
+        "content_type": "application/json",
+        "body_field": "body"
+      }
+    }
+  ]
+}

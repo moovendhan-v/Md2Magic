@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { canvasOf, changesOf, countOf, remarks, slideTitles } from "../../web/src/lib/canvas.ts";
 
@@ -94,4 +95,19 @@ test("versions are compared by topic", () => {
   const { changes, removed } = changesOf(open("# A\n\n## One\n\nx\n\n## Two\n\ny2\n\n## New\n\nw\n"), before);
   assert.deepEqual([...changes], [["two", "changed"], ["new", "new"]]);
   assert.deepEqual(removed.map((t) => t.title), ["Old"]);
+});
+
+test("the example that AI tools learn from is taken apart as they are told", () => {
+  const read = (name) => readFileSync(new URL(`../../web/public/${name}`, import.meta.url), "utf8");
+  const c = open(/^`````md\n([\s\S]*?)^`````$/m.exec(read("llms-full.txt"))[1]);
+  assert.equal(c.title, "Notifications");
+  assert.deepEqual(c.topics.map((t) => [t.title, t.parts.map((p) => p.kind)]), [
+    ["Overview", ["text"]],
+    ["ECS architecture", ["text", "diagram", "text"]],
+    ["SMS notifications", ["text", "slides"]],
+  ]);
+  assert.deepEqual(c.topics[2].parts[1].titles, ["SMS notifications", "Why a queue", "A job"]);
+  const { tools } = JSON.parse(read("utcp.json"));
+  assert.equal(new Set(tools.map((t) => t.name)).size, tools.length);
+  for (const t of tools) assert.match(t.tool_call_template.url, /^https:\/\/md2(magic|docs|arch|slides)\.cybertechmind\.com\//);
 });

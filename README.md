@@ -43,6 +43,24 @@ queue -> workers
 The apps draw their own parts, in frames of their `/embed` pages (`apps/web/src/components/embed.tsx`). They are given that part's text and nothing
 else. A file is taken apart in `apps/web/src/lib/canvas.ts`. GitHub keeps every version, so nothing is stored here.
 
+## For AI tools
+
+An AI tool only needs to write the Markdown file. What it has to know is on the website:
+
+| Address | What it is |
+| --- | --- |
+| `/llms.txt` | Where everything is |
+| `/llms-full.txt` | The file format, with a complete example. A test takes this example apart, so it stays right |
+| `/utcp.json` | A [UTCP](https://utcp.io) manual: read the formats, search slide templates and check slides over HTTP, without a key |
+
+No tool looks these up by itself. **Copy for AI** beside a file copies a request that points to them. To have coding agents know it always, put
+this into the `AGENTS.md` (Codex, Cursor and others) or `CLAUDE.md` (Claude Code) of the repository with your documentation:
+
+```md
+Documentation is written as Md2Magic files: one Markdown file holds the text, the architecture diagrams and the slides of a subject.
+Read https://md2magic.cybertechmind.com/llms-full.txt before you write or change one.
+```
+
 ## Put it online
 
 Cloudflare builds and deploys every push to `main` (build command `npm run build`, deploy command `npx wrangler deploy`).
