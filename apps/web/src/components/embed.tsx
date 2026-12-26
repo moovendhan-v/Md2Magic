@@ -1,6 +1,8 @@
+import { X } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { useTheme } from "next-themes";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
+import { Button } from "@/components/ui/button";
 import { productsQuery } from "@/lib/api";
 import { productInfo } from "@/lib/products";
 
@@ -13,10 +15,12 @@ export interface Showing {
   /** The slide to begin with. */
   index?: number;
 }
-type Heard = { type: "md2magic:ready" } | { type: "md2magic:size"; height: number } | { type: "md2magic:open"; index: number } | { type: "md2magic:close" };
+type Heard = { type: "md2magic:ready" } | { type: "md2magic:size"; height: number } | { type: "md2magic:open"; index: number } | { type: "md2magic:shown" } | { type: "md2magic:close" };
 
 /** How long the app may take to say that it is there. */
 const PATIENCE = 20_000;
+/** An app that has started, but never says that it is on the screen, is shown after this time. */
+const UNSAID = 4000;
 
 /** A diagram or slides, drawn by the app they belong to, in a frame that is only given this text. */
 function Frame({ show, onHeard, onLost, className, height }: { show: Showing; onHeard?(m: Heard): void; onLost?(): void; className?: string; height?: number }) {
@@ -28,7 +32,7 @@ function Frame({ show, onHeard, onLost, className, height }: { show: Showing; on
   const hear = useEffectEvent((e: MessageEvent<Heard>) => {
     if (e.source !== frame.current?.contentWindow || e.origin !== origin || typeof e.data?.type !== "string") return;
     if (e.data.type === "md2magic:ready") setReady(true);
-    else onHeard?.(e.data);
+    onHeard?.(e.data);
   });
   const lost = useEffectEvent(() => onLost?.());
   useEffect(() => {
@@ -78,6 +82,14 @@ export function Embed({ show, onOpen }: { show: Showing; onOpen?(index: number):
 export function PresentFrame({ show, onClose }: { show: Showing; onClose(): void }) {
   const box = useRef<HTMLDivElement>(null);
   const [lost, setLost] = useState(false);
+  const [started, setStarted] = useState(false);
+  const [shown, setShown] = useState(false);
+  useEffect(() => {
+    if (!started || shown) return;
+    const timer = setTimeout(() => setShown(true), UNSAID);
+    return () => clearTimeout(timer);
+  }, [started, shown]);
+  const app = productInfo(show.app)!;
   const close = useEffectEvent(onClose);
   useEffect(() => {
     const before = document.activeElement as HTMLElement | null;
@@ -92,9 +104,20 @@ export function PresentFrame({ show, onClose }: { show: Showing; onClose(): void
   return (
     <div ref={box} role="dialog" aria-modal aria-label={`Presenting ${show.name}`} tabIndex={-1} className="fixed inset-0 z-50 bg-background outline-none">
       <Frame show={show} className="size-full" onLost={() => setLost(true)} onHeard={(m) => {
-        if (m.type === "md2magic:close") onClose();
+        if (m.type === "md2magic:ready") setStarted(true);
+        else if (m.type === "md2magic:shown") setShown(true);
+        else if (m.type === "md2magic:close") onClose();
       }} />
-      {lost && <div className="absolute inset-0 grid place-content-center gap-3 bg-background text-center text-sm"><p>{productInfo(show.app)!.name} is not answering right now.</p><button type="button" className="underline" onClick={onClose}>Close</button></div>}
+      {!shown && !lost && (
+        <div className="absolute inset-0 grid place-items-center bg-background">
+          <Button variant="ghost" size="sm" className="absolute top-2 right-3" onClick={onClose}><X /> Close</Button>
+          <div role="status" className="grid justify-items-center gap-4 text-sm text-muted-foreground">
+            <app.icon className={`size-10 animate-pulse motion-reduce:animate-none ${app.color}`} strokeWidth={1.5} aria-hidden />
+            Opening {show.name}…
+          </div>
+        </div>
+      )}
+      {lost && <div className="absolute inset-0 grid place-content-center gap-3 bg-background text-center text-sm"><p>{app.name} is not answering right now.</p><button type="button" className="underline" onClick={onClose}>Close</button></div>}
     </div>
   );
 }
