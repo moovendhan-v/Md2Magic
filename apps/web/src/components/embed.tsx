@@ -5,6 +5,7 @@ import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { productsQuery } from "@/lib/api";
 import { productInfo } from "@/lib/products";
+import { useVoices, voices } from "@/lib/voices";
 
 type App = "arch" | "slides";
 export interface Showing {
@@ -15,7 +16,12 @@ export interface Showing {
   /** The slide to begin with. */
   index?: number;
 }
-type Heard = { type: "md2magic:ready" } | { type: "md2magic:size"; height: number } | { type: "md2magic:open"; index: number } | { type: "md2magic:shown" } | { type: "md2magic:close" };
+type Heard = { type: "md2magic:ready" } | { type: "md2magic:size"; height: number } | { type: "md2magic:open"; index: number } | { type: "md2magic:shown" } | { type: "md2magic:close" } | { type: "md2magic:played" } | { type: "md2magic:saying"; text: string } | { type: "md2magic:say"; id: number; text: string; voice: string } | { type: "md2magic:unsay"; id: number };
+/** It is part of a tour: whether it plays now, and only says the most important. */
+export interface Touring {
+  play: boolean;
+  brief: boolean;
+}
 
 /** How long the app may take to say that it is there. */
 const PATIENCE = 20_000;
@@ -23,7 +29,7 @@ const PATIENCE = 20_000;
 const UNSAID = 4000;
 
 /** A diagram or slides, drawn by the app they belong to, in a frame that is only given this text. */
-function Frame({ show, onHeard, onLost, className, height }: { show: Showing; onHeard?(m: Heard): void; onLost?(): void; className?: string; height?: number }) {
+function Frame({ show, tour, onHeard, onLost, className, height }: { show: Showing; tour?: Touring; onHeard?(m: Heard): void; onLost?(): void; className?: string; height?: number }) {
   const dark = useTheme().resolvedTheme === "dark";
   const status = useQuery(productsQuery).data?.find((p) => p.id === show.app);
   const frame = useRef<HTMLIFrameElement>(null);
@@ -32,6 +38,10 @@ function Frame({ show, onHeard, onLost, className, height }: { show: Showing; on
   const hear = useEffectEvent((e: MessageEvent<Heard>) => {
     if (e.source !== frame.current?.contentWindow || e.origin !== origin || typeof e.data?.type !== "string") return;
     if (e.data.type === "md2magic:ready") setReady(true);
+    // The voice is made here, once for all frames.
+    const { data, source } = e;
+    if (data.type === "md2magic:say" && typeof data.text === "string") return voices.ask({ id: data.id, text: data.text.slice(0, 1000), voice: String(data.voice), win: source as Window, origin });
+    if (data.type === "md2magic:unsay") return voices.forget(source as Window, data.id);
     onHeard?.(e.data);
   });
   const lost = useEffectEvent(() => onLost?.());
@@ -41,6 +51,15 @@ function Frame({ show, onHeard, onLost, className, height }: { show: Showing; on
     return () => removeEventListener("message", listen);
   }, []);
   const { name, md, mode, index } = show;
+  const { voice } = useVoices();
+  const [play, brief] = [tour?.play, tour?.brief];
+  useEffect(() => {
+    if (ready && origin) frame.current?.contentWindow?.postMessage({ type: "md2magic:voice", voice, play, brief }, origin);
+  }, [ready, origin, voice, play, brief]);
+  useEffect(() => {
+    const win = frame.current?.contentWindow;
+    return () => void (win && voices.forget(win));
+  }, [origin]);
   useEffect(() => {
     if (ready && origin) frame.current?.contentWindow?.postMessage({ type: "md2magic:show", name, md, mode, index, dark }, origin);
   }, [ready, origin, name, md, mode, index, dark]);
@@ -78,8 +97,11 @@ export function Embed({ show, onOpen }: { show: Showing; onOpen?(index: number):
   );
 }
 
-/** Over the whole window: slides, or a diagram step by step. */
-export function PresentFrame({ show, onClose }: { show: Showing; onClose(): void }) {
+/**
+ * Over the whole window: slides, or a diagram step by step. On a tour it leaves room for the bar below. There it opens
+ * out of sight before its turn (`ahead`), so that nobody waits for it.
+ */
+export function PresentFrame({ show, onClose, tour, ahead = false, onPlayed, onSaying }: { show: Showing; onClose(): void; tour?: Touring; ahead?: boolean; onPlayed?(): void; onSaying?(text: string): void }) {
   const box = useRef<HTMLDivElement>(null);
   const [lost, setLost] = useState(false);
   const [started, setStarted] = useState(false);
@@ -89,13 +111,15 @@ export function PresentFrame({ show, onClose }: { show: Showing; onClose(): void
     const timer = setTimeout(() => setShown(true), UNSAID);
     return () => clearTimeout(timer);
   }, [started, shown]);
+  const touring = !!tour;
   // From here on the keys belong to the app, unless someone is on another button.
   useEffect(() => {
-    if (shown && document.activeElement === box.current) box.current?.querySelector("iframe")?.focus();
-  }, [shown]);
+    if (shown && !touring && document.activeElement === box.current) box.current?.querySelector("iframe")?.focus();
+  }, [shown, touring]);
   const app = productInfo(show.app)!;
   const close = useEffectEvent(onClose);
   useEffect(() => {
+    if (ahead) return;
     const before = document.activeElement as HTMLElement | null;
     box.current?.focus();
     const key = (e: KeyboardEvent) => e.key === "Escape" && close();
@@ -104,13 +128,15 @@ export function PresentFrame({ show, onClose }: { show: Showing; onClose(): void
       removeEventListener("keydown", key);
       before?.focus?.();
     };
-  }, []);
+  }, [ahead]);
   return (
-    <div ref={box} role="dialog" aria-modal aria-label={`Presenting ${show.name}`} tabIndex={-1} className="fixed inset-0 z-50 bg-background outline-none">
-      <Frame show={show} className="size-full" onLost={() => setLost(true)} onHeard={(m) => {
+    <div ref={box} role="dialog" aria-modal={!touring} aria-hidden={ahead || undefined} inert={ahead} aria-label={`Presenting ${show.name}`} tabIndex={-1} className={`fixed inset-x-0 top-0 z-50 bg-background outline-none transition-opacity duration-300 motion-reduce:transition-none ${touring ? "bottom-(--tour)" : "bottom-0"} ${ahead ? "pointer-events-none opacity-0" : ""}`}>
+      <Frame show={show} tour={tour} className="size-full" onLost={() => setLost(true)} onHeard={(m) => {
         if (m.type === "md2magic:ready") setStarted(true);
         else if (m.type === "md2magic:shown") setShown(true);
         else if (m.type === "md2magic:close") onClose();
+        else if (m.type === "md2magic:played") onPlayed?.();
+        else if (m.type === "md2magic:saying") onSaying?.(m.text);
       }} />
       {!shown && !lost && (
         <div className="absolute inset-0 grid place-items-center bg-background">
@@ -124,4 +150,44 @@ export function PresentFrame({ show, onClose }: { show: Showing; onClose(): void
       {lost && <div className="absolute inset-0 grid place-content-center gap-3 bg-background text-center text-sm"><p>{app.name} is not answering right now.</p><button type="button" className="underline" onClick={onClose}>Close</button></div>}
     </div>
   );
+}
+
+/** Out of sight: makes the voice for this page. Shortly after the page has opened, it gets the voice and prepares the words that `ahead` gives. */
+export function VoiceFrame({ ahead }: { /** Null while something else is said. */ ahead: (() => string[]) | null }) {
+  const status = useQuery(productsQuery).data?.find((p) => p.id === "arch");
+  const frame = useRef<HTMLIFrameElement>(null);
+  const { voice } = useVoices();
+  const [ready, setReady] = useState(false);
+  const origin = status && new URL(status.url).origin;
+  useEffect(() => {
+    if (!origin) return;
+    const listen = (e: MessageEvent) => {
+      const win = frame.current?.contentWindow;
+      if (!win || e.source !== win || e.origin !== origin) return;
+      if (e.data?.type === "md2magic:ready") {
+        voices.attach({ win, origin });
+        setReady(true);
+      } else if (e.data?.type === "md2magic:made") voices.heard(e.data);
+    };
+    addEventListener("message", listen);
+    return () => {
+      removeEventListener("message", listen);
+      voices.attach();
+    };
+  }, [origin]);
+  const offline = !!status && !status.online;
+  useEffect(() => {
+    if (ready) return;
+    const timer = setTimeout(() => voices.fail(), offline ? 0 : PATIENCE);
+    return () => clearTimeout(timer);
+  }, [ready, offline]);
+  const first = useEffectEvent(() => ahead?.() ?? []);
+  const free = !!ahead;
+  useEffect(() => {
+    const { saveData, type, effectiveType } = (navigator as { connection?: { saveData?: boolean; type?: string; effectiveType?: string } }).connection ?? {};
+    if (!ready || !free || saveData || type === "cellular" || effectiveType?.includes("2g")) return;
+    const timer = setTimeout(() => voices.want(first(), 0, true), 2000);
+    return () => clearTimeout(timer);
+  }, [ready, free, voice]);
+  return origin ? <iframe ref={frame} title="Voice" src={`${origin}/embed`} aria-hidden tabIndex={-1} className="pointer-events-none fixed bottom-0 left-0 -z-10 size-px opacity-0" /> : null;
 }

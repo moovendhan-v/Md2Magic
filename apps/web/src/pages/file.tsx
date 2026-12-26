@@ -1,12 +1,13 @@
 import { useInfiniteQuery, useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { Link, useNavigate, useSearch } from "@tanstack/react-router";
-import { ArrowLeft, Check, FileText, GitCompareArrows, History, ListTree, type LucideIcon, Network, Pencil, Presentation, RefreshCw, Search, Sparkles } from "lucide-react";
+import { ArrowLeft, Check, FileText, GitCompareArrows, History, ListTree, type LucideIcon, Network, Pencil, Presentation, RefreshCw, Route, Search, Sparkles } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { GitHubIcon, Logo } from "@/components/brand";
 import { FileAt } from "@/components/document-text";
-import { PresentFrame, type Showing } from "@/components/embed";
+import { PresentFrame, type Showing, VoiceFrame } from "@/components/embed";
 import { EditAt, PartView } from "@/components/file-part";
 import { Finder } from "@/components/finder";
+import { firstWords, Tour } from "@/components/tour";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -15,6 +16,7 @@ import { fileQuery, filesQuery, meQuery, productsQuery, type Version, versionsQu
 import { type Canvas, canvasOf, type Change, changesOf, countOf, plain, type Topic } from "@/lib/canvas";
 import { appsFor, openUrl, type ProductId, productInfo } from "@/lib/products";
 import { ago } from "@/lib/time";
+import { unlock } from "@/lib/voices";
 
 const KINDS: { id: ProductId; icon: LucideIcon; one: string; many: string }[] = [
   { id: "docs", icon: FileText, one: "document", many: "document" },
@@ -42,6 +44,7 @@ export function FilePage() {
   const [query, setQuery] = useState("");
   const [showing, setShowing] = useState<Showing | null>(null);
   const [active, setActive] = useState("");
+  const [touring, setTouring] = useState(false);
   const main = useRef<HTMLElement>(null);
   /** The topic that was clicked. Near the end of a file it can't get to the top, so it stays marked until the person scrolls. */
   const clicked = useRef("");
@@ -90,6 +93,11 @@ export function FilePage() {
     setActive(id);
     document.getElementById(id)?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
     window.history.replaceState(window.history.state, "", `#${encodeURIComponent(id)}`);
+  };
+  /** The tour is there. */
+  const mark = (id: string) => {
+    clicked.current = id;
+    setActive(id);
   };
   const choose = (v?: Version) => void navigate({ to: "/file", search: { repo, file, version: v && v.id !== versions[0]?.id ? v.id : undefined }, resetScroll: false });
   const counts = canvas && countOf(canvas.topics);
@@ -141,6 +149,7 @@ export function FilePage() {
                     {apps.map((p) => starts[p.id] && <Button key={p.id} variant="ghost" size="sm" asChild><a href={openUrl(starts[p.id]!, repo, file)} title={`Edit in ${p.name}`}><p.icon className={p.color} /> {EDIT[p.id]}</a></Button>)}
                   </div>
                 )}
+                {!!canvas?.topics.length && <Button title="Reads the file aloud from top to end, and plays its diagrams and slides" onClick={() => { unlock(); setShowing(null); setTouring(true); }}><Route /> Take a tour</Button>}
                 <CopyForAi repo={repo} file={file} />
               </div>
             </div>
@@ -171,6 +180,8 @@ export function FilePage() {
           </div>
         </main>
       </div>
+      {canvas && <VoiceFrame key={file} ahead={touring ? null : () => (main.current ? firstWords(canvas, main.current) : [])} />}
+      {touring && canvas && main.current && <Tour key={canvas.title + (version ?? "")} canvas={canvas} root={main.current} onTopic={mark} onClose={() => { setTouring(false); clicked.current = ""; }} />}
       {showing && <PresentFrame show={showing} onClose={() => setShowing(null)} />}
     </div>
     </EditAt>
@@ -220,9 +231,9 @@ function TopicCard({ topic: t, change, was, present }: { topic: Topic; change?: 
           </div>
         )}
       </div>
-      <div className="space-y-5 px-4 pt-3 pb-5 sm:px-6 sm:pb-6">
+      <div data-parts="" className="space-y-5 px-4 pt-3 pb-5 sm:px-6 sm:pb-6">
         {/* A part that stays the same keeps its frame when only the text around it changes. */}
-        {shown.parts.map((p, i) => <PartView key={`${p.kind}${i}`} part={p} present={present} />)}
+        {shown.parts.map((p, i) => <PartView key={`${p.kind}${i}`} part={p} place={i} present={present} />)}
       </div>
     </section>
   );

@@ -1,5 +1,15 @@
 # Present, read aloud and live traffic
 
+## Take a tour
+
+Open a file in Md2Magic and press **Take a tour**. It goes through the file from top to end: it reads the text aloud and marks where it is, opens each diagram and lets it play, plays the slides, then comes back and goes on with the next topic.
+
+- **Pause**, and the arrows for the previous and the next topic, are in the bar below.
+- Click any text to go on from there.
+- `Esc` ends the tour. While a diagram or slides are open, it closes them and goes on.
+
+The tour reads a summary: the beginning of each topic, its first points, and what you wrote for the steps of a diagram with `@note` and `@audio`. Choose **Everything** beside the voice to hear all of it. Code is never read.
+
 ## Present slides
 
 | Key | Does |
@@ -24,7 +34,7 @@ Say what happens with `@summary`, `@note` and `@audio` lines. They are described
 
 ## Reading aloud
 
-Reading is off until you turn it on, and `V` mutes it. There are three kinds of voices:
+Reading is off until you turn it on, and `V` mutes it. The voice is Heart, an American one, until you choose another. There are three kinds of voices:
 
 - The voices of your device, which start at once.
 - Quick natural voices, from [Kitten TTS 2 Pico](https://huggingface.co/KittenML/kitten-tts-2-pico): Eleanor, Otis, Edith and Frank. The first time downloads about 20 MB, and then a step is made faster than it is said.
@@ -32,7 +42,7 @@ Reading is off until you turn it on, and `V` mutes it. There are three kinds of 
 
 The natural voices speak English. They are open models that run in your browser, so your text is not sent anywhere. What was made once is kept in your browser and starts at once the next time.
 
-Once you have chosen a natural voice, opening a file with diagrams is enough: their steps are prepared while you read, and the presenter shows how many are ready and about how long the others take. The quick voices are downloaded in the background when you open a file with slides or diagrams, so the first Play does not wait for them. That does not happen with data saving on or on a mobile network. The fuller voices are downloaded only when you choose one.
+Once you have chosen a natural voice, opening a file with diagrams is enough: their steps are prepared while you read, and the presenter shows how many are ready and about how long the others take. Your voice is downloaded in the background when you open a file, so the first Play does not wait for it. That does not happen with data saving on or on a mobile network. If Heart is slow on your computer, choose one of the quick voices.
 
 ### Slides
 
