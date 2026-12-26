@@ -11,6 +11,18 @@ const READ = { files: 300, perRequest: 100, fileBytes: 100_000, bytes: 4_000_000
 
 export type Grant = Pick<Session, "token" | "scope" | "expires" | "refresh">;
 
+/** A commit that changed a file. */
+export interface Version {
+  id: string;
+  message: string;
+  author: string;
+  avatar: string;
+  date: string;
+}
+const VERSIONS = 50;
+/** More than a person writes, and still quick to draw. */
+const MAX_FILE = 2_000_000;
+
 export interface Repo {
   id: string;
   description: string;
@@ -112,6 +124,23 @@ export class GitHubService {
       return pictures.length ? { ...file, pictures } : file;
     });
     return { files, truncated: tree.truncated };
+  }
+
+  async file(token: string, repo: string, path: string, version = "HEAD"): Promise<{ text: string }> {
+    const where = path.split("/").map(encodeURIComponent).join("/");
+    const res = await this.ask(token, `/repos/${repo}/contents/${where}?ref=${version}`, undefined, "application/vnd.github.raw+json");
+    const text = await res.text();
+    if (text.length > MAX_FILE) throw new HttpException("This file is too large to show here", 413);
+    return { text };
+  }
+
+  async versions(token: string, repo: string, path: string, page: number): Promise<{ versions: Version[]; more: boolean }> {
+    const query = new URLSearchParams({ path, per_page: String(VERSIONS), page: String(page) });
+    const list = await this.get<{ sha: string; commit: { message: string; author: { name: string; date: string } | null }; author: { login: string; avatar_url: string } | null }[]>(token, `/repos/${repo}/commits?${query}`);
+    return {
+      versions: list.map((c) => ({ id: c.sha, message: c.commit.message.split("\n")[0].slice(0, 200), author: c.author?.login || c.commit.author?.name || "", avatar: c.author?.avatar_url || "", date: c.commit.author?.date || "" })),
+      more: list.length === VERSIONS,
+    };
   }
 
   async picture(token: string, repo: string, sha: string): Promise<Buffer> {

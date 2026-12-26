@@ -146,3 +146,29 @@
     font-stretch: 112%;
   }
 }
+
+/* The text of a file on its canvas. */
+.document { font-size: 0.95rem; line-height: 1.7; overflow-wrap: anywhere; }
+.document > :first-child { margin-top: 0; }
+.document > :last-child { margin-bottom: 0; }
+.document :is(p, ul, ol, pre, table, blockquote) { margin-block: 0.85em; }
+.document > :is(p, ul, ol, blockquote, h1, h2, h3, h4, h5, h6) { max-width: 72ch; }
+.document :is(h1, h2, h3, h4, h5, h6) { margin: 1.6em 0 0.5em; font-size: 1.1rem; font-weight: 650; line-height: 1.35; }
+.document :is(h4, h5, h6) { font-size: 1rem; }
+.document :is(ul, ol) { padding-left: 1.4rem; }
+.document ul { list-style: disc; }
+.document ol { list-style: decimal; }
+.document li { margin-block: 0.25em; }
+.document ul.contains-task-list { list-style: none; padding-left: 0.2rem; }
+.document a { text-decoration: underline; text-underline-offset: 3px; }
+.document strong { font-weight: 650; }
+.document blockquote { padding: 0.6rem 1rem; border-radius: 0.6rem; background: var(--muted); }
+.document blockquote > :is(:first-child, :last-child) { margin-block: 0; }
+.document code { border-radius: 0.3rem; background: var(--muted); padding: 0.1em 0.35em; font-family: var(--font-mono); font-size: 0.87em; }
+.document pre { overflow-x: auto; border-radius: 0.6rem; background: var(--muted); padding: 0.9rem 1rem; line-height: 1.55; }
+.document pre code { padding: 0; background: none; }
+.document table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+.document :is(th, td) { border-bottom: 1px solid var(--border); padding: 0.5rem 0.75rem; text-align: left; vertical-align: top; }
+.document th { font-weight: 650; }
+.document hr { margin-block: 1.6rem; }
+.document img { max-width: 100%; border-radius: 0.6rem; }

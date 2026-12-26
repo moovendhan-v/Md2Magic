@@ -37,7 +37,7 @@ const FILES = {
 
 /** Stands in for GitHub: every request that leaves the Worker ends up here. */
 async function github(req) {
-  const { host, pathname } = new URL(req.url);
+  const { host, pathname, searchParams } = new URL(req.url);
   const send = (status, data) => Response.json(data, { status });
   if (host === "github.com" && pathname === "/login/oauth/access_token") {
     if (down) return send(503, {});
@@ -59,6 +59,15 @@ async function github(req) {
   if (pathname === `/repos/ada/notes/git/blobs/${"a".repeat(40)}`) return req.headers.get("accept").includes("raw") ? new Response("<svg/>") : send(200, {});
   if (pathname === "/repos/ada/notes/git/trees/HEAD") {
     return send(200, { truncated: false, tree: [...Object.keys(FILES), "logo.svg", "system.all.svg", "system.sub/x.svg", "README.dark.svg"].map((path, i) => ({ path, type: "blob", sha: String(i).padStart(40, "0"), size: 10 })) });
+  }
+  if (pathname === "/repos/ada/notes/contents/talks/a%20b.md") {
+    const text = { HEAD: "# Now\n", ["c".repeat(40)]: "# Then\n" }[searchParams.get("ref")];
+    return text && req.headers.get("accept").includes("raw") ? new Response(text) : send(404, { message: "Not Found" });
+  }
+  if (pathname === "/repos/ada/notes/commits") {
+    assert.equal(searchParams.get("path"), "talks/a b.md");
+    const commit = (sha, author) => ({ sha, commit: { message: "Say it better\n\nwith more words", author: { name: "Ada L", date: "2026-01-02T00:00:00Z" } }, author });
+    return send(200, searchParams.get("page") === "1" ? Array.from({ length: 50 }, () => commit("c".repeat(40), { login: "ada", avatar_url: "https://example.com/a.png" })) : [commit("d".repeat(40), null)]);
   }
   if (pathname === "/repos/ada/empty/git/trees/HEAD") return send(409, { message: "Git Repository is empty." });
   if (pathname.startsWith("/repos/")) return send(404, { message: "Not Found" });
@@ -174,6 +183,25 @@ test("a repository lists what each app can open", async () => {
   const guessed = (await list("ada/notes")).json().files;
   unreadable = false;
   assert.deepEqual(guessed.slice(0, 4).map((f) => f.app), ["docs", "docs", "slides", "slides"]);
+});
+
+test("a file is read as it is now or was in a version", async () => {
+  const { cookie } = await signIn();
+  const get = (what, query, headers = { cookie }) => ask("hub.localhost", `/api/repos/ada/notes/${what}?${new URLSearchParams(query)}`, { headers });
+  const path = "talks/a b.md";
+  assert.deepEqual((await get("file", { path })).json(), { text: "# Now\n" });
+  assert.deepEqual((await get("file", { path, version: "c".repeat(40) })).json(), { text: "# Then\n" });
+  assert.equal((await get("file", { path, version: "e".repeat(40) })).status, 404);
+  const first = (await get("versions", { path })).json();
+  assert.deepEqual(first.versions[0], { id: "c".repeat(40), message: "Say it better", author: "ada", avatar: "https://example.com/a.png", date: "2026-01-02T00:00:00Z" });
+  assert.equal(first.more, true);
+  const last = (await get("versions", { path, page: 2 })).json();
+  assert.deepEqual([last.versions.map((v) => v.author), last.more], [["Ada L"], false]);
+
+  for (const bad of ["", "../x.md", "a//b.md", "a/./b.md", "secrets.env", ".github/workflows/x.yml"]) for (const what of ["file", "versions"]) assert.equal((await get(what, { path: bad })).status, 400, bad);
+  for (const version of ["main", "HEAD&x=1", "c".repeat(39)]) assert.equal((await get("file", { path, version })).status, 400, version);
+  for (const page of ["0", "x", "1.5"]) assert.equal((await get("versions", { path, page })).status, 400, page);
+  for (const what of ["file", "versions"]) assert.equal((await get(what, { path }, {})).status, 401);
 });
 
 test("a diagram's picture is shown to who may see it, and never as a page", async () => {
@@ -322,6 +350,7 @@ test("the website is served with its security headers, and a missing script is n
     assert.equal(res.status, 200);
     assert.match(res.text, /<div id="root">/);
     assert.match(res.headers["content-security-policy"], /script-src 'self'/);
+    assert.match(res.headers["content-security-policy"], /frame-src http:\/\/docs\.hub\.localhost\/embed http:\/\/slides\.hub\.localhost\/embed http:\/\/arch\.hub\.localhost\/embed;/);
   }
   assert.equal((await ask("hub.localhost", "/assets/gone.js")).status, 404);
   const script = (await ask("hub.localhost", "/")).text.match(/\/assets\/[^"]+\.js/)[0];

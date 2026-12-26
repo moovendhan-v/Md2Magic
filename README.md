@@ -10,6 +10,39 @@ One place and one GitHub login for [md2docs](https://github.com/moovendhan-v/md2
 | `products/*` | The three products as git submodules, unchanged. Each is deployed from its own repository |
 | `wrangler.jsonc` | Addresses, and the connections to the products' Workers |
 
+## One file, one canvas
+
+Opening a Markdown file from the dashboard shows all of it on one page: its text, its diagrams and its slides, by topic.
+
+````md
+# Notifications
+
+## ECS architecture
+
+@summary: The API answers right away, and the workers send.
+
+```md2arch
+api -> queue: job
+queue -> workers
+```
+
+## SMS notifications
+
+```md2slides
+# Why a queue
+---
+## What we gain
+- Nothing is lost
+```
+````
+
+- **Topics** are the headings below the title. The list beside the canvas shows which have text, slides or diagrams, and searches all of it.
+- **Versions** are the file's commits on GitHub. Any of them can be opened, and what a commit changed can be seen as it was before and after.
+- **Present** and **Live traffic** open slides and diagrams over the whole window.
+
+The apps draw their own parts, in frames of their `/embed` pages (`apps/web/src/components/embed.tsx`). They are given that part's text and nothing
+else. A file is taken apart in `apps/web/src/lib/canvas.ts`. GitHub keeps every version, so nothing is stored here.
+
 ## Put it online
 
 Cloudflare builds and deploys every push to `main` (build command `npm run build`, deploy command `npx wrangler deploy`).

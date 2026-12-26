@@ -28,7 +28,7 @@ const savedLook = (): Look => {
 interface FileProps { user: string; repo: string; file: FileEntry; starts: Starts }
 
 /** Everything else that can be done with a file. */
-function FileMenu({ repo, file, starts, className }: Omit<FileProps, "user"> & { className?: string }) {
+function FileMenu({ repo, file, starts, page, className }: Omit<FileProps, "user"> & { page?: NonNullable<FileEntry["pictures"]>[number]; className?: string }) {
   const app = productInfo(file.app)!;
   const others = appsFor(file.path).filter((p) => p.id !== file.app);
   const picture = file.pictures?.[0];
@@ -41,9 +41,9 @@ function FileMenu({ repo, file, starts, className }: Omit<FileProps, "user"> & {
         {picture && starts.slides && <DropdownMenuItem asChild><a href={newUrl(starts.slides, repo, picture.path)}><Presentation /> Use in a new deck</a></DropdownMenuItem>}
         {picture && starts.docs && <DropdownMenuItem asChild><a href={newUrl(starts.docs, repo, picture.path)}><FileText /> Use in a new document</a></DropdownMenuItem>}
         {picture && <DropdownMenuSeparator />}
-        {others.map((p) => starts[p.id] && (
+        {[app, ...others].map((p) => starts[p.id] && (
           <DropdownMenuItem key={p.id} asChild>
-            <a href={openUrl(starts[p.id]!, repo, file.path)}><p.icon /> Open in {p.name}</a>
+            <a href={openUrl(starts[p.id]!, repo, file.path) + (p.id === "arch" && page ? `&picture=${encodeURIComponent(page.path.split("/").pop()!)}` : "")}><p.icon /> Open in {p.name}</a>
           </DropdownMenuItem>
         ))}
         <DropdownMenuItem asChild>
@@ -65,9 +65,7 @@ function FileMenu({ repo, file, starts, className }: Omit<FileProps, "user"> & {
 /** A file as it looks. Of a diagram file with several pages, `picture` is the one to show. */
 function FileCard({ user, repo, file, starts, picture }: FileProps & { picture?: NonNullable<FileEntry["pictures"]>[number] }) {
   const app = productInfo(file.app)!;
-  const start = starts[file.app];
   const name = picture && file.pictures!.length > 1 ? `${file.title}: ${picture.name}` : file.title;
-  const href = start && openUrl(start, repo, file.path) + (picture ? `&picture=${encodeURIComponent(picture.path.split("/").pop()!)}` : "");
   return (
     <li className="group relative flex flex-col overflow-hidden rounded-xl border bg-card transition-colors focus-within:border-foreground/40 hover:border-foreground/40">
       <Thumbnail repo={repo} file={file} picture={picture} />
@@ -75,11 +73,10 @@ function FileCard({ user, repo, file, starts, picture }: FileProps & { picture?:
         <app.icon className={`size-4.5 shrink-0 ${app.color}`} aria-hidden />
         <div className="min-w-0 flex-1">
           {/* The link covers the whole card. */}
-          {href ? <a href={href} onClick={() => remember(user, { ...file, repo })} title={`Open in ${app.name}`} className="block truncate text-sm font-medium outline-none after:absolute after:inset-0 after:rounded-xl focus-visible:after:ring-3 focus-visible:after:ring-ring/60 focus-visible:after:ring-inset">{name}</a>
-            : <p className="truncate text-sm font-medium">{name}</p>}
+          <Link to="/file" search={{ repo, file: file.path }} onClick={() => remember(user, { ...file, repo })} className="block truncate text-sm font-medium outline-none after:absolute after:inset-0 after:rounded-xl focus-visible:after:ring-3 focus-visible:after:ring-ring/60 focus-visible:after:ring-inset">{name}</Link>
           <p className="truncate text-xs text-muted-foreground" title={file.path}>{file.path}</p>
         </div>
-        <FileMenu repo={repo} file={file} starts={starts} className="relative" />
+        <FileMenu repo={repo} file={file} starts={starts} page={picture} className="relative" />
       </div>
       {picture && (starts.slides || starts.docs) && (
         <div className="flex flex-wrap gap-2 px-3 pb-3">
@@ -93,7 +90,6 @@ function FileCard({ user, repo, file, starts, picture }: FileProps & { picture?:
 
 function FileRow({ user, repo, file, starts }: FileProps) {
   const app = productInfo(file.app)!;
-  const start = starts[file.app];
   const picture = file.pictures?.[0];
   const body = (
     <>
@@ -104,13 +100,13 @@ function FileRow({ user, repo, file, starts }: FileProps) {
         <span className="block truncate font-medium">{file.title}</span>
         <span className="block truncate text-xs text-muted-foreground">{file.path}</span>
       </span>
-      <span className="shrink-0 text-sm text-muted-foreground group-hover:text-foreground max-sm:sr-only">{start ? `Open in ${app.name}` : app.name}</span>
+      <span className="shrink-0 text-sm text-muted-foreground group-hover:text-foreground max-sm:sr-only">{app.makes}</span>
     </>
   );
   const row = "flex min-w-0 flex-1 items-center gap-3 rounded-lg py-2 pr-2 pl-1.5 sm:gap-4";
   return (
     <li className="group flex items-center rounded-lg hover:bg-accent/60">
-      {start ? <a href={openUrl(start, repo, file.path)} onClick={() => remember(user, { ...file, repo })} className={`${row} outline-none focus-visible:ring-3 focus-visible:ring-ring/50`}>{body}</a> : <div className={row}>{body}</div>}
+      <Link to="/file" search={{ repo, file: file.path }} onClick={() => remember(user, { ...file, repo })} className={`${row} outline-none focus-visible:ring-3 focus-visible:ring-ring/50`}>{body}</Link>
       <FileMenu repo={repo} file={file} starts={starts} className="mr-1" />
     </li>
   );

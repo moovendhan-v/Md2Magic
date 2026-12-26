@@ -1,5 +1,5 @@
 import type { QueryClient } from "@tanstack/react-query";
-import { createRootRouteWithContext, createRoute, createRouter, Link, Outlet, redirect } from "@tanstack/react-router";
+import { createRootRouteWithContext, createRoute, createRouter, lazyRouteComponent, Link, Outlet, redirect } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { meQuery } from "@/lib/api";
 import { productInfo, type ProductId } from "@/lib/products";
@@ -46,8 +46,25 @@ const dashboard = createRoute({
   component: Dashboard,
 });
 
+const file = createRoute({
+  getParentRoute: () => root,
+  path: "/file",
+  validateSearch: (s: Record<string, unknown>): { repo: string; file: string; version?: string } => ({
+    repo: /^[\w.-]+\/[\w.-]+$/.test(String(s.repo)) ? String(s.repo) : "",
+    file: text(s.file) ?? "",
+    // Only digits would arrive as a number, and a commit is never that short.
+    version: /^[0-9a-f]{40,64}$/.test(String(s.version)) ? String(s.version) : undefined,
+  }),
+  beforeLoad: async ({ context, search }) => {
+    const me = await context.client.ensureQueryData(meQuery);
+    if (!me.user) throw redirect({ to: "/login" });
+    if (!search.repo || !search.file) throw redirect({ to: "/dashboard" });
+  },
+  component: lazyRouteComponent(() => import("@/pages/file"), "FilePage"),
+});
+
 export const createAppRouter = (client: QueryClient) =>
-  createRouter({ routeTree: root.addChildren([landing, login, dashboard]), context: { client }, scrollRestoration: true });
+  createRouter({ routeTree: root.addChildren([landing, login, dashboard, file]), context: { client }, scrollRestoration: true });
 
 declare module "@tanstack/react-router" {
   interface Register {

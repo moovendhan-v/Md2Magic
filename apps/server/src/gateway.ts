@@ -3,7 +3,9 @@ import type { SessionsService } from "./sessions.service.js";
 import { SESSION_COOKIE, clearedSession, cookiesFor, readCookie } from "./session.js";
 
 /** Scripts only from the hub itself, so text that sneaks into a page can't run as one. */
-const HUB_CSP = [
+const hubCsp = (frames: string[]) => [
+  // Diagrams and slides are drawn by the products themselves, in frames.
+  `frame-src ${frames.join(" ")}`,
   "default-src 'self'", "script-src 'self'", "style-src 'self' 'unsafe-inline'", "img-src 'self' data: https:",
   "object-src 'none'", "base-uri 'none'", "form-action 'self'", "frame-ancestors 'none'",
 ].join("; ");
@@ -40,7 +42,7 @@ export class Gateway {
     // Unknown addresses get the app itself, but a missing script must not.
     if (file && found.headers.get("content-type")?.startsWith("text/html")) return new Response("Not found", { status: 404 });
     const res = new Response(found.body, found);
-    res.headers.set("content-security-policy", HUB_CSP);
+    res.headers.set("content-security-policy", hubCsp(this.config.products.map((p) => `${p.origin}/embed`)));
     res.headers.set("x-content-type-options", "nosniff");
     res.headers.set("referrer-policy", "strict-origin-when-cross-origin");
     if (file) res.headers.set("cache-control", "public, max-age=31536000, immutable");

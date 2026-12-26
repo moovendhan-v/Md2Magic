@@ -4,7 +4,7 @@ import { FolderGit2, type LucideIcon, Search } from "lucide-react";
 import { Dialog } from "radix-ui";
 import { useEffect, useRef, useState } from "react";
 import { filesQuery, productsQuery, reposQuery } from "@/lib/api";
-import { newUrl, openUrl, PRODUCTS, productInfo } from "@/lib/products";
+import { newUrl, PRODUCTS, productInfo } from "@/lib/products";
 import { remember, useRecent } from "@/lib/recent";
 
 interface Hit { id: string; group: string; label: string; note: string; icon: LucideIcon; field?: string; go: () => void }
@@ -59,12 +59,11 @@ function Results({ user, repo, close }: { user: string; repo?: string; close: ()
   };
   const fileHit = (r: Parameters<typeof remember>[1], note: string) => {
     const app = productInfo(r.app)!;
-    const start = startOf(r.app);
-    return start ? [{ id: `file:${r.repo}/${r.path}`, label: r.title, note, icon: app.icon, field: app.field, go: () => { remember(user, r); location.assign(openUrl(start, r.repo, r.path)); } }] : [];
+    return { id: `file:${r.repo}/${r.path}`, label: r.title, note, icon: app.icon, field: app.field, go: () => { remember(user, r); void navigate({ to: "/file", search: { repo: r.repo, file: r.path } }); } };
   };
-  add("Recent", 4, recent.flatMap((r) => fileHit(r, `${r.repo.split("/")[1]}/${r.path}`)));
+  add("Recent", 4, recent.map((r) => fileHit(r, `${r.repo.split("/")[1]}/${r.path}`)));
   const shown = new Set(hits.map((h) => h.id));
-  if (repo) add(`Files in ${name}`, words.length ? 20 : 5, files.flatMap((f) => fileHit({ ...f, repo }, f.path)).filter((h) => !shown.has(h.id)));
+  if (repo) add(`Files in ${name}`, words.length ? 20 : 5, files.map((f) => fileHit({ ...f, repo }, f.path)).filter((h) => !shown.has(h.id)));
   add("Repositories", words.length ? 20 : 5, repos.filter((r) => r.id !== repo).map((r) => ({ id: `repo:${r.id}`, label: r.id.split("/")[1], note: r.id.split("/")[0], icon: FolderGit2, go: () => void navigate({ to: "/dashboard", search: { repo: r.id } }) })));
   if (repo) add("Start something new", 3, PRODUCTS.flatMap((p) => {
     const start = startOf(p.id);
