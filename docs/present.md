@@ -27,7 +27,7 @@ Say what happens with `@summary`, `@note` and `@audio` lines. They are described
 Reading is off until you turn it on, and `V` mutes it. There are two kinds of voices:
 
 - The voices of your device, which start at once.
-- A natural voice, [Kokoro](https://github.com/hexgrad/kokoro). It is an open model that is downloaded once and then runs in your browser, so your text is not sent anywhere.
+- A natural voice, [Kokoro](https://github.com/hexgrad/kokoro). It is an open model that is downloaded once and then runs in your browser, so your text is not sent anywhere. The first time, it prepares the steps before it begins, so that there is no wait between them. What was made once is kept in your browser and starts at once the next time.
 
 ## Live traffic
 
