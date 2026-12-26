@@ -1,0 +1,110 @@
+# Md2Magic files
+
+> How to write one Markdown file that holds a document, its diagrams and its slides. It is ordinary Markdown: GitHub shows it too, and it lives in the user's repository.
+
+## Rules
+
+1. The file begins with front matter that says `app: md2docs`, then one `# Title`.
+2. Every `## Heading` is a topic. Topics are what people search and jump to, so name them after what they explain: "ECS architecture", "SMS notifications", "Bulk processing".
+3. A diagram is a code block marked `md2arch`. Slides are a code block marked `md2slides`. Everything else is the document.
+4. Put a diagram and slides in the topic they belong to. A topic needs neither.
+5. If a block contains lines that begin with three backticks, such as slides with code, open and close it with four.
+6. Keep the headings of topics when you edit a file. Versions are compared by heading, so a renamed topic shows as a new one.
+7. Only write facts, names and numbers you were given or found in the repository.
+8. Do not add or change lines such as `![Name](file.svg "md2arch")`: md2arch writes them.
+
+## A complete file
+
+`````md
+---
+app: md2docs
+---
+# Notifications
+
+How we tell people that something happened.
+
+## ECS architecture
+
+@summary: The API answers right away, and the workers send the messages.
+
+```md2arch
+direction right
+user "Customer" [icon: users]
+alb "Load balancer" [icon: aws-elb]
+group ecs "ECS cluster" [icon: aws-ecs] {
+  api "API | takes requests" [icon: aws-fargate, handles: 50/s, scale: 1-10]
+  worker "Workers | send messages" [icon: aws-fargate, handles: 20/s, scale: 1-20]
+}
+queue "Jobs" [icon: aws-sqs]
+
+1. user -> alb : HTTPS
+2. alb -> api
+3. api --> queue : enqueue
+4. queue --> worker
+```
+
+@note 3: The API does not wait until the message is sent.
+
+| Service | Scales on |
+| --- | --- |
+| API | CPU |
+| Workers | Length of the queue |
+
+## SMS notifications
+
+A failed message is tried again three times.
+
+````md2slides
+# SMS notifications
+From an event to a phone
+
+---
+
+## Why a queue
+
+- Orders stay fast when the SMS provider is slow
+- Nothing is lost when a worker stops
+
+Note: Ask who has been on call for this.
+
+---
+
+## A job
+
+```ts
+await queue.send({ id, to: phone, text });
+```
+````
+`````
+
+## The document
+
+GitHub's Markdown: headings, lists, tables, task lists, quotes, links and code. HTML is not shown. Pictures need an `https:` address.
+
+## Diagrams
+
+One statement per line:
+
+- A node: `id "Name | small text" [icon: name, shape: box|pill|diamond|cylinder|text, color: #hex]`. Only the id is required.
+- A connection: `a -> b : label`. `-->` is dashed, for asynchronous work, and `<->` goes both ways.
+- A boundary, such as a VPC or a cluster: `group id "Name" [icon: name] { ... }`. Groups nest.
+- `1.` in front of a connection is its place in the flow. Present goes through these steps.
+- `direction right` or `direction down`. Positions are worked out automatically, so never write coordinates.
+- `diagram erd`, `diagram sequence` and `diagram flowchart` on the first line are other kinds.
+- Live traffic: `handles: 50/s` is what one copy takes, `scale: 1-10` the least and most copies, `sends: 200/s` what a client sends.
+
+Lines of text next to a diagram are read aloud when it is presented: `@summary: ...` once, and `@note 3: ...` for step 3. `@audio 3: ...` is only spoken, never shown.
+
+All of it: https://md2arch.cybertechmind.com/llms-full.txt. Icon names: https://md2arch.cybertechmind.com/icons.txt. Only use names from that list.
+
+## Slides
+
+Slides are separated by a line with only `---`. The first `#` or `##` of a slide is its title, a plain line under it the subtitle. `Note:` starts what only the speaker sees. One idea on each slide, and few words.
+
+Cards, charts, timelines, columns, themes and more: https://md2slides.cybertechmind.com/llms-full.txt
+
+A file that is only a deck says `app: md2slides` in its front matter, and the whole file is written like that, without a code block around it.
+
+## Tell the user where to see it
+
+`https://md2magic.cybertechmind.com/file?repo=OWNER/NAME&file=PATH` shows a file of the default branch, once it is pushed. The user signs in with GitHub there.

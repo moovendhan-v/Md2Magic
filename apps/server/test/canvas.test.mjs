@@ -1,0 +1,113 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { test } from "node:test";
+import { canvasOf, changesOf, countOf, remarks, slideTitles } from "../../web/src/lib/canvas.ts";
+
+const FILE = `---
+app: md2docs
+---
+# Notifications
+
+Why we have them.
+
+## ECS architecture
+
+@summary: How it runs.
+
+\`\`\`md2arch
+# a comment, not a heading
+web -> api
+\`\`\`
+
+![ECS](notify.ecs.svg "md2arch")
+
+@note 1: It starts here.
+
+### Details
+
+| a | b |
+
+## SMS notifications
+
+\`\`\`\`md2slides
+# First
+
+\`\`\`js
+---
+\`\`\`
+
+---
+
+## Second
+\`\`\`\`
+
+\`\`\`bash
+## not a topic
+\`\`\`
+
+## SMS notifications
+
+\`\`\`arch
+Shop => API: HTTPS
+\`\`\`
+`;
+const open = (text, app = "docs", path = "docs/notify.md") => canvasOf({ text, app, path });
+
+test("a file is taken apart into topics with text, diagrams and slides", () => {
+  const c = open(FILE);
+  assert.equal(c.title, "Notifications");
+  assert.deepEqual(c.topics.map((t) => [t.id, t.parts.map((p) => p.kind)]), [
+    ["overview", ["text"]],
+    ["ecs-architecture", ["text", "diagram", "text"]],
+    ["sms-notifications", ["slides", "text"]],
+    ["sms-notifications-2", ["diagram"]],
+  ]);
+  const [, diagram, after] = c.topics[1].parts;
+  assert.equal(diagram.app, "arch");
+  assert.match(diagram.md, /^## ECS architecture\n\n@summary: How it runs\.\n\n```md2arch\n# a comment, not a heading\nweb -> api\n```\n/);
+  assert.match(diagram.md, /@note 1: It starts here/);
+  assert.doesNotMatch(diagram.md, /Details/);
+  assert.doesNotMatch(after.md, /notify\.ecs\.svg/);
+  assert.deepEqual(c.topics[2].parts[0].titles, ["First", "Second"]);
+  assert.match(c.topics[2].parts[1].md, /## not a topic/);
+  assert.equal(c.topics[3].parts[0].app, "slides");
+  assert.deepEqual(countOf(c.topics), { docs: 4, arch: 2, slides: 2 });
+});
+
+test("decks, single diagrams and files without headings open too", () => {
+  const deck = open("---\napp: md2slides\ntitle: Q3\n---\n# Hello\n\n---\n\nJust text\n\n---\n\n:::cards\n:::\n", "slides");
+  assert.equal(deck.title, "Q3");
+  assert.deepEqual(deck.topics[0].parts[0].titles, ["Hello", "Just text", "Slide 3"]);
+  assert.match(open("a -> b", "arch", "old.arch").topics[0].parts[0].md, /```md2arch\na -> b\n```/);
+  assert.deepEqual(open("Only text").topics.map((t) => [t.title, t.parts.length]), [["Overview", 1]]);
+  assert.deepEqual(open("").topics, []);
+  assert.equal(open("```md2arch\na -> b").topics[0].parts[0].kind, "diagram");
+  assert.deepEqual(slideTitles("Text\r\n"), ["Text"]);
+});
+
+test("what is only for reading aloud is not shown", () => {
+  assert.equal(remarks("@audio 2: psst\n<!-- @note hidden -->\nmail@note.com").trim(), "mail@note.com");
+  assert.equal(remarks("@note 2: It **waits**.").trim(), "> **Note · step 2:** It **waits**.");
+});
+
+test("versions are compared by topic", () => {
+  const before = open("# A\n\n## One\n\nx\n\n## Two\n\ny\n\n## Old\n\nz\n");
+  const { changes, removed } = changesOf(open("# A\n\n## One\n\nx\n\n## Two\n\ny2\n\n## New\n\nw\n"), before);
+  assert.deepEqual([...changes], [["two", "changed"], ["new", "new"]]);
+  assert.deepEqual(removed.map((t) => t.title), ["Old"]);
+});
+
+test("the example that AI tools learn from is taken apart as they are told", () => {
+  const read = (name) => readFileSync(new URL(`../../web/public/${name}`, import.meta.url), "utf8");
+  const c = open(/^`````md\n([\s\S]*?)^`````$/m.exec(read("llms-full.txt"))[1]);
+  assert.equal(c.title, "Notifications");
+  assert.deepEqual(c.topics.map((t) => [t.title, t.parts.map((p) => p.kind)]), [
+    ["Overview", ["text"]],
+    ["ECS architecture", ["text", "diagram", "text"]],
+    ["SMS notifications", ["text", "slides"]],
+  ]);
+  assert.deepEqual(c.topics[2].parts[1].titles, ["SMS notifications", "Why a queue", "A job"]);
+  const { tools } = JSON.parse(read("utcp.json"));
+  assert.equal(new Set(tools.map((t) => t.name)).size, tools.length);
+  for (const t of tools) assert.match(t.tool_call_template.url, /^https:\/\/md2(magic|docs|arch|slides)\.cybertechmind\.com\//);
+});

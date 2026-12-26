@@ -1,4 +1,4 @@
-import { BadRequestException, Controller, Get, HttpException, Param, Req, Res, UnauthorizedException } from "@nestjs/common";
+import { BadRequestException, Controller, Get, HttpException, Param, Query, Req, Res, UnauthorizedException } from "@nestjs/common";
 import type { Request, Response } from "express";
 import { Config } from "./config.js";
 import { GitHubService } from "./github.service.js";
@@ -10,6 +10,12 @@ import { SessionsService } from "./sessions.service.js";
 function repoOf(owner: string, name: string) {
   if (![owner, name].every((n) => /^[\w.-]+$/.test(n) && !/^\.+$/.test(n))) throw new BadRequestException("That is not a repository");
   return `${owner}/${name}`;
+}
+
+/** A path inside a repository, as Git writes it. */
+function pathOf(path: unknown) {
+  if (typeof path !== "string" || path.length > 1000 || !/\.(md|markdown|arch)$/i.test(path) || path.split("/").some((p) => !p || p === "." || p === "..")) throw new BadRequestException("That is not a file to open");
+  return path;
 }
 
 @Controller()
@@ -35,6 +41,21 @@ export class HubController {
   @Get("api/repos/:owner/:name/files")
   files(@Param("owner") owner: string, @Param("name") name: string, @Req() req: Request, @Res({ passthrough: true }) res: Response) {
     return this.asUser(req, res, (token) => this.github.files(token, repoOf(owner, name)));
+  }
+
+  /** The text of a file, now or in one of its versions. */
+  @Get("api/repos/:owner/:name/file")
+  file(@Param("owner") owner: string, @Param("name") name: string, @Query("path") path: unknown, @Query("version") version: unknown, @Req() req: Request, @Res({ passthrough: true }) res: Response) {
+    if (version !== undefined && !(typeof version === "string" && /^[0-9a-f]{40,64}$/.test(version))) throw new BadRequestException("That is not a version");
+    return this.asUser(req, res, (token) => this.github.file(token, repoOf(owner, name), pathOf(path), version as string | undefined));
+  }
+
+  /** The commits that changed a file, the last one first. */
+  @Get("api/repos/:owner/:name/versions")
+  versions(@Param("owner") owner: string, @Param("name") name: string, @Query("path") path: unknown, @Query("page") page: unknown, @Req() req: Request, @Res({ passthrough: true }) res: Response) {
+    const at = Number(page ?? 1);
+    if (!Number.isInteger(at) || at < 1 || at > 1000) throw new BadRequestException("That is not a page");
+    return this.asUser(req, res, (token) => this.github.versions(token, repoOf(owner, name), pathOf(path), at));
   }
 
   /** A diagram's picture, to show on the dashboard. */

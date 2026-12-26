@@ -1,0 +1,19 @@
+# Md2Magic
+
+> One Markdown file in a GitHub repository holds a document, its architecture diagrams and its slides. Md2Magic shows the whole file as one canvas, by topic, in any version from its Git history. To make or change something, write the Markdown file and commit it. No account or API is needed for that.
+
+## Read this before writing a file
+
+- [The file format](https://md2magic.cybertechmind.com/llms-full.txt): everything needed to write a file, with a complete example
+
+## The parts in full
+
+- [Diagrams](https://md2arch.cybertechmind.com/llms-full.txt): the language of `md2arch` blocks, steps, notes read aloud and live traffic
+- [Icon names](https://md2arch.cybertechmind.com/icons.txt): one name per line, for `[icon: name]` in diagrams
+- [Documents](https://md2docs.cybertechmind.com/llms-full.txt): what the text can hold when it becomes a Word or PDF file
+- [Slides](https://md2slides.cybertechmind.com/llms-full.txt): the language of `md2slides` blocks: cards, charts, timelines, code and more
+
+## Tools
+
+- [UTCP manual](https://md2magic.cybertechmind.com/utcp.json): read the formats, search slide templates and check slides over plain HTTP, without a key
+- [md2arch-mcp on npm](https://www.npmjs.com/package/md2arch-mcp): MCP or UTCP on the user's computer, to read and change the diagram open in their browser

@@ -1,0 +1,202 @@
+import type { ProductId } from "./products";
+
+/**
+ * A Markdown file taken apart: its topics, and in each the text, the diagrams and the slides.
+ *   ```md2arch or ```arch   a diagram, in md2arch's language or in the one md2slides uses
+ *   ```md2slides            slides, separated by `---`
+ */
+export type Part =
+  | { kind: "text"; md: string }
+  /** `md` is a file of its own for md2arch, with the text around the diagram, which says what happens in its steps. */
+  | { kind: "diagram"; name: string; md: string; app: "arch" | "slides" }
+  | { kind: "slides"; name: string; md: string; titles: string[] };
+export interface Topic {
+  id: string;
+  title: string;
+  parts: Part[];
+  /** As it is written, to see whether it changed. */
+  raw: string;
+}
+export interface Canvas {
+  title: string;
+  topics: Topic[];
+}
+
+interface Piece { fence?: { language: string; source: string }; lines: string[] }
+
+/** Blocks of code apart from everything else, so that a `#` or `---` in them counts for nothing. */
+function pieces(text: string): Piece[] {
+  const lines = text.split("\n");
+  const out: Piece[] = [];
+  let open: string[] | null = null;
+  for (let i = 0; i < lines.length; i++) {
+    const [, marks, language] = /^ {0,3}(`{3,}|~{3,})[ \t]*([^\s`]*)[^`]*$/.exec(lines[i]) ?? [];
+    if (!marks) {
+      if (!open) out.push({ lines: (open = []) });
+      open.push(lines[i]);
+      continue;
+    }
+    const close = new RegExp(`^ {0,3}${marks[0]}{${marks.length},}[ \\t]*$`);
+    let end = i + 1;
+    while (end < lines.length && !close.test(lines[end])) end++;
+    out.push({ fence: { language: language.toLowerCase(), source: lines.slice(i + 1, end).join("\n") }, lines: lines.slice(i, end + 1) });
+    open = null;
+    i = end;
+  }
+  return out;
+}
+
+const FRONT = /^\uFEFF?---[ \t]*\n([\s\S]*?)\n(?:---|\.\.\.)[ \t]*(?:\n|$)/;
+const HEADING = /^ {0,3}(#{1,6})[ \t]+(.+?)(?:[ \t]+#+)?[ \t]*$/;
+/** The same test as in md2arch and md2slides: both have ```arch, in two languages. */
+const OF_SLIDES = /=>|\]\s*\||^(?!\s*(?:group|entity)\s)[^"\n]*\{\s*$/m;
+/** md2arch saves this picture beside its diagram, for GitHub. */
+const PICTURE = /^!\[[^\]]*\]\([^)\s]+ "md2arch"\)[ \t]*$/gm;
+
+export const plain = (s: string) => s.replace(/!?\[([^\]]*)\]\([^)]*\)/g, "$1").replace(/[*`]|==/g, "").trim();
+const fenced = (language: string, source: string) => {
+  const longest = Math.max(2, ...[...source.matchAll(/^ {0,3}(`{3,})/gm)].map((m) => m[1].length));
+  const marks = "`".repeat(longest + 1);
+  return `${marks}${language}\n${source}\n${marks}\n`;
+};
+
+/** What each slide is called; its first heading, or its first words. */
+export function slideTitles(deck: string): string[] {
+  const slides: string[][] = [[]];
+  for (const p of pieces(deck.replace(FRONT, ""))) {
+    if (p.fence) slides.at(-1)!.push(...p.lines.map(() => ""));
+    else for (const l of p.lines) if (/^---[ \t]*$/.test(l)) slides.push([]); else slides.at(-1)!.push(l);
+  }
+  return slides.map((lines, i) => {
+    const heading = lines.map((l) => HEADING.exec(l)?.[2]).find(Boolean);
+    const first = lines.find((l) => /^[\p{L}\p{N}*]/u.test(l) && !/^Notes?:/i.test(l));
+    return plain(heading ?? first ?? "").slice(0, 80) || `Slide ${i + 1}`;
+  });
+}
+
+/** The lines `@note`, `@summary` and `@audio`, which md2arch reads out: shown as quotes, or not at all. */
+export const remarks = (text: string) =>
+  text
+    .replace(/<!--[\s\S]*?-->/g, "")
+    .replace(/^ {0,3}@audio\b.*$/gim, "")
+    .replace(/^ {0,3}@(note|summary|summari[sz]e)\b(?:[ \t]+(\d{1,3})(?=[ \t]*[:.)]))?[ \t]*[:.)]?[ \t]*(\S.*)$/gim, (_, kind: string, step: string | undefined, said: string) => `\n> **${/^note$/i.test(kind) ? "Note" : "Summary"}${step ? ` · step ${step}` : ""}:** ${said}\n`);
+
+const slug = (title: string, taken: Set<string>) => {
+  const base = title.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-+|-+$/g, "") || "topic";
+  let id = base;
+  for (let i = 2; taken.has(id); i++) id = `${base}-${i}`;
+  taken.add(id);
+  return id;
+};
+
+export function canvasOf(file: { text: string; app: ProductId; path: string }): Canvas {
+  const text = file.text.replace(/\r\n?/g, "\n");
+  const name = file.path.split("/").pop()!.replace(/\.\w+$/, "");
+  if (/\.arch$/i.test(file.path)) return { title: name, topics: [{ id: "diagram", title: name, raw: text, parts: [{ kind: "diagram", app: "arch", name, md: `## ${name}\n\n${fenced("md2arch", text)}` }] }] };
+  const front = FRONT.exec(text)?.[1] ?? "";
+  const own = /^title[ \t]*:[ \t]*(["']?)(.+?)\1[ \t]*$/im.exec(front)?.[2];
+  if (file.app === "slides") {
+    const titles = slideTitles(text);
+    const title = own ?? titles[0] ?? name;
+    return { title, topics: [{ id: "slides", title, raw: text, parts: [{ kind: "slides", name: title, md: text, titles }] }] };
+  }
+
+  const all = pieces(text.replace(FRONT, ""));
+  const levels = all.flatMap((p) => (p.fence ? [] : p.lines.flatMap((l) => HEADING.exec(l)?.[1].length ?? [])));
+  // The first `#` is the name of the file. Topics are the largest headings after it.
+  const titled = levels[0] === 1;
+  const rest = titled ? levels.slice(1) : levels;
+  const level = rest.length ? Math.min(...rest) : 0;
+
+  const taken = new Set<string>();
+  const topics: (Omit<Topic, "raw" | "parts"> & { pieces: Piece[] })[] = [];
+  let title = own ?? "";
+  const start = (heading: string) => topics.push({ id: slug(heading, taken), title: heading, pieces: [] });
+  let first = titled;
+  for (const p of all) {
+    if (p.fence) {
+      if (!topics.length) start("Overview");
+      topics.at(-1)!.pieces.push(p);
+      continue;
+    }
+    let lines: string[] = [];
+    const flush = () => {
+      if (lines.some((l) => l.trim())) {
+        if (!topics.length) start("Overview");
+        topics.at(-1)!.pieces.push({ lines });
+      }
+      lines = [];
+    };
+    for (const l of p.lines) {
+      const h = HEADING.exec(l);
+      if (h && first && h[1] === "#") {
+        flush();
+        first = false;
+        title ||= plain(h[2]);
+      } else if (h && h[1].length === level) {
+        flush();
+        start(plain(h[2]));
+      } else lines.push(l);
+    }
+    flush();
+  }
+
+  return {
+    title: title || name.charAt(0).toUpperCase() + name.slice(1).replace(/[-_]+/g, " "),
+    topics: topics.map(({ pieces: ps, ...t }, i) => ({ ...t, raw: ps.map((p) => p.lines.join("\n")).join("\n").trim(), parts: partsOf(ps, i === 0 && t.title === "Overview" && title ? title : t.title) })),
+  };
+}
+
+function partsOf(ps: Piece[], topic: string): Part[] {
+  const parts: Part[] = [];
+  const isDiagram = (p?: Piece) => !!p?.fence && ["md2arch", "arch"].includes(p.fence.language);
+  /** The nearest heading above names a diagram. */
+  let heading = topic;
+  const textOf = (p?: Piece) => (p && !p.fence ? p.lines.join("\n") : "");
+  ps.forEach((p, i) => {
+    if (!p.fence) {
+      for (const l of p.lines) heading = plain(HEADING.exec(l)?.[2] ?? "") || heading;
+      const md = textOf(p).replace(PICTURE, "").trim();
+      if (md) addText(md);
+    } else if (isDiagram(p)) {
+      const { language, source } = p.fence;
+      if (language === "arch" && OF_SLIDES.test(source)) parts.push({ kind: "diagram", app: "slides", name: heading, md: fenced("arch", source) });
+      else {
+        // Text between two diagrams belongs to the one above it.
+        const before = isDiagram(ps[i - 2]) ? "" : textOf(ps[i - 1]).replace(/^ {0,3}#+[ \t].*$/gm, "");
+        parts.push({ kind: "diagram", app: "arch", name: heading, md: `## ${heading}\n\n${before.trim()}\n\n${fenced("md2arch", source)}\n${textOf(ps[i + 1]).replace(/^ {0,3}#+[ \t][\s\S]*$/m, "")}` });
+      }
+    } else if (["md2slides", "slides"].includes(p.fence.language)) parts.push({ kind: "slides", name: heading, md: p.fence.source, titles: slideTitles(p.fence.source) });
+    else addText(p.lines.join("\n"));
+  });
+  function addText(md: string) {
+    const last = parts.at(-1);
+    if (last?.kind === "text") last.md += `\n\n${md}`;
+    else parts.push({ kind: "text", md });
+  }
+  return parts;
+}
+
+/** What there is in a file or topic. */
+export function countOf(topics: Topic[]) {
+  const parts = topics.flatMap((t) => t.parts);
+  return {
+    docs: parts.filter((p) => p.kind === "text" && remarks(p.md).trim()).length,
+    arch: parts.filter((p) => p.kind === "diagram").length,
+    slides: parts.reduce((n, p) => n + (p.kind === "slides" ? p.titles.length : 0), 0),
+  };
+}
+
+export type Change = "new" | "changed";
+/** What is different from the version before, by topic. */
+export function changesOf(now: Canvas, before: Canvas) {
+  const was = new Map(before.topics.map((t) => [t.id, t]));
+  const changes = new Map<string, Change>();
+  for (const t of now.topics) {
+    const old = was.get(t.id);
+    if (!old) changes.set(t.id, "new");
+    else if (old.raw !== t.raw) changes.set(t.id, "changed");
+  }
+  const still = new Set(now.topics.map((t) => t.id));
+  return { changes, removed: before.topics.filter((t) => !still.has(t.id)) };
+}

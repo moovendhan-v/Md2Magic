@@ -1,4 +1,4 @@
-import { queryOptions } from "@tanstack/react-query";
+import { infiniteQueryOptions, queryOptions } from "@tanstack/react-query";
 import type { ProductId } from "./products";
 
 export interface Me {
@@ -35,6 +35,15 @@ export interface FileEntry {
   excerpt?: string;
 }
 
+/** A commit that changed a file. */
+export interface Version {
+  id: string;
+  message: string;
+  author: string;
+  avatar: string;
+  date: string;
+}
+
 export class ApiError extends Error {
   constructor(
     public status: number,
@@ -55,5 +64,17 @@ export const meQuery = queryOptions({ queryKey: ["me"], queryFn: () => call<Me>(
 export const productsQuery = queryOptions({ queryKey: ["products"], queryFn: () => call<ProductStatus[]>("/api/products"), refetchInterval: 30_000 });
 export const reposQuery = queryOptions({ queryKey: ["repos"], queryFn: () => call<Repo[]>("/api/repos") });
 export const filesQuery = (repo: string) => queryOptions({ queryKey: ["files", repo], queryFn: () => call<{ files: FileEntry[]; truncated: boolean }>(`/api/repos/${repo}/files`), staleTime: 30_000 });
+const fileUrl = (repo: string, what: string, query: Record<string, string>) => `/api/repos/${repo}/${what}?${new URLSearchParams(query)}`;
+/** The text of a file. A version never changes, so it is only asked for once. */
+export const fileQuery = (repo: string, path: string, version?: string) =>
+  queryOptions({ queryKey: ["file", repo, path, version ?? ""], queryFn: () => call<{ text: string }>(fileUrl(repo, "file", { path, ...(version && { version }) })), staleTime: version ? Infinity : 15_000 });
+export const versionsQuery = (repo: string, path: string) =>
+  infiniteQueryOptions({
+    queryKey: ["versions", repo, path],
+    queryFn: ({ pageParam }) => call<{ versions: Version[]; more: boolean }>(fileUrl(repo, "versions", { path, page: String(pageParam) })),
+    initialPageParam: 1,
+    getNextPageParam: (last, all) => (last.more ? all.length + 1 : undefined),
+    staleTime: 15_000,
+  });
 export const signOut = () => call("/api/auth/logout", { method: "POST" });
 export const loginUrl = (next?: ProductId) => `/api/auth/github/login${next ? `?next=${next}` : ""}`;
