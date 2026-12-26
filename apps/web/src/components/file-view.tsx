@@ -5,6 +5,7 @@ import { GitHubIcon } from "@/components/brand";
 import { FileAt } from "@/components/document-text";
 import { PresentFrame, type Showing } from "@/components/embed";
 import { EditAt } from "@/components/file-part";
+import { Side } from "@/components/side";
 import { Chip, KINDS, TopicCard, Topics, useReading } from "@/components/topics";
 import { TourOf } from "@/components/tour";
 import { Button } from "@/components/ui/button";
@@ -43,7 +44,6 @@ export function FileView({ repo, file, version, onVersion, header, actions, loca
   const before = at >= 0 ? versions[at + 1] : undefined;
   const [comparing, setComparing] = useState(false);
   const old = useQuery({ ...fileQuery(repo, file, before?.id), enabled: !!before });
-  const [panel, setPanel] = useState<"topics" | "versions">("topics");
   const [query, setQuery] = useState("");
   const [showing, setShowing] = useState<Showing | null>(null);
   const [touring, setTouring] = useState(false);
@@ -74,19 +74,11 @@ export function FileView({ repo, file, version, onVersion, header, actions, loca
     <EditAt value={editAt}>
     <div className="flex min-h-dvh flex-col lg:h-dvh">
       {header}
-      <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)] content-start lg:grid-cols-[18rem_minmax(0,1fr)] lg:content-stretch">
-        <aside className="flex min-h-0 flex-col border-b lg:border-r lg:border-b-0">
-          <div role="tablist" aria-label="Beside the canvas" className="flex shrink-0 gap-1 border-b p-2">
-            {([["topics", "Topics", ListTree], ["versions", "Versions", History]] as const).map(([id, name, Icon]) => (
-              <button key={id} type="button" role="tab" id={`tab-${id}`} aria-selected={panel === id} aria-controls="panel" onClick={() => setPanel(id)} className={`flex h-8 flex-1 items-center justify-center gap-1.5 rounded-lg text-sm font-medium outline-none focus-visible:ring-3 focus-visible:ring-ring/50 ${panel === id ? "bg-accent" : "text-muted-foreground hover:text-foreground"}`}><Icon className="size-4" aria-hidden /> {name}</button>
-            ))}
-          </div>
-          <div id="panel" role="tabpanel" aria-labelledby={`tab-${panel}`} className="flex min-h-0 flex-1 flex-col max-lg:max-h-72">
-            {panel === "topics"
-              ? <Topics canvas={canvas} query={query} setQuery={setQuery} active={active} changes={compared?.changes} go={go} present={setShowing} />
-              : <Versions list={versions} current={current} history={history} choose={choose} />}
-          </div>
-        </aside>
+      <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)] content-start lg:grid-cols-[auto_minmax(0,1fr)] lg:content-stretch">
+        <Side tabs={[
+          { id: "topics", name: "Topics", icon: ListTree, body: <Topics canvas={canvas} query={query} setQuery={setQuery} active={active} changes={compared?.changes} go={go} present={setShowing} /> },
+          { id: "versions", name: "Versions", icon: History, body: <Versions list={versions} current={current} history={history} choose={choose} /> },
+        ]} />
         <main ref={main} className="relative min-h-0 bg-muted/40 lg:overflow-y-auto">
           <div className="mx-auto max-w-6xl space-y-5 p-3 pb-16 sm:p-6 lg:px-8">
             <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">

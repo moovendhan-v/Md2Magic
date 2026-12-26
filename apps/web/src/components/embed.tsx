@@ -12,11 +12,13 @@ export interface Showing {
   app: App;
   name: string;
   md: string;
-  mode: "view" | "present" | "live";
+  mode: "view" | "present" | "live" | "edit";
   /** The slide to begin with. */
   index?: number;
+  /** To edit: another number starts again from `md`. */
+  turn?: number;
 }
-type Heard = { type: "md2magic:ready" } | { type: "md2magic:size"; height: number } | { type: "md2magic:open"; index: number } | { type: "md2magic:shown" } | { type: "md2magic:close" } | { type: "md2magic:played" } | { type: "md2magic:saying"; text: string } | { type: "md2magic:say"; id: number; text: string; voice: string } | { type: "md2magic:unsay"; id: number };
+type Heard = { type: "md2magic:edited"; source: string; svg: string } | { type: "md2magic:ready" } | { type: "md2magic:size"; height: number } | { type: "md2magic:open"; index: number } | { type: "md2magic:shown" } | { type: "md2magic:close" } | { type: "md2magic:played" } | { type: "md2magic:saying"; text: string } | { type: "md2magic:say"; id: number; text: string; voice: string } | { type: "md2magic:unsay"; id: number };
 /** It is part of a tour: whether it plays now, and only says the most important. */
 export interface Touring {
   play: boolean;
@@ -50,7 +52,7 @@ function Frame({ show, tour, onHeard, onLost, className, height }: { show: Showi
     addEventListener("message", listen);
     return () => removeEventListener("message", listen);
   }, []);
-  const { name, md, mode, index } = show;
+  const { name, md, mode, index, turn } = show;
   const { voice } = useVoices();
   const [play, brief] = [tour?.play, tour?.brief];
   useEffect(() => {
@@ -61,8 +63,8 @@ function Frame({ show, tour, onHeard, onLost, className, height }: { show: Showi
     return () => void (win && voices.forget(win));
   }, [origin]);
   useEffect(() => {
-    if (ready && origin) frame.current?.contentWindow?.postMessage({ type: "md2magic:show", name, md, mode, index, dark }, origin);
-  }, [ready, origin, name, md, mode, index, dark]);
+    if (ready && origin) frame.current?.contentWindow?.postMessage({ type: "md2magic:show", name, md, mode, index, turn, dark }, origin);
+  }, [ready, origin, name, md, mode, index, turn, dark]);
   useEffect(() => {
     if (ready) return;
     const timer = setTimeout(() => lost(), PATIENCE);
@@ -70,6 +72,21 @@ function Frame({ show, tour, onHeard, onLost, className, height }: { show: Showi
   }, [ready]);
   if (!origin) return null;
   return <iframe ref={frame} title={show.name} src={`${origin}/embed`} allow="fullscreen; autoplay" className={className} style={{ height, colorScheme: dark ? "dark" : "light" }} />;
+}
+
+/** md2arch's canvas for one diagram. What is drawn is told, and saved nowhere. */
+export function EditFrame({ md, turn, onEdit, onLost }: { md: string; turn: number; onEdit(source: string, svg: string): void; onLost(): void }) {
+  const [there, setThere] = useState(false);
+  const { icon: Icon, color } = productInfo("arch")!;
+  return (
+    <>
+      <Frame show={{ app: "arch", name: "Draw a diagram", md, mode: "edit", turn }} className={`block size-full transition-opacity duration-300 ${there ? "" : "opacity-0"}`} onLost={onLost} onHeard={(m) => {
+        if (m.type === "md2magic:shown") setThere(true);
+        else if (m.type === "md2magic:edited" && typeof m.source === "string" && typeof m.svg === "string" && m.source.length < 100_000) onEdit(m.source, m.svg);
+      }} />
+      {!there && <div role="status" className="absolute inset-0 grid place-items-center"><span className="sr-only">Loading md2arch</span><Icon className={`size-10 animate-pulse motion-reduce:animate-none ${color}`} strokeWidth={1.5} aria-hidden /></div>}
+    </>
+  );
 }
 
 /** Part of the page. It only loads when it is nearly in sight. */

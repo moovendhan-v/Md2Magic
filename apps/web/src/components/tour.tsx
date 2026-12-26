@@ -13,14 +13,21 @@ const NEAR = 8;
 /** How long a diagram or deck may take until it says something. */
 const PATIENCE = 15_000;
 const LENGTH = "md2magic-tour";
+const QUIET = "md2magic-tour-quiet";
 const label = "text-xs font-normal text-muted-foreground";
 
-function wasFull() {
+/** A choice that stays for the next tour. Private windows may refuse to keep it. */
+function kept(key: string, value: string) {
   try {
-    return localStorage.getItem(LENGTH) === "full";
+    return localStorage.getItem(key) === value;
   } catch {
     return false;
   }
+}
+function keep(key: string, value: string) {
+  try {
+    localStorage.setItem(key, value);
+  } catch {}
 }
 
 type Lines = Map<string, string[]>;
@@ -32,7 +39,7 @@ const saidIn = (s: Step, lines: Lines | null) => ("say" in s ? [s.say] : (lines?
  * can begin at once.
  */
 export function TourOf({ canvas, main, touring, early, onTopic, onClose }: { canvas: Canvas; main: RefObject<HTMLElement | null>; touring: boolean; early: boolean; onTopic(id: string): void; onClose(): void }) {
-  const [full, setFull] = useState(wasFull);
+  const [full, setFull] = useState(() => kept(LENGTH, "full"));
   const found = canvas.topics.flatMap((t) => t.parts).filter((p): p is Exclude<Part, { kind: "text" }> => p.kind !== "text").map(showOf);
   // The same as long as only the text around them changes.
   const key = JSON.stringify(found);
@@ -63,6 +70,8 @@ function Tour({ canvas, root, lines, full, setFull, onTopic, onClose }: { canvas
   const [preparing, setPreparing] = useState(true);
   /** Someone rather hears it now, with a wait here and there. */
   const [hurry, setHurry] = useState(false);
+  /** It gets ready in the bar below, and the page stays free to read. */
+  const [quiet, setQuiet] = useState(() => kept(QUIET, "yes"));
   const step = steps[at] as Step | undefined;
   const words = step && "say" in step ? step.say : "";
   const over = !step;
@@ -79,13 +88,13 @@ function Tour({ canvas, root, lines, full, setFull, onTopic, onClose }: { canvas
   // Most of the time it is ready at once, and nothing flashes up.
   const [patient, setPatient] = useState(true);
   useEffect(() => {
-    if (!preparing || !playing) return;
+    if (!preparing || (!playing && !quiet)) return;
     const timer = setTimeout(() => setPatient(false), 500);
     return () => {
       clearTimeout(timer);
       setPatient(true);
     };
-  }, [preparing, playing]);
+  }, [preparing, playing, quiet]);
 
   const go = (to: number) => setAt(Math.max(0, Math.min(steps.length, to)));
   const starts = useMemo(() => steps.flatMap((s, i) => (i === 0 || steps[i - 1].topic !== s.topic ? [i] : [])), [steps]);
@@ -101,6 +110,11 @@ function Tour({ canvas, root, lines, full, setFull, onTopic, onClose }: { canvas
     step.el.scrollIntoView({ block: "center", behavior: isSmooth() ? "smooth" : "auto" });
     return () => void delete step.el.dataset.tour;
   }, [step]);
+
+  // Someone may have read on while it got ready.
+  useEffect(() => {
+    if (!preparing) document.querySelector("[data-tour]")?.scrollIntoView({ block: "center", behavior: isSmooth() ? "smooth" : "auto" });
+  }, [preparing]);
 
   // What comes next is made meanwhile.
   useEffect(() => {
@@ -162,6 +176,10 @@ function Tour({ canvas, root, lines, full, setFull, onTopic, onClose }: { canvas
   const until = natural ? steps.findIndex((s) => voices.prepared(saidIn(s, lines)).wait !== 0 || (!lines && "show" in s)) : -1;
   const percent = (n: number) => `${(100 * n) / Math.max(1, steps.length)}%`;
   const seconds = lines && wait ? Math.max(5, Math.ceil(wait / 5000) * 5) : null;
+  const soon = seconds ? `about ${seconds < 90 ? `${seconds} s` : `${Math.round(seconds / 60)} min`}` : "";
+  const ready = loading ?? Math.max(3, (100 * made) / Math.max(1, of));
+  const behind = preparing && quiet && !patient;
+  const now = () => { setHurry(true); setPreparing(false); setPlaying(true); };
   const restart = (more: () => void) => {
     // The same topic, in the new steps.
     more();
@@ -173,15 +191,16 @@ function Tour({ canvas, root, lines, full, setFull, onTopic, onClose }: { canvas
         <PresentFrame key={showAt} show={show.show} ahead={showAt !== at} tour={{ play: showAt === at && running, brief: !full }}
           onSaying={(said) => setHeard({ at: showAt, text: said })} onPlayed={() => setTimeout(() => next(showAt), 600)} onClose={() => next(showAt)} />
       )}
-      {preparing && playing && !patient && (
+      {preparing && playing && !patient && !quiet && (
         <div className="fixed inset-x-0 top-0 bottom-(--tour) z-[55] grid place-items-center bg-background/75 p-4">
           <div role="status" className="w-full max-w-sm rounded-2xl border bg-popover p-6 shadow-2xl">
             <p className="font-display text-xl font-bold tracking-tight">{loading !== null ? "Getting the voice" : "Preparing the voice"}</p>
             <p className="mt-1 text-sm text-muted-foreground">{loading !== null ? "It is downloaded once and then stays in this browser." : "All of it at once, so that the tour plays without a stop. It is kept for the next time."}</p>
-            <div className="mt-5 h-2 overflow-hidden rounded-full bg-muted"><div className={`h-full rounded-full bg-blue-500 transition-[width] duration-500 ${loading === null && !made ? "animate-pulse motion-reduce:animate-none" : ""}`} style={{ width: `${loading ?? Math.max(3, (100 * made) / Math.max(1, of))}%` }} /></div>
-            <p className="mt-2 flex justify-between gap-4 text-sm tabular-nums"><span>{loading !== null ? `${loading}%` : `${made} of ${of} lines`}</span><span className="text-muted-foreground">{loading === null && seconds ? `starts in about ${seconds < 90 ? `${seconds} s` : `${Math.round(seconds / 60)} min`}` : ""}</span></p>
+            <div className="mt-5 h-2 overflow-hidden rounded-full bg-muted"><div className={`h-full rounded-full bg-blue-500 transition-[width] duration-500 ${loading === null && !made ? "animate-pulse motion-reduce:animate-none" : ""}`} style={{ width: `${ready}%` }} /></div>
+            <p className="mt-2 flex justify-between gap-4 text-sm tabular-nums"><span>{loading !== null ? `${loading}%` : `${made} of ${of} lines`}</span><span className="text-muted-foreground">{loading === null && soon ? `starts in ${soon}` : ""}</span></p>
             <div className="mt-5 flex flex-wrap gap-2">
-              {made > 0 && loading === null && <Button variant="outline" onClick={() => { setHurry(true); setPreparing(false); }}><Play /> Start now</Button>}
+              <Button title="The progress stays in the bar below" onClick={() => { setQuiet(true); keep(QUIET, "yes"); }}>Continue in the background</Button>
+              {made > 0 && loading === null && <Button variant="outline" onClick={now}><Play /> Start now</Button>}
               {voice.includes("_") && <Button variant="ghost" title="A smaller voice that is ready several times sooner" onClick={() => voices.choose("eleanor")}>Use the quicker voice</Button>}
             </div>
           </div>
@@ -196,18 +215,22 @@ function Tour({ canvas, root, lines, full, setFull, onTopic, onClose }: { canvas
             : <Button className="w-24" onClick={() => setPlaying(!playing)}>{playing ? <><Pause /> Pause</> : <><Play /> Play</>}</Button>}
           <Button variant="outline" size="icon" aria-label="Next topic" title="Next topic" disabled={over} onClick={() => go(starts[topic + 1] ?? steps.length)}><ChevronsRight /></Button>
           <div className="min-w-0 flex-1 px-2 max-sm:order-first max-sm:basis-full max-sm:px-0">
-            <p className="truncate text-sm font-medium" title={text}>{text || "\u00a0"}</p>
-            <p role="status" className="truncate text-xs text-muted-foreground tabular-nums">{over ? "Press Again to hear it once more." : status}</p>
+            {behind ? (
+              <div className="flex items-center gap-3 text-sm font-medium">
+                <p className="shrink-0 tabular-nums">{loading !== null ? `Getting the voice: ${loading}%` : `Preparing the voice: ${made} of ${of} lines`}</p>
+                <div role="progressbar" aria-label="The voice" aria-valuenow={Math.round(ready)} className="h-1.5 max-w-80 min-w-8 flex-1 overflow-hidden rounded-full bg-muted"><div className={`h-full rounded-full bg-blue-500 transition-[width] duration-500 ${loading === null && !made ? "animate-pulse motion-reduce:animate-none" : ""}`} style={{ width: `${ready}%` }} /></div>
+              </div>
+            ) : <p className="truncate text-sm font-medium" title={text}>{text || "\u00a0"}</p>}
+            <p role="status" className="truncate text-xs text-muted-foreground tabular-nums">{over ? "Press Again to hear it once more." : behind ? (playing ? `Keep reading. The tour starts by itself${soon ? ` in ${soon}` : ""}.` : "Press Play to begin when it is ready.") : status}</p>
           </div>
+          {behind && made > 0 && loading === null && <Button variant="outline" onClick={now}><Play /> Start now</Button>}
           <DropdownMenu>
             <DropdownMenuTrigger asChild><Button variant="outline" aria-label="Voice and length" title="Voice and length" className="max-sm:ml-auto"><SlidersHorizontal /> <span className="max-sm:hidden">{nameOf(voice)}</span></Button></DropdownMenuTrigger>
             <DropdownMenuContent side="top" align="end" className="z-[70] w-72">
               <DropdownMenuLabel className={label}>How much is read</DropdownMenuLabel>
               <DropdownMenuRadioGroup value={full ? "full" : "short"} onValueChange={(v) => restart(() => {
                 setFull(v === "full");
-                try {
-                  localStorage.setItem(LENGTH, v);
-                } catch {} // Private windows may refuse.
+                keep(LENGTH, v);
               })}>
                 <DropdownMenuRadioItem value="short">Summary <span className="text-muted-foreground">the main points</span></DropdownMenuRadioItem>
                 <DropdownMenuRadioItem value="full">Everything <span className="text-muted-foreground">all text and steps</span></DropdownMenuRadioItem>

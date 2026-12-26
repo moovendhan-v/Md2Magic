@@ -120,7 +120,7 @@ export class PagesController {
   @HttpCode(405)
   none(@Res({ passthrough: true }) res: Response) {
     res.setHeader("allow", "POST");
-    return { message: "Send requests with POST" };
+    return { message: "This is the MCP server of Md2Magic, not a page. Add this address to your AI tool as a connector: https://md2magic.cybertechmind.com/docs/ai-tools" };
   }
 
   private async make(markdown: unknown, req: Request): Promise<Made> {
