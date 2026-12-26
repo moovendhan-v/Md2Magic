@@ -5,6 +5,8 @@ interface Commit { hash: string; message: string; authorName?: string; authorDat
 export interface Repository {
   rootUri: vscode.Uri;
   state: { HEAD?: { commit?: string }; remotes: { name: string; fetchUrl?: string }[]; onDidChange: vscode.Event<void> };
+  /** Reads the repository: before that, its state is empty. */
+  status(): Promise<void>;
   log(options: { path: string; maxEntries: number }): Promise<Commit[]>;
   show(ref: string, path: string): Promise<string>;
 }
@@ -35,7 +37,10 @@ export async function repositoryOf(file: vscode.Uri): Promise<Repository | null>
         });
       });
     }
-    return api.getRepository(file) ?? (await api.openRepository?.(vscode.Uri.joinPath(file, ".."))) ?? null;
+    const found = api.getRepository(file) ?? (await api.openRepository?.(vscode.Uri.joinPath(file, ".."))) ?? null;
+    // Right after VS Code has started, the commit and the remotes are not known yet. The page waits a moment for them.
+    if (found && !found.state.HEAD) await Promise.race([found.status().catch(() => {}), new Promise((done) => setTimeout(done, PATIENCE))]);
+    return found;
   } catch {
     return null;
   }

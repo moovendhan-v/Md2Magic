@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.2.0
+## 0.2.1
 
 - Open a Markdown file with Md2Magic: its text, diagrams and slides on one page, with topics, search, a tour that reads it aloud, and versions from Git.
 
