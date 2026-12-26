@@ -3,6 +3,7 @@ import { Link } from "@tanstack/react-router";
 import { ArrowRight } from "lucide-react";
 import { GitHubIcon, Logo } from "@/components/brand";
 import { Playground } from "@/components/playground";
+import { Together } from "@/components/together";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
 import { meQuery, productsQuery } from "@/lib/api";
@@ -10,9 +11,7 @@ import { PRODUCTS, type ProductId } from "@/lib/products";
 
 const PROMISES = [
   ["Sign in once", "One GitHub login opens all three apps, and a switcher in each takes you to the others."],
-  ["See everything in one list", "The dashboard shows a repository's documents, decks and diagrams together. Each opens in its own app."],
-  ["Draw it once", "Put a diagram from md2arch into a deck or a document. Change the diagram, and both show the new version."],
-  ["Say what a file is for", "Write “app: md2slides” at the top of a file and it always opens as a deck."],
+  ["Find it at a glance", "The dashboard shows a repository's documents, decks and diagrams as they look."],
   ["Keep your files", "Your work is committed to your own GitHub repositories, as text you can read without us."],
   ["Keep your token safe", "Your GitHub access stays encrypted on the server. It never reaches your browser."],
 ];
@@ -35,8 +34,8 @@ export function Landing() {
       <header className="mx-auto flex h-16 max-w-7xl items-center gap-2 px-4 sm:px-8">
         <Logo />
         <nav aria-label="Page" className="ml-6 flex gap-6 text-sm text-muted-foreground max-sm:hidden">
-          <a href="#apps" className="hover:text-foreground">Apps</a>
           <a href="#together" className="hover:text-foreground">How it works together</a>
+          <a href="#apps" className="hover:text-foreground">Apps</a>
         </nav>
         <span className="flex-1" />
         <ThemeToggle />
@@ -55,6 +54,14 @@ export function Landing() {
             </div>
           </div>
           <Playground linkTo={linkTo} />
+        </section>
+
+        <section id="together" className="mx-auto max-w-7xl scroll-mt-4 px-4 pt-20 sm:px-8 sm:pt-28">
+          <div className="mb-10 grid gap-4 lg:grid-cols-2 lg:items-end lg:gap-12">
+            <h2 className="font-display text-3xl font-extrabold tracking-tight text-balance sm:text-5xl">Draw it once, show it everywhere</h2>
+            <p className="text-lg leading-relaxed text-muted-foreground">A diagram you put into a deck or a document stays linked. Change it here, and watch both follow.</p>
+          </div>
+          <Together />
         </section>
 
         <section id="apps" className="scroll-mt-4">
@@ -78,12 +85,8 @@ export function Landing() {
           </div>
         </section>
 
-        <section id="together" className="mx-auto grid max-w-7xl scroll-mt-4 gap-12 px-4 py-20 sm:px-8 sm:py-28 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-20">
-          <div>
-            <h2 className="font-display text-3xl font-extrabold tracking-tight text-balance sm:text-5xl">Three apps that act like one</h2>
-            {start("mt-8 h-12 px-6 text-base")}
-          </div>
-          <dl className="grid gap-x-12 gap-y-10 sm:grid-cols-2">
+        <section className="mx-auto max-w-7xl px-4 py-20 sm:px-8 sm:py-28">
+          <dl className="grid gap-x-10 gap-y-9 sm:grid-cols-2 lg:grid-cols-4">
             {PROMISES.map(([title, text]) => (
               <div key={title}>
                 <dt className="text-xl font-semibold tracking-tight">{title}</dt>
@@ -91,6 +94,10 @@ export function Landing() {
               </div>
             ))}
           </dl>
+          <div className="mt-20 flex flex-wrap items-center justify-between gap-6 sm:mt-28">
+            <h2 className="font-display text-3xl font-extrabold tracking-tight text-balance sm:text-5xl">Start with a file you already have</h2>
+            {start("h-12 px-6 text-base")}
+          </div>
         </section>
       </main>
 

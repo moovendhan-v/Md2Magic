@@ -78,7 +78,7 @@ export class Gateway {
       return new Response("This app is not running right now. Please try again in a moment.", { status: 502 });
     }
     res = this.withoutSessions(res);
-    return switcher && res.headers.get("content-type")?.startsWith("text/html") ? this.withSwitcher(product, res) : res;
+    return switcher && res.headers.get("content-type")?.startsWith("text/html") ? this.withSwitcher(product, url, res) : res;
   }
 
   /** Whole pages, for people who are signed in. Not what is embedded elsewhere, nor md2slides' remote control on a phone. */
@@ -91,8 +91,11 @@ export class Gateway {
     );
   }
 
-  private withSwitcher(product: Product, res: Response) {
-    const apps = { hub: `${this.config.origin}/dashboard`, ...Object.fromEntries(this.config.products.map((p) => [p.id, p.origin + p.start])) };
+  private withSwitcher(product: Product, url: URL, res: Response) {
+    // Back to the repository that this page was opened from.
+    const repo = url.searchParams.get("repo");
+    const back = repo ? `?${new URLSearchParams({ repo })}` : "";
+    const apps = { hub: `${this.config.origin}/dashboard${back}`, ...Object.fromEntries(this.config.products.map((p) => [p.id, p.origin + p.start])) };
     const data = JSON.stringify({ apps, current: product.id }).replaceAll("&", "&amp;").replaceAll('"', "&quot;");
     const page = new HTMLRewriter()
       .on("head", { element: (head) => void head.append(`<script defer src="${SWITCHER}" data-md2magic="${data}"></script>`, { html: true }) })

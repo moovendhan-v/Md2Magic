@@ -31,6 +31,8 @@ export interface FileEntry {
   tagged: boolean;
   /** Of a diagram: a picture of each page. */
   pictures?: { path: string; name: string; sha: string }[];
+  /** How a document or deck begins. */
+  excerpt?: string;
 }
 
 export class ApiError extends Error {
