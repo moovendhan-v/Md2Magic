@@ -32,7 +32,7 @@ Reading is off until you turn it on, and `V` mutes it. There are three kinds of 
 
 The natural voices speak English. They are open models that run in your browser, so your text is not sent anywhere. What was made once is kept in your browser and starts at once the next time.
 
-Once you have chosen a natural voice, opening a file with diagrams is enough: their steps are prepared while you read, and the presenter shows how many are ready and about how long the others take. Nothing is downloaded before you choose one.
+Once you have chosen a natural voice, opening a file with diagrams is enough: their steps are prepared while you read, and the presenter shows how many are ready and about how long the others take. The quick voices are downloaded in the background when you open a file with slides or diagrams, so the first Play does not wait for them. That does not happen with data saving on or on a mobile network. The fuller voices are downloaded only when you choose one.
 
 ### Slides
 

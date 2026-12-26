@@ -17,7 +17,7 @@ One place and one GitHub login for [md2docs](https://github.com/moovendhan-v/md2
 
 Opening a Markdown file from the dashboard shows all of it on one page: its text, its diagrams and its slides, by topic.
 
-Try it with [`examples/online-shop.md`](examples/online-shop.md): a document, a diagram that explains itself aloud and takes live traffic, slides with speaker notes, and an older version to compare with.
+Try it with [`examples/online-shop.md`](examples/online-shop.md): a document, a diagram that explains itself aloud and takes live traffic, slides with speaker notes, and an older version to compare with. For a larger one, open [`examples/notification-system.md`](examples/notification-system.md): a notification system for 500 million messages a day, from the whole picture down to one worker, with eleven slides.
 
 ````md
 # Notifications
