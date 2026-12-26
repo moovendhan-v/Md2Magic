@@ -3,6 +3,9 @@ import { Link } from "@tanstack/react-router";
 import { ArrowRight, Plus } from "lucide-react";
 import { type ReactNode, useId, useState } from "react";
 import { GitHubIcon, Logo } from "@/components/brand";
+import { Board } from "@/components/board";
+import { Film } from "@/components/film";
+import { Learn } from "@/components/learn";
 import { Pains } from "@/components/pains";
 import { Playground } from "@/components/playground";
 import { Together } from "@/components/together";
@@ -33,7 +36,7 @@ const PROMISES = [
 const QUESTIONS: [string, ReactNode][] = [
   ["Do I have to learn a new language?", <>If you know Markdown, you know most of it. Slides are headings and lists, and a diagram is lines such as <code className="rounded bg-muted px-1.5 py-0.5 font-mono text-[0.9em]">api -&gt; db</code>. Each app has an editor that shows the result while you type.</>],
   ["What can people with a shared link do?", "Read the file, take the tour, and present its diagrams and slides. They can't change anything or see the rest of your repository. You can end a link at any time."],
-  ["Does it work with my AI tool?", "Yes. ChatGPT, Claude, Codex and others can read the format from llms.txt. For tools that call other tools there are MCP servers and UTCP manuals."],
+  ["Does it work with my AI tool?", "Yes. ChatGPT, Claude, Codex and others can read the format from llms.txt. With the skill they also give you a link to a finished page. For tools that call other tools there are MCP servers and UTCP manuals."],
   ["What happens to my files if I stop using it?", "Nothing. They are Markdown files in your repository, and GitHub shows their text like that of any other."],
 ];
 
@@ -56,6 +59,7 @@ export function Landing() {
         <Logo />
         <nav aria-label="Page" className="ml-6 flex gap-6 text-sm text-muted-foreground max-sm:hidden">
           <a href="#why" className="hover:text-foreground">Why</a>
+          <a href="#learn" className="hover:text-foreground">Learn with AI</a>
           <a href="#how" className="hover:text-foreground">How it works</a>
           <a href="#apps" className="hover:text-foreground">Apps</a>
           <Link to="/docs" className="hover:text-foreground">Documentation</Link>
@@ -84,6 +88,14 @@ export function Landing() {
           <Pains />
         </section>
 
+        <section id="learn" className="mx-auto max-w-7xl scroll-mt-4 px-4 pt-20 sm:px-8 sm:pt-28">
+          <div className="mb-10 grid gap-4 lg:grid-cols-2 lg:items-end lg:gap-12">
+            <h2 className="font-display text-3xl font-extrabold tracking-tight text-balance sm:text-5xl">Ask your AI anything. Get a page that teaches it.</h2>
+            <p className="text-lg leading-relaxed text-muted-foreground">With the Md2Magic skill, your AI writes a lesson with diagrams and slides, and gives you a link. Open it, and let it be read to you.</p>
+          </div>
+          <Learn />
+        </section>
+
         <section id="how" className="mx-auto max-w-7xl scroll-mt-4 px-4 pt-20 sm:px-8 sm:pt-28">
           <h2 className="font-display text-3xl font-extrabold tracking-tight text-balance sm:text-5xl">From a text file to a talk</h2>
           <ol className="mt-10 grid gap-x-10 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
@@ -102,7 +114,7 @@ export function Landing() {
                   <h3 className="font-display text-2xl font-bold tracking-tight text-balance">{s.title}</h3>
                   <p className="mt-3 text-lg leading-relaxed text-muted-foreground">{s.text}</p>
                 </figcaption>
-                <img src={s.src} alt={s.alt} width={1440} height={840} loading="lazy" className="w-full rounded-xl border" />
+                <Film src={s.src.replace(".webp", ".mp4")} poster={s.src} alt={s.alt} />
               </figure>
             ))}
           </div>
@@ -111,9 +123,17 @@ export function Landing() {
         <section id="together" className="mx-auto max-w-7xl scroll-mt-4 px-4 pt-20 sm:px-8 sm:pt-28">
           <div className="mb-10 grid gap-4 lg:grid-cols-2 lg:items-end lg:gap-12">
             <h2 className="font-display text-3xl font-extrabold tracking-tight text-balance sm:text-5xl">Draw it once, show it everywhere</h2>
-            <p className="text-lg leading-relaxed text-muted-foreground">A diagram you put into a deck or a document stays linked. Change it here, and watch both follow.</p>
+            <p className="text-lg leading-relaxed text-muted-foreground">A diagram you put into a deck or a document stays linked. Change it once, and watch both follow.</p>
           </div>
           <Together />
+        </section>
+
+        <section id="try" className="mx-auto max-w-7xl scroll-mt-4 px-4 pt-20 sm:px-8 sm:pt-28">
+          <div className="mb-10 grid gap-4 lg:grid-cols-2 lg:items-end lg:gap-12">
+            <h2 className="font-display text-3xl font-extrabold tracking-tight text-balance sm:text-5xl">Your turn: drag a system together</h2>
+            <p className="text-lg leading-relaxed text-muted-foreground">Drag icons in and move them. It is a diagram, a slide and a document at the same time.</p>
+          </div>
+          <Board />
         </section>
 
         <section id="apps" className="scroll-mt-4">

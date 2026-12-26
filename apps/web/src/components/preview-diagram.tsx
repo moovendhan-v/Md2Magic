@@ -81,7 +81,7 @@ export function DiagramPreview({ text, bare }: { text: string; bare?: boolean })
         const [x1, y1, x2, y2] = down ? [a.x + W / 2, a.y + H, b.x + W / 2, b.y - 2] : [a.x + W, a.y + H / 2, b.x - 2, b.y + H / 2];
         const [mx, my] = [(x1 + x2) / 2, (y1 + y2) / 2];
         return (
-          <g key={i} data-build="edge" style={{ "--n": i } as CSSProperties}>
+          <g key={`${from} ${to} ${i}`} data-build="edge" style={{ "--n": i } as CSSProperties}>
             <path pathLength={1} d={down ? `M${x1} ${y1}C${x1} ${my} ${x2} ${my} ${x2} ${y2}` : `M${x1} ${y1}C${mx} ${y1} ${mx} ${y2} ${x2} ${y2}`} fill="none" strokeWidth={2} markerEnd={`url(#${tip})`} className="stroke-arch-field" />
             {label && <text x={down ? mx + 10 : x1 + 8} y={down ? y1 + 16 : y1 - 9} className="fill-zinc-600 text-[12px]">{label}</text>}
           </g>

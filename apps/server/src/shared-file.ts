@@ -12,6 +12,8 @@ export interface SharedText {
   app: ProductId;
   text: string;
   updated: number;
+  /** Of a page that an AI tool made, without a login: when it ends. */
+  until?: number;
 }
 interface Shared extends SharedText {
   /** The object's own name, which its tickets are made for. */

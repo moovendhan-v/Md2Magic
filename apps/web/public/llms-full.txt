@@ -107,4 +107,12 @@ A file that is only a deck says `app: md2slides` in its front matter, and the wh
 
 ## Tell the user where to see it
 
-`https://md2magic.cybertechmind.com/file?repo=OWNER/NAME&file=PATH` shows a file of the default branch, once it is pushed. The user signs in with GitHub there.
+**A page with a link, without a repository or login.** Send the file as it is:
+
+    curl -sS https://md2magic.cybertechmind.com/api/pages -H "content-type: text/markdown" --data-binary @page.md
+
+The answer is JSON: `url` for the user, `expires` (30 days later), and `remove`, which deletes the page with `curl -X DELETE`. Everyone who has the link can read it: ask before you send private code or data, and never send passwords or keys. Up to 200 KB.
+
+**You can't reach the web?** Give the user the file, and tell them to paste it at https://md2magic.cybertechmind.com/view.
+
+**In a repository.** `https://md2magic.cybertechmind.com/file?repo=OWNER/NAME&file=PATH` shows a file of the default branch, once it is pushed. The user signs in with GitHub there.

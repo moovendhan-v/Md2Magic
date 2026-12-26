@@ -1,5 +1,34 @@
 # AI tools
 
+## Learn something with a link
+
+A long answer in a chat is hard to follow. With this skill, your assistant writes a page instead: text, a diagram that plays step by step, slides, and a tour that is read to you. You get its link. [See an example](https://md2magic.cybertechmind.com/view?example=https).
+
+**Claude Code.** Add the skill once, then ask for anything: "teach me how HTTPS works", "explain this repository to me".
+
+```bash
+mkdir -p ~/.claude/skills/md2magic && curl -sS https://md2magic.cybertechmind.com/skill.md -o ~/.claude/skills/md2magic/SKILL.md
+```
+
+Other tools that load skills take the same file, in their own folder.
+
+**Claude, ChatGPT and others with connectors.** Add a custom connector (MCP server) with this address. It needs no login.
+
+```text
+https://md2magic.cybertechmind.com/api/mcp
+```
+
+**Any other chat.** Paste this. If the assistant cannot make the page itself, paste the file it writes into [View a file](https://md2magic.cybertechmind.com/view).
+
+```text
+Read https://md2magic.cybertechmind.com/skill.md and follow it.
+I want to understand: ...
+```
+
+A page can be read by everyone who has its link, and is deleted after 30 days. To keep it, press **Save the file** and commit it to a repository.
+
+## Everything an assistant can read
+
 An assistant only has to write a Markdown file. These addresses tell it how. They need no account and no key.
 
 | Address | What it holds |
@@ -39,7 +68,7 @@ Read https://md2magic.cybertechmind.com/llms-full.txt before you write or change
 
 ## MCP
 
-MCP servers run on your computer.
+These MCP servers run on your computer. The one that makes pages is at the top of this page.
 
 **Slides.** Finds templates, checks decks, and writes them into your project.
 
@@ -73,6 +102,7 @@ With [UTCP](https://utcp.io), an agent calls the tools directly over HTTP. The m
 | Tool | Does |
 | --- | --- |
 | `get_file_format` | How to write a file |
+| `make_page` | Makes a page from a file, and returns its link |
 | `get_document_syntax`, `get_slides_syntax`, `get_diagram_syntax` | The language of each part |
 | `list_diagram_icons` | Names of icons |
 | `search_slides`, `get_slides_example` | Finds ready-made slides, and gets their Markdown |

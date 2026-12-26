@@ -65,7 +65,7 @@ api -> queue`,
 };
 
 /** How long each is shown, after it has built itself up. */
-const SHOWN = 2000;
+const SHOWN = 1000;
 const BUILT = 900;
 
 /** Text on the left, what it becomes on the right. The previews are small stand-ins for the real apps. */
@@ -79,7 +79,7 @@ export function Playground({ linkTo }: { linkTo: (id: ProductId) => string | und
   const go = (id: ProductId) => setPlace((p) => (p.active === id ? p : { active: id, before: p.active }));
   const running = auto && inSight && !held;
   useEffect(() => {
-    const watch = new IntersectionObserver(([e]) => setInSight(e.isIntersecting), { rootMargin: "-25% 0px" });
+    const watch = new IntersectionObserver((seen) => setInSight(seen.at(-1)!.isIntersecting), { rootMargin: "-25% 0px" });
     if (box.current) watch.observe(box.current);
     return () => watch.disconnect();
   }, []);

@@ -27,6 +27,65 @@
       }
     },
     {
+      "name": "make_page",
+      "description": "Puts a Markdown file on the web as a page with diagrams, slides and a spoken tour, and returns its link. Everyone who has the link can read it, and it is deleted after 30 days, so leave out secrets and ask before sending private data.",
+      "inputs": {
+        "type": "object",
+        "properties": {
+          "body": {
+            "type": "object",
+            "properties": {
+              "markdown": {
+                "type": "string",
+                "description": "The complete file, as get_file_format describes it"
+              }
+            },
+            "required": [
+              "markdown"
+            ]
+          }
+        },
+        "required": [
+          "body"
+        ]
+      },
+      "outputs": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "description": "The page, for the user"
+          },
+          "title": {
+            "type": "string"
+          },
+          "expires": {
+            "type": "string"
+          },
+          "remove": {
+            "type": "string",
+            "description": "DELETE this address to delete the page at once"
+          }
+        },
+        "required": [
+          "url"
+        ]
+      },
+      "tags": [
+        "markdown",
+        "documentation",
+        "learning",
+        "share"
+      ],
+      "tool_call_template": {
+        "call_template_type": "http",
+        "http_method": "POST",
+        "url": "https://md2magic.cybertechmind.com/api/pages",
+        "content_type": "application/json",
+        "body_field": "body"
+      }
+    },
+    {
       "name": "get_document_syntax",
       "description": "What the text around diagrams and slides can hold when it becomes a Word or PDF document in md2docs: callouts, math, page breaks, cover.",
       "inputs": {

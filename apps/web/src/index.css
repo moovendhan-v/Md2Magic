@@ -191,7 +191,7 @@ tr[data-tour] { outline-offset: -2px; }
 @keyframes rise { from { opacity: 0; transform: translateY(1.1rem); } }
 @keyframes write { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
 @keyframes pop { from { opacity: 0; transform: scale(0.4); } }
-@keyframes draw { from { stroke-dasharray: 1; stroke-dashoffset: 1; } to { stroke-dasharray: 1; stroke-dashoffset: 0; } }
+@keyframes draw { from { stroke-dasharray: 1; stroke-dashoffset: 1; marker-end: none; } 90% { marker-end: none; } to { stroke-dasharray: 1; stroke-dashoffset: 0; } }
 @keyframes bar { 50% { transform: scaleY(0.45); } }
 .filling { animation: filling linear both; }
 @media (prefers-reduced-motion: no-preference) {
@@ -205,6 +205,11 @@ tr[data-tour] { outline-offset: -2px; }
   .building [data-build="node"] { transform-box: fill-box; transform-origin: center; animation: pop 0.5s cubic-bezier(0.3, 1.5, 0.5, 1) both; animation-delay: calc(0.25s + var(--n) * 0.12s); }
   .building [data-build="edge"] path { animation: draw 0.45s ease-out both; animation-delay: calc(0.45s + var(--n) * 0.12s); }
   .building [data-build="edge"] { animation: pop-in 0.2s linear both; animation-delay: calc(0.45s + var(--n) * 0.12s); }
+  .follows { animation: follows 1s ease-out both; }
+  .building .newline { animation: write 0.5s ease-out both; }
+  .flow { stroke-dasharray: 10 6; animation: flow 0.9s linear infinite; }
   .bar { animation: bar 0.9s ease-in-out 5; }
 }
+@keyframes follows { from { box-shadow: inset 0 0 0 0 #fff; opacity: 0; } 30% { box-shadow: inset 0 0 0 0.45rem #fff; opacity: 0.9; } to { box-shadow: inset 0 0 0 0.45rem #fff; opacity: 0; } }
+@keyframes flow { to { stroke-dashoffset: -16; } }
 @keyframes pop-in { from { opacity: 0; } }

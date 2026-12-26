@@ -1,10 +1,12 @@
 # Md2Magic
 
-> One Markdown file in a GitHub repository holds a document, its architecture diagrams and its slides. Md2Magic shows the whole file as one canvas, by topic, in any version from its Git history. To make or change something, write the Markdown file and commit it. No account or API is needed for that.
+> One Markdown file in a GitHub repository holds a document, its architecture diagrams and its slides. Md2Magic shows the whole file as one canvas, by topic, in any version from its Git history. To make or change something, write the Markdown file and commit it. No account or API is needed for that. A file can also become a page with a link at once, without a repository.
 
 ## Read this before writing a file
 
 - [The file format](https://md2magic.cybertechmind.com/llms-full.txt): everything needed to write a file, with a complete example
+
+- [Skill](https://md2magic.cybertechmind.com/skill.md): how to explain a topic as a page instead of a long chat answer, and give the user its link
 
 ## The parts in full
 
@@ -25,5 +27,7 @@
 
 ## Tools
 
+- Make a page: `POST https://md2magic.cybertechmind.com/api/pages` with the Markdown as the body answers with its `url`. Everyone who has the link can read it, for 30 days. No key.
+- MCP server for the same: `https://md2magic.cybertechmind.com/api/mcp`
 - [UTCP manual](https://md2magic.cybertechmind.com/utcp.json): read the formats, search slide templates and check slides over plain HTTP, without a key
 - [md2arch-mcp on npm](https://www.npmjs.com/package/md2arch-mcp): MCP or UTCP on the user's computer, to read and change the diagram open in their browser

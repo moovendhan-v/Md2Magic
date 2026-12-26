@@ -33,6 +33,8 @@
   // One object per signed-in browser (user-session.ts), per shared file, and per person who shares (shared-file.ts in apps/server/src).
   "durable_objects": { "bindings": [{ "name": "SESSIONS", "class_name": "UserSession" }, { "name": "SHARED", "class_name": "SharedFile" }, { "name": "SHARE_LISTS", "class_name": "ShareList" }] },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["UserSession"] }, { "tag": "v2", "new_sqlite_classes": ["SharedFile", "ShareList"] }],
+  // Pages that AI tools make without a login: this many a minute from one address.
+  "ratelimits": [{ "name": "PAGES_LIMIT", "namespace_id": "2101", "simple": { "limit": 20, "period": 60 } }],
   "vars": { "PUBLIC_URL": "https://md2magic.cybertechmind.com" },
   // GITHUB_CLIENT_ID is set in the dashboard. Secrets: GITHUB_CLIENT_SECRET and SESSION_SECRET.
   "keep_vars": true,

@@ -98,8 +98,10 @@ export const share = (what: { repo: string; file: string; title: string; app: Pr
 export const endShare = (id: string) => call(`/api/shares/${id}`, { method: "DELETE" });
 
 /** What someone with a link sees. */
-export type Shared = { locked: true } | { locked?: undefined; title: string; file: string; app: ProductId; text: string; updated: number };
+export type Shared = { locked: true } | { locked?: undefined; title: string; file: string; app: ProductId; text: string; updated: number; /** Of a page that an AI tool made: when it is deleted. */ until?: number };
 export const openShared = (id: string, password?: string) => call<Shared>(`/api/shared/${encodeURIComponent(id)}`, send({ password }));
 export const sharedQuery = (id: string) => queryOptions({ queryKey: ["shared", id], queryFn: () => openShared(id), staleTime: Infinity });
+/** A page with a link, for a file that is in no repository. */
+export const makePage = (markdown: string) => call<{ url: string; expires: string }>("/api/pages", send({ markdown }));
 export const signOut = () => call("/api/auth/logout", { method: "POST" });
 export const loginUrl = (next?: ProductId) => `/api/auth/github/login${next ? `?next=${next}` : ""}`;

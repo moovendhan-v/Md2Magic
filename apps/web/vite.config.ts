@@ -19,6 +19,10 @@ function plainDocs(): Plugin {
       const lost = files.filter((f) => !DOC_ORDER.includes(f));
       if (lost.length) this.error(`Not in src/lib/doc-order.ts: ${lost.join(", ")}`);
       for (const name of DOC_ORDER) this.emitFile({ type: "asset", fileName: `docs/${name}.md`, source: page(name) });
+      // For AI tools that load skills, and what one of them can write.
+      const text = (file: string) => readFileSync(path.resolve(import.meta.dirname, "../..", file), "utf8");
+      this.emitFile({ type: "asset", fileName: "skill.md", source: text("skills/md2magic/SKILL.md") });
+      this.emitFile({ type: "asset", fileName: "examples/https.md", source: text("examples/https.md") });
       this.emitFile({ type: "asset", fileName: "llms-docs.txt", source: all() });
     },
   };
@@ -26,5 +30,6 @@ function plainDocs(): Plugin {
 
 export default defineConfig({
   plugins: [react(), tailwindcss(), plainDocs()],
+  build: { rolldownOptions: { input: ["index.html", "view.html"].map((f) => path.resolve(import.meta.dirname, f)) } },
   resolve: { alias: { "@": path.resolve(import.meta.dirname, "src") } },
 });
