@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuLabel, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import type { Canvas, Part } from "@/lib/canvas";
 import { showOf, type Step, stepsIn } from "@/lib/tour";
-import { canSave, hashOf } from "@/lib/voice-file";
+import { hashOf } from "@/lib/voice-file";
 import { nameOf, say, useVoices, VOICES, voices } from "@/lib/voices";
 
 /** The next diagram or deck opens out of sight when it is this many steps away. */
@@ -105,7 +105,7 @@ function Tour({ canvas, root, lines, full, setFull, saving, onTopic, onClose }: 
   }, [preparing, playing, quiet]);
 
   const [keeping, setKeeping] = useState<{ state: "" | "busy" | "done"; wrong?: string }>({ state: "" });
-  const keepable = !!saving && natural && !!lines && of > 0 && made === of && canSave() && (keeping.state !== "" || !voices.isSaved(all));
+  const keepable = !!saving && natural && !!lines && of > 0 && made === of && (keeping.state !== "" || !voices.isSaved(all));
   const keepVoice = async () => {
     setKeeping({ state: "busy" });
     try {

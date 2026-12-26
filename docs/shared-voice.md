@@ -89,7 +89,7 @@ To make the voices of the files you have already, open **Actions** on GitHub, ch
 
 The voices are on a branch of their own, `md2magic-voice`. The voice of `docs/shop.md` is `docs/shop.md.voice` there. Your files, your `main` branch and its history stay as they are.
 
-- One sentence takes about 5 kB.
+- A second of speech takes about 5 kB.
 - The branch always has one commit, so old voices do not pile up.
 - To remove all voices, delete the branch.
 - Some hosts build every branch. If yours does, leave `md2magic-voice` out in its settings.

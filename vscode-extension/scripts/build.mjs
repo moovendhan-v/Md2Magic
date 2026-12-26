@@ -21,8 +21,9 @@ await build({
   ...shared,
   root: web,
   base: "./",
-  plugins: [react(), tailwind()],
-  resolve: { alias: { "@": path.join(web, "src") } },
+  // Voices are only saved on the website, so what encodes them is not needed here.
+  plugins: [react(), tailwind(), { name: "none", resolveId: (id) => (id === "\0none" ? id : null), load: (id) => (id === "\0none" ? "export const Mp3Encoder = null;" : null) }],
+  resolve: { alias: { "@": path.join(web, "src"), "@breezystack/lamejs": "\0none" } },
   build: {
     outDir: dist, emptyOutDir: false, target: "chrome120", assetsInlineLimit: 0, cssCodeSplit: false, chunkSizeWarningLimit: 2000,
     rollupOptions: { input: path.join(web, "src/vscode/main.tsx"), output: { format: "iife", entryFileNames: "page.js", assetFileNames: (a) => (a.names[0]?.endsWith(".css") ? "page.css" : "fonts/[name][extname]") } },
