@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { briefly, pieces, spoken } from "../../web/src/lib/tour.ts";
+import { waitFor } from "../../web/src/lib/voices.ts";
 
 test("text is said as someone would say it", () => {
   assert.equal(spoken("API -> queue → worker"), "API to queue to worker");
@@ -19,4 +20,13 @@ test("long text is cut into short pieces that keep every word", () => {
   assert.equal(all.join(" ").replace(/\s+/g, " "), text);
   assert.ok(all.every((p) => p.length <= 130));
   assert.deepEqual(pieces("One. Two."), ["One. Two."]);
+});
+
+test("a tour begins once every line is made by the time it is said", () => {
+  const line = (length, made = false) => ({ text: "x".repeat(length), made });
+  assert.equal(waitFor([line(50, true), line(50, true)], null), 0);
+  assert.equal(waitFor([line(50, true), line(50)], null), null, "how fast it is made is not known yet");
+  assert.ok(waitFor([line(50), line(50, true)], 10) > 0, "the first line is not there");
+  assert.equal(waitFor([line(100, true), line(100), line(100)], 30), 0, "made faster than said");
+  assert.ok(waitFor([line(100, true), ...Array(20).fill(line(100))], 90) > 60_000, "made slower than said");
 });

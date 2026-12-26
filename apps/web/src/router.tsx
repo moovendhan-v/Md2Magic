@@ -3,6 +3,7 @@ import { createRootRouteWithContext, createRoute, createRouter, lazyRouteCompone
 import { Button } from "@/components/ui/button";
 import { meQuery } from "@/lib/api";
 import { productInfo, type ProductId } from "@/lib/products";
+import { useSmooth } from "@/lib/smooth";
 import { Dashboard } from "@/pages/dashboard";
 import { Landing } from "@/pages/landing";
 import { Login } from "@/pages/login";
@@ -16,8 +17,13 @@ const Message = ({ title, action }: { title: string; action: React.ReactNode }) 
   </main>
 );
 
+function App() {
+  useSmooth();
+  return <Outlet />;
+}
+
 const root = createRootRouteWithContext<{ client: QueryClient }>()({
-  component: Outlet,
+  component: App,
   notFoundComponent: () => <Message title="This page does not exist" action={<Button asChild><Link to="/">Go to the start page</Link></Button>} />,
   errorComponent: () => <Message title="The server could not be reached" action={<Button onClick={() => location.reload()}>Try again</Button>} />,
 });
@@ -63,12 +69,15 @@ const file = createRoute({
   component: lazyRouteComponent(() => import("@/pages/file"), "FilePage"),
 });
 
+/** A file that someone shared, for people without a login. */
+const shared = createRoute({ getParentRoute: () => root, path: "/s/$id", component: lazyRouteComponent(() => import("@/pages/shared"), "SharedPage") });
+
 const DocsPage = lazyRouteComponent(() => import("@/pages/docs"), "DocsPage");
 const docs = createRoute({ getParentRoute: () => root, path: "/docs", component: DocsPage });
 const doc = createRoute({ getParentRoute: () => root, path: "/docs/$page", component: DocsPage });
 
 export const createAppRouter = (client: QueryClient) =>
-  createRouter({ routeTree: root.addChildren([landing, login, dashboard, file, docs, doc]), context: { client }, scrollRestoration: true });
+  createRouter({ routeTree: root.addChildren([landing, login, dashboard, file, shared, docs, doc]), context: { client }, scrollRestoration: true });
 
 declare module "@tanstack/react-router" {
   interface Register {

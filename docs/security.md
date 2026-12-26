@@ -10,13 +10,23 @@ This is how it works on `md2magic.cybertechmind.com` and the apps below it. An a
 
 ## Your files
 
-- Files stay in your repositories. Md2Magic reads them when you open them, and keeps no copy.
+- Files stay in your repositories. Md2Magic reads them when you open them, and keeps no copy, except of a file that you share with a link.
 - What you have not saved yet is kept in your browser.
 - An app changes a repository only when you save, commit or open a pull request.
 
-## Share links
+## Links to a file in Md2Magic
 
-A share link carries the document, the slides or the diagram inside itself, after the `#`. Browsers do not send that part to a server, so nothing is uploaded.
+**Share** on the page of a file makes a link for people without an account. For it, the server keeps a copy of that one file.
+
+- The copy is encrypted. It is deleted when you stop sharing, or when the link ends.
+- Of a password, only a slow hash is kept, so nobody can read it there, and you can't see it again either.
+- After 10 wrong passwords from one address, that address has to wait up to 15 minutes.
+- The link does not give access to your repository, to other files or to later changes. Press **Update** to share the newest text.
+- Search engines are told not to list these pages.
+
+## Share links of the apps
+
+A share link of md2docs, md2slides or md2arch carries the document, the slides or the diagram inside itself, after the `#`. Browsers do not send that part to a server, so nothing is uploaded.
 
 - Everyone who has the link can open it. Add a password if that is not enough: the content is then encrypted in your browser.
 - The expiry date is checked by the page that opens the link. For something private, add a password as well.

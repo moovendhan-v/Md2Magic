@@ -8,7 +8,7 @@ One place and one GitHub login for [md2docs](https://github.com/moovendhan-v/md2
 | `apps/web` | Landing page, login and dashboard: React, TanStack Router and Query, shadcn/ui |
 | `apps/server` | The Worker: NestJS for the login and the hub's API, and the gateway to the products |
 | `products/*` | The three products as git submodules, unchanged. Each is deployed from its own repository |
-| `vscode-extension` | A VS Code pack that installs the extensions of the three products |
+| `vscode-extension` | The VS Code extension: the page of a file, made from the same sources as the website. It also installs the extensions of the three products |
 | `wrangler.jsonc` | Addresses, and the connections to the products' Workers |
 
 [**Documentation**](https://md2magic.cybertechmind.com/docs). Its pages are the Markdown files in [`docs`](docs/start.md).

@@ -11,7 +11,7 @@ export class SessionsService {
   constructor(private readonly objects: DurableObjectNamespace<UserSession>) {}
 
   /** Stores a new session and returns its id, for the cookie. */
-  async create(grant: Grant, user: Pick<Session, "login" | "name" | "avatar">) {
+  async create(grant: Grant, user: Pick<Session, "id" | "login" | "name" | "avatar">) {
     const now = Date.now();
     const id = crypto.randomBytes(32).toString("base64url");
     await this.object(id).start({ ...grant, ...user, since: now, until: now + SESSION_SECONDS * 1000 });

@@ -1,5 +1,5 @@
 import type { Showing } from "@/components/embed";
-import type { Canvas } from "./canvas.ts";
+import type { Canvas, Part } from "./canvas.ts";
 
 /** One thing the tour does: say a piece of the text, or show a diagram or the slides until they have played. */
 export type Step = { topic: string; el: HTMLElement } & ({ say: string } | { show: Showing });
@@ -42,6 +42,8 @@ export function pieces(text: string, most = 130): string[] {
   return out;
 }
 
+export const showOf = (p: Exclude<Part, { kind: "text" }>): Showing => ({ app: p.kind === "slides" ? "slides" : p.app, name: p.name, md: p.md, mode: "present" });
+
 /** An item without the lists inside it. */
 const ownText = (el: Element) => [...el.childNodes].filter((n) => !(n instanceof HTMLUListElement || n instanceof HTMLOListElement)).map((n) => n.textContent).join("");
 
@@ -61,7 +63,7 @@ export function stepsIn(root: HTMLElement, canvas: Canvas, brief: boolean): Step
     for (const part of section.querySelectorAll<HTMLElement>("[data-parts] > .document, [data-parts] > [data-part]")) {
       const own = topic.parts[Number(part.dataset.part)];
       if (part.dataset.part !== undefined) {
-        if (own && own.kind !== "text") steps.push({ topic: topic.id, el: part, show: { app: own.kind === "slides" ? "slides" : own.app, name: own.name, md: own.md, mode: "present" } });
+        if (own && own.kind !== "text") steps.push({ topic: topic.id, el: part, show: showOf(own) });
         continue;
       }
       for (const el of part.children as Iterable<HTMLElement>) {

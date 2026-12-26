@@ -30,16 +30,16 @@
     { "binding": "SLIDES", "service": "md2-slides" },
     { "binding": "ARCH", "service": "md2arcch" }
   ],
-  // One object per signed-in browser (apps/server/src/user-session.ts).
-  "durable_objects": { "bindings": [{ "name": "SESSIONS", "class_name": "UserSession" }] },
-  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["UserSession"] }],
+  // One object per signed-in browser (user-session.ts), per shared file, and per person who shares (shared-file.ts in apps/server/src).
+  "durable_objects": { "bindings": [{ "name": "SESSIONS", "class_name": "UserSession" }, { "name": "SHARED", "class_name": "SharedFile" }, { "name": "SHARE_LISTS", "class_name": "ShareList" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["UserSession"] }, { "tag": "v2", "new_sqlite_classes": ["SharedFile", "ShareList"] }],
   "vars": { "PUBLIC_URL": "https://md2magic.cybertechmind.com" },
   // GITHUB_CLIENT_ID is set in the dashboard. Secrets: GITHUB_CLIENT_SECRET and SESSION_SECRET.
   "keep_vars": true,
   // Cloudflare's preview of a branch: the website only, without sign-in and products.
   "previews": {
     "vars": { "PUBLIC_URL": "https://md2magic.cybertechmind.com", "PREVIEW": "1" },
-    "durable_objects": { "bindings": [{ "name": "SESSIONS", "class_name": "UserSession" }] }
+    "durable_objects": { "bindings": [{ "name": "SESSIONS", "class_name": "UserSession" }, { "name": "SHARED", "class_name": "SharedFile" }, { "name": "SHARE_LISTS", "class_name": "ShareList" }] }
   },
   "observability": { "enabled": true, "traces": { "enabled": true } }
 }

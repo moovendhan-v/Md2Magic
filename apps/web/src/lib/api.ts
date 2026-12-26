@@ -53,8 +53,12 @@ export class ApiError extends Error {
   }
 }
 
+let ask: (url: string, init?: RequestInit) => Promise<Response> = (url, init) => fetch(url, init);
+/** In VS Code, the extension answers instead of the server. */
+export const answerWith = (other: typeof ask) => void (ask = other);
+
 async function call<T>(url: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(url, init);
+  const res = await ask(url, init);
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw new ApiError(res.status, data.message || res.statusText);
   return data as T;
@@ -76,5 +80,26 @@ export const versionsQuery = (repo: string, path: string) =>
     getNextPageParam: (last, all) => (last.more ? all.length + 1 : undefined),
     staleTime: 15_000,
   });
+/** A link to a file that its owner made. */
+export interface Share {
+  id: string;
+  repo: string;
+  file: string;
+  title: string;
+  /** Whether it has one. */
+  password: boolean;
+  updated: number;
+  expires: number | null;
+}
+export const sharesQuery = queryOptions({ queryKey: ["shares"], queryFn: () => call<Share[]>("/api/shares") });
+const send = (body: unknown): RequestInit => ({ method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+/** Without `password` or `days`, a link keeps what it has; null takes it away. */
+export const share = (what: { repo: string; file: string; title: string; app: ProductId; password?: string | null; days?: number | null }) => call<Share>("/api/shares", send(what));
+export const endShare = (id: string) => call(`/api/shares/${id}`, { method: "DELETE" });
+
+/** What someone with a link sees. */
+export type Shared = { locked: true } | { locked?: undefined; title: string; file: string; app: ProductId; text: string; updated: number };
+export const openShared = (id: string, password?: string) => call<Shared>(`/api/shared/${encodeURIComponent(id)}`, send({ password }));
+export const sharedQuery = (id: string) => queryOptions({ queryKey: ["shared", id], queryFn: () => openShared(id), staleTime: Infinity });
 export const signOut = () => call("/api/auth/logout", { method: "POST" });
 export const loginUrl = (next?: ProductId) => `/api/auth/github/login${next ? `?next=${next}` : ""}`;

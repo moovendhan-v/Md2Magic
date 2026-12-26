@@ -7,7 +7,7 @@ import { canvasOf, type Part } from "@/lib/canvas";
 import { type ProductId, productInfo } from "@/lib/products";
 
 /** Where a part of the file is edited; nowhere in an earlier version or an example. */
-export const EditAt = createContext<(app: ProductId) => string | undefined>(() => undefined);
+export const EditAt = createContext<(app: ProductId, part?: Part) => string | undefined>(() => undefined);
 
 /** An example of the format in a document, drawn like a file of its own. */
 export function SampleView({ source, present }: { source: string; present(s: Showing): void }) {
@@ -40,7 +40,7 @@ export function PartView({ part: p, place, present }: { part: Part; /** Which pa
         <span className="min-w-0 flex-1 truncate">{p.kind === "slides" ? `${p.titles.length} ${p.titles.length === 1 ? "slide" : "slides"}` : "Diagram"}</span>
         {p.kind === "diagram" && p.app === "arch" && <Button variant="ghost" size="sm" onClick={() => present({ ...base, mode: "live" })}><Activity /> Live traffic</Button>}
         <Button variant="ghost" size="sm" onClick={() => present({ ...base, mode: "present" })}><Play /> Present</Button>
-        {edit(app) && <Button variant="ghost" size="sm" asChild><a href={edit(app)} title={`Edit in ${info.name}`}><Pencil /> Edit</a></Button>}
+        {edit(app, p) && <Button variant="ghost" size="sm" asChild><a href={edit(app, p)} title={`Edit in ${info.name}`}><Pencil /> Edit</a></Button>}
       </figcaption>
       <Embed show={{ ...base, mode: "view" }} onOpen={(index) => present({ ...base, mode: "present", index })} />
     </figure>

@@ -8,3 +8,4 @@ dist/
 .wrangler/
 wrangler.dev.json
 *.vsix
+.vscode-test/

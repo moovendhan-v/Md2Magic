@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Plus } from "lucide-react";
 import { GitHubIcon, Logo } from "@/components/brand";
 import { Playground } from "@/components/playground";
 import { Together } from "@/components/together";
@@ -9,11 +9,39 @@ import { Button } from "@/components/ui/button";
 import { meQuery, productsQuery } from "@/lib/api";
 import { PRODUCTS, type ProductId } from "@/lib/products";
 
+/** What goes wrong without it, and what happens instead. */
+const PROBLEMS = [
+  ["The same system is explained three times: in a wiki page, in a deck and in a drawing tool.", "One Markdown file holds the text, the slides and the diagrams."],
+  ["A service changes. Somebody updates the diagram, and nobody updates the slides.", "Change a line in the file, and every place that shows it changes too."],
+  ["A big architecture picture is shown for a minute, and nobody can follow it.", "It plays arrow by arrow, moves closer to each step, and says what happens there."],
+  ["Whoever missed the meeting gets a file without the explanation.", "Send a link with a password. The file explains itself aloud, from top to end."],
+  ["Nobody knows what the design looked like in March, or why it changed.", "Every version is a commit in Git. Open an old one and see which topics changed."],
+];
+
+const STEPS = [
+  ["Write it, or let an AI write it", "Plain Markdown in your repository. Your AI tool learns the format from one text file, llms.txt."],
+  ["Open it", "The file becomes one page: its text, its slides and its diagrams, topic by topic."],
+  ["Present it", "Slides with notes and a phone remote, diagrams step by step or with live traffic."],
+  ["Share it", "One link, with a password if you like. People need no account to read, listen and present."],
+];
+
+const SHOWS = [
+  { src: "/shots/steps.webp", alt: "A diagram of a notification system. The camera is close to one step, and a list beside it shows what is said in each.", title: "A diagram that walks you through", text: "Auto zoom goes to where each step happens. The list beside it shows every word that is said, and a click plays a step again." },
+  { src: "/shots/file.webp", alt: "A file with its topics on the left, and text and a diagram on the canvas.", title: "Text, slides and diagrams on one page", text: "Topics on the left, the whole story on the right. Press Take a tour, and it is read aloud from top to end." },
+];
+
 const PROMISES = [
-  ["Sign in once", "One GitHub login opens all three apps, and a switcher in each takes you to the others."],
-  ["Find it at a glance", "The dashboard shows a repository's documents, decks and diagrams as they look."],
-  ["Keep your files", "Your work is committed to your own GitHub repositories, as text you can read without us."],
-  ["Keep your token safe", "Your GitHub access stays encrypted on the server. It never reaches your browser."],
+  ["Your files stay yours", "Your work is committed to your own GitHub repositories, as text you can read without us."],
+  ["Your token stays safe", "Your GitHub access stays encrypted on the server. It never reaches your browser."],
+  ["The voice stays with you", "Speech is made on your own computer. The text that is read aloud is not sent anywhere."],
+  ["The apps are open source", "All three apps are on GitHub under the MIT licence, so you can run them yourself."],
+];
+
+const QUESTIONS: [string, React.ReactNode][] = [
+  ["Do I have to learn a new language?", <>If you know Markdown, you know most of it. Slides are headings and lists, and a diagram is lines such as <code className="rounded bg-muted px-1.5 py-0.5 font-mono text-[0.9em]">api -&gt; db</code>. Each app has an editor that shows the result while you type.</>],
+  ["What can people with a shared link do?", "Read the file, take the tour, and present its diagrams and slides. They can't change anything or see the rest of your repository. You can end a link at any time."],
+  ["Does it work with my AI tool?", "Yes. ChatGPT, Claude, Codex and others can read the format from llms.txt. For tools that call other tools there are MCP servers and UTCP manuals."],
+  ["What happens to my files if I stop using it?", "Nothing. They are Markdown files in your repository, and GitHub shows their text like that of any other."],
 ];
 
 export function Landing() {
@@ -34,7 +62,8 @@ export function Landing() {
       <header className="mx-auto flex h-16 max-w-7xl items-center gap-2 px-4 sm:px-8">
         <Logo />
         <nav aria-label="Page" className="ml-6 flex gap-6 text-sm text-muted-foreground max-sm:hidden">
-          <a href="#together" className="hover:text-foreground">How it works together</a>
+          <a href="#why" className="hover:text-foreground">Why</a>
+          <a href="#how" className="hover:text-foreground">How it works</a>
           <a href="#apps" className="hover:text-foreground">Apps</a>
           <Link to="/docs" className="hover:text-foreground">Documentation</Link>
         </nav>
@@ -50,11 +79,48 @@ export function Landing() {
               Write plain text. Get a document, a deck or a diagram.
             </h1>
             <div>
-              <p className="text-lg leading-relaxed text-muted-foreground">Three apps that work from the files in your GitHub repositories, behind one login.</p>
+              <p className="text-lg leading-relaxed text-muted-foreground">Explain a system once, in one file. Md2Magic shows it, presents it and reads it aloud, straight from your GitHub repository.</p>
               {start("mt-5 h-12 px-6 text-base")}
             </div>
           </div>
           <Playground linkTo={linkTo} />
+        </section>
+
+        <section id="why" className="mx-auto max-w-7xl scroll-mt-4 px-4 pt-20 sm:px-8 sm:pt-28">
+          <h2 className="max-w-4xl font-display text-3xl font-extrabold tracking-tight text-balance sm:text-5xl">Explaining a system should not take three tools</h2>
+          <div className="mt-10 hidden grid-cols-2 gap-12 pb-3 text-sm font-medium lg:grid" aria-hidden><p className="text-muted-foreground">How it usually goes</p><p>With Md2Magic</p></div>
+          <ul className="border-t max-lg:mt-10">
+            {PROBLEMS.map(([before, after]) => (
+              <li key={before} className="grid gap-2 border-b py-6 lg:grid-cols-2 lg:gap-12 lg:py-7">
+                <p className="text-lg leading-relaxed text-muted-foreground">{before}</p>
+                <p className="text-lg leading-relaxed font-medium">{after}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <section id="how" className="mx-auto max-w-7xl scroll-mt-4 px-4 pt-20 sm:px-8 sm:pt-28">
+          <h2 className="font-display text-3xl font-extrabold tracking-tight text-balance sm:text-5xl">From a text file to a talk</h2>
+          <ol className="mt-10 grid gap-x-10 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
+            {STEPS.map(([title, text], i) => (
+              <li key={title}>
+                <span aria-hidden className="font-display text-4xl font-extrabold text-muted-foreground/60 tabular-nums">{i + 1}</span>
+                <h3 className="mt-2 text-xl font-semibold tracking-tight text-balance">{title}</h3>
+                <p className="mt-2 leading-relaxed text-muted-foreground">{text}</p>
+              </li>
+            ))}
+          </ol>
+          <div className="mt-14 space-y-14 sm:mt-20 sm:space-y-20">
+            {SHOWS.map((s, i) => (
+              <figure key={s.src} className={`grid items-center gap-6 lg:gap-12 ${i % 2 ? "lg:grid-cols-[minmax(0,2.4fr)_minmax(0,1fr)]" : "lg:grid-cols-[minmax(0,1fr)_minmax(0,2.4fr)]"}`}>
+                <figcaption className={i % 2 ? "lg:order-last" : ""}>
+                  <h3 className="font-display text-2xl font-bold tracking-tight text-balance">{s.title}</h3>
+                  <p className="mt-3 text-lg leading-relaxed text-muted-foreground">{s.text}</p>
+                </figcaption>
+                <img src={s.src} alt={s.alt} width={1440} height={840} loading="lazy" className="w-full rounded-xl border" />
+              </figure>
+            ))}
+          </div>
         </section>
 
         <section id="together" className="mx-auto max-w-7xl scroll-mt-4 px-4 pt-20 sm:px-8 sm:pt-28">
@@ -95,6 +161,17 @@ export function Landing() {
               </div>
             ))}
           </dl>
+          <div className="mt-20 grid gap-8 sm:mt-28 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] lg:gap-12">
+            <h2 className="font-display text-3xl font-extrabold tracking-tight text-balance sm:text-4xl">Good to know</h2>
+            <div className="divide-y border-y">
+              {QUESTIONS.map(([q, a]) => (
+                <details key={q} className="group">
+                  <summary className="flex cursor-pointer list-none items-center justify-between gap-4 rounded py-5 text-lg font-medium outline-none focus-visible:ring-3 focus-visible:ring-ring/50 [&::-webkit-details-marker]:hidden">{q} <Plus className="size-5 shrink-0 text-muted-foreground transition-transform group-open:rotate-45 motion-reduce:transition-none" aria-hidden /></summary>
+                  <p className="max-w-2xl pb-6 leading-relaxed text-muted-foreground">{a}</p>
+                </details>
+              ))}
+            </div>
+          </div>
           <div className="mt-20 flex flex-wrap items-center justify-between gap-6 sm:mt-28">
             <h2 className="font-display text-3xl font-extrabold tracking-tight text-balance sm:text-5xl">Start with a file you already have</h2>
             {start("h-12 px-6 text-base")}
