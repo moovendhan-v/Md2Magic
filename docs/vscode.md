@@ -6,15 +6,13 @@ The extensions work with the Markdown files in your project. You need no account
 | --- | --- |
 | [md2docs](https://marketplace.visualstudio.com/items?itemName=moovendhan-the-cybertechmind.md-to-docs) | Shows the document in pages, and exports Word, PDF and HTML |
 | [md2slides](https://marketplace.visualstudio.com/items?itemName=moovendhan-the-cybertechmind.md2slides) | Shows the slides beside the text, edits on the slide, and presents |
-| md2arch | Draws the diagrams beside the text, with steps and live traffic |
+| [md2arch](https://marketplace.visualstudio.com/items?itemName=moovendhan-the-cybertechmind.md2arch) | Draws the diagrams beside the text, with steps and live traffic |
 
-md2arch is not in the Marketplace yet. Until then you can build it:
+To get all three at once, install the [Md2Magic](https://marketplace.visualstudio.com/items?itemName=moovendhan-the-cybertechmind.md2magic) pack, or run:
 
 ```bash
-git clone https://github.com/moovendhan-v/md2arcch && cd md2arcch && npm install && npm run vscode:package
+code --install-extension moovendhan-the-cybertechmind.md2magic
 ```
-
-Then choose **Extensions: Install from VSIX…** in VS Code, and pick the file that was made in `vscode-extension`.
 
 ## Use them
 
