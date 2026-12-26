@@ -1,5 +1,6 @@
 // The app switcher. The gateway adds it to every page of the products for people who are signed in,
-// so the products themselves need no code for it. It lives in a shadow root: styles don't mix either way.
+// and they only say where it goes: into an empty [data-md2magic-slot] in their header. A page without one
+// gets a small tab at the left edge. It lives in a shadow root: styles don't mix either way.
 (() => {
   const { apps, current } = JSON.parse(document.currentScript.dataset.md2magic);
   const INFO = {
@@ -33,7 +34,14 @@
     a:hover, a[aria-current] { background: #27272a; }
     a > span:first-child { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 8px; }
     b { display: block; font-weight: 600; }
-    small { font-size: 12px; color: #a1a1aa; }`;
+    small { font-size: 12px; color: #a1a1aa; }
+    :host([in-header]) { position: relative; left: auto; top: auto; z-index: 60; display: block; color: inherit; }
+    :host([in-header]) .open { position: static; transform: none; justify-content: center; width: 32px; height: 32px; padding: 0; border-radius: 8px; background: none; color: inherit; box-shadow: none; opacity: .75; transition: none; }
+    :host([in-header]) .open:hover, :host([in-header]) .open[aria-expanded=true] { background: #8883; opacity: 1; }
+    :host([in-header]) .open:focus-visible { box-shadow: 0 0 0 2px #3b82f6; opacity: 1; }
+    :host([in-header]) .open svg { width: 18px; height: 18px; }
+    :host([in-header]) .open span { display: none; }
+    :host([in-header]) nav { left: 0; top: 40px; transform: none; }`;
 
   const used = (now) => {
     try {
@@ -51,7 +59,7 @@
       const [name, makes, color, paths] = INFO[id];
       return `<a href="${url}"${id === current ? ' aria-current="true"' : ""}><span style="background:${color};color:${inkOn(id)}">${icon(paths)}</span><span><b>${name}</b><small>${id === current ? "You are here" : makes}</small></span></a>`;
     });
-    root.innerHTML = `<style>${CSS}</style><button class="open" type="button" aria-label="Switch app" aria-expanded="false" style="--app:${INFO[current][2]};--ink:${inkOn(current)}">${icon(INFO.hub[3])}<span>Switch app</span></button><nav aria-label="Md2Magic apps" hidden>${links.join("")}</nav>`;
+    root.innerHTML = `<style>${CSS}</style><button class="open" type="button" title="Switch app" aria-label="Switch app" aria-expanded="false" style="--app:${INFO[current][2]};--ink:${inkOn(current)}">${icon(INFO.hub[3])}<span>Switch app</span></button><nav aria-label="Md2Magic apps" hidden>${links.join("")}</nav>`;
     const button = root.querySelector("button");
     const menu = root.querySelector("nav");
     const show = (open) => {
@@ -77,7 +85,17 @@
       button.focus();
     });
     document.addEventListener("pointerdown", (e) => e.target !== host && show(false), true);
-    document.body.append(host);
+    // The app may draw its header later, or draw it anew.
+    const place = () => {
+      const slot = document.querySelector("[data-md2magic-slot]");
+      const parent = slot ?? document.body;
+      if (host.parentNode === parent) return;
+      show(false);
+      host.toggleAttribute("in-header", !!slot);
+      parent.append(host);
+    };
+    place();
+    new MutationObserver(place).observe(document.body, { childList: true, subtree: true });
   }
   // After the app has taken over its page, so it finds the page as it was sent.
   if (document.readyState === "complete") add();
