@@ -26,7 +26,7 @@ export function SampleView({ source, present }: { source: string; present(s: Sho
   );
 }
 
-export function PartView({ part: p, present }: { part: Part; present(s: Showing): void }) {
+export function PartView({ part: p, place, present }: { part: Part; /** Which part of its topic it is. */ place?: number; present(s: Showing): void }) {
   const preview = useCallback((source: string): ReactNode => <SampleView source={source} present={present} />, [present]);
   const edit = useContext(EditAt);
   if (p.kind === "text") return <DocumentText md={p.md} preview={preview} />;
@@ -34,7 +34,7 @@ export function PartView({ part: p, present }: { part: Part; present(s: Showing)
   const info = productInfo(app)!;
   const base = { app, name: p.name, md: p.md } as const;
   return (
-    <figure className="overflow-hidden rounded-xl border">
+    <figure data-part={place} className="overflow-hidden rounded-xl border">
       <figcaption className="flex items-center gap-2 border-b bg-muted/40 py-1.5 pr-1.5 pl-3 text-xs text-muted-foreground">
         <info.icon className={`size-3.5 shrink-0 ${info.color}`} aria-hidden />
         <span className="min-w-0 flex-1 truncate">{p.kind === "slides" ? `${p.titles.length} ${p.titles.length === 1 ? "slide" : "slides"}` : "Diagram"}</span>

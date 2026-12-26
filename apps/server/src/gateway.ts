@@ -7,6 +7,8 @@ const hubCsp = (frames: string[]) => [
   // Diagrams and slides are drawn by the products themselves, in frames.
   `frame-src ${frames.join(" ")}`,
   "default-src 'self'", "script-src 'self'", "style-src 'self' 'unsafe-inline'", "img-src 'self' data: https:",
+  // The voice of a tour, which comes from the frame that makes it.
+  "media-src 'self' blob:",
   "object-src 'none'", "base-uri 'none'", "form-action 'self'", "frame-ancestors 'none'",
 ].join("; ");
 
