@@ -1,0 +1,62 @@
+# Makes the voices of the examples once, for everyone. See docs/shared-voice.md
+name: Voice
+on:
+  push:
+    branches: [main]
+    paths: ["examples/**/*.md"]
+  workflow_dispatch:
+concurrency: md2magic-voice
+
+jobs:
+  make:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    permissions:
+      contents: read
+    outputs:
+      changed: ${{ steps.voice.outputs.changed }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - id: voice
+        env:
+          FILES: |
+            examples/**/*.md
+          VOICE: af_heart
+        run: |
+          mkdir "$RUNNER_TEMP/tool" && cd "$RUNNER_TEMP/tool"
+          curl -fsSLO https://md2magic.cybertechmind.com/voice.mjs
+          npm install --silent --ignore-scripts playwright-core@1.66.1
+          cd "$GITHUB_WORKSPACE"
+          mkdir "$RUNNER_TEMP/voices"
+          node "$RUNNER_TEMP/tool/voice.mjs" "$RUNNER_TEMP/voices"
+          tar -cf "$RUNNER_TEMP/voices.tar" -C "$RUNNER_TEMP/voices" .
+      - if: steps.voice.outputs.changed == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: voices
+          path: ${{ runner.temp }}/voices.tar
+          retention-days: 1
+
+  save:
+    needs: make
+    if: needs.make.outputs.changed == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: voices
+      - env:
+          TOKEN: ${{ github.token }}
+        run: |
+          mkdir voices && tar -xf voices.tar -C voices && cd voices
+          git init -q -b md2magic-voice
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q --allow-empty -m "Voices of the Markdown files, made by Md2Magic [skip ci]"
+          git push -q --force "https://x-access-token:$TOKEN@github.com/$GITHUB_REPOSITORY.git" md2magic-voice
