@@ -8,7 +8,8 @@ import { Button } from "@/components/ui/button";
 const SITE = "https://md2magic.cybertechmind.com";
 const WAYS = [
   { id: "code", name: "Claude Code", say: "Run this once. Then ask for anything you want to understand.", copy: `mkdir -p ~/.claude/skills/md2magic && curl -sS ${SITE}/skill.md -o ~/.claude/skills/md2magic/SKILL.md` },
-  { id: "apps", name: "Claude, ChatGPT", say: "Add a custom connector (MCP server) with this address. It needs no login.", copy: `${SITE}/api/mcp` },
+  { id: "npx", name: "npx", say: "For Cursor, Claude Desktop and others that start MCP servers with a command.", copy: `{ "mcpServers": { "md2magic": {\n  "command": "npx",\n  "args": ["-y", "mcp-remote",\n    "${SITE}/api/mcp"]\n} } }` },
+  { id: "apps", name: "Web apps", say: "In claude.ai or ChatGPT, add a custom connector (MCP server) with this address. It needs no login, and it is not a page to open.", copy: `${SITE}/api/mcp` },
   { id: "any", name: "Any chat", say: "Paste this, and write what you want to understand.", copy: `Read ${SITE}/skill.md and follow it.\nI want to understand: ` },
 ];
 const ASKS = [
@@ -75,12 +76,12 @@ export function Learn() {
       <Asking />
       <Tabs.Root defaultValue="code" className="flex min-w-0 flex-col rounded-2xl border bg-card p-5 sm:p-7">
         <Tabs.List aria-label="Which AI you use" className="flex gap-1 rounded-xl border p-1">
-          {WAYS.map((w) => <Tabs.Trigger key={w.id} value={w.id} className="h-10 flex-1 rounded-lg px-2 text-sm font-medium text-muted-foreground outline-none transition-colors duration-300 hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground sm:text-base">{w.name}</Tabs.Trigger>)}
+          {WAYS.map((w) => <Tabs.Trigger key={w.id} value={w.id} className="h-10 flex-1 rounded-lg px-1 text-sm font-medium whitespace-nowrap text-muted-foreground outline-none transition-colors duration-300 hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground sm:text-base">{w.name}</Tabs.Trigger>)}
         </Tabs.List>
         {WAYS.map((w) => (
           <Tabs.Content key={w.id} value={w.id} className="flex flex-1 flex-col animate-in fade-in-0 slide-in-from-bottom-2 pt-6 outline-none duration-300 motion-reduce:animate-none">
             <p className="text-lg leading-relaxed">{w.say}</p>
-            <pre className="mt-4 rounded-xl bg-zinc-950 p-4 font-mono text-[13px] leading-6 break-words whitespace-pre-wrap text-zinc-200 sm:min-h-32">{w.copy}</pre>
+            <pre className="mt-4 rounded-xl bg-zinc-950 p-4 font-mono text-[13px] leading-6 break-words whitespace-pre-wrap text-zinc-200 sm:min-h-38">{w.copy}</pre>
             <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-2">
               <CopyIt text={w.copy} />
               <a href="/view?example=https" className="flex min-h-11 items-center gap-1.5 rounded-md font-medium underline-offset-4 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50">See an example page <ArrowRight className="size-4" aria-hidden /></a>

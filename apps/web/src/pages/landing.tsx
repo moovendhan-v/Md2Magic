@@ -131,7 +131,7 @@ export function Landing() {
         <section id="try" className="mx-auto max-w-7xl scroll-mt-4 px-4 pt-20 sm:px-8 sm:pt-28">
           <div className="mb-10 grid gap-4 lg:grid-cols-2 lg:items-end lg:gap-12">
             <h2 className="font-display text-3xl font-extrabold tracking-tight text-balance sm:text-5xl">Your turn: drag a system together</h2>
-            <p className="text-lg leading-relaxed text-muted-foreground">Drag icons in and move them. It is a diagram, a slide and a document at the same time.</p>
+            <p className="text-lg leading-relaxed text-muted-foreground">Draw on the real canvas. What you draw is a diagram, a slide and a document at the same time.</p>
           </div>
           <Board />
         </section>

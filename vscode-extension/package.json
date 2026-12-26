@@ -2,7 +2,7 @@
   "name": "md2magic",
   "displayName": "Md2Magic: Documents, Slides and Diagrams",
   "description": "Opens a Markdown file as one page: its text, diagrams and slides by topic, with a tour that reads it aloud and every version from Git. With md2docs, md2slides and md2arch.",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "license": "MIT",
   "publisher": "moovendhan-the-cybertechmind",
   "homepage": "https://md2magic.cybertechmind.com",

@@ -12,6 +12,12 @@ mkdir -p ~/.claude/skills/md2magic && curl -sS https://md2magic.cybertechmind.co
 
 Other tools that load skills take the same file, in their own folder.
 
+**Cursor, Claude Desktop and others that start MCP servers with a command.** Add this to their MCP settings. It needs Node.js, and `npx` fetches [mcp-remote](https://www.npmjs.com/package/mcp-remote), which passes the requests on to Md2Magic.
+
+```json
+{ "mcpServers": { "md2magic": { "command": "npx", "args": ["-y", "mcp-remote", "https://md2magic.cybertechmind.com/api/mcp"] } } }
+```
+
 **Claude, ChatGPT and others with connectors.** Add a custom connector (MCP server) with this address. It needs no login.
 
 ```text

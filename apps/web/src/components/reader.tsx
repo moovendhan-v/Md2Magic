@@ -1,6 +1,7 @@
-import { Download, Route } from "lucide-react";
+import { Download, ListTree, Route } from "lucide-react";
 import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { PresentFrame, type Showing } from "@/components/embed";
+import { Side } from "@/components/side";
 import { Chip, KINDS, TopicCard, Topics, useReading } from "@/components/topics";
 import { TourOf } from "@/components/tour";
 import { Button } from "@/components/ui/button";
@@ -35,10 +36,8 @@ export function Reader({ file, header, note, actions, titled }: Props) {
   return (
     <div className="flex min-h-dvh flex-col lg:h-dvh">
       {header}
-      <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)] content-start lg:grid-cols-[18rem_minmax(0,1fr)] lg:content-stretch">
-        <aside className="flex min-h-0 flex-col border-b max-lg:max-h-72 lg:border-r lg:border-b-0">
-          <Topics canvas={canvas} query={query} setQuery={setQuery} active={active} go={go} present={setShowing} />
-        </aside>
+      <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)] content-start lg:grid-cols-[auto_minmax(0,1fr)] lg:content-stretch">
+        <Side tabs={[{ id: "topics", name: "Topics", icon: ListTree, body: <Topics canvas={canvas} query={query} setQuery={setQuery} active={active} go={go} present={setShowing} /> }]} />
         <main ref={main} className="relative min-h-0 bg-muted/40 lg:overflow-y-auto">
           <div className="mx-auto max-w-6xl space-y-5 p-3 pb-16 sm:p-6 lg:px-8">
             <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
