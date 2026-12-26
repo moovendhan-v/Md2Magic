@@ -123,7 +123,7 @@ export function FilePage() {
               : <Versions list={versions} current={current} history={history} choose={choose} />}
           </div>
         </aside>
-        <main ref={main} className="min-h-0 bg-muted/40 lg:overflow-y-auto">
+        <main ref={main} className="relative min-h-0 bg-muted/40 lg:overflow-y-auto">
           <div className="mx-auto max-w-6xl space-y-5 p-3 pb-16 sm:p-6 lg:px-8">
             <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
               <div className="min-w-0">
@@ -246,7 +246,7 @@ function Topics({ canvas, query, setQuery, active, changes, go, present }: { can
         <Search className="pointer-events-none absolute top-4.5 left-4.5 size-4 text-muted-foreground" aria-hidden />
         <Input type="search" aria-label="Search this file" placeholder="Search this file" className="h-9 pl-9" value={query} onChange={(e) => setQuery(e.target.value)} onKeyDown={(e) => e.key === "Enter" && topics[0] && go(topics[0].id)} />
       </div>
-      <nav aria-label="Topics" className="min-h-0 flex-1 overflow-y-auto p-2">
+      <nav aria-label="Topics" className="relative min-h-0 flex-1 overflow-y-auto p-2">
         {canvas && !topics.length && <p className="px-2.5 py-6 text-center text-sm text-muted-foreground">{words.length ? `Nothing in this file matches “${query}”.` : "There are no topics yet."}</p>}
         {deck ? deck.titles.map((title, i) => has(title) && (
           <button key={i} type="button" onClick={() => present({ app: "slides", name: deck.name, md: deck.md, mode: "present", index: i })} className={`${row} hover:bg-accent/60`}><span className="w-6 shrink-0 text-xs text-muted-foreground tabular-nums">{i + 1}</span><span className="min-w-0 truncate">{title}</span></button>
@@ -272,7 +272,7 @@ function Versions({ list, current, history, choose }: { list: Version[]; current
   if (history.isError) return <p className="p-5 text-sm text-muted-foreground">The versions could not be loaded from GitHub.</p>;
   if (!list.length) return <p className="p-5 text-sm text-muted-foreground">No commit has changed this file yet.</p>;
   return (
-    <div className="min-h-0 flex-1 overflow-y-auto p-2">
+    <div className="relative min-h-0 flex-1 overflow-y-auto p-2">
       <ol aria-label="Versions">
         {list.map((v, i) => (
           <li key={v.id} className="relative">
