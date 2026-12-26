@@ -32,7 +32,7 @@ function blocks(text: string) {
 
 export function DocumentPreview({ text }: { text: string }) {
   return (
-    <article className="mx-auto min-h-96 max-w-lg bg-white px-7 py-9 text-[15px] leading-relaxed text-zinc-700 shadow-[0_24px_48px_-12px_rgb(0_0_0/.35)] sm:px-12 sm:py-12">
+    <article data-build="blocks" className="mx-auto min-h-96 max-w-lg bg-white px-7 py-9 text-[15px] leading-relaxed text-zinc-700 shadow-[0_24px_48px_-12px_rgb(0_0_0/.35)] sm:px-12 sm:py-12">
       {blocks(text).map(({ kind, lines }, i) => {
         if (kind === "h1") return <p key={i} className="mb-4 border-b-3 border-docs-field pb-3 font-display text-2xl font-bold text-zinc-950 sm:text-3xl">{inline(lines[0].replace(/^#\s+/, ""))}</p>;
         if (kind === "h2") return <p key={i} className="mt-6 mb-2 text-lg font-semibold text-zinc-950">{inline(lines[0].replace(/^#+\s+/, ""))}</p>;

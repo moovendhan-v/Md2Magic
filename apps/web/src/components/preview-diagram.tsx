@@ -1,5 +1,5 @@
 import { Box, Cloud, Database, Globe, HardDrive, ListOrdered, type LucideIcon, Server, Users, Zap } from "lucide-react";
-import { useId, useSyncExternalStore } from "react";
+import { type CSSProperties, useId, useSyncExternalStore } from "react";
 
 interface Item { id: string; label: string; icon: string; group?: string }
 
@@ -81,17 +81,17 @@ export function DiagramPreview({ text, bare }: { text: string; bare?: boolean })
         const [x1, y1, x2, y2] = down ? [a.x + W / 2, a.y + H, b.x + W / 2, b.y - 2] : [a.x + W, a.y + H / 2, b.x - 2, b.y + H / 2];
         const [mx, my] = [(x1 + x2) / 2, (y1 + y2) / 2];
         return (
-          <g key={i}>
-            <path d={down ? `M${x1} ${y1}C${x1} ${my} ${x2} ${my} ${x2} ${y2}` : `M${x1} ${y1}C${mx} ${y1} ${mx} ${y2} ${x2} ${y2}`} fill="none" strokeWidth={2} markerEnd={`url(#${tip})`} className="stroke-arch-field" />
+          <g key={i} data-build="edge" style={{ "--n": i } as CSSProperties}>
+            <path pathLength={1} d={down ? `M${x1} ${y1}C${x1} ${my} ${x2} ${my} ${x2} ${y2}` : `M${x1} ${y1}C${mx} ${y1} ${mx} ${y2} ${x2} ${y2}`} fill="none" strokeWidth={2} markerEnd={`url(#${tip})`} className="stroke-arch-field" />
             {label && <text x={down ? mx + 10 : x1 + 8} y={down ? y1 + 16 : y1 - 9} className="fill-zinc-600 text-[12px]">{label}</text>}
           </g>
         );
       })}
-      {nodes.map((n) => {
+      {nodes.map((n, i) => {
         const { x, y } = at.get(n.id)!;
         const Icon = ICONS.find(([names]) => names.test(n.icon))?.[1] ?? Box;
         return (
-          <g key={n.id}>
+          <g key={n.id} data-build="node" style={{ "--n": i } as CSSProperties}>
             <rect x={x} y={y} width={W} height={H} rx={12} className="fill-white stroke-zinc-300" />
             <Icon x={x + W / 2 - 13} y={y + 17} width={26} height={26} className="text-arch-field" aria-hidden />
             <text x={x + W / 2} y={y + 67} textAnchor="middle" className="fill-zinc-900 text-[13px] font-medium">{n.label.length > 17 ? `${n.label.slice(0, 16)}…` : n.label}</text>
