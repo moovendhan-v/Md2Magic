@@ -24,10 +24,13 @@ Say what happens with `@summary`, `@note` and `@audio` lines. They are described
 
 ## Reading aloud
 
-Reading is off until you turn it on, and `V` mutes it. There are two kinds of voices:
+Reading is off until you turn it on, and `V` mutes it. There are three kinds of voices:
 
 - The voices of your device, which start at once.
-- A natural voice, [Kokoro](https://github.com/hexgrad/kokoro). It is an open model that is downloaded once and then runs in your browser, so your text is not sent anywhere. The first time, it prepares the steps before it begins, so that there is no wait between them. What was made once is kept in your browser and starts at once the next time.
+- Quick natural voices, from [Kitten TTS 2 Pico](https://huggingface.co/KittenML/kitten-tts-2-pico): Eleanor, Otis, Edith and Frank. The first time downloads about 20 MB, and then a step is made faster than it is said.
+- Fuller natural voices, from [Kokoro](https://github.com/hexgrad/kokoro): Heart, Michael, Emma and George. The first time downloads about 90 MB. Making a step can take longer than saying it, so the steps are prepared before it begins.
+
+The natural voices speak English. They are open models that run in your browser, so your text is not sent anywhere. What was made once is kept in your browser and starts at once the next time.
 
 ## Live traffic
 
