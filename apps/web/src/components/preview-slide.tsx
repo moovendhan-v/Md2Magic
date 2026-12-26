@@ -23,7 +23,7 @@ export function SlidePreview({ text }: { text: string }) {
   }
   return (
     <div className="@container mx-auto w-full max-w-3xl shadow-[0_24px_48px_-12px_rgb(0_0_0/.45)]">
-      <div className="flex aspect-video flex-col justify-center overflow-hidden bg-zinc-950 px-[7cqw] py-[4cqw] text-zinc-50">
+      <div data-build="blocks" className="flex aspect-video flex-col justify-center overflow-hidden bg-zinc-950 px-[7cqw] py-[4cqw] text-zinc-50">
         {parts.map((p, i) =>
           p.kind === "eyebrow" ? <p key={i} className="text-[2.4cqw] font-medium text-blue-400">{p.text}</p>
           : p.kind === "title" ? <p key={i} className="mb-[2cqw] font-display text-[6cqw] leading-[1.1] font-bold">{p.text}</p>
@@ -31,7 +31,7 @@ export function SlidePreview({ text }: { text: string }) {
           : <p key={i} className="mt-[1cqw] text-[2.8cqw] text-zinc-300">{p.text}</p>,
         )}
         {cards.length > 0 && (
-          <div className="mt-[2.5cqw] grid gap-[2cqw]" style={{ gridTemplateColumns: `repeat(${Math.min(cards.length, 3)}, minmax(0, 1fr))` }}>
+          <div data-build="blocks" className="mt-[2.5cqw] grid gap-[2cqw]" style={{ gridTemplateColumns: `repeat(${Math.min(cards.length, 3)}, minmax(0, 1fr))` }}>
             {cards.map(([icon, title, note], i) => {
               const Icon = ICONS[icon] ?? Sparkles;
               return (

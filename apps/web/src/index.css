@@ -184,3 +184,27 @@
 [data-tour] { border-radius: 0.35rem; outline: 2px solid var(--color-blue-500, #3b82f6); outline-offset: 0.35rem; background: color-mix(in oklab, #3b82f6 12%, transparent); }
 tr[data-tour] { outline-offset: -2px; }
 .document img { max-width: 100%; border-radius: 0.6rem; }
+
+/* The start page: the next example covers the last one from its tab on, and then builds itself up. */
+@keyframes wipe { from { clip-path: circle(0 at var(--from) 0); } to { clip-path: circle(150% at var(--from) 0); } }
+@keyframes filling { from { transform: scaleX(0); } }
+@keyframes rise { from { opacity: 0; transform: translateY(1.1rem); } }
+@keyframes write { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+@keyframes pop { from { opacity: 0; transform: scale(0.4); } }
+@keyframes draw { from { stroke-dasharray: 1; stroke-dashoffset: 1; } to { stroke-dasharray: 1; stroke-dashoffset: 0; } }
+@keyframes bar { 50% { transform: scaleY(0.45); } }
+.filling { animation: filling linear both; }
+@media (prefers-reduced-motion: no-preference) {
+  .wipe { animation: wipe 0.75s cubic-bezier(0.6, 0, 0.2, 1) both; }
+  .building [data-build="line"] { display: block; animation: write 0.4s ease-out both; animation-delay: calc(0.15s + var(--n) * 25ms); }
+  .building [data-build="blocks"] > * { animation: rise 0.5s cubic-bezier(0.2, 1.2, 0.4, 1) both; animation-delay: 0.6s; }
+  .building [data-build="blocks"] > :nth-child(1) { animation-delay: 0.25s; }
+  .building [data-build="blocks"] > :nth-child(2) { animation-delay: 0.34s; }
+  .building [data-build="blocks"] > :nth-child(3) { animation-delay: 0.43s; }
+  .building [data-build="blocks"] > :nth-child(4) { animation-delay: 0.52s; }
+  .building [data-build="node"] { transform-box: fill-box; transform-origin: center; animation: pop 0.5s cubic-bezier(0.3, 1.5, 0.5, 1) both; animation-delay: calc(0.25s + var(--n) * 0.12s); }
+  .building [data-build="edge"] path { animation: draw 0.45s ease-out both; animation-delay: calc(0.45s + var(--n) * 0.12s); }
+  .building [data-build="edge"] { animation: pop-in 0.2s linear both; animation-delay: calc(0.45s + var(--n) * 0.12s); }
+  .bar { animation: bar 0.9s ease-in-out 5; }
+}
+@keyframes pop-in { from { opacity: 0; } }

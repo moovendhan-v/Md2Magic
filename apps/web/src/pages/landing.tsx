@@ -1,22 +1,15 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { ArrowRight, Plus } from "lucide-react";
+import { type ReactNode, useId, useState } from "react";
 import { GitHubIcon, Logo } from "@/components/brand";
+import { Pains } from "@/components/pains";
 import { Playground } from "@/components/playground";
 import { Together } from "@/components/together";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
 import { meQuery, productsQuery } from "@/lib/api";
 import { PRODUCTS, type ProductId } from "@/lib/products";
-
-/** What goes wrong without it, and what happens instead. */
-const PROBLEMS = [
-  ["The same system is explained three times: in a wiki page, in a deck and in a drawing tool.", "One Markdown file holds the text, the slides and the diagrams."],
-  ["A service changes. Somebody updates the diagram, and nobody updates the slides.", "Change a line in the file, and every place that shows it changes too."],
-  ["A big architecture picture is shown for a minute, and nobody can follow it.", "It plays arrow by arrow, moves closer to each step, and says what happens there."],
-  ["Whoever missed the meeting gets a file without the explanation.", "Send a link with a password. The file explains itself aloud, from top to end."],
-  ["Nobody knows what the design looked like in March, or why it changed.", "Every version is a commit in Git. Open an old one and see which topics changed."],
-];
 
 const STEPS = [
   ["Write it, or let an AI write it", "Plain Markdown in your repository. Your AI tool learns the format from one text file, llms.txt."],
@@ -37,7 +30,7 @@ const PROMISES = [
   ["The apps are open source", "All three apps are on GitHub under the MIT licence, so you can run them yourself."],
 ];
 
-const QUESTIONS: [string, React.ReactNode][] = [
+const QUESTIONS: [string, ReactNode][] = [
   ["Do I have to learn a new language?", <>If you know Markdown, you know most of it. Slides are headings and lists, and a diagram is lines such as <code className="rounded bg-muted px-1.5 py-0.5 font-mono text-[0.9em]">api -&gt; db</code>. Each app has an editor that shows the result while you type.</>],
   ["What can people with a shared link do?", "Read the file, take the tour, and present its diagrams and slides. They can't change anything or see the rest of your repository. You can end a link at any time."],
   ["Does it work with my AI tool?", "Yes. ChatGPT, Claude, Codex and others can read the format from llms.txt. For tools that call other tools there are MCP servers and UTCP manuals."],
@@ -88,15 +81,7 @@ export function Landing() {
 
         <section id="why" className="mx-auto max-w-7xl scroll-mt-4 px-4 pt-20 sm:px-8 sm:pt-28">
           <h2 className="max-w-4xl font-display text-3xl font-extrabold tracking-tight text-balance sm:text-5xl">Explaining a system should not take three tools</h2>
-          <div className="mt-10 hidden grid-cols-2 gap-12 pb-3 text-sm font-medium lg:grid" aria-hidden><p className="text-muted-foreground">How it usually goes</p><p>With Md2Magic</p></div>
-          <ul className="border-t max-lg:mt-10">
-            {PROBLEMS.map(([before, after]) => (
-              <li key={before} className="grid gap-2 border-b py-6 lg:grid-cols-2 lg:gap-12 lg:py-7">
-                <p className="text-lg leading-relaxed text-muted-foreground">{before}</p>
-                <p className="text-lg leading-relaxed font-medium">{after}</p>
-              </li>
-            ))}
-          </ul>
+          <Pains />
         </section>
 
         <section id="how" className="mx-auto max-w-7xl scroll-mt-4 px-4 pt-20 sm:px-8 sm:pt-28">
@@ -165,10 +150,7 @@ export function Landing() {
             <h2 className="font-display text-3xl font-extrabold tracking-tight text-balance sm:text-4xl">Good to know</h2>
             <div className="divide-y border-y">
               {QUESTIONS.map(([q, a]) => (
-                <details key={q} className="group">
-                  <summary className="flex cursor-pointer list-none items-center justify-between gap-4 rounded py-5 text-lg font-medium outline-none focus-visible:ring-3 focus-visible:ring-ring/50 [&::-webkit-details-marker]:hidden">{q} <Plus className="size-5 shrink-0 text-muted-foreground transition-transform group-open:rotate-45 motion-reduce:transition-none" aria-hidden /></summary>
-                  <p className="max-w-2xl pb-6 leading-relaxed text-muted-foreground">{a}</p>
-                </details>
+                <Question key={q} title={q}>{a}</Question>
               ))}
             </div>
           </div>
@@ -192,5 +174,25 @@ export function Landing() {
         </div>
       </footer>
     </>
+  );
+}
+
+/** Opens smoothly in every browser, which <details> does not. */
+function Question({ title, children }: { title: string; children: ReactNode }) {
+  const [open, setOpen] = useState(false);
+  const id = useId();
+  return (
+    <div>
+      <h3>
+        <button type="button" aria-expanded={open} aria-controls={id} onClick={() => setOpen(!open)} className="flex w-full cursor-pointer items-center justify-between gap-4 rounded py-5 text-left text-lg font-medium outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
+          {title} <span className={`grid size-8 shrink-0 place-items-center rounded-full transition-all duration-500 ease-[cubic-bezier(.3,1.5,.5,1)] motion-reduce:transition-none ${open ? "rotate-[135deg] bg-primary text-primary-foreground" : "text-muted-foreground"}`}><Plus className="size-5" aria-hidden /></span>
+        </button>
+      </h3>
+      <div id={id} inert={!open} className={`grid transition-[grid-template-rows] duration-400 ease-out motion-reduce:transition-none ${open ? "grid-rows-[1fr]" : "grid-rows-[0fr]"}`}>
+        <div className="overflow-hidden">
+          <p className={`max-w-2xl pb-6 leading-relaxed text-muted-foreground transition-all duration-400 motion-reduce:transition-none ${open ? "delay-100" : "translate-y-3 opacity-0"}`}>{children}</p>
+        </div>
+      </div>
+    </div>
   );
 }
