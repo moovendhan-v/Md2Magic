@@ -89,6 +89,10 @@ export function PresentFrame({ show, onClose }: { show: Showing; onClose(): void
     const timer = setTimeout(() => setShown(true), UNSAID);
     return () => clearTimeout(timer);
   }, [started, shown]);
+  // From here on the keys belong to the app, unless someone is on another button.
+  useEffect(() => {
+    if (shown && document.activeElement === box.current) box.current?.querySelector("iframe")?.focus();
+  }, [shown]);
   const app = productInfo(show.app)!;
   const close = useEffectEvent(onClose);
   useEffect(() => {
