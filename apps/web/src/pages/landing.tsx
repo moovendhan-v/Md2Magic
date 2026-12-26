@@ -3,6 +3,7 @@ import { Link } from "@tanstack/react-router";
 import { ArrowRight, Plus } from "lucide-react";
 import { type ReactNode, useId, useState } from "react";
 import { GitHubIcon, Logo } from "@/components/brand";
+import { Yours } from "@/components/yours";
 import { Board } from "@/components/board";
 import { Film } from "@/components/film";
 import { Learn } from "@/components/learn";
@@ -27,10 +28,8 @@ const SHOWS = [
 ];
 
 const PROMISES = [
-  ["Your files stay yours", "Your work is committed to your own GitHub repositories, as text you can read without us."],
   ["Your token stays safe", "Your GitHub access stays encrypted on the server. It never reaches your browser."],
   ["The voice stays with you", "Speech is made on your own computer. The text that is read aloud is not sent anywhere."],
-  ["The apps are open source", "All three apps are on GitHub under the MIT licence, so you can run them yourself."],
 ];
 
 const QUESTIONS: [string, ReactNode][] = [
@@ -61,6 +60,7 @@ export function Landing() {
           <a href="#why" className="hover:text-foreground">Why</a>
           <a href="#learn" className="hover:text-foreground">Learn with AI</a>
           <a href="#how" className="hover:text-foreground">How it works</a>
+          <a href="#yours" className="hover:text-foreground">No lock-in</a>
           <a href="#apps" className="hover:text-foreground">Apps</a>
           <Link to="/docs" className="hover:text-foreground">Documentation</Link>
         </nav>
@@ -157,8 +157,16 @@ export function Landing() {
           </div>
         </section>
 
+        <section id="yours" className="mx-auto max-w-7xl scroll-mt-4 px-4 pt-20 sm:px-8 sm:pt-28">
+          <div className="mb-10 grid gap-4 lg:grid-cols-2 lg:items-end lg:gap-12">
+            <h2 className="font-display text-3xl font-extrabold tracking-tight text-balance sm:text-5xl">No lock-in. Your GitHub is the database.</h2>
+            <p className="text-lg leading-relaxed text-muted-foreground">Everything is a file in your own repository. Switch Md2Magic off and see what you lose.</p>
+          </div>
+          <Yours />
+        </section>
+
         <section className="mx-auto max-w-7xl px-4 py-20 sm:px-8 sm:py-28">
-          <dl className="grid gap-x-10 gap-y-9 sm:grid-cols-2 lg:grid-cols-4">
+          <dl className="grid gap-x-10 gap-y-9 sm:grid-cols-2">
             {PROMISES.map(([title, text]) => (
               <div key={title}>
                 <dt className="text-xl font-semibold tracking-tight">{title}</dt>
