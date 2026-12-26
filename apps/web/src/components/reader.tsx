@@ -7,7 +7,7 @@ import { TourOf } from "@/components/tour";
 import { Button } from "@/components/ui/button";
 import { canvasOf, countOf } from "@/lib/canvas";
 import type { ProductId } from "@/lib/products";
-import { unlock } from "@/lib/voices";
+import { unlock, voices } from "@/lib/voices";
 
 interface Props {
   file: { text: string; app: ProductId; file: string };
@@ -15,17 +15,27 @@ interface Props {
   /** Below the title. */
   note?: ReactNode;
   actions?: ReactNode;
+  /** The voice that was saved with it. */
+  voice?(): Promise<Uint8Array<ArrayBuffer> | null>;
   /** The browser's tab is named after it. */
   titled?: boolean;
 }
 
 /** A file to read, listen to and present, without a repository around it: a shared one, one that another app shows, or one just pasted. */
-export function Reader({ file, header, note, actions, titled }: Props) {
+export function Reader({ file, header, note, actions, voice, titled }: Props) {
   const main = useRef<HTMLElement>(null);
   const canvas = useMemo(() => canvasOf({ text: file.text, app: file.app, path: file.file }), [file]);
   const [query, setQuery] = useState("");
   const [showing, setShowing] = useState<Showing | null>(null);
   const [touring, setTouring] = useState(false);
+  const got = useRef(false);
+  const start = () => {
+    unlock();
+    if (voice && !got.current) void voices.open(voice);
+    got.current = true;
+    setShowing(null);
+    setTouring(true);
+  };
   const { active, go, mark, free } = useReading(main, canvas);
   const counts = countOf(canvas.topics);
   useEffect(() => {
@@ -47,7 +57,7 @@ export function Reader({ file, header, note, actions, titled }: Props) {
                 <ul aria-label="In this file" className="mt-3 flex flex-wrap gap-2">{KINDS.map((k) => counts[k.id] > 0 && <Chip key={k.id} kind={k} count={counts[k.id]} />)}</ul>
               </div>
               <div className="flex flex-wrap items-center gap-2">
-                {canvas.topics.length > 0 && <Button size="lg" className="px-4" title="Reads the file aloud from top to end, and plays its diagrams and slides" onClick={() => { unlock(); setShowing(null); setTouring(true); }}><Route /> Take a tour</Button>}
+                {canvas.topics.length > 0 && <Button size="lg" className="px-4" title="Reads the file aloud from top to end, and plays its diagrams and slides" onClick={start}><Route /> Take a tour</Button>}
                 {actions}
               </div>
             </div>

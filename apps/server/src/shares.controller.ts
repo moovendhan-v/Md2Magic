@@ -3,7 +3,7 @@ import { BadRequestException, Controller, Delete, ForbiddenException, Get, HttpC
 import type { Request, Response } from "express";
 import { Config, PRODUCT_IDS, type ProductId } from "./config.js";
 import { GitHubService } from "./github.service.js";
-import { pathOf } from "./hub.controller.js";
+import { pathOf, sendVoice } from "./hub.controller.js";
 import { type Session, readCookie } from "./session.js";
 import { SessionsService } from "./sessions.service.js";
 import type { ShareInfo } from "./shared-file.js";
@@ -57,6 +57,9 @@ export class SharesController {
     const { text } = await this.github.file(session.token, repo, path);
     if (Buffer.byteLength(text) > MAX_TEXT) throw new PayloadTooLargeException("This file is too large to share: a link can hold 1 MB of text");
 
+    // Without its voice, it can still be shared.
+    const voice = await this.github.voice(session.token, repo, path).catch(() => null);
+
     const now = Date.now();
     const id = had?.id ?? crypto.randomBytes(16).toString("base64url");
     const info: ShareInfo = {
@@ -66,7 +69,7 @@ export class SharesController {
     };
     // First on the list: a link that is not on it could never be ended.
     await list.put(info);
-    const done = await this.shares.file(id).write(id, { title: info.title, file: path.split("/").pop()!, app: app as ProductId, text, updated: now }, info.expires, password as string | null | undefined);
+    const done = await this.shares.file(id).write(id, { title: info.title, file: path.split("/").pop()!, app: app as ProductId, text, updated: now }, info.expires, password as string | null | undefined, voice && new Uint8Array(voice));
     if (!done) throw new BadRequestException("The password of this link was lost. Choose a new one.");
     return info;
   }
@@ -101,6 +104,12 @@ export class SharesController {
     // Until the browser is closed, the password is not asked for again.
     if (opened.ticket) res.setHeader("set-cookie", `${cookie}=${opened.ticket}; Path=/api/shared/${id}; HttpOnly; SameSite=Strict${this.config.secure ? "; Secure" : ""}`);
     return opened.file;
+  }
+
+  /** Its voice, once the file itself was opened. */
+  @Get("shared/:id/voice")
+  async voice(@Param("id") id: string, @Req() req: Request, @Res() res: Response) {
+    sendVoice(res, await this.shares.file(idOf(id)).voice(readCookie(req.headers.cookie, `md2magic_share_${id}`)));
   }
 
   private fromHere(req: Request) {

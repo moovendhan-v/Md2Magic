@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.3
+
+- A voice that was saved with a file on the website, or by the GitHub Action, is used here too: the tour begins at once, without a download of the voice. Run `git fetch` to get it.
+
 ## 0.2.2
 
 - The voice of a tour can get ready in the background: the bar at the bottom shows how far it is, and the page stays free to read.

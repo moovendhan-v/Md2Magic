@@ -1,6 +1,6 @@
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { Check, Code, GitCompareArrows, History, ListTree, Pencil, RefreshCw, Route, Sparkles } from "lucide-react";
-import { type ReactNode, useMemo, useRef, useState } from "react";
+import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { GitHubIcon } from "@/components/brand";
 import { FileAt } from "@/components/document-text";
 import { PresentFrame, type Showing } from "@/components/embed";
@@ -9,11 +9,11 @@ import { Side } from "@/components/side";
 import { Chip, KINDS, TopicCard, Topics, useReading } from "@/components/topics";
 import { TourOf } from "@/components/tour";
 import { Button } from "@/components/ui/button";
-import { fileQuery, filesQuery, productsQuery, type Version, versionsQuery } from "@/lib/api";
+import { fileQuery, filesQuery, productsQuery, savedVoice, saveVoice, type Version, versionsQuery } from "@/lib/api";
 import { canvasOf, changesOf, countOf, type Part } from "@/lib/canvas";
 import { appsFor, openUrl, type ProductId } from "@/lib/products";
 import { ago } from "@/lib/time";
-import { unlock } from "@/lib/voices";
+import { unlock, voices } from "@/lib/voices";
 
 const SITE = "https://md2magic.cybertechmind.com";
 const EDIT: Record<ProductId, string> = { docs: "Document", slides: "Slides", arch: "Diagram" };
@@ -54,6 +54,9 @@ export function FileView({ repo, file, version, onVersion, header, actions, loca
   const canvas = useMemo(() => (text.data ? canvasOf({ text: text.data.text, app, path: file }) : null), [text.data, app, file]);
   const was = useMemo(() => (old.data && before ? canvasOf({ text: old.data.text, app, path: file }) : null), [old.data, before, app, file]);
   const compared = useMemo(() => (canvas && was ? changesOf(canvas, was) : null), [canvas, was]);
+
+  // Someone may have saved the voice with the file.
+  useEffect(() => void voices.open(() => savedVoice(repo, file)), [repo, file]);
 
   const { active, go, mark, free } = useReading(main, canvas);
 
@@ -130,7 +133,7 @@ export function FileView({ repo, file, version, onVersion, header, actions, loca
           </div>
         </main>
       </div>
-      {canvas && <TourOf key={file + (version ?? "")} canvas={canvas} main={main} touring={touring} early={!busy} onTopic={mark} onClose={() => { setTouring(false); free(); }} />}
+      {canvas && <TourOf key={file + (version ?? "")} canvas={canvas} main={main} touring={touring} early={!busy} saving={local || version || !text.data ? undefined : { text: text.data.text, send: (voice) => saveVoice(repo, file, voice) }} onTopic={mark} onClose={() => { setTouring(false); free(); }} />}
       {showing && <PresentFrame show={showing} onClose={() => setShowing(null)} />}
     </div>
     </EditAt>

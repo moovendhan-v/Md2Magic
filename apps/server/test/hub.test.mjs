@@ -35,6 +35,42 @@ const FILES = {
   "node_modules/x/README.md": "# X",
 };
 
+/** The branch with the voices, at the stand-in GitHub. */
+const saved = { ref: null, objects: new Map(), refuses: false };
+const VOICE = Buffer.concat([Buffer.from([7, 0, 0, 0]), Buffer.from('{"v":1}'), Buffer.alloc(2_000_000, 7)]);
+async function voices(req, pathname, query, send) {
+  const { ref, objects } = saved;
+  const make = async (kind) => {
+    if (saved.refuses) return send(404, { message: "Not Found" });
+    const sha = String(objects.size + 1).padStart(40, "f");
+    objects.set(sha, { kind, ...(await req.json()) });
+    return send(201, { sha });
+  };
+  if (pathname.endsWith(".voice")) {
+    if (!ref || query.get("ref") !== "md2magic-voice") return send(404, { message: "No commit found" });
+    const entry = objects.get(objects.get(ref).tree).tree[0];
+    assert.equal(entry.path, "talks/a b.md.voice");
+    return new Response(Buffer.from(objects.get(entry.sha).content, "base64"));
+  }
+  const what = pathname.slice("/repos/ada/notes/git/".length);
+  if (req.method === "GET" && what === "ref/heads/md2magic-voice") return ref ? send(200, { object: { sha: ref } }) : send(404, { message: "Not Found" });
+  if (req.method === "GET" && what.startsWith("commits/")) return send(200, { tree: { sha: objects.get(what.slice(8)).tree } });
+  if (req.method === "POST" && ["blobs", "trees", "commits"].includes(what)) return make(what);
+  if (req.method === "POST" && what === "refs") {
+    const body = await req.json();
+    assert.equal(body.ref, "refs/heads/md2magic-voice");
+    saved.ref = body.sha;
+    return send(201, {});
+  }
+  if (req.method === "PATCH" && what === "refs/heads/md2magic-voice") {
+    const body = await req.json();
+    assert.equal(body.force, true);
+    saved.ref = body.sha;
+    return send(200, {});
+  }
+  return send(404, { message: "Not Found" });
+}
+
 /** Stands in for GitHub: every request that leaves the Worker ends up here. */
 async function github(req) {
   const { host, pathname, searchParams } = new URL(req.url);
@@ -69,6 +105,7 @@ async function github(req) {
     const commit = (sha, author) => ({ sha, commit: { message: "Say it better\n\nwith more words", author: { name: "Ada L", date: "2026-01-02T00:00:00Z" } }, author });
     return send(200, searchParams.get("page") === "1" ? Array.from({ length: 50 }, () => commit("c".repeat(40), { login: "ada", avatar_url: "https://example.com/a.png" })) : [commit("d".repeat(40), null)]);
   }
+  if (pathname.startsWith("/repos/ada/notes/git/") || pathname === "/repos/ada/notes/contents/talks/a%20b.md.voice") return voices(req, pathname, searchParams, send);
   if (pathname === "/repos/ada/empty/git/trees/HEAD") return send(409, { message: "Git Repository is empty." });
   if (pathname.startsWith("/repos/")) return send(404, { message: "Not Found" });
   if (pathname === "/graphql") {
@@ -275,6 +312,53 @@ test("a shared file opens with its password only, for as long as its owner wants
   const page = await ask("hub.localhost", `/s/${free.id}`);
   assert.match(page.headers["x-robots-tag"], /noindex/);
   assert.equal(page.headers["referrer-policy"], "no-referrer");
+});
+
+test("a voice is saved on a branch of its own, and goes with a shared link", async () => {
+  const { cookie } = await signIn();
+  const origin = "http://hub.localhost";
+  const at = (path = "talks/a b.md") => `/api/repos/ada/notes/voice?${new URLSearchParams({ path })}`;
+  const raw = async (path, headers = { cookie }) => {
+    const res = await mf.dispatchFetch(`${origin}${path}`, { headers });
+    return { status: res.status, body: Buffer.from(await res.arrayBuffer()), type: res.headers.get("content-type") };
+  };
+  const save = (body, headers = { cookie, origin }, path) => ask("hub.localhost", at(path), { method: "POST", headers, body });
+
+  assert.equal((await raw(at())).status, 204, "no voice is no mistake");
+  // Small ones, because these are refused before they are read.
+  const few = VOICE.subarray(0, 100);
+  assert.equal((await save(few, { origin })).status, 401);
+  assert.equal((await save(few, { cookie, origin: "http://evil.example" })).status, 403);
+  assert.equal((await save(few, { cookie })).status, 403);
+  assert.equal((await save(few, undefined, "../x.md")).status, 400);
+  assert.equal((await save(few, undefined, ".github/workflows/x.yml")).status, 400);
+  assert.equal((await save("<html>")).status, 400);
+  assert.equal((await save(Buffer.concat([VOICE, Buffer.alloc(12_000_000)]))).status, 413);
+  assert.equal(saved.objects.size, 0, "nothing reached GitHub");
+  saved.refuses = true;
+  assert.equal((await save(VOICE)).status, 403, "someone who may only read");
+  saved.refuses = false;
+
+  assert.equal((await save(VOICE)).status, 201);
+  const first = saved.ref;
+  assert.deepEqual(saved.objects.get(first).parents, [], "the branch has no history");
+  const got = await raw(at());
+  assert.ok(got.body.equals(VOICE));
+  assert.equal(got.type, "application/octet-stream");
+  assert.equal((await raw(at(), {})).status, 401);
+  // Again: the others on the branch stay.
+  assert.equal((await save(VOICE)).status, 201);
+  assert.notEqual(saved.ref, first);
+  assert.equal(saved.objects.get(saved.objects.get(saved.ref).tree).base_tree, saved.objects.get(first).tree);
+
+  const post = (path, body, headers = {}) => ask("hub.localhost", path, { method: "POST", headers: { origin, ...headers }, body: JSON.stringify(body) });
+  const { id } = (await post("/api/shares", { repo: "ada/notes", file: "talks/a b.md", title: "Now", app: "docs", password: "correct horse" }, { cookie })).json();
+  assert.equal((await raw(`/api/shared/${id}/voice`, {})).status, 204, "not without the password");
+  const ticket = pair((await post(`/api/shared/${id}`, { password: "correct horse" })).headers["set-cookie"][0]);
+  assert.ok((await raw(`/api/shared/${id}/voice`, { cookie: ticket })).body.equals(VOICE));
+  await ask("hub.localhost", `/api/shares/${id}`, { method: "DELETE", headers: { origin, cookie } });
+  assert.equal((await raw(`/api/shared/${id}/voice`, { cookie: ticket })).status, 204);
+  saved.ref = null;
 });
 
 test("an AI tool makes a page that ends by itself, and gets its link", async () => {

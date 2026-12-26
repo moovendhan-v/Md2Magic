@@ -64,6 +64,12 @@ async function call<T>(url: string, init?: RequestInit): Promise<T> {
   return data as T;
 }
 
+/** The voice that was saved with a file. Null when there is none. */
+async function voiceAt(url: string): Promise<Uint8Array<ArrayBuffer> | null> {
+  const res = await ask(url);
+  return res.status === 200 ? new Uint8Array(await res.arrayBuffer()) : null;
+}
+
 export const meQuery = queryOptions({ queryKey: ["me"], queryFn: () => call<Me>("/api/auth/me") });
 export const productsQuery = queryOptions({ queryKey: ["products"], queryFn: () => call<ProductStatus[]>("/api/products"), refetchInterval: 30_000 });
 export const reposQuery = queryOptions({ queryKey: ["repos"], queryFn: () => call<Repo[]>("/api/repos") });
@@ -80,6 +86,9 @@ export const versionsQuery = (repo: string, path: string) =>
     getNextPageParam: (last, all) => (last.more ? all.length + 1 : undefined),
     staleTime: 15_000,
   });
+export const savedVoice = (repo: string, path: string) => voiceAt(fileUrl(repo, "voice", { path }));
+export const saveVoice = (repo: string, path: string, voice: Uint8Array<ArrayBuffer>) =>
+  call(fileUrl(repo, "voice", { path }), { method: "POST", headers: { "content-type": "application/octet-stream" }, body: voice });
 /** A link to a file that its owner made. */
 export interface Share {
   id: string;
@@ -100,6 +109,7 @@ export const endShare = (id: string) => call(`/api/shares/${id}`, { method: "DEL
 /** What someone with a link sees. */
 export type Shared = { locked: true } | { locked?: undefined; title: string; file: string; app: ProductId; text: string; updated: number; /** Of a page that an AI tool made: when it is deleted. */ until?: number };
 export const openShared = (id: string, password?: string) => call<Shared>(`/api/shared/${encodeURIComponent(id)}`, send({ password }));
+export const sharedVoice = (id: string) => voiceAt(`/api/shared/${encodeURIComponent(id)}/voice`);
 export const sharedQuery = (id: string) => queryOptions({ queryKey: ["shared", id], queryFn: () => openShared(id), staleTime: Infinity });
 /** A page with a link, for a file that is in no repository. */
 export const makePage = (markdown: string) => call<{ url: string; expires: string }>("/api/pages", send({ markdown }));

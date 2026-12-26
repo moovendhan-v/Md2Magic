@@ -12,6 +12,8 @@ const PAGE = 30;
 const PAUSE = 250;
 /** The id of what is not in a commit yet. */
 const NOW = "now";
+/** The branch that voices are saved on. */
+const VOICES = "origin/md2magic-voice";
 const same = (a: string, b: string) => a.replace(/\r\n?/g, "\n") === b.replace(/\r\n?/g, "\n");
 
 class Refused extends Error {
@@ -25,6 +27,8 @@ export class Canvases implements vscode.CustomTextEditorProvider, vscode.Disposa
   private readonly heard = new vscode.EventEmitter<FromPage>();
   /** What the pages say, for the tests. */
   readonly onMessage = this.heard.event;
+  private readonly told = new vscode.EventEmitter<ToPage>();
+  readonly onAnswer = this.told.event;
 
   constructor(private readonly extension: vscode.Uri) {}
 
@@ -49,7 +53,10 @@ export class Canvases implements vscode.CustomTextEditorProvider, vscode.Disposa
       web: github && `${SITE}/file?${new URLSearchParams({ repo: github, file })}`,
     };
     const source = new Source(document, repository, file);
-    const send = (m: ToPage) => void panel.webview.postMessage(m);
+    const send = (m: ToPage) => {
+      this.told.fire(m);
+      void panel.webview.postMessage(m);
+    };
 
     let timer: NodeJS.Timeout | undefined;
     let was: string | undefined;
@@ -88,6 +95,7 @@ export class Canvases implements vscode.CustomTextEditorProvider, vscode.Disposa
 
   dispose() {
     this.heard.dispose();
+    this.told.dispose();
   }
 }
 
@@ -114,8 +122,16 @@ class Source {
       if (!this.repository || !/^[0-9a-f]{40,64}$/.test(version)) throw new Refused(404, "Not Found");
       return { text: await this.committed(version).catch(() => { throw new Refused(404, "Not Found"); }) };
     }
+    if (pathname.endsWith("/voice")) return this.voice();
     if (pathname.endsWith("/versions")) return this.versions(Math.max(1, Number(searchParams.get("page")) || 1));
     throw new Refused(404, "Not Found");
+  }
+
+  /** The voice that was saved with the file, as it was when Git last fetched. */
+  private async voice() {
+    const saved = await this.repository?.buffer(VOICES, `${this.document.uri.fsPath}.voice`).catch(() => null);
+    if (!saved?.length) throw new Refused(404, "Not Found");
+    return new Uint8Array(saved);
   }
 
   private async versions(page: number) {

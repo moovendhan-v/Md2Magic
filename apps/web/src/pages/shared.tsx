@@ -7,7 +7,7 @@ import { Reader, SaveFile } from "@/components/reader";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { ApiError, openShared, type Shared, sharedQuery } from "@/lib/api";
+import { ApiError, openShared, type Shared, sharedQuery, sharedVoice } from "@/lib/api";
 import { ago } from "@/lib/time";
 
 const Header = () => (
@@ -24,7 +24,7 @@ const Header = () => (
 export function SharedPage() {
   const { id } = useParams({ from: "/s/$id" });
   const shared = useQuery(sharedQuery(id));
-  if (shared.data && !shared.data.locked) return <SharedFile file={shared.data} />;
+  if (shared.data && !shared.data.locked) return <SharedFile id={id} file={shared.data} />;
   const gone = shared.error instanceof ApiError && shared.error.status === 404;
   return (
     <div className="flex min-h-dvh flex-col">
@@ -71,9 +71,9 @@ function Unlock({ id }: { id: string }) {
 
 const day = (ms: number) => new Date(ms).toLocaleDateString(undefined, { dateStyle: "medium" });
 
-function SharedFile({ file }: { file: Extract<Shared, { text: string }> }) {
+function SharedFile({ id, file }: { id: string; file: Extract<Shared, { text: string }> }) {
   return (
-    <Reader file={file} header={<Header />} titled
+    <Reader file={file} header={<Header />} titled voice={file.until ? undefined : () => sharedVoice(id)}
       note={file.until ? <>Written with an AI tool, so check what matters. This page is deleted on {day(file.until)}.</> : <>As it was {ago(new Date(file.updated).toISOString())}</>}
       // Someone's own page, to be kept after that day.
       actions={file.until && <SaveFile text={file.text} title={file.title} />} />

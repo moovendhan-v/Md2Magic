@@ -3,7 +3,7 @@ import { DurableObject } from "cloudflare:workers";
 import { Config } from "./config.js";
 import type { Env } from "./env.js";
 import type { ProductId } from "./config.js";
-import { openSealed, seal } from "./session.js";
+import { openBytes, openSealed, seal, sealBytes } from "./session.js";
 
 /** What a link shows: a copy of the file, from when it was shared or last updated. */
 export interface SharedText {
@@ -35,6 +35,9 @@ export type Opened = { file: SharedText; ticket?: string } | { refused: "gone" |
 /** Wrong passwords: this many from one address, and from all together, in this time. */
 const TRIES = { each: 10, all: 100, ms: 15 * 60_000 };
 
+/** What one value of the storage can hold, with room for the encryption. */
+const PIECE = 1_500_000;
+
 const same = (a: string, b: string) => a.length === b.length && crypto.timingSafeEqual(Buffer.from(a), Buffer.from(b));
 const hashOf = (password: string, salt: string) => crypto.scryptSync(password.normalize("NFKC"), salt, 32, { N: 16384, r: 8, p: 1 }).toString("base64url");
 
@@ -48,12 +51,14 @@ export class SharedFile extends DurableObject<Env> {
   }
 
   /** Without `password`, the one it has stays; null takes it away. False: there is nothing here whose password could stay. */
-  async write(id: string, file: SharedText, expires: number | null, password?: string | null) {
+  async write(id: string, file: SharedText, expires: number | null, password?: string | null, voice?: Uint8Array | null) {
     const old = await this.load();
     if (!old && password === undefined) return false;
     const salt = crypto.randomBytes(16).toString("base64url");
     const kept = password === undefined ? (old?.password ?? null) : password === null ? null : { salt, hash: hashOf(password, salt) };
     await this.ctx.storage.put("shared", seal({ ...file, id, expires, password: kept } satisfies Shared, this.secret));
+    await this.ctx.storage.delete([...(await this.ctx.storage.list({ prefix: "voice:" })).keys()]);
+    for (let i = 0; voice && i * PIECE < voice.length; i++) await this.ctx.storage.put(`voice:${String(i).padStart(3, "0")}`, sealBytes(voice.subarray(i * PIECE, (i + 1) * PIECE), this.secret));
     if (password !== undefined) await this.ctx.storage.delete("tries");
     if (expires) await this.ctx.storage.setAlarm(expires);
     else await this.ctx.storage.deleteAlarm();
@@ -74,6 +79,14 @@ export class SharedFile extends DurableObject<Env> {
     if (!same(hashOf(password, lock.salt), lock.hash)) return { refused: "wrong" };
     await this.giveBack(from);
     return { file, ticket: good };
+  }
+
+  /** The voice saved with the file, for who may open it. Null when there is none. */
+  async voice(ticket: string | undefined): Promise<Uint8Array | null> {
+    const shared = await this.load();
+    if (!shared || (shared.password && !(ticket && same(ticket, this.ticketFor(shared, shared.password.salt))))) return null;
+    const pieces = [...(await this.ctx.storage.list<Uint8Array>({ prefix: "voice:" })).values()].map((p) => openBytes(p, this.secret));
+    return pieces.length && pieces.every((p) => p !== null) ? new Uint8Array(Buffer.concat(pieces)) : null;
   }
 
   async end() {

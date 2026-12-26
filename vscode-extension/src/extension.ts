@@ -24,5 +24,5 @@ export function activate(context: vscode.ExtensionContext) {
       if (file) await edit("text", await vscode.workspace.openTextDocument(file));
     }),
   );
-  return { onMessage: canvases.onMessage };
+  return { onMessage: canvases.onMessage, onAnswer: canvases.onAnswer };
 }

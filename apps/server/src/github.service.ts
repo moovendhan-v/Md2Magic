@@ -22,6 +22,10 @@ export interface Version {
 const VERSIONS = 50;
 /** More than a person writes, and still quick to draw. */
 const MAX_FILE = 2_000_000;
+/** Where the voices of the files are kept. It has one commit, so what was replaced takes no room. */
+const VOICES = "md2magic-voice";
+/** More than an hour of speech. */
+export const MAX_VOICE = 12_000_000;
 
 export interface Repo {
   id: string;
@@ -143,6 +147,34 @@ export class GitHubService {
     };
   }
 
+  /** The voice that was saved for a file, or null. */
+  async voice(token: string, repo: string, path: string): Promise<Buffer | null> {
+    try {
+      const where = `${path}.voice`.split("/").map(encodeURIComponent).join("/");
+      const res = await this.ask(token, `/repos/${repo}/contents/${where}?ref=${VOICES}`, undefined, "application/vnd.github.raw+json");
+      const voice = Buffer.from(await res.arrayBuffer());
+      return voice.length <= MAX_VOICE ? voice : null;
+    } catch (err) {
+      if (err instanceof HttpException && err.getStatus() === 404) return null;
+      throw err;
+    }
+  }
+
+  /** Saves the voice of a file beside those of the others. */
+  async saveVoice(token: string, repo: string, path: string, voice: Buffer) {
+    const git = `/repos/${repo}/git`;
+    const last = await this.get<{ object: { sha: string } }>(token, `${git}/ref/heads/${VOICES}`).catch((err: unknown) => {
+      if (err instanceof HttpException && err.getStatus() === 404) return null;
+      throw err;
+    });
+    const base = last && (await this.get<{ tree: { sha: string } }>(token, `${git}/commits/${last.object.sha}`)).tree.sha;
+    const blob = await this.get<{ sha: string }>(token, `${git}/blobs`, { content: voice.toString("base64"), encoding: "base64" });
+    const tree = await this.get<{ sha: string }>(token, `${git}/trees`, { ...(base && { base_tree: base }), tree: [{ path: `${path}.voice`, mode: "100644", type: "blob", sha: blob.sha }] });
+    const commit = await this.get<{ sha: string }>(token, `${git}/commits`, { message: "Voices of the Markdown files, made by Md2Magic\n\n[skip ci]", tree: tree.sha, parents: [] });
+    if (last) await this.ask(token, `${git}/refs/heads/${VOICES}`, { sha: commit.sha, force: true }, undefined, "PATCH");
+    else await this.ask(token, `${git}/refs`, { ref: `refs/heads/${VOICES}`, sha: commit.sha });
+  }
+
   async picture(token: string, repo: string, sha: string): Promise<Buffer> {
     const res = await this.ask(token, `/repos/${repo}/git/blobs/${sha}`, undefined, "application/vnd.github.raw+json");
     return Buffer.from(await res.arrayBuffer());
@@ -174,11 +206,11 @@ export class GitHubService {
     return (await (await this.ask(token, path, body)).json()) as T;
   }
 
-  private async ask(token: string, path: string, body?: unknown, accept = "application/vnd.github+json"): Promise<globalThis.Response> {
+  private async ask(token: string, path: string, body?: unknown, accept = "application/vnd.github+json", method = "POST"): Promise<globalThis.Response> {
     const res = await fetch(API + path, {
-      ...(body ? { method: "POST", body: JSON.stringify(body) } : {}),
+      ...(body ? { method, body: JSON.stringify(body) } : {}),
       headers: { authorization: `Bearer ${token}`, accept, "x-github-api-version": "2022-11-28", "user-agent": "md2magic" },
-      signal: AbortSignal.timeout(10_000),
+      signal: AbortSignal.timeout(30_000),
     });
     if (!res.ok) {
       const { message } = (await res.json().catch(() => ({}))) as { message?: string };

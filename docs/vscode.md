@@ -16,7 +16,7 @@ You see the same page as on the website: topics on the left, and the text, the d
 
 - **Edit as Text** puts the Markdown beside the page. The page follows while you type.
 - **Edit as Document, Slides or Diagram** opens the file in that extension. **Edit** on a diagram opens that diagram.
-- **Take a tour** reads the file aloud, and plays its diagrams and slides.
+- **Take a tour** reads the file aloud, and plays its diagrams and slides. A [voice saved with the file](shared-voice.md) begins at once, after a `git fetch`.
 - **Versions** lists the commits of the file from your local Git, and what you have not committed yet.
 - **Open on the web** opens the file on the website, where you can share it. It is there when the repository is on GitHub, and shows what you have pushed.
 
