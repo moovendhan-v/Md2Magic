@@ -34,7 +34,7 @@ exports.run = async () => {
   const voice = await until("the voice", () => {
     const ask = said.find((m) => m.type === "ask" && m.url.includes("/voice?"));
     return ask && answers.find((m) => m.type === "answer" && m.id === ask.id);
-  });
+  }).catch((e) => { throw new Error(`${e.message}. Asked: ${asks()}. Answered: ${JSON.stringify(answers.map((m) => [m.type, m.id, m.status]))}`); });
   assert.equal(voice.status, 200);
   assert.equal(Buffer.from(voice.data).toString(), "a voice");
 
