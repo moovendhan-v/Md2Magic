@@ -166,3 +166,8 @@ also shows on GitHub, and link back to the diagram with "Edit in md2arch".
 
 The dashboard draws its thumbnails itself, from the first 600 characters of each file. The names of the last eight files opened from it
 are kept in the browser's `localStorage` until signing out.
+
+## Licence
+
+[MIT](LICENSE). The products in `products/` have their own licence files. Names, logos and icons of other companies belong to them, and their own terms apply.
+[How to contribute](CONTRIBUTING.md) and [how to report a security problem](SECURITY.md).

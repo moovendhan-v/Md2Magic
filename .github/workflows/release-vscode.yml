@@ -24,7 +24,7 @@ jobs:
       - name: The tag matches the version
         if: github.ref_type == 'tag'
         run: test "$GITHUB_REF_NAME" = "vscode-v$(node -p "require('./vscode-extension/package.json').version")"
-      - run: npx --yes @vscode/vsce@4.1.1 package --no-dependencies --allow-missing-repository --skip-license --out md2magic.vsix
+      - run: npx --yes @vscode/vsce@4.1.1 package --no-dependencies --allow-missing-repository --out md2magic.vsix
         working-directory: vscode-extension
       - uses: actions/upload-artifact@v4
         with:
