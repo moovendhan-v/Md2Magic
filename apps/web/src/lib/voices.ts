@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from "react";
+import { pack, small, TYPE, unpack } from "./voice-file.ts";
 
 /** The voices of md2arch and md2slides, by the same names. */
 export const VOICES = [
@@ -6,6 +7,7 @@ export const VOICES = [
   { about: "Natural and quick, for a slower computer. Downloads about 20 MB once.", voices: [["eleanor", "Eleanor", "Calm"], ["otis", "Otis", "Deep"], ["edith", "Edith", "Older, soft"], ["frank", "Frank", "Older, rough"]] },
 ] as const;
 const DEVICE = "device";
+const HEART = "af_heart";
 const KEY = "md2magic-voice";
 const known = (v: unknown): v is string => v === DEVICE || VOICES.some((g) => g.voices.some(([id]) => id === v));
 export const nameOf = (voice: string) => VOICES.flatMap((g) => [...g.voices]).find(([id]) => id === voice)?.[1] ?? "This device";
@@ -55,6 +57,12 @@ class Voices {
   private own: string[] = [];
   private urgent = 0;
   private later = false;
+  /** What came with the file, or was saved with it. */
+  private saved = new Set<string>();
+  /** Files whose saved voice is on its way. Until it is there, nothing is made. */
+  private coming = 0;
+  /** Someone chose a voice, so a file does not bring its own. */
+  private chosen: boolean;
   private listeners = new Set<() => void>();
   private sent: { keys: string[]; later: boolean } = { keys: [], later: false };
   /** What a component shows: a new object whenever something changed. */
@@ -65,7 +73,8 @@ class Voices {
     try {
       voice = localStorage.getItem(KEY);
     } catch {} // Private windows may refuse.
-    this.state = { voice: known(voice) ? voice : "af_heart", loading: null, broken: false, speed: null };
+    this.chosen = known(voice);
+    this.state = { voice: known(voice) ? voice : HEART, loading: null, broken: false, speed: null };
   }
 
   watch = (tell: () => void) => {
@@ -82,12 +91,54 @@ class Voices {
       localStorage.setItem(KEY, voice);
     } catch {}
     this.own = [];
+    this.chosen = true;
     this.set({ voice, broken: false, loading: null, speed: null });
   }
 
   sound = (text: string) => this.sounds.get(keyOf(text, this.state.voice))?.url;
   /** It can't be said with this voice, so the device has to. */
-  fails = (text: string) => this.state.voice === DEVICE || this.state.broken || this.bad.has(keyOf(text, this.state.voice));
+  fails = (text: string) => this.state.voice === DEVICE || (!this.sound(text) && (this.state.broken || this.bad.has(keyOf(text, this.state.voice))));
+
+  /** Takes the voice that was saved with a file. Where there is none, or it does not play here, it is made as always. */
+  async open(get: () => Promise<Uint8Array<ArrayBuffer> | null>) {
+    this.coming++;
+    this.set({});
+    try {
+      const bytes = new Audio().canPlayType(TYPE) ? await get() : null;
+      const file = bytes && unpack(bytes);
+      if (file && known(file.voice)) {
+        for (const [text, audio] of file.lines) this.keep(keyOf(text, file.voice), audio);
+        for (const text of file.lines.keys()) this.saved.add(keyOf(text, file.voice));
+      }
+      const voice = file && known(file.voice) ? file.voice : HEART;
+      if (!this.chosen && voice !== this.state.voice) this.set({ voice, speed: null });
+    } catch {
+      // Then it is made here.
+    } finally {
+      this.coming--;
+      this.answer();
+      this.push();
+      this.set({});
+    }
+  }
+  /** Whether others get all of this without making it. What can't be said does not count. */
+  isSaved = (texts: string[]) => texts.every((text) => this.saved.has(keyOf(text, this.state.voice)) || !this.sound(text));
+  /** These lines as a file, to be saved. */
+  async file(texts: string[], hash: string) {
+    const { voice } = this.state;
+    const lines = new Map<string, Blob>();
+    for (const text of new Set(texts)) {
+      const sound = this.sounds.get(keyOf(text, voice));
+      if (sound) lines.set(text, await small(sound.audio));
+    }
+    return { bytes: await pack({ voice, hash, lines }), done: () => {
+      for (const text of lines.keys()) this.saved.add(keyOf(text, voice));
+      this.set({});
+    } };
+  }
+  private keep(key: string, audio: Blob) {
+    if (!this.sounds.has(key)) this.sounds.set(key, { audio, url: URL.createObjectURL(audio) });
+  }
 
   private has = (text: string) => this.fails(text) || this.sounds.has(keyOf(text, this.state.voice));
   /** How much of this can be said, and how long until all of it can without a stop. */
@@ -105,7 +156,7 @@ class Voices {
   }
 
   private push() {
-    if (!this.maker) return;
+    if (!this.maker || this.coming) return;
     const own = this.state.voice === DEVICE ? [] : this.own.map((text) => ({ text, voice: this.state.voice }));
     const all = [...own.slice(0, this.urgent), ...this.asks.map(({ text, voice }) => ({ text, voice })), ...own.slice(this.urgent)];
     const open = [...new Map(all.map((l) => [keyOf(l.text, l.voice), l]))].flatMap(([key, l]) => (this.sounds.has(key) || this.bad.has(key) ? [] : [l]));
@@ -129,7 +180,7 @@ class Voices {
   heard({ loading, broken, speed, text, voice, audio, bad }: Made) {
     if (text !== undefined && voice !== undefined) {
       const key = keyOf(text, voice);
-      if (audio instanceof Blob && !this.sounds.has(key)) this.sounds.set(key, { audio, url: URL.createObjectURL(audio) });
+      if (audio instanceof Blob) this.keep(key, audio);
       if (bad) this.bad.add(key);
       this.answer();
       this.push();
@@ -146,14 +197,13 @@ class Voices {
   /** Without a voice, everything is said by the device. */
   fail() {
     if (this.state.broken) return;
-    for (const a of this.asks) a.win.postMessage({ type: "md2magic:said", id: a.id, failed: "No voice" }, a.origin);
-    this.asks = [];
+    // While a saved voice is on its way, or for lines that are made, there still is one.
     this.set({ broken: true, loading: null });
+    this.answer();
   }
 
   /** A diagram or a deck on the page needs this line. */
   ask(a: Ask) {
-    if (this.state.broken) return a.win.postMessage({ type: "md2magic:said", id: a.id, failed: "No voice" }, a.origin);
     this.asks.push(a);
     this.answer();
     this.push();
@@ -166,6 +216,10 @@ class Voices {
     this.asks = this.asks.filter((a) => {
       const key = keyOf(a.text, a.voice);
       const audio = this.sounds.get(key)?.audio;
+      if (!audio && this.state.broken && !this.coming) {
+        a.win.postMessage({ type: "md2magic:said", id: a.id, failed: "No voice" }, a.origin);
+        return false;
+      }
       if (!audio && !this.bad.has(key)) return true;
       a.win.postMessage({ type: "md2magic:said", id: a.id, ...(audio ? { audio } : { error: "Could not be said" }) }, a.origin);
       return false;

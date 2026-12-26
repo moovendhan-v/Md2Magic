@@ -174,5 +174,5 @@ are kept in the browser's `localStorage` until signing out.
 
 ## Licence
 
-[MIT](LICENSE). The products in `products/` have their own licence files. Names, logos and icons of other companies belong to them, and their own terms apply.
+[MIT](LICENSE). The products in `products/` have their own licence files. Names, logos and icons of other companies belong to them, and their own terms apply. A voice is saved as MP3 by [lamejs](https://github.com/shijinyu/lamejs) (LGPL-3.0), which the website loads as a file of its own.
 [How to contribute](CONTRIBUTING.md) and [how to report a security problem](SECURITY.md).

@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { makePage } from "@/lib/api";
 import { canvasOf } from "@/lib/canvas";
 import { PRODUCTS, type ProductId } from "@/lib/products";
+import { Maker } from "./maker";
 import "../index.css";
 
 /*
@@ -128,7 +129,7 @@ function Paste() {
 }
 
 const client = new QueryClient({ defaultOptions: { queries: { staleTime: 30_000 } } });
-const Page = inside ? Inside : Paste;
+const Page = inside ? Inside : new URLSearchParams(location.search).has("make") ? Maker : Paste;
 // The parts of the website need a router. Here there is one page, so no link in a file leads into the hub.
 const router = createRouter({ routeTree: createRootRoute({ component: Page }), history: createMemoryHistory({ initialEntries: ["/"] }), defaultNotFoundComponent: Page });
 createRoot(document.getElementById("root")!).render(

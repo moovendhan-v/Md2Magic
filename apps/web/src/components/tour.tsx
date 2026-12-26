@@ -1,4 +1,4 @@
-import { ChevronsLeft, ChevronsRight, Pause, Play, RotateCcw, SlidersHorizontal, X } from "lucide-react";
+import { ChevronsLeft, ChevronsRight, Pause, Play, RotateCcw, Save, SlidersHorizontal, X } from "lucide-react";
 import { type RefObject, useCallback, useEffect, useEffectEvent, useMemo, useState } from "react";
 import { isSmooth } from "@/lib/smooth";
 import { PresentFrame, scriptKey, Scripts, type Showing, VoiceFrame } from "@/components/embed";
@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuLabel, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import type { Canvas, Part } from "@/lib/canvas";
 import { showOf, type Step, stepsIn } from "@/lib/tour";
+import { hashOf } from "@/lib/voice-file";
 import { nameOf, say, useVoices, VOICES, voices } from "@/lib/voices";
 
 /** The next diagram or deck opens out of sight when it is this many steps away. */
@@ -30,15 +31,22 @@ function keep(key: string, value: string) {
   } catch {}
 }
 
-type Lines = Map<string, string[]>;
+export type Lines = Map<string, string[]>;
 /** All that is said in a step. */
-const saidIn = (s: Step, lines: Lines | null) => ("say" in s ? [s.say] : (lines?.get(scriptKey(s.show)) ?? []));
+export const saidIn = (s: Step, lines: Lines | null) => ("say" in s ? [s.say] : (lines?.get(scriptKey(s.show)) ?? []));
+
+/** Where the voice of a file can be kept for everyone. */
+export interface Saving {
+  /** The whole file, which the voice is made for. */
+  text: string;
+  send(voice: Uint8Array<ArrayBuffer>): Promise<unknown>;
+}
 
 /**
  * The tour of a file and what gets it ready. With `early`, its voice is made while someone reads the page, so that it
  * can begin at once.
  */
-export function TourOf({ canvas, main, touring, early, onTopic, onClose }: { canvas: Canvas; main: RefObject<HTMLElement | null>; touring: boolean; early: boolean; onTopic(id: string): void; onClose(): void }) {
+export function TourOf({ canvas, main, touring, early, saving, onTopic, onClose }: { canvas: Canvas; main: RefObject<HTMLElement | null>; touring: boolean; early: boolean; saving?: Saving; onTopic(id: string): void; onClose(): void }) {
   const [full, setFull] = useState(() => kept(LENGTH, "full"));
   const found = canvas.topics.flatMap((t) => t.parts).filter((p): p is Exclude<Part, { kind: "text" }> => p.kind !== "text").map(showOf);
   // The same as long as only the text around them changes.
@@ -51,14 +59,14 @@ export function TourOf({ canvas, main, touring, early, onTopic, onClose }: { can
     <>
       <VoiceFrame ahead={early && lines && !touring ? ahead : null} />
       {!lines && (early || touring) && <Scripts shows={shows} brief={!full} onLines={(all) => setScript({ shows, full, lines: all })} />}
-      {touring && main.current && <Tour key={canvas.title} canvas={canvas} root={main.current} lines={lines} full={full} setFull={setFull} onTopic={onTopic} onClose={onClose} />}
+      {touring && main.current && <Tour key={canvas.title} canvas={canvas} root={main.current} lines={lines} full={full} setFull={setFull} saving={saving} onTopic={onTopic} onClose={onClose} />}
     </>
   );
 }
 const NONE: Lines = new Map();
 
 /** Reads the file aloud from top to end. Diagrams and slides open, play, and close again. */
-function Tour({ canvas, root, lines, full, setFull, onTopic, onClose }: { canvas: Canvas; root: HTMLElement; /** What the diagrams and slides say; null while that is asked. */ lines: Lines | null; full: boolean; setFull(full: boolean): void; onTopic(id: string): void; onClose(): void }) {
+function Tour({ canvas, root, lines, full, setFull, saving, onTopic, onClose }: { canvas: Canvas; root: HTMLElement; /** What the diagrams and slides say; null while that is asked. */ lines: Lines | null; full: boolean; setFull(full: boolean): void; saving?: Saving; onTopic(id: string): void; onClose(): void }) {
   const steps = useMemo(() => stepsIn(root, canvas, !full), [root, canvas, full]);
   const [at, setAt] = useState(0);
   const [playing, setPlaying] = useState(true);
@@ -80,7 +88,7 @@ function Tour({ canvas, root, lines, full, setFull, onTopic, onClose }: { canvas
   const all = steps.flatMap((s) => saidIn(s, lines));
   const { made, of } = voices.prepared(all);
   const { wait } = voices.prepared(rest);
-  const natural = voice !== "device" && !broken;
+  const natural = voice !== "device" && (!broken || (of > 0 && made === of && all.every((text) => voices.sound(text))));
   if (preparing && (!natural || over || (lines && wait === 0))) setPreparing(false);
   // It should not happen, but a computer can get slower. Then rather one longer stop than many.
   else if (!preparing && !hurry && playing && waiting && natural) setPreparing(true);
@@ -95,6 +103,21 @@ function Tour({ canvas, root, lines, full, setFull, onTopic, onClose }: { canvas
       setPatient(true);
     };
   }, [preparing, playing, quiet]);
+
+  const [keeping, setKeeping] = useState<{ state: "" | "busy" | "done"; wrong?: string }>({ state: "" });
+  const keepable = !!saving && natural && !!lines && of > 0 && made === of && (keeping.state !== "" || !voices.isSaved(all));
+  const keepVoice = async () => {
+    setKeeping({ state: "busy" });
+    try {
+      const { bytes, done } = await voices.file(all, await hashOf(saving!.text));
+      await saving!.send(bytes);
+      done();
+      setKeeping({ state: "done" });
+      setTimeout(() => setKeeping({ state: "" }), 4000);
+    } catch (err) {
+      setKeeping({ state: "", wrong: `The voice was not saved: ${err instanceof Error ? err.message : "that did not work"}` });
+    }
+  };
 
   const go = (to: number) => setAt(Math.max(0, Math.min(steps.length, to)));
   const starts = useMemo(() => steps.flatMap((s, i) => (i === 0 || steps[i - 1].topic !== s.topic ? [i] : [])), [steps]);
@@ -169,9 +192,9 @@ function Tour({ canvas, root, lines, full, setFull, onTopic, onClose }: { canvas
   const show = steps[showAt] as Step | undefined;
   const title = canvas.topics.find((t) => t.id === (step ?? steps.at(-1))?.topic)?.title;
   const text = over ? "That was the whole file." : words || (heard.at === at ? heard.text : "");
-  const status = broken && voice !== "device"
+  const status = keeping.wrong ?? (broken && !natural && voice !== "device"
     ? "The natural voice did not load, so this is your device's."
-    : waiting && !preparing ? "Preparing the voice…" : `${topic + 1} of ${starts.length} · ${title}${natural && !preparing && made < of ? ` · voice ${Math.floor((100 * made) / of)}% ready` : ""}`;
+    : waiting && !preparing ? "Preparing the voice…" : `${topic + 1} of ${starts.length} · ${title}${natural && !preparing && made < of ? ` · voice ${Math.floor((100 * made) / of)}% ready` : ""}`);
   // What is ready from the beginning on, like the lighter part of the bar under a video.
   const until = natural ? steps.findIndex((s) => voices.prepared(saidIn(s, lines)).wait !== 0 || (!lines && "show" in s)) : -1;
   const percent = (n: number) => `${(100 * n) / Math.max(1, steps.length)}%`;
@@ -224,6 +247,7 @@ function Tour({ canvas, root, lines, full, setFull, onTopic, onClose }: { canvas
             <p role="status" className="truncate text-xs text-muted-foreground tabular-nums">{over ? "Press Again to hear it once more." : behind ? (playing ? `Keep reading. The tour starts by itself${soon ? ` in ${soon}` : ""}.` : "Press Play to begin when it is ready.") : status}</p>
           </div>
           {behind && made > 0 && loading === null && <Button variant="outline" onClick={now}><Play /> Start now</Button>}
+          {keepable && <Button variant="outline" disabled={keeping.state !== ""} aria-label="Save the voice" title="Saves the voice in the repository, so that it is ready at once for everyone who opens this file" onClick={() => void keepVoice()}><Save /> <span className="max-sm:hidden" aria-live="polite">{keeping.state === "busy" ? "Saving" : keeping.state === "done" ? "Saved for everyone" : "Save the voice"}</span></Button>}
           <DropdownMenu>
             <DropdownMenuTrigger asChild><Button variant="outline" aria-label="Voice and length" title="Voice and length" className="max-sm:ml-auto"><SlidersHorizontal /> <span className="max-sm:hidden">{nameOf(voice)}</span></Button></DropdownMenuTrigger>
             <DropdownMenuContent side="top" align="end" className="z-[70] w-72">

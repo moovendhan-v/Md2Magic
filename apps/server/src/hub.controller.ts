@@ -1,7 +1,7 @@
-import { BadRequestException, Controller, Get, HttpException, Param, Query, Req, Res, UnauthorizedException } from "@nestjs/common";
+import { BadRequestException, Controller, ForbiddenException, Get, HttpException, Param, PayloadTooLargeException, Post, Query, Req, Res, UnauthorizedException } from "@nestjs/common";
 import type { Request, Response } from "express";
 import { Config } from "./config.js";
-import { GitHubService } from "./github.service.js";
+import { GitHubService, MAX_VOICE } from "./github.service.js";
 import { check } from "./products.js";
 import { clearedSession } from "./session.js";
 import { SessionsService } from "./sessions.service.js";
@@ -16,6 +16,24 @@ function repoOf(owner: string, name: string) {
 export function pathOf(path: unknown) {
   if (typeof path !== "string" || path.length > 1000 || !/\.(md|markdown|arch)$/i.test(path) || path.split("/").some((p) => !p || p === "." || p === "..")) throw new BadRequestException("That is not a file to open");
   return path;
+}
+
+/** The format is described in apps/web/src/lib/voice-file.ts. */
+function isVoice(bytes: Buffer) {
+  try {
+    return JSON.parse(bytes.subarray(4, 4 + bytes.readUInt32LE(0)).toString("utf8")).v === 1;
+  } catch {
+    return false;
+  }
+}
+
+/** Nothing is said with 204: most files have no voice. */
+export function sendVoice(res: Response, voice: Uint8Array | null) {
+  res.setHeader("cache-control", "private, no-cache");
+  if (!voice) return void res.status(204).end();
+  res.setHeader("content-disposition", "attachment");
+  res.setHeader("x-content-type-options", "nosniff");
+  res.type("application/octet-stream").send(Buffer.from(voice));
 }
 
 @Controller()
@@ -56,6 +74,37 @@ export class HubController {
     const at = Number(page ?? 1);
     if (!Number.isInteger(at) || at < 1 || at > 1000) throw new BadRequestException("That is not a page");
     return this.asUser(req, res, (token) => this.github.versions(token, repoOf(owner, name), pathOf(path), at));
+  }
+
+  /** The voice that was saved with a file, so that it does not have to be made again. */
+  @Get("api/repos/:owner/:name/voice")
+  async voice(@Param("owner") owner: string, @Param("name") name: string, @Query("path") path: unknown, @Req() req: Request, @Res() res: Response) {
+    const at = pathOf(path);
+    sendVoice(res, await this.asUser(req, res, (token) => this.github.voice(token, repoOf(owner, name), at)));
+  }
+
+  /** Saves it, with the person's own access to the repository. */
+  @Post("api/repos/:owner/:name/voice")
+  async saveVoice(@Param("owner") owner: string, @Param("name") name: string, @Query("path") path: unknown, @Req() req: Request, @Res({ passthrough: true }) res: Response) {
+    if (req.headers.origin !== this.config.origin) throw new ForbiddenException("Wrong origin");
+    const [repo, at] = [repoOf(owner, name), pathOf(path)];
+    return this.asUser(req, res, async (token) => {
+      const chunks: Buffer[] = [];
+      let size = 0;
+      for await (const chunk of req) {
+        // Read to the end, or the browser would only see that the connection broke.
+        if ((size += chunk.length) <= MAX_VOICE) chunks.push(chunk);
+      }
+      if (size > MAX_VOICE) throw new PayloadTooLargeException("This voice is too long to save");
+      const voice = Buffer.concat(chunks);
+      if (!isVoice(voice)) throw new BadRequestException("That is not a voice");
+      await this.github.saveVoice(token, repo, at, voice).catch((err: unknown) => {
+        // What GitHub says to someone who may read but not write.
+        if (err instanceof HttpException && [403, 404].includes(err.getStatus())) throw new ForbiddenException("You can't save to this repository");
+        throw err;
+      });
+      return { ok: true };
+    });
   }
 
   /** A diagram's picture, to show on the dashboard. */

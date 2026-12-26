@@ -13,9 +13,11 @@ async function until(what, check, ms = 30_000) {
 exports.run = async () => {
   const folder = vscode.workspace.workspaceFolders[0].uri;
   const uri = vscode.Uri.joinPath(folder, "shop.md");
-  const { onMessage } = await vscode.extensions.getExtension("moovendhan-the-cybertechmind.md2magic").activate();
+  const { onMessage, onAnswer } = await vscode.extensions.getExtension("moovendhan-the-cybertechmind.md2magic").activate();
   const said = [];
   onMessage((m) => said.push(m));
+  const answers = [];
+  onAnswer((m) => answers.push(m));
   const shown = (topics) => until(`${topics} topics`, () => said.findLast((m) => m.type === "shown")?.topics === topics);
   const active = () => vscode.window.tabGroups.activeTabGroup.activeTab;
 
@@ -28,6 +30,13 @@ exports.run = async () => {
   const asks = () => said.filter((m) => m.type === "ask").map((m) => m.url);
   await until("the versions", () => asks().some((u) => u.startsWith("/api/repos/ada/shop/versions?")));
   await until("the text before", () => asks().some((u) => /\/file\?.*version=[0-9a-f]{40}/.test(u)));
+  // And for the voice that was saved with it.
+  const voice = await until("the voice", () => {
+    const ask = said.find((m) => m.type === "ask" && m.url.includes("/voice?"));
+    return ask && answers.find((m) => m.type === "answer" && m.id === ask.id);
+  }).catch((e) => { throw new Error(`${e.message}. Asked: ${asks()}. Answered: ${JSON.stringify(answers.map((m) => [m.type, m.id, m.status]))}`); });
+  assert.equal(voice.status, 200);
+  assert.equal(Buffer.from(voice.data).toString(), "a voice");
 
   // What is typed is on the page, before it is saved.
   await vscode.commands.executeCommand("md2magic.text", uri);

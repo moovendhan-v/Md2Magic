@@ -9,6 +9,7 @@ export interface Repository {
   status(): Promise<void>;
   log(options: { path: string; maxEntries: number }): Promise<Commit[]>;
   show(ref: string, path: string): Promise<string>;
+  buffer(ref: string, path: string): Promise<Uint8Array>;
 }
 interface Api {
   state: "uninitialized" | "initialized";

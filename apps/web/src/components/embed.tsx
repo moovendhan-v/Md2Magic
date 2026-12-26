@@ -18,7 +18,7 @@ export interface Showing {
   /** To edit: another number starts again from `md`. */
   turn?: number;
 }
-type Heard = { type: "md2magic:edited"; source: string; svg: string } | { type: "md2magic:ready" } | { type: "md2magic:size"; height: number } | { type: "md2magic:open"; index: number } | { type: "md2magic:shown" } | { type: "md2magic:close" } | { type: "md2magic:played" } | { type: "md2magic:saying"; text: string } | { type: "md2magic:say"; id: number; text: string; voice: string } | { type: "md2magic:unsay"; id: number };
+type Heard = { type: "md2magic:touched" } | { type: "md2magic:edited"; source: string; svg: string } | { type: "md2magic:ready" } | { type: "md2magic:size"; height: number } | { type: "md2magic:open"; index: number } | { type: "md2magic:shown" } | { type: "md2magic:close" } | { type: "md2magic:played" } | { type: "md2magic:saying"; text: string } | { type: "md2magic:say"; id: number; text: string; voice: string } | { type: "md2magic:unsay"; id: number };
 /** It is part of a tour: whether it plays now, and only says the most important. */
 export interface Touring {
   play: boolean;
@@ -75,13 +75,14 @@ function Frame({ show, tour, onHeard, onLost, className, height }: { show: Showi
 }
 
 /** md2arch's canvas for one diagram. What is drawn is told, and saved nowhere. */
-export function EditFrame({ md, turn, onEdit, onLost }: { md: string; turn: number; onEdit(source: string, svg: string): void; onLost(): void }) {
+export function EditFrame({ md, turn, onEdit, onTouch, onLost }: { md: string; turn: number; onEdit(source: string, svg: string): void; onTouch(): void; onLost(): void }) {
   const [there, setThere] = useState(false);
   const { icon: Icon, color } = productInfo("arch")!;
   return (
     <>
       <Frame show={{ app: "arch", name: "Draw a diagram", md, mode: "edit", turn }} className={`block size-full transition-opacity duration-300 ${there ? "" : "opacity-0"}`} onLost={onLost} onHeard={(m) => {
         if (m.type === "md2magic:shown") setThere(true);
+        else if (m.type === "md2magic:touched") onTouch();
         else if (m.type === "md2magic:edited" && typeof m.source === "string" && typeof m.svg === "string" && m.source.length < 100_000) onEdit(m.source, m.svg);
       }} />
       {!there && <div role="status" className="absolute inset-0 grid place-items-center"><span className="sr-only">Loading md2arch</span><Icon className={`size-10 animate-pulse motion-reduce:animate-none ${color}`} strokeWidth={1.5} aria-hidden /></div>}
@@ -90,7 +91,7 @@ export function EditFrame({ md, turn, onEdit, onLost }: { md: string; turn: numb
 }
 
 /** Part of the page. It only loads when it is nearly in sight. */
-export function Embed({ show, onOpen }: { show: Showing; onOpen?(index: number): void }) {
+export function Embed({ show, onOpen, onDrawn }: { show: Showing; onOpen?(index: number): void; onDrawn?(): void }) {
   const box = useRef<HTMLDivElement>(null);
   const [near, setNear] = useState(false);
   const [height, setHeight] = useState<number>();
@@ -101,6 +102,8 @@ export function Embed({ show, onOpen }: { show: Showing; onOpen?(index: number):
     if (box.current) watch.observe(box.current);
     return () => watch.disconnect();
   }, []);
+  const drawn = useEffectEvent(() => onDrawn?.());
+  useEffect(() => void (height && drawn()), [height]);
   const app = productInfo(show.app)!;
   if (lost || (status && !status.online)) return <p className="p-6 text-sm text-muted-foreground">{app.name} is not answering right now, so this cannot be drawn. It is still in the file.</p>;
   return (

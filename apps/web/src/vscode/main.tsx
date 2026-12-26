@@ -30,7 +30,7 @@ addEventListener("message", ({ data, origin }: MessageEvent<ToPage>) => {
   // The apps in the frames write from their own addresses.
   if (origin !== location.origin) return;
   if (data.type === "answer") {
-    answers.get(data.id)?.(new Response(JSON.stringify(data.data), { status: data.status }));
+    answers.get(data.id)?.(new Response(data.data instanceof Uint8Array ? (data.data as Uint8Array<ArrayBuffer>) : JSON.stringify(data.data), { status: data.status }));
     answers.delete(data.id);
   } else if (data.type === "text") {
     client.setQueryData(fileQuery(start.repo, start.file).queryKey, { text: data.text });
