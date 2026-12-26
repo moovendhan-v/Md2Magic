@@ -39,7 +39,8 @@ export interface CanvasActions {
   remove(selection: Selection, deep?: boolean): void;
   /** Number the connections in the order of the flow, or take the numbers away. */
   number(clear?: boolean): void;
-  showCode(selection: Selection): void;
+  /** Missing where there is no text to show. */
+  showCode?(selection: Selection): void;
 }
 
 const SHAPES: [Shape, string, typeof Square][] = [
@@ -190,7 +191,7 @@ function MoveMenu({ id, scene, parent, actions, onWrap }: { id: string; scene: S
 
 export function SelectionBar({ scene, kind, selection, box, actions, onRename, onAsk }: Props) {
   const remove = <Tool name="Delete" danger onClick={() => actions.remove(selection)}><Trash2 /></Tool>;
-  const code = <Tool name="Show in code" onClick={() => actions.showCode(selection)}><Code2 /></Tool>;
+  const code = actions.showCode && <Tool name="Show in code" onClick={() => actions.showCode?.(selection)}><Code2 /></Tool>;
 
   if (selection.kind === "many") {
     return (

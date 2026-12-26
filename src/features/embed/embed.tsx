@@ -11,12 +11,13 @@ import { PageRow } from "@/features/present/page-row";
 import { Stage } from "@/features/present/stage";
 import { useAhead, useEarlyVoice, type Voice } from "@/features/present/use-speech";
 import { useUi } from "@/stores/ui";
+import { Edit } from "./edit";
 import { hearHost, tell, useHost } from "./host";
 import { makeFor } from "./voices";
 
 /**
  * Diagrams inside another page, such as Md2Magic's. That page sends the Markdown with
- * `{ type: "md2magic:show", md, mode: "view" | "present" | "live", dark }` once it has heard `md2magic:ready`, and hears
+ * `{ type: "md2magic:show", md, mode: "view" | "present" | "live" | "edit", dark }` once it has heard `md2magic:ready`, and hears
  * `{ type: "md2magic:size", height }`, `md2magic:shown` when the presenter is on the screen,
  * and `md2magic:close`.
  *
@@ -24,12 +25,15 @@ import { makeFor } from "./voices";
  * `{ id, text, voice }`, and answers `{ type: "md2magic:said", id, audio }`. With `play`, the diagram is part of a tour:
  * it plays by itself, and says `md2magic:played` at the end. An empty frame makes voices for the page (voices.ts).
  * `{ type: "md2magic:lines", id, md, brief }` asks what a tour would say, and is answered with `{ type: "md2magic:lines", id, lines }`.
+ * With the mode `edit` its first diagram can be changed, and each change is told with `{ type: "md2magic:edited", source, svg }`.
+ * Another `md` or `turn` starts again from what was sent. The page around it keeps its own copy: nothing is saved here.
  * Nothing here reads an account or a repository.
  */
 interface Show {
   md: string;
-  mode: "view" | "present" | "live";
+  mode: "view" | "present" | "live" | "edit";
   dark: boolean;
+  turn: number;
 }
 
 export function Embed() {
@@ -45,10 +49,10 @@ export function Embed() {
         return tell("lines", { id, lines: parseBook(md).pages.flatMap((p) => tourLinesOf(p.name, p.source, `${p.before}\n${p.after}`, brief === true)).filter(Boolean) });
       }
       if (e.data?.type !== "md2magic:show" || typeof e.data.md !== "string") return;
-      const { md, mode, dark } = e.data;
+      const { md, mode, dark, turn } = e.data;
       // Only here: it is not the theme someone chose for md2arch.
       document.documentElement.classList.toggle("dark", !!dark);
-      setShow({ md, mode: mode === "present" || mode === "live" ? mode : "view", dark: !!dark });
+      setShow({ md, mode: mode === "present" || mode === "live" || mode === "edit" ? mode : "view", dark: !!dark, turn: Number(turn) || 0 });
     };
     // The voice is chosen in the presenter, which Md2Magic opens in a frame of its own.
     const changed = (e: StorageEvent) => e.key === useUi.persist.getOptions().name && void useUi.persist.rehydrate();
@@ -62,6 +66,7 @@ export function Embed() {
   }, []);
 
   const full = !!show && show.mode !== "view";
+  const editing = show?.mode === "edit";
   useEffect(() => {
     const el = root.current;
     if (!el || full) return;
@@ -71,7 +76,8 @@ export function Embed() {
   }, [full, show === null]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (!full) return;
-    const close = (e: KeyboardEvent) => e.key === "Escape" && !e.defaultPrevented && tell("close");
+    // While something is edited, Escape only lets go of it.
+    const close = (e: KeyboardEvent) => !editing && e.key === "Escape" && !e.defaultPrevented && tell("close");
     window.addEventListener("keydown", close);
     // The frame after the next one: by then this one is painted.
     let frame = requestAnimationFrame(() => (frame = requestAnimationFrame(() => tell("shown"))));
@@ -79,7 +85,7 @@ export function Embed() {
       window.removeEventListener("keydown", close);
       cancelAnimationFrame(frame);
     };
-  }, [full]);
+  }, [full, editing]);
 
   const pages = useMemo(() => (show ? parseBook(show.md).pages : []), [show]);
   const own = useUi((s) => s.speaker);
@@ -87,11 +93,12 @@ export function Embed() {
   const { voice: given, brief } = useHost();
   const voice = tour ? (given as Voice) : own;
   useAhead(pages, voice, tour ? (brief ? "brief" : "full") : undefined);
-  useEarlyVoice(pages.length > 0 && voice === "off");
+  useEarlyVoice(show?.mode !== "edit" && pages.length > 0 && voice === "off");
   if (!show) return null;
   const palette = PALETTES[show.dark ? "dark" : "light"];
   const page = pages[Math.min(at, pages.length - 1)];
   if (!page) return <div ref={root} className="p-6 text-sm text-muted-foreground">There is no diagram here.</div>;
+  if (show.mode === "edit") return <Edit key={`${show.turn} ${show.md}`} source={page.source} palette={palette} />;
   if (full) {
     return (
       <div data-full="" className="flex h-dvh flex-col bg-background">

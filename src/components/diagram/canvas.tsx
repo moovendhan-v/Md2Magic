@@ -49,6 +49,8 @@ interface Props {
   /** Asks what to add. */
   adder?: Ref<() => void>;
   marks?: Marks;
+  /** It is one part of a page that scrolls. */
+  inPage?: boolean;
   /** Overlay, drawn above the diagram. */
   children?: ReactNode;
 }
@@ -161,10 +163,10 @@ function NameInput({ box, value, zoom, onDone }: { box: Box; value: string; zoom
  * The diagram, editable in place: click to select, double-click to rename, drag a node's
  * plus to connect it. Dragging elsewhere pans; the wheel or two fingers zoom.
  */
-export function Canvas({ scene: target, kind, palette, contentRef, direction, onDirection, selection, onSelect, naming, onNaming, actions, history, readOnly, onTidy, onPresent, tool, onTool, adder, marks, children }: Props) {
+export function Canvas({ scene: target, kind, palette, contentRef, direction, onDirection, selection, onSelect, naming, onNaming, actions, history, readOnly, onTidy, onPresent, tool, onTool, adder, marks, inPage, children }: Props) {
   const [scene, put] = useTween(target);
   const mine = useMine();
-  const { svg, view, fit, pan, zoom, reveal, hold } = useView(target);
+  const { svg, view, fit, pan, zoom, reveal, hold } = useView(target, undefined, inPage);
   const [hovered, setHovered] = useState<string | null>(null);
   const [wire, setWire] = useState<(Point & Drop & { from: string; at?: Anchor }) | null>(null);
   /** An end of a connection that is being dragged, and what it would be joined to. */

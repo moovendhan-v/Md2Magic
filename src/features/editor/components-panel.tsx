@@ -182,7 +182,7 @@ export function ComponentsPanel({ diagram, selection, onSelect, actions }: Props
           <DropdownMenu>
             <DropdownMenuTrigger asChild><Button variant="ghost" size="icon-xs" aria-label={`More for ${n.label}`} className="shrink-0 text-muted-foreground"><Ellipsis /></Button></DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="max-h-80 w-auto max-w-64 overflow-y-auto">
-              <DropdownMenuItem onSelect={() => actions.showCode({ kind: "node", id: n.id })}><Code2 /> Show in code</DropdownMenuItem>
+              <DropdownMenuItem onSelect={() => actions.showCode?.({ kind: "node", id: n.id })}><Code2 /> Show in code</DropdownMenuItem>
               <DropdownMenuItem onSelect={() => actions.duplicate(n.id)}><Plus /> Duplicate</DropdownMenuItem>
               {moves(n.id, n.parent)}
               <DropdownMenuSeparator />
@@ -242,7 +242,7 @@ export function ComponentsPanel({ diagram, selection, onSelect, actions }: Props
                 ))}
               </div>
               <DropdownMenuItem onSelect={() => setTimeout(() => setPicking({ what: "section", at: g.id }), 50)}><Plus /> Add a section inside</DropdownMenuItem>
-              <DropdownMenuItem onSelect={() => actions.showCode({ kind: "group", id: g.id })}><Code2 /> Show in code</DropdownMenuItem>
+              <DropdownMenuItem onSelect={() => actions.showCode?.({ kind: "group", id: g.id })}><Code2 /> Show in code</DropdownMenuItem>
               {moves(g.id, g.parent)}
               <DropdownMenuSeparator />
               <DropdownMenuItem onSelect={() => actions.remove({ kind: "group", id: g.id })}><Ungroup /> Remove the section, keep what is in it</DropdownMenuItem>
