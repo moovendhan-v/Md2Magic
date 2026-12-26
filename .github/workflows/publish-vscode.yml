@@ -1,13 +1,16 @@
 # Publishes the extension pack. Publish md2arch, md2slides and md2docs first: the pack only names them.
-# To release: raise "version" in vscode-extension/package.json, merge, then push the tag vscode-v<version>.
+# To release: raise "version" in vscode-extension/package.json and merge. "Run workflow" on main does the same by hand.
+# A version that is already in the Marketplace is left alone.
 # The Marketplace trusts this file by its name ("Trusted publishing" of the publisher), so there is no token to store.
-name: Release VS Code pack
+name: Publish VS Code pack
 
 on:
   pull_request:
-    paths: ["vscode-extension/**", ".github/workflows/release-vscode.yml"]
+    paths: ["vscode-extension/**", ".github/workflows/publish-vscode.yml"]
   push:
-    tags: ["vscode-v*"]
+    branches: [main]
+    paths: ["vscode-extension/package.json"]
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -21,9 +24,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: The tag matches the version
-        if: github.ref_type == 'tag'
-        run: test "$GITHUB_REF_NAME" = "vscode-v$(node -p "require('./vscode-extension/package.json').version")"
       - run: npx --yes @vscode/vsce@4.1.1 package --no-dependencies --allow-missing-repository --out md2magic.vsix
         working-directory: vscode-extension
       - uses: actions/upload-artifact@v4
@@ -34,7 +34,7 @@ jobs:
 
   publish:
     needs: build
-    if: github.ref_type == 'tag'
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -46,4 +46,4 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: vsix
-      - run: npx --yes @vscode/vsce@4.1.1 publish --oidc --packagePath md2magic.vsix
+      - run: npx --yes @vscode/vsce@4.1.1 publish --oidc --packagePath md2magic.vsix --skip-duplicate
