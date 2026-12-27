@@ -1,6 +1,7 @@
 import type { Block, Slide } from "@/engine/types";
 import { clicksEnabled } from "./queries";
 import type { DeckOptions } from "./look";
+import { lettersIn } from "../voice";
 import { isQuote, listText, quoteCells, rowCells, splitOptions } from "./rows";
 
 /** Reading a deck aloud: what is said, about which part of the slide, and where it waits. */
@@ -29,22 +30,26 @@ export const notesText = (notes: string) =>
     .join("\n")
     .trim();
 
-/** Markdown as someone would say it. */
-export const spoken = (md: string) =>
+const clean = (md: string) =>
   splitOptions(md)
     .text.replace(/!?\[([^\]]*)\]\([^)]*\)/g, "$1")
     .replace(/<[^>]+>/g, " ")
     .replace(/(\*\*|__|~~|`|==)/g, "")
     .replace(/(^|\s)[*_](\S[^*_]*)[*_](?=\W|$)/g, "$1$2")
-    .replace(/\s*(?:→|->|=>)\s*/g, " to ")
+    .replace(/\s*(?:→|->|=>)\s*/g, " → ")
     .replace(/\s+[·•|]\s+/g, ", ")
     .replace(/\p{Extended_Pictographic}\uFE0F?/gu, "")
     .replace(/\s+/g, " ")
     .trim();
 
+/** `lang`: another language than English, into which no English word may come. */
+const arrows = (text: string, lang?: string) => text.replace(/ ?→ ?/g, lang ? ", " : " to ").trim();
+/** Markdown as someone would say it. */
+export const spoken = (md: string, lang?: string) => arrows(clean(md), lang);
+
 const join = (cells: (string | undefined)[], by = ". ") =>
   cells
-    .map((c) => spoken(c ?? "").replace(/[.:]$/, ""))
+    .map((c) => clean(c ?? "").replace(/[.:]$/, ""))
     .filter(Boolean)
     .join(by);
 
@@ -53,7 +58,7 @@ function said(b: Block): { rows: string[] } | { all: string } {
   const rows = b.rows ?? [];
   switch (b.type) {
     case "list":
-      return { rows: rows.map((r) => spoken(listText(r))) };
+      return { rows: rows.map((r) => clean(listText(r))) };
     case "stats":
       return { rows: rows.map((r) => join(rowCells(r), ", ")) };
     case "timeline":
@@ -72,36 +77,39 @@ function said(b: Block): { rows: string[] } | { all: string } {
     case "quote":
       return { all: join([b.text, (b.by ?? "").replace(/^[—–-]+\s*/, "")]) };
     case "image":
-      return { all: spoken(b.alt ?? "") };
+      return { all: clean(b.alt ?? "") };
     case "code":
-      return { all: b.mermaid || b.arch ? "" : spoken(b.title ?? "") };
+      return { all: b.mermaid || b.arch ? "" : clean(b.title ?? "") };
     case "heading":
     case "para":
     case "callout":
-      return { all: spoken(b.text ?? "") };
+      return { all: clean(b.text ?? "") };
     default:
       return { all: "" };
   }
 }
 
 /** The parts of one slide, as it is shown: what is above the blocks, then each point. */
-function parts(sl: Slide, o: DeckOptions): Line[] {
+function parts(sl: Slide, o: DeckOptions, lang?: string): Line[] {
   const reveals = clicksEnabled(sl, o);
   const points = sl.groups.flat().flatMap((b, block): Line[] => {
     const clicks = reveals ? block + 1 : 0;
     const s = said(b);
     return "all" in s ? [{ text: s.all, at: { block }, clicks }] : s.rows.map((text, k) => ({ text, at: { block, row: k + (b.rowOffset ?? 0) }, clicks }));
   });
-  return [{ text: join([sl.title, sl.body]), at: { head: true }, clicks: 0 }, ...points];
+  return [{ text: join([sl.title, sl.body]), at: { head: true as const }, clicks: 0 }, ...points].map((l) => ({ ...l, text: arrows(l.text, lang) }));
 }
 
-const sentences = (text: string) => text.split(/(?<=[.!?])\s+/).filter(Boolean);
+const sentences = (text: string) => text.split(/(?<=[.!?।॥؟۔])\s+|(?<=[。！？][」』”）]*)(?![。！？」』”）])/u).filter(Boolean);
 
 /** Long texts in pieces that a voice can make at once: between sentences or, failing that, between words. */
 export function pieces(text: string, most = 280): string[] {
   const out: string[] = [];
+  const whole = `\\S.{0,${most - 1}}(?=\\s|$)`;
+  // Some languages have no spaces between words.
+  const cut = (s: string) => s.match(new RegExp(s.split(/\s/).some((w) => w.length > most) ? `${whole}|\\S.{0,${most - 1}}` : whole, "g")) ?? [s];
   for (const s of sentences(text)) {
-    for (const p of s.length > most ? (s.match(new RegExp(`\\S.{0,${most - 1}}(?=\\s|$)`, "g")) ?? [s]) : [s]) {
+    for (const p of s.length > most ? cut(s) : [s]) {
       const last = out.at(-1);
       if (last !== undefined && last.length + p.length < most) out[out.length - 1] = `${last} ${p}`;
       else out.push(p);
@@ -136,7 +144,7 @@ function about(sentence: string, points: Line[]): Line | undefined {
  * What is said on slide `i`. Points are counted over all parts of a slide that was too long for one, so the numbers in
  * its notes stay right. With `notes`, the speaker notes are read where there are some, and show what they are about.
  */
-export function speechOf(slides: Slide[], i: number, o: DeckOptions, notes = false): Line[] {
+export function speechOf(slides: Slide[], i: number, o: DeckOptions, notes = false, lang?: string): Line[] {
   const sl = slides[i];
   if (!sl) return [];
   let first = i;
@@ -145,7 +153,7 @@ export function speechOf(slides: Slide[], i: number, o: DeckOptions, notes = fal
   const isLast = slides[i + 1]?.sourceIndex === undefined || slides[i + 1].sourceIndex !== sl.sourceIndex;
   const written = slides[first].notes;
 
-  const all = parts(sl, o);
+  const all = parts(sl, o, lang);
   // The title is there again on every part, but said once.
   if (i > first) all[0] = { ...all[0], text: "" };
   const dropped = new Set<Line>(i > first || !all[0].text ? [all[0]] : []);
@@ -165,11 +173,11 @@ export function speechOf(slides: Slide[], i: number, o: DeckOptions, notes = fal
     else if (name === "stop") line.stop = true;
     else if (name === "pause") line.pause = seconds(rest);
     else {
-      line.text = spoken(rest);
+      line.text = spoken(rest, lang);
       dropped.delete(line);
     }
   }
-  const script = notes && i === first ? sentences(spoken(notesText(written))) : [];
+  const script = notes && i === first ? sentences(spoken(notesText(written), lang)) : [];
   const said = script.length ? fromNotes(script, all) : all.filter((l) => !dropped.has(l)).flatMap(spread);
   if (!said.length) said.push({ text: "", at: null, clicks: all.at(-1)!.clicks });
   Object.assign(said[said.length - 1], end);
@@ -198,16 +206,19 @@ function fromNotes(sentences: string[], all: Line[]): Line[] {
   return lines;
 }
 
+/** Between two sentences. Chinese and Japanese have a full stop of their own, and no space after it. */
+const glue = (text: string) => (/[。！？：]$/.test(text) ? "" : /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]$/u.test(text) ? "。" : /[.!?:।॥؟۔]$/.test(text) ? " " : ". ");
+
 /** Only what a slide is about: its title and a point or two in whole sentences, said while all of it is there. */
 export function shortOf(lines: Line[], enough = 70): Line[] {
   const said = lines.map((l) => l.text).filter(Boolean);
   if (!said.length) return lines.slice(0, 1);
   let text = said[0];
-  const whole = said.slice(1).filter((t) => t.split(" ").length > 4);
-  for (const next of whole.slice(0, 2)) if (text.length < enough) text += `${/[.!?:]$/.test(text) ? "" : "."} ${next}`;
+  const whole = said.slice(1).filter((t) => t.split(" ").length > 4 || lettersIn(t) > t.length + 8);
+  for (const next of whole.slice(0, 2)) if (text.length < enough) text += glue(text) + next;
   return [{ text, at: null, clicks: Math.max(...lines.map((l) => l.clicks)), pause: 1.4 }];
 }
 
 /** What is said on each slide. */
-export const scriptOf = (slides: Slide[], o: DeckOptions, notes: boolean, brief: boolean): Line[][] =>
-  slides.map((_, i) => speechOf(slides, i, o, notes)).map((l) => (brief ? shortOf(l) : l));
+export const scriptOf = (slides: Slide[], o: DeckOptions, notes: boolean, brief: boolean, lang?: string): Line[][] =>
+  slides.map((_, i) => speechOf(slides, i, o, notes, lang)).map((l) => (brief ? shortOf(l) : l));

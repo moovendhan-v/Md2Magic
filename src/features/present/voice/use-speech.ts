@@ -1,5 +1,5 @@
 import { useEffect, useEffectEvent, useRef, useState } from "react";
-import { bestVoice } from "@/domain/voice";
+import { bestVoice, lettersIn } from "@/domain/voice";
 import { DEFAULT_VOICE, type NaturalVoice, type Voice } from "@/stores/voice";
 import { useHost } from "./host";
 import { fetchVoice, hasVoice, naturalOf, presenting } from "./natural";
@@ -11,18 +11,57 @@ const PATIENCE = 300_000;
 /** How long something without words is shown. */
 const SILENT = 2500;
 
-function sayWithDevice(text: string, done: () => void): () => void {
-  if (!canSpeak()) {
-    const wait = setTimeout(done, 1500 + text.length * 60);
-    return () => clearTimeout(wait);
-  }
-  const words = new SpeechSynthesisUtterance(text);
-  words.voice = bestVoice(speechSynthesis.getVoices(), navigator.language);
-  words.onend = words.onerror = done;
-  // Some browsers drop what is said right after stopping what came before.
-  const wait = setTimeout(() => speechSynthesis.speak(words), 80);
+/** How long a text is shown that nobody says. */
+const silentFor = (text: string) => 1500 + lettersIn(text) * 60;
+/** A browser finds its voices a moment after it is asked for the first time. */
+const FOUND = 1500;
+let looked = false;
+function voicesHere(): Promise<SpeechSynthesisVoice[]> {
+  const now = speechSynthesis.getVoices();
+  if (now.length || looked) return Promise.resolve(now);
+  return new Promise((done) => {
+    const over = () => {
+      looked = true;
+      clearTimeout(timer);
+      speechSynthesis.removeEventListener?.("voiceschanged", over);
+      done(speechSynthesis.getVoices());
+    };
+    const timer = setTimeout(over, FOUND);
+    speechSynthesis.addEventListener?.("voiceschanged", over);
+  });
+}
+
+/** `lang` is the language of the text, if it is not English. A device without a voice for it is silent for about as long: no other voice may read it. */
+function sayWithDevice(text: string, done: () => void, lang?: string): () => void {
+  let timer: ReturnType<typeof setTimeout>;
+  let words: SpeechSynthesisUtterance | undefined;
+  let over = false;
+  const silent = () => void (timer = setTimeout(done, silentFor(text)));
+  const speak = (voice: SpeechSynthesisVoice | null) => {
+    const said = (words = new SpeechSynthesisUtterance(text));
+    said.voice = voice;
+    if (voice && lang) said.lang = voice.lang.replaceAll("_", "-");
+    let begun = false;
+    said.onstart = () => void (begun = true);
+    said.onend = done;
+    // A voice that does not start must not rush through the tour.
+    said.onerror = () => (begun || !lang ? done() : silent());
+    // Some browsers drop what is said right after stopping what came before.
+    timer = setTimeout(() => speechSynthesis.speak(said), 80);
+  };
+  if (!canSpeak()) silent();
+  else if (!lang) speak(bestVoice(speechSynthesis.getVoices(), navigator.language));
+  else
+    void voicesHere().then((all) => {
+      if (over) return;
+      const voice = bestVoice(all, lang);
+      if (voice) speak(voice);
+      else silent();
+    });
   return () => {
-    clearTimeout(wait);
+    over = true;
+    clearTimeout(timer);
+    if (!words) return;
     words.onend = words.onerror = null;
     speechSynthesis.cancel();
   };
@@ -55,6 +94,7 @@ export function useSpeech({ voice, speaking, id, text, soon, rest, onDone }: Spe
   const [waiting, setWaiting] = useState(false);
   const [progress, setProgress] = useState<Progress | null>(null);
   const [problem, setProblem] = useState(false);
+  const lang = useHost((s) => s.lang);
   const done = useEffectEvent(onDone);
   // What cannot be loaded is not asked for again until the voice is chosen anew.
   const [tried, setTried] = useState(voice);
@@ -93,7 +133,7 @@ export function useSpeech({ voice, speaking, id, text, soon, rest, onDone }: Spe
       const wait = setTimeout(finished, SILENT);
       return () => clearTimeout(wait);
     }
-    if (!natural) return sayWithDevice(text, finished);
+    if (!natural) return sayWithDevice(text, finished, lang);
     const from = naturalOf(voice);
     const audio = new Audio();
     audio.onended = finished;
@@ -134,7 +174,7 @@ export function useSpeech({ voice, speaking, id, text, soon, rest, onDone }: Spe
       audio.onended = null;
       audio.pause();
     };
-  }, [speaking, voice, id, text, natural]);
+  }, [speaking, voice, id, text, natural, lang]);
 
   const every = [...new Set([...soon, ...rest])].filter(Boolean).join("\n");
   useEffect(() => {
