@@ -75,10 +75,17 @@ function stageStyle(scene: Scene, moments: Moment[], at: number, accent: string)
   return css.join("\n");
 }
 
+/** How large it can be drawn in this window. */
+const sizeOf = (scene: Scene) => Math.min(window.innerWidth / scene.width, window.innerHeight / scene.height);
+
 /** A diagram that stays where it is while its arrows draw themselves, one step after the other. */
 export function Stage({ name, source, notes, palette, onNext, onPrevious, startLive = false, asWritten }: Props) {
   const phone = useMedia("(max-width: 767px)");
-  const { scene, error, diagram } = useDiagram(source, phone && !asWritten ? "down" : undefined);
+  const { scene: written, error, diagram } = useDiagram(source, phone && !asWritten ? "down" : undefined);
+  /** A video for phones is not wide, so a wide diagram goes down in it where that makes it clearly larger. */
+  const narrow = useHost((s) => s.film === "plain");
+  const turned = useDiagram(narrow ? source : "", "down");
+  const scene = !narrow || !written || turned.error ? written : turned.scene && (sizeOf(turned.scene) > sizeOf(written) * 1.2 ? turned.scene : written);
   const plan = useMemo(() => planOf(diagram), [diagram]);
   const [live, setLive] = useState(startLive);
   const tour = useHost((s) => s.play !== undefined);
@@ -95,13 +102,17 @@ function Steps({ name, source, notes, palette, onNext, onPrevious, scene, modes 
   const [playing, setPlaying] = useState(() => !!useHost.getState().play);
   const last = moments.length;
   const moment = moments[at - 1] as Moment | undefined;
-  const { speaker, follow, steps, set } = useUi();
+  const ui = useUi();
+  const { speaker, steps, set } = ui;
+  const host = useHost();
+  /** A video has no buttons, and always goes closer: it may be watched on a phone. */
+  const { film } = host;
+  const follow = ui.follow || !!film;
   const wide = useMedia("(min-width: 1024px)");
   /** Beside the diagram there is no room on a small screen. */
-  const listed = steps === null ? (wide ? "right" : "off") : steps === "right" && !wide ? "bottom" : steps;
+  const listed = film ? "off" : steps === null ? (wide ? "right" : "off") : steps === "right" && !wide ? "bottom" : steps;
   /** Counts how often a step was asked for, to show the same one again. */
   const [turn, setTurn] = useState(0);
-  const host = useHost();
   /** Md2Magic shows it on the way through a file, and has the buttons. */
   const tour = host.play !== undefined;
   /** The step that was clicked. It is said even where a tour is paused, or would only show it. */
@@ -244,13 +255,13 @@ function Steps({ name, source, notes, palette, onNext, onPrevious, scene, modes 
         </svg>
         {/* While it plays, nothing covers the diagram. */}
         {modes && <div inert={playing} className={`transition-opacity duration-300 motion-reduce:transition-none ${playing ? "opacity-0" : ""}`}>{modes}</div>}
-        <VoiceStatus {...{ loading, waiting, problem }} progress={tour && !waiting ? null : progress} />
-        <ZoomBar z={view.z} zoom={zoom} fit={fit} follow={follow} onFollow={last > 0 ? (on) => set({ follow: on }) : undefined} />
+        {!film && <VoiceStatus {...{ loading, waiting, problem }} progress={tour && !waiting ? null : progress} />}
+        {!film && <ZoomBar z={view.z} zoom={zoom} fit={fit} follow={follow} onFollow={last > 0 ? (on) => set({ follow: on }) : undefined} />}
       </div>
       {listed === "right" && last > 0 && <StepList side="right" {...{ moments, intro, name, at, aloud }} onPick={pick} onSide={(side) => set({ steps: side })} />}
       </div>
       {listed === "bottom" && last > 0 && <StepList side="bottom" {...{ moments, intro, name, at, aloud }} onPick={pick} onSide={(side) => set({ steps: side })} canRight={wide} />}
-      {last > 0 && (
+      {last > 0 && film !== "plain" && (
         <div className="shrink-0 border-t bg-card px-3 pt-2.5 pb-3 sm:px-5">
           <div role="group" aria-label="Steps" className="flex h-4 items-center gap-1">
             {moments.map((m, i) => (
@@ -267,7 +278,7 @@ function Steps({ name, source, notes, palette, onNext, onPrevious, scene, modes 
                 <p className={words ? "text-base leading-snug font-medium text-balance" : "text-sm text-muted-foreground"}>{moment ? words : words || `${last} ${last === 1 ? "step" : "steps"}. Press Play, or go through them with the arrow keys.`}</p>
               </div>
             </div>
-            {tour && listed === "off" && <StepsMenu listed={listed} canRight={wide} onSide={(side) => set({ steps: side })} />}
+            {tour && !film && listed === "off" && <StepsMenu listed={listed} canRight={wide} onSide={(side) => set({ steps: side })} />}
             {!tour && <div className="flex shrink-0 items-center gap-1.5 max-sm:justify-center">
               <StepsMenu listed={listed} canRight={wide} onSide={(side) => set({ steps: side })} />
               <DropdownMenu>
