@@ -1,3 +1,4 @@
+```dbml
 Project "Online shop" {
   database_type: 'PostgreSQL'
   Note: '''
@@ -207,3 +208,38 @@ TableGroup Buying [color: #EA580C, note: 'From the cart to the parcel.'] {
   payments
   shipments
 }
+```
+
+```events
+order.paid: The money is there. From now on the warehouse may pack it.
+  from: checkout
+  to: warehouse, email, bookkeeping
+  tables: orders, payments
+  data: order_id, email @personal, total_cents
+
+order.shipped: A parcel left. A large order says it once for each parcel.
+  from: warehouse
+  to: email
+  tables: shipments
+  data: order_id, tracking_number
+
+user.deleted: Other systems must forget this person too.
+  from: accounts
+  to: email, bookkeeping
+  tables: users
+  data: user_id
+```
+
+```env
+# Where the shop finds its database.
+DATABASE_URL= # @secret
+
+# Proves that a message about a payment is really from the payment provider.
+PAYMENT_WEBHOOK_SECRET=
+
+# Without it, no emails go out. Fine on your own computer.
+SMTP_HOST= # @optional
+
+# How many days a cart is kept. 30 if it is empty.
+CART_DAYS= # @optional
+```

@@ -1,9 +1,10 @@
-import { ArrowDownAZ, ChevronRight, ChevronsDownUp, ChevronsUpDown, CircleHelp, List, Search, Table2 } from "lucide-react";
+import { ArrowDownAZ, ChevronRight, ChevronsDownUp, ChevronsUpDown, CircleHelp, EyeOff, List, Radio, Search, SlidersHorizontal, Table2 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Dot, To } from "@/components/bits";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { Address } from "@/lib/address";
+import { privateIn } from "@/lib/privacy";
 import type { Schema, Table } from "@/lib/schema";
 
 export type By = "group" | "schema";
@@ -46,6 +47,12 @@ export function Sidebar({ schema, address, onPick }: { schema: Schema; address: 
     }).filter((p) => p.tables.length);
   }, [schema, by, sorted, only, words]);
   const toggle = (set: Set<string>, id: string) => { const s = new Set(set); if (!s.delete(id)) s.add(id); return s; };
+  const more = [
+    { id: "private", n: privateIn(schema).length, icon: EyeOff, one: "private column", many: "private columns" },
+    { id: "enums", n: schema.enums.length, icon: List, one: "list of values", many: "lists of values" },
+    { id: "events", n: schema.events?.length ?? 0, icon: Radio, one: "event", many: "events" },
+    { id: "settings", n: schema.settings?.length ?? 0, icon: SlidersHorizontal, one: "setting", many: "settings" },
+  ];
   const allShut = parts.every((p) => shut.has(p.name));
 
   return (
@@ -90,7 +97,7 @@ export function Sidebar({ schema, address, onPick }: { schema: Schema; address: 
           );
         })}
         {!parts.length && <p className="flex items-center gap-2 px-2 py-6 text-muted-foreground"><Table2 className="size-4" /> {words ? "No table or column has that name." : "Nothing to show."}</p>}
-        {!words && !only && schema.enums.length > 0 && <To to={{ ...address, view: "wiki", table: undefined, was: undefined }} onClick={() => { onPick?.(); requestAnimationFrame(() => document.getElementById("enums")?.scrollIntoView()); }} className="flex items-center gap-2 rounded-md px-1.5 py-1.5 text-xs text-muted-foreground hover:text-foreground"><List className="size-3.5" /> {schema.enums.length} {schema.enums.length === 1 ? "list of values" : "lists of values"}</To>}
+        {!words && !only && more.filter((m) => m.n).map(({ id, n, icon: Icon, one, many }) => <To key={id} to={{ ...address, view: "wiki", table: undefined, was: undefined }} onClick={() => { onPick?.(); setTimeout(() => document.getElementById(id)?.scrollIntoView(), 60); }} className="flex items-center gap-2 rounded-md px-1.5 py-1.5 text-xs text-muted-foreground hover:text-foreground"><Icon className="size-3.5" /> {n} {n === 1 ? one : many}</To>)}
       </nav>
     </div>
   );

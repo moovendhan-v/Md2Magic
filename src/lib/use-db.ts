@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import example from "../../examples/shop.dbml?raw";
+import example from "../../examples/shop.md?raw";
 import type { Place } from "./address.ts";
 import type { Past } from "./diff.ts";
 import { EXAMPLE_VERSIONS, exampleAt } from "./example.ts";
@@ -24,7 +24,7 @@ export function keepDraft(d: Draft): boolean {
 }
 
 export const keyOf = (p: Place) => (p.from === "github" ? `${p.at.repo}/${p.at.ref}/${p.at.file}` : p.from === "link" ? p.packed : p.from);
-export const EXAMPLE: File = { name: "shop.dbml", kind: "dbml", text: example };
+export const EXAMPLE: File = { name: "shop.md", kind: "md", text: example };
 async function fileOf(p: Place, version?: string): Promise<File> {
   if (p.from === "github") return { name: p.at.file, kind: kindOf(p.at.file), text: await textOf(p.at, version) };
   if (p.from === "example") return { ...EXAMPLE, text: version ? exampleAt(example, version) : example };

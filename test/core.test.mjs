@@ -8,7 +8,8 @@ import { firstSentence } from "../src/lib/schema.ts";
 import { fromMarkdown, kindOfText, read } from "../src/lib/source.ts";
 import { toSql } from "../src/lib/sql.ts";
 
-const shop = readFileSync(new URL("../examples/shop.dbml", import.meta.url), "utf8");
+const shopFile = readFileSync(new URL("../examples/shop.md", import.meta.url), "utf8");
+const shop = fromMarkdown(shopFile).dbml;
 const get = (s) => { const r = readDbml(s); assert.deepEqual(r.problems, undefined); return r.schema; };
 const table = (s, id) => s.tables.find((t) => t.id === id);
 
@@ -121,4 +122,62 @@ test("the first sentence of a note", () => {
   assert.equal(firstSentence("# Title\n\n**One** row, see [this](x). Two."), "One row, see this.");
   assert.equal(firstSentence("Version 1.2 is here"), "Version 1.2 is here");
   assert.equal(firstSentence(undefined), "");
+});
+
+const { merge, toText, intoMarkdown } = await import("../src/lib/write.ts");
+const { readEvents, readSettings } = await import("../src/lib/more.ts");
+const { privateOf } = await import("../src/lib/privacy.ts");
+const { risks } = await import("../src/lib/risk.ts");
+
+test("DBML that is written is read as the same database", () => {
+  const s = get(shop);
+  const again = get(toText(s));
+  assert.ok(isSame(diff(s, again)), JSON.stringify(diff(s, again), null, 1));
+  const odd = get(`Table core.users { id int [pk]\n "full name" "character varying"(20) [note: 'It\\'s a name']\n tags "text[]"\n Note: '''a\n\nb''' }\nTable x { a int\n b int [default: \`now()\`]\n c "double precision"\n indexes { (a, b) [pk]\n (\`lower(c)\`) [unique] } }\nRef: x.a > core.users.id [delete: cascade]`);
+  assert.ok(isSame(diff(odd, get(toText(odd)))), toText(odd));
+});
+
+test("a new structure keeps what people wrote", () => {
+  const file = get("Project p { Note: 'about' }\nTable a [owner: 'x'] { id int [pk]\n mail text [note: 'why', classification: 'personal']\n old int\n Note: 'reason' }\nTable gone { id int }\nTableGroup g { a\n gone }");
+  const db = get("Table b { id int [pk] }\nTable a { id bigint [pk]\n mail text [note: 'from a comment']\n fresh int }");
+  const m = merge(file, db);
+  assert.deepEqual(m.tables.map((t) => t.id), ["a", "b"]);
+  const a = m.tables[0];
+  assert.equal(a.note, "reason");
+  assert.equal(a.meta.owner, "x");
+  assert.deepEqual(a.columns.map((c) => [c.name, c.type]), [["id", "bigint"], ["mail", "text"], ["fresh", "int"]]);
+  assert.equal(a.columns[1].note, "from a comment");
+  assert.equal(a.columns[1].meta.classification, "personal");
+  assert.deepEqual(m.groups[0].tables, ["a"]);
+  assert.equal(m.note, "about");
+  assert.equal(intoMarkdown("# T\n\n```dbml\nTable a { id int }\n```\n\ntext $& \n", "Table b { x int [default: `$1`] }"), "# T\n\n```dbml\nTable b { x int [default: `$1`] }\n```\n\ntext $& \n");
+});
+
+test("a tag in a comment says what is private", () => {
+  const c = get("Table t { a text [note: 'For login. @personal']\n b text [note: '@pii']\n email text [note: 'Of the shop. @public']\n phone text\n password_changed_at timestamp\n ship_to text }").tables[0].columns;
+  assert.equal(c[0].note, "For login.");
+  assert.deepEqual(c.map((x) => privateOf(x)?.care), ["personal", "personal", undefined, "personal", undefined, undefined]);
+  assert.deepEqual(c.map((x) => !!privateOf(x)?.said), [true, true, false, false, false, false]);
+});
+
+test("events and settings are read, and no value is kept", async () => {
+  const { schema: s } = await read(shopFile, "md");
+  assert.deepEqual(s.events[0].to, ["warehouse", "email", "bookkeeping"]);
+  assert.deepEqual(s.events[0].data[1], { name: "email", tag: "personal" });
+  assert.deepEqual(s.settings.map((x) => [x.name, x.secret, x.optional]), [["DATABASE_URL", true, false], ["PAYMENT_WEBHOOK_SECRET", true, false], ["SMTP_HOST", false, true], ["CART_DAYS", false, true]]);
+  const v = readSettings("API_KEY=not-a-real-one-0\nOTHER_KEY=<yours>\nPORT=3000 # Where it listens");
+  assert.deepEqual(v.map((x) => x.hasValue), [true, false, false]);
+  assert.equal(v[2].note, "Where it listens");
+  assert.ok(!JSON.stringify(v).includes("not-a-real"));
+  assert.equal(readEvents("a.b: x\n  who: me").problems[0].line, 2);
+  const bad = await read("# T\n\n```dbml\nTable a { id int }\n```\n\n```events\nx\n  nope: 1\n```", "md");
+  assert.equal(bad.problems[0].line, 9);
+});
+
+test("a change says what it can break", () => {
+  const was = get("Enum e { a\n b }\nTable t { id int [pk]\n name varchar(20)\n gone int\n n int }\nTable u { id int [pk] }");
+  const is = get("Enum e { a }\nTable t { id bigint [pk]\n name varchar(10) [not null]\n n text\n must int [not null]\n fine int [not null, default: 1] }");
+  const r = risks(was, is).map((x) => x.what);
+  assert.deepEqual(r, ["name: varchar(20) becomes varchar(10)", "name must have a value now", "gone is gone", "n: int becomes text", "must is new and must have a value", "Table u is gone", "e has no b any more"]);
+  assert.deepEqual(risks(was, was), []);
 });

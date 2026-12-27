@@ -115,7 +115,14 @@ export function Diagram({ schema, address, name, place }: { schema: Schema; addr
     const zoom = Math.max(k, 0.06);
     setView({ k: zoom, x: (el.clientWidth - side) / 2 - (a.x + a.w / 2) * zoom, y: (el.clientHeight - 24) / 2 - (a.y + a.h / 2) * zoom });
   }, [plan]);
-  useLayoutEffect(() => fit(), [fit]);
+  useLayoutEffect(() => {
+    // On a phone, a whole database is too small to read. The chosen table is what matters there.
+    const b = frame.current!.clientWidth < 700 && boxes.find((x) => x.id === address.table);
+    if (b) setView({ k: 0.7, x: frame.current!.clientWidth / 2 - (b.x + b.w / 2) * 0.7, y: 64 - b.y * 0.7 });
+    else fit();
+    // Only for a new drawing.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [fit]);
   const zoom = useCallback((by: number, x?: number, y?: number) => setView((v) => {
     const el = frame.current!;
     const [cx, cy] = [x ?? el.clientWidth / 2, y ?? el.clientHeight / 2];

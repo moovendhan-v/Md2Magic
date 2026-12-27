@@ -7,6 +7,7 @@ const without = (text: string, ...tables: string[]) => tables.reduce((s, t) => s
 const drop = (text: string, ...lines: RegExp[]) => lines.reduce((s, l) => s.replace(l, ""), text);
 
 const STEPS: { title: string; text?: string; author: string; date: string; before: (s: string) => string }[] = [
+  { title: "Write down events and settings", text: "Nobody knew who listens to order.paid.", author: "Jonas", date: "2026-12-09T13:10:00Z", before: (s) => s.replace(/\n```events\n[\s\S]*$/, "") },
   { title: "Write down why each table is there", text: "New people asked the same questions every time.", author: "Mira", date: "2026-11-18T09:20:00Z", before: (s) => s.replace(/^  Note: 'One parcel\..*\n/m, "").replace(/^  Note: 'Each try to pay\..*\n/m, "").replace(/, note: 'In cents, because[^']*'/, "") },
   { title: "Send large orders in several parcels", text: "Sofas and lamps come from different warehouses.", author: "Jonas", date: "2026-09-02T14:05:00Z", before: (s) => without(s, "shipments") },
   { title: "Let people buy without an account", text: "One in three people left at the login.", author: "Mira", date: "2026-07-21T11:40:00Z", before: (s) => drop(s, /^  email varchar\(255\) \[not null, note: 'Where the receipt.*\n/m).replace("  user_id bigint [note: 'Empty when they bought without an account.']", "  user_id bigint [not null]") },

@@ -11,6 +11,7 @@ const SECRET = /(^|_)(password|passwd|pwd|secret|private_key|api_key|access_toke
 const PERSON = /(^|_)(e_?mail|phone|mobile_number|first_name|last_name|full_name|surname|birth_?(date|day)?|date_of_birth|dob|gender|street|address_line_?\d?|line_?[12]|postcode|zip_?code|ip|ip_address|user_agent|latitude|longitude|passport|national_id|ssn|tax_id|iban|card_number|salary|avatar_url)(_|$)/;
 const snake = (s: string) => s.replace(/([a-z\d])([A-Z])/g, "$1_$2").toLowerCase();
 
+export const isSecretName = (name: string) => SECRET.test(snake(name)) || /_(key|token|dsn|credentials?)$|^database_url$/.test(snake(name));
 export function privateOf(c: Column): Private | undefined {
   const key = Object.keys(c.meta).find((k) => KEYS.includes(k.toLowerCase()));
   if (key) {

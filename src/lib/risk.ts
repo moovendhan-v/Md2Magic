@@ -56,6 +56,15 @@ export function risks(was: Schema, is: Schema): Risk[] {
     const gone = e.values.map((v) => v.name).filter((v) => values && !values.includes(v));
     if (gone.length) out.push({ what: `${e.id} has no ${gone.join(", ")} any more`, why: "Rows and code that still use it fail." });
   }
+  const events = new Map(is.events?.map((e) => [e.name, e]));
+  for (const e of was.events ?? []) {
+    const now = events.get(e.name);
+    if (!now) { out.push({ what: `Event ${e.name} is gone`, why: e.to.length ? `${e.to.join(" and ")} still wait${e.to.length === 1 ? "s" : ""} for it.` : "Look for who still waits for it." }); continue; }
+    const gone = e.data.map((d) => d.name).filter((n) => !now.data.some((d) => d.name === n));
+    if (gone.length) out.push({ what: `Event ${e.name} has no ${gone.join(", ")} any more`, why: `Those who listen may need it: ${now.to.join(", ") || "nobody is written down"}.` });
+  }
+  const before = new Map(was.settings?.map((s) => [s.name, s]));
+  for (const s of was.settings ? is.settings ?? [] : []) if (!s.optional && (before.get(s.name)?.optional ?? true)) out.push({ what: `Setting ${s.name} is needed now`, why: "Set it everywhere before the new code runs." });
   return out;
 }
 const needed = (c: Column) => c.notNull || c.pk;

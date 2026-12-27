@@ -36,6 +36,10 @@ export interface End { table: string; columns: string[]; many: boolean; optional
 export interface Ref { id: string; name?: string; from: End; to: End; onDelete?: string; onUpdate?: string; color?: string }
 export interface Enum { id: string; name: string; schema: string; values: { name: string; note?: string }[] }
 export interface Group { name: string; note?: string; color?: string; tables: string[] }
+/** Something one part of the system tells the others. */
+export interface Event { name: string; note?: string; from: string[]; to: string[]; tables: string[]; data: { name: string; tag?: string }[]; line: number }
+/** The name of an environment variable. Its value is never kept. */
+export interface Setting { name: string; note?: string; optional: boolean; secret: boolean; line: number; /** There is something behind the =, and it looks like a secret. */ hasValue: boolean }
 export interface Schema {
   name?: string;
   database?: string;
@@ -44,6 +48,8 @@ export interface Schema {
   refs: Ref[];
   enums: Enum[];
   groups: Group[];
+  events?: Event[];
+  settings?: Setting[];
 }
 export interface Problem { line: number; message: string }
 export type Read = { schema: Schema; problems?: undefined } | { schema?: undefined; problems: Problem[] };

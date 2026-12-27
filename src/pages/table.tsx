@@ -11,7 +11,7 @@ import { privateOf } from "@/lib/privacy";
 import type { Schema, Table } from "@/lib/schema";
 import { ago } from "@/lib/time";
 import { ChangeRow } from "@/pages/changes";
-import { EnumCard } from "@/pages/wiki";
+import { EnumCard, EventCard } from "@/pages/wiki";
 
 const When = ({ v }: { v: Version }) => <>{v.author}, <time dateTime={v.date} title={new Date(v.date).toLocaleString("en")}>{ago(v.date)}</time></>;
 const Reason = ({ v }: { v: Version }) => (v.url ? <a href={v.url} target="_blank" rel="noreferrer" className="font-medium underline-offset-4 hover:underline">{v.title}</a> : <span className="font-medium">{v.title}</span>);
@@ -20,6 +20,7 @@ const Reason = ({ v }: { v: Version }) => (v.url ? <a href={v.url} target="_blan
 export function TablePage({ schema, table: t, address, file, past }: { schema: Schema; table: Table; address: Address; file: string; past?: Past<Version>[] }) {
   const { out, in: into } = refsOf(schema, t.id);
   const lists = schema.enums.filter((e) => t.columns.some((c) => c.enum === e.id));
+  const events = schema.events?.filter((e) => e.tables.includes(t.id)) ?? [];
   const history = past?.length ? since(past, t.id) : undefined;
   const first = past?.[0]?.version;
   const group = schema.groups.find((g) => g.name === t.group);
@@ -98,6 +99,8 @@ export function TablePage({ schema, table: t, address, file, past }: { schema: S
       </section>}
 
       {lists.length > 0 && <section><Heading>Its lists of values</Heading><div className="grid gap-4 lg:grid-cols-2">{lists.map((e) => <EnumCard key={e.id} e={e} />)}</div></section>}
+
+      {events.length > 0 && <section><Heading>Events about it</Heading><div className="space-y-3">{events.map((e) => <EventCard key={e.name} e={e} schema={schema} address={address} />)}</div></section>}
 
       {!!t.records?.rows.length && <section>
         <Heading>Example rows</Heading>

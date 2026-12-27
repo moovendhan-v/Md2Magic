@@ -74,7 +74,7 @@ export function Wiki({ schema, address, file, versions, diffs }: { schema: Schem
         </section>
       ))}
 
-      {personal.length > 0 && <section id="private">
+      {personal.length > 0 && <section id="private" className="scroll-mt-4">
         <Heading>Personal data and secrets</Heading>
         <p className="-mt-1 mb-3 max-w-[72ch] text-muted-foreground">Keep these out of logs, exports and test data. {personal.some((x) => !x.is.said) && "Those with a question mark are guessed from their name. Write classification: 'personal', 'secret' or 'none' to the column, and it is certain."}</p>
         <ul className="divide-y rounded-xl border">{[...new Set(personal.map((x) => x.table))].map((t) => <li key={t.id} className="grid gap-x-6 gap-y-2 px-4 py-3 md:grid-cols-[14rem_1fr]"><To to={{ ...address, table: t.id }} className="truncate font-medium hover:underline">{t.id}</To><span className="flex flex-wrap gap-1.5">{personal.filter((x) => x.table === t).map((x) => <Chip key={x.column.name} className={`font-mono ${x.is.care === "secret" ? "text-removed" : "text-changed"}`} title={`${x.is.label}${x.is.said ? "" : ", guessed from its name"}`}><EyeOff className="size-3" /> {x.column.name}{!x.is.said && "?"}</Chip>)}</span></li>)}</ul>
@@ -84,7 +84,36 @@ export function Wiki({ schema, address, file, versions, diffs }: { schema: Schem
         <Heading>Lists of values</Heading>
         <div className="grid gap-4 lg:grid-cols-2">{schema.enums.map((e) => <EnumCard key={e.id} e={e} />)}</div>
       </section>}
+
+      {!!schema.events?.length && <section id="events" className="scroll-mt-4">
+        <Heading>Events</Heading>
+        <p className="-mt-1 mb-3 text-muted-foreground">What one part of the system tells the others.</p>
+        <div className="space-y-3">{schema.events.map((e) => <EventCard key={e.name} e={e} schema={schema} address={address} />)}</div>
+      </section>}
+
+      {!!schema.settings?.length && <section id="settings" className="scroll-mt-4">
+        <Heading>Settings</Heading>
+        <p className="-mt-1 mb-3 text-muted-foreground">The environment variables the system reads. Only their names are here, never a value.</p>
+        {schema.settings.some((s) => s.hasValue) && <p role="alert" className="mb-3 rounded-lg bg-removed/10 p-3 text-sm">In the file, {schema.settings.filter((s) => s.hasValue).map((s) => s.name).join(", ")} seems to have a real value. Take it out of the file, and change that secret where it is used: the old value stays in the history of Git.</p>}
+        <ul className="divide-y rounded-xl border">{schema.settings.map((s) => <li key={s.name} className="grid gap-x-6 gap-y-1 px-4 py-3 md:grid-cols-[17rem_1fr]"><code className="font-mono text-sm leading-6 [overflow-wrap:anywhere]">{s.name}</code><span>{s.note ?? <span className="text-muted-foreground">Nobody has written down what it is for.</span>} <span className="ml-1 inline-flex gap-1.5">{s.secret && <Chip className="text-removed"><EyeOff className="size-3" /> secret</Chip>}{s.optional && <Chip>optional</Chip>}</span></span></li>)}</ul>
+      </section>}
     </>
+  );
+}
+
+const Places = ({ names, none }: { names: string[]; none: string }) => <span className="flex flex-wrap gap-1.5">{names.length ? names.map((n) => <span key={n} className="rounded-lg border bg-background px-2.5 py-1 text-sm">{n}</span>) : <span className="text-sm text-muted-foreground">{none}</span>}</span>;
+/** Who says it, and who listens. */
+export function EventCard({ e, schema, address }: { e: NonNullable<Schema["events"]>[number]; schema: Schema; address: Address }) {
+  return (
+    <div className="rounded-xl border p-4">
+      <h3 className="font-mono text-sm font-semibold">{e.name}</h3>
+      {e.note && <p className="mt-1 max-w-[72ch]">{e.note}</p>}
+      <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2"><Places names={e.from} none="Nobody is written down" /><ArrowRight aria-label="tells" className="size-4 shrink-0 text-db" /><Places names={e.to} none="Nobody listens" /></div>
+      {(e.data.length > 0 || e.tables.length > 0) && <dl className="mt-3 flex flex-wrap gap-x-8 gap-y-1.5 text-sm">
+        {e.data.length > 0 && <div className="flex flex-wrap gap-1.5"><dt className="text-muted-foreground">Carries</dt>{e.data.map((d) => <dd key={d.name}><Chip className={`font-mono ${d.tag === "secret" ? "text-removed" : d.tag ? "text-changed" : ""}`} title={d.tag}>{d.tag && <EyeOff className="size-3" />} {d.name}</Chip></dd>)}</div>}
+        {e.tables.length > 0 && <div className="flex flex-wrap gap-x-2"><dt className="text-muted-foreground">About</dt>{e.tables.map((t) => <dd key={t}>{schema.tables.some((x) => x.id === t) ? <To to={{ ...address, table: t }} className="text-db underline-offset-4 hover:underline">{t}</To> : t}</dd>)}</div>}
+      </dl>}
+    </div>
   );
 }
 
