@@ -132,7 +132,7 @@ export function search(api: Api, words: string, most = 40): Hit[] {
   const look = (hit: Omit<Hit, "n">, name: string, note = "") => {
     const [a, b] = [name.toLowerCase(), note.toLowerCase()];
     if (!all.every((w) => a.includes(w) || b.includes(w))) return;
-    hits.push({ ...hit, n: all.reduce((n, w) => n + (a === w ? 6 : a.includes(w) ? 3 : 1), 0) + (hit.kind === "field" ? 0 : 1) });
+    hits.push({ ...hit, n: all.reduce((n, w) => n + (a === w ? 6 : a.split(/[^\p{L}\d]+/u).includes(w) ? 4 : a.includes(w) ? 3 : 1), 0) + { endpoint: 4, model: 2, field: 0 }[hit.kind] - Math.min(a.length, 200) / 200 });
   };
   for (const op of api.operations) {
     look({ kind: "endpoint", op, text: op.title }, `${op.method} ${op.path} ${op.title} ${op.name ?? ""}`, `${op.note ?? ""} ${op.tags.join(" ")}`);
