@@ -6,7 +6,7 @@
 
 1. The file begins with front matter that says `app: md2docs`, then one `# Title`.
 2. Every `## Heading` is a topic. Topics are what people search and jump to, so name them after what they explain: "ECS architecture", "SMS notifications", "Bulk processing".
-3. A diagram is a code block marked `md2arch`. Slides are a code block marked `md2slides`. Questions for the reader are a code block marked `quiz`. Everything else is the document.
+3. A diagram is a code block marked `md2arch`. Slides are a code block marked `md2slides`. Questions for the reader are a code block marked `quiz`. A decision and its reason are a code block marked `decision`. Everything else is the document.
 4. Put a diagram and slides in the topic they belong to. A topic needs neither.
 5. If a block contains lines that begin with three backticks, such as slides with code, open and close it with four.
 6. Keep the headings of topics when you edit a file. Versions are compared by heading, so a renamed topic shows as a new one.
@@ -125,6 +125,24 @@ Which of these are sent?
 
 A blank line separates questions. Each has 2 to 6 answers, and `[x]` marks the right ones: one or more. The `>` line says why, and can be left out. Text can have `code`, **bold** and *italics*. Ask what someone understood, not what they memorised, and let wrong answers be believable. Only ask what the file explains.
 
+## Decisions
+
+Why something is as it is, beside the diagram it is about. A box with decisions can be clicked in the diagram.
+
+````md
+```decision
+Postgres instead of DynamoDB
+status: accepted
+date: 2026-03-14
+about: Orders DB, Order API
+Why: Orders need transactions across three tables.
+Instead of: DynamoDB, MySQL
+But: We have to look after failover ourselves.
+```
+````
+
+One decision in each block. The first line is its title, and all others can be left out. `status` is `proposed`, `accepted`, `replaced` or `rejected`. `about` names boxes of the diagrams, by name or id. Keep a decision that no longer holds, and add `replaced by: ` with the title of the new one. Only write reasons you were given or found: ask when you don't know why.
+
 ## Other languages
 
 A file that is not in English says so in its front matter: `language: ta`. Then a voice of that language reads it.
@@ -133,6 +151,7 @@ A translation is a full file beside the main one: `page.md` says `languages: de,
 
 - Translate the title, headings, text, tables, names and labels in diagrams, slides, and the text after `@summary:`, `@note 1:`, `@audio 1:` and `Note:`.
 - Translate the questions in `quiz` blocks too, and keep `[x]` at the same answers.
+- In `decision` blocks, translate what stands after the words `status:`, `Why:` and so on, but keep these words and the status. `about` names the boxes as they are in the translated diagram.
 - Keep the order and the number of topics and slides. Keep code, links, node ids, icon names, step numbers, `:::` lines and the words `@summary`, `@note`, `@audio` and `Note:` as they are.
 - Write what people would say in that language, not word for word. Keep names of products, and terms that people use in English anyway.
 - List a language in `languages` only when its file is there. When you change the main file, change its translations too.

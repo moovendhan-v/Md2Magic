@@ -1,6 +1,6 @@
 # Md2Magic
 
-> One Markdown file in a GitHub repository holds a document, its architecture diagrams, its slides and questions for the reader (`quiz` blocks). Md2Magic shows the whole file as one canvas, by topic, in any version from its Git history. To make or change something, write the Markdown file and commit it. No account or API is needed for that. A file can also become a page with a link at once, without a repository.
+> One Markdown file in a GitHub repository holds a document, its architecture diagrams, its slides, questions for the reader (`quiz` blocks) and the reasons behind it (`decision` blocks). Md2Magic shows the whole file as one canvas, by topic, in any version from its Git history. To make or change something, write the Markdown file and commit it. No account or API is needed for that. A file can also become a page with a link at once, without a repository.
 
 ## Read this before writing a file
 

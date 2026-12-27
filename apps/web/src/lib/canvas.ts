@@ -1,4 +1,5 @@
 import { isEnglish, languagesIn } from "./languages.ts";
+import { type Adr, adrOf, type DecisionBlock, decisionOf } from "./decision.ts";
 import type { ProductId } from "./products";
 import { type Question, type Quiz, quizOf } from "./quiz.ts";
 
@@ -7,13 +8,15 @@ import { type Question, type Quiz, quizOf } from "./quiz.ts";
  *   ```md2arch or ```arch   a diagram, in md2arch's language or in the one md2slides uses
  *   ```md2slides            slides, separated by `---`
  *   ```quiz                 questions for the reader
+ *   ```decision             why something is as it is
  */
 export type Part =
   | { kind: "text"; md: string }
   /** `md` is a file of its own for md2arch, with the text around the diagram, which says what happens in its steps. */
   | { kind: "diagram"; name: string; md: string; app: "arch" | "slides" }
   | { kind: "slides"; name: string; md: string; titles: string[] }
-  | ({ kind: "quiz" } & Quiz);
+  | ({ kind: "quiz" } & Quiz)
+  | ({ kind: "decision" } & DecisionBlock);
 /** What an app draws, and a tour plays. */
 export type Shown = Extract<Part, { kind: "diagram" | "slides" }>;
 export const isShown = (p: Part): p is Shown => p.kind === "diagram" || p.kind === "slides";
@@ -29,6 +32,8 @@ export interface Canvas {
   topics: Topic[];
   /** It says that it is a runbook. runbook.ts reads its steps. */
   runbook?: true;
+  /** The file is one decision. */
+  adr?: Adr;
 }
 
 interface Piece { fence?: { language: string; source: string }; lines: string[] }
@@ -162,11 +167,24 @@ export function canvasOf(file: { text: string; app: ProductId; path: string }): 
   // What stands before the first heading has the name of the file, where "Overview" would be the only English word.
   const { own: language } = languagesIn(text);
   const opening = topics[0]?.title === "Overview" && title && language && !isEnglish(language) ? title : "";
+  const adr = adrOf(front, ...underHeadings(all));
   return {
     ...(/^runbook[ \t]*:[ \t]*["']?(?:true|yes)\b/im.test(front) && { runbook: true as const }),
+    ...(adr && { adr }),
     title: title || name.charAt(0).toUpperCase() + name.slice(1).replace(/[-_]+/g, " "),
     topics: topics.map(({ pieces: ps, ...t }, i) => ({ ...t, title: (i === 0 && opening) || t.title, raw: ps.map((p) => p.lines.join("\n")).join("\n").trim(), parts: partsOf(ps, i === 0 && t.title === "Overview" && title ? title : t.title) })),
   };
+}
+
+/** What stands under each heading of any size but the first, and what comes before them. */
+function underHeadings(all: Piece[]): [{ title: string; text: string }[], string] {
+  const out = [{ title: "", text: "" }];
+  for (const l of all.flatMap((p) => (p.fence ? [] : p.lines))) {
+    const h = HEADING.exec(l);
+    if (h && h[1] !== "#") out.push({ title: plain(h[2]), text: "" });
+    else if (!h) out.at(-1)!.text += `${l}\n`;
+  }
+  return [out.slice(1), out[0].text];
 }
 
 function partsOf(ps: Piece[], topic: string): Part[] {
@@ -191,6 +209,7 @@ function partsOf(ps: Piece[], topic: string): Part[] {
       }
     } else if (["md2slides", "slides"].includes(p.fence.language)) parts.push({ kind: "slides", name: heading, md: p.fence.source, titles: slideTitles(p.fence.source) });
     else if (p.fence.language === "quiz") parts.push({ kind: "quiz", ...quizOf(p.fence.source) });
+    else if (p.fence.language === "decision") parts.push({ kind: "decision", ...decisionOf(p.fence.source) });
     else addText(p.lines.join("\n"));
   });
   function addText(md: string) {
@@ -209,8 +228,8 @@ export function linkIn(href: string, { repo, file }: { repo: string; file: strin
   return { ...(/\.(md|markdown|arch)$/i.test(path) && { file: path }), href: `https://github.com/${repo}/blob/HEAD${pathname}${hash}` };
 }
 
-/** An example of the format, written as code: it has a diagram, slides or a quiz in it that can be shown. */
-export const isSample = (language: string, source: string) => /^(md|markdown)$/i.test(language) && pieces(source).some((p) => p.fence && ["md2arch", "arch", "md2slides", "slides", "quiz"].includes(p.fence.language));
+/** An example of the format, written as code: it has a diagram, slides, a quiz or a decision in it that can be shown. */
+export const isSample = (language: string, source: string) => /^(md|markdown)$/i.test(language) && pieces(source).some((p) => p.fence && ["md2arch", "arch", "md2slides", "slides", "quiz", "decision"].includes(p.fence.language));
 
 /** What there is in a file or topic. */
 export function countOf(topics: Topic[]) {
@@ -226,6 +245,11 @@ export function countOf(topics: Topic[]) {
 export const questionsIn = (topics: Topic[]): (Question & { topic: string })[] => topics.flatMap((t) => t.parts.flatMap((p) => (p.kind === "quiz" ? p.questions.map((q) => ({ ...q, topic: t.id })) : [])));
 /** A topic that only asks. A tour has nothing to say about it, and nobody can read there what they did not know. */
 export const onlyAsks = (t: Topic) => t.parts.length > 0 && t.parts.every((p) => p.kind === "quiz");
+
+/** A decision with the topic it is in. */
+export type Decided = Extract<Part, { kind: "decision" }> & { topic: string };
+/** The decisions of a file, in its order. What could not be read has no title, and is only shown in its topic. */
+export const decisionsIn = (topics: Topic[]): Decided[] => topics.flatMap((t) => t.parts.flatMap((p) => (p.kind === "decision" && p.decision.title ? [{ ...p, topic: t.id }] : [])));
 
 export type Change = "new" | "changed";
 /** What is different from the version before, by topic. */

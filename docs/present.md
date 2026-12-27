@@ -14,6 +14,8 @@ The tour reads a summary: the beginning of each topic, its first points, and wha
 
 If the file has [questions for the reader](file-format.md), the tour does not read them. It offers **Try the quiz** at its end: one question at a time, with the answer right after it, and links to the topics to read again. Questions are left out of a video.
 
+Of the [decisions](file-format.md) in a file, the tour says the accepted ones, with their reason.
+
 A page in [another language](file-format.md) is read by a voice of your device in that language, because the natural voices speak only English. If your device has none, the tour goes on without sound and shows the words. You can add voices in the language settings of most devices. Some browsers make their voices on the web, and then the text is sent there.
 
 ### Download it as a video
