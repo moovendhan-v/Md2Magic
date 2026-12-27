@@ -59,6 +59,8 @@ class Voices {
   private later = false;
   /** What came with the file, or was saved with it. */
   private saved = new Set<string>();
+  /** Which text the saved voice was made for. Null without one. */
+  savedFor: string | null = null;
   /** Files whose saved voice is on its way. Until it is there, nothing is made. */
   private coming = 0;
   /** Someone chose a voice, so a file does not bring its own. */
@@ -102,11 +104,13 @@ class Voices {
   /** Takes the voice that was saved with a file. Where there is none, or it does not play here, it is made as always. */
   async open(get: () => Promise<Uint8Array<ArrayBuffer> | null>) {
     this.coming++;
+    this.savedFor = null;
     this.set({});
     try {
       const bytes = new Audio().canPlayType(TYPE) ? await get() : null;
       const file = bytes && unpack(bytes);
       if (file && known(file.voice)) {
+        this.savedFor = file.hash;
         for (const [text, audio] of file.lines) this.keep(keyOf(text, file.voice), audio);
         for (const text of file.lines.keys()) this.saved.add(keyOf(text, file.voice));
       }
@@ -123,6 +127,15 @@ class Voices {
   }
   /** Whether others get all of this without making it. What can't be said does not count. */
   isSaved = (texts: string[]) => texts.every((text) => this.saved.has(keyOf(text, this.state.voice)) || !this.sound(text));
+  /** How many lines were not saved. */
+  unsaved = (texts: string[]) => new Set(texts.filter((text) => !this.saved.has(keyOf(text, this.state.voice)))).size;
+  /** Whether something of it was saved with this voice. */
+  hasSaved = (texts: string[]) => texts.some((text) => this.saved.has(keyOf(text, this.state.voice)));
+  /** About how many bytes these lines have once they are saved. */
+  weigh = (texts: string[]) => [...new Set(texts)].reduce((sum, text) => {
+    const audio = this.sounds.get(keyOf(text, this.state.voice))?.audio;
+    return sum + (audio ? (audio.type === TYPE ? audio.size : audio.size * (5000 / 48_000)) : 0);
+  }, 0);
   /** These lines as a file, to be saved. */
   async file(texts: string[], hash: string) {
     const { voice } = this.state;
@@ -133,6 +146,7 @@ class Voices {
     }
     return { bytes: await pack({ voice, hash, lines }), done: () => {
       for (const text of lines.keys()) this.saved.add(keyOf(text, voice));
+      this.savedFor = hash;
       this.set({});
     } };
   }

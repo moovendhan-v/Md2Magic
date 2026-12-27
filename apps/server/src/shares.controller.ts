@@ -7,6 +7,7 @@ import { pathOf, sendVoice } from "./hub.controller.js";
 import { type Session, readCookie } from "./session.js";
 import { SessionsService } from "./sessions.service.js";
 import type { ShareInfo } from "./shared-file.js";
+import { hashOf } from "./voice-head.js";
 import { SharesService } from "./shares.service.js";
 
 const DAY = 86_400_000;
@@ -58,7 +59,7 @@ export class SharesController {
     if (Buffer.byteLength(text) > MAX_TEXT) throw new PayloadTooLargeException("This file is too large to share: a link can hold 1 MB of text");
 
     // Without its voice, it can still be shared.
-    const voice = await this.github.voice(session.token, repo, path).catch(() => null);
+    const voice = await this.github.voice(session.token, repo, path, hashOf(text)).catch(() => null);
 
     const now = Date.now();
     const id = had?.id ?? crypto.randomBytes(16).toString("base64url");

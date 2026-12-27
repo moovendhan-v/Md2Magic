@@ -1,6 +1,6 @@
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { Check, Code, GitCompareArrows, History, ListTree, Pencil, RefreshCw, Route, Sparkles } from "lucide-react";
-import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
+import { type ReactNode, useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
 import { GitHubIcon } from "@/components/brand";
 import { FileAt } from "@/components/document-text";
 import { PresentFrame, type Showing } from "@/components/embed";
@@ -9,10 +9,11 @@ import { Side } from "@/components/side";
 import { Chip, KINDS, TopicCard, Topics, useReading } from "@/components/topics";
 import { TourOf } from "@/components/tour";
 import { Button } from "@/components/ui/button";
-import { fileQuery, filesQuery, productsQuery, savedVoice, saveVoice, type Version, versionsQuery } from "@/lib/api";
+import { fileQuery, filesQuery, productsQuery, savedVoice, type Version, versionsQuery } from "@/lib/api";
 import { canvasOf, changesOf, countOf, type Part } from "@/lib/canvas";
 import { appsFor, openUrl, type ProductId } from "@/lib/products";
 import { ago } from "@/lib/time";
+import { hashOf } from "@/lib/voice-file";
 import { unlock, voices } from "@/lib/voices";
 
 const SITE = "https://md2magic.cybertechmind.com";
@@ -56,7 +57,10 @@ export function FileView({ repo, file, version, onVersion, header, actions, loca
   const compared = useMemo(() => (canvas && was ? changesOf(canvas, was) : null), [canvas, was]);
 
   // Someone may have saved the voice with the file.
-  useEffect(() => void voices.open(() => savedVoice(repo, file)), [repo, file]);
+  const read = text.data?.text;
+  const there = read !== undefined;
+  const open = useEffectEvent(() => voices.open(async () => savedVoice(repo, file, await hashOf(read!))));
+  useEffect(() => void (there && open()), [repo, file, there]);
 
   const { active, go, mark, free } = useReading(main, canvas);
 
@@ -133,7 +137,7 @@ export function FileView({ repo, file, version, onVersion, header, actions, loca
           </div>
         </main>
       </div>
-      {canvas && <TourOf key={file + (version ?? "")} canvas={canvas} main={main} touring={touring} early={!busy} saving={local || version || !text.data ? undefined : { text: text.data.text, send: (voice) => saveVoice(repo, file, voice) }} onTopic={mark} onClose={() => { setTouring(false); free(); }} />}
+      {canvas && <TourOf key={file + (version ?? "")} canvas={canvas} main={main} touring={touring} early={!busy} saving={local || version || !text.data ? undefined : { text: text.data.text, repo, file }} onTopic={mark} onClose={() => { setTouring(false); free(); }} />}
       {showing && <PresentFrame show={showing} onClose={() => setShowing(null)} />}
     </div>
     </EditAt>

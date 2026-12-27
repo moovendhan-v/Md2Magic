@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.4
+
+- Uses a voice that was saved beside the file, such as `shop.md.voice`.
+
 ## 0.2.3
 
 - A voice that was saved with a file on the website, or by the GitHub Action, is used here too: the tour begins at once, without a download of the voice. Run `git fetch` to get it.

@@ -12,7 +12,7 @@ This is how it works on `md2magic.cybertechmind.com` and the apps below it. An a
 
 - Files stay in your repositories. Md2Magic reads them when you open them, and keeps no copy, except of a file that you share with a link, or that an AI tool makes into a page.
 - What you have not saved yet is kept in your browser.
-- An app changes a repository only when you save, commit or open a pull request. **Save the voice** writes to the branch `md2magic-voice` only.
+- An app changes a repository only when you save, commit or open a pull request. **Save the voice** asks first, and says where it writes.
 - The [GitHub Action for voices](shared-voice.md) makes them in a browser on GitHub's computers. The part that opens the website can only read the repository. The part that writes gets nothing but the finished sound.
 
 ## Links to a file in Md2Magic

@@ -86,9 +86,13 @@ export const versionsQuery = (repo: string, path: string) =>
     getNextPageParam: (last, all) => (last.more ? all.length + 1 : undefined),
     staleTime: 15_000,
   });
-export const savedVoice = (repo: string, path: string) => voiceAt(fileUrl(repo, "voice", { path }));
-export const saveVoice = (repo: string, path: string, voice: Uint8Array<ArrayBuffer>) =>
-  call(fileUrl(repo, "voice", { path }), { method: "POST", headers: { "content-type": "application/octet-stream" }, body: voice });
+export const savedVoice = (repo: string, path: string, hash: string) => voiceAt(fileUrl(repo, "voice", { path, hash }));
+/** Beside the file on the main branch, or on the branch for voices. */
+export type VoicePlace = "main" | "branch";
+export const voiceHomeQuery = (repo: string, path: string) =>
+  queryOptions({ queryKey: ["voice-home", repo, path], queryFn: () => call<{ /** The main branch. */ branch: string; push: boolean; public: boolean; /** There is one beside the file. */ beside: boolean }>(fileUrl(repo, "voice-home", { path })), staleTime: 60_000 });
+export const saveVoice = (repo: string, path: string, voice: Uint8Array<ArrayBuffer>, to: VoicePlace) =>
+  call(fileUrl(repo, "voice", { path, to }), { method: "POST", headers: { "content-type": "application/octet-stream" }, body: voice });
 /** A link to a file that its owner made. */
 export interface Share {
   id: string;
