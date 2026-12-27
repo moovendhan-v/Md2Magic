@@ -42,7 +42,11 @@ const VOICE = Buffer.concat([Buffer.from([7, 0, 0, 0]), Buffer.from('{"v":1}'), 
 async function voices(req, pathname, query, send) {
   const { ref, objects } = saved;
   const make = async (kind) => {
-    if (saved.refuses) return send(404, { message: "Not Found" });
+    if (saved.refuses) {
+      // Read first, as GitHub does: what is left of a large one can block the next request on the same connection.
+      await req.arrayBuffer();
+      return send(404, { message: "Not Found" });
+    }
     const sha = String(objects.size + 1).padStart(40, "f");
     objects.set(sha, { kind, ...(await req.json()) });
     return send(201, { sha });
@@ -456,6 +460,7 @@ test("the same over MCP", async () => {
 test("other apps can show files in /view, and no other page of the hub", async () => {
   const csp = async (path) => (await ask("hub.localhost", path)).headers["content-security-policy"];
   assert.match(await csp("/view"), /frame-ancestors \*$/);
+  assert.doesNotMatch(await csp("/view"), /youtube/);
   for (const path of ["/", "/dashboard", "/view/x", "/viewer", "/s/x"]) assert.match(await csp(path), /frame-ancestors 'none'$/, path);
   const page = await ask("hub.localhost", "/view");
   assert.equal(page.status, 200);
@@ -597,7 +602,7 @@ test("the website is served with its security headers, and a missing script is n
     assert.equal(res.status, 200);
     assert.match(res.text, /<div id="root">/);
     assert.match(res.headers["content-security-policy"], /script-src 'self'/);
-    assert.match(res.headers["content-security-policy"], /frame-src http:\/\/docs\.hub\.localhost\/embed http:\/\/slides\.hub\.localhost\/embed http:\/\/arch\.hub\.localhost\/embed;/);
+    assert.match(res.headers["content-security-policy"], /frame-src http:\/\/docs\.hub\.localhost\/embed http:\/\/slides\.hub\.localhost\/embed http:\/\/arch\.hub\.localhost\/embed https:\/\/www\.youtube-nocookie\.com\/embed\/;/);
   }
   assert.equal((await ask("hub.localhost", "/_md2magic/assets/gone.js")).status, 404);
   assert.equal((await ask("hub.localhost", "/some/page")).status, 200);
