@@ -25,6 +25,12 @@ This is how it works on `md2magic.cybertechmind.com` and the apps below it. An a
 - The link does not give access to your repository, to other files or to later changes. Press **Update** to share the newest text.
 - Search engines are told not to list these pages.
 
+## Files of public repositories
+
+A [badge](github.md) opens a file of a public repository without a login. The visitor's browser gets the file, its pictures and its saved voice from GitHub itself. They do not pass through this website's server, and no copy is kept. That page can't read private repositories.
+
+The [preview for pull requests](github.md) runs on GitHub's computers. It asks GitHub for the names of the changed files and writes one comment. It never downloads or runs what is in the pull request.
+
 ## Pages made by AI tools
 
 An AI tool can make a page without a login, and so can **Get a short link** in [View a file](https://md2magic.cybertechmind.com/view).

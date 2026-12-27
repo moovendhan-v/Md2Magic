@@ -21,6 +21,7 @@
 - [Getting started](https://md2magic.cybertechmind.com/docs/start.md)
 - [Present, read aloud and live traffic](https://md2magic.cybertechmind.com/docs/present.md): keys, voices, and what the numbers in a diagram do
 - [One voice for everyone](https://md2magic.cybertechmind.com/docs/shared-voice.md): make the voice of a file once and keep it in the repository, by hand or with a GitHub Action
+- [Badge and pull request preview](https://md2magic.cybertechmind.com/docs/github.md): open any Markdown file of a public repository as a page, with a badge for the README, and links to the changed pages on each pull request
 - [AI tools](https://md2magic.cybertechmind.com/docs/ai-tools.md): MCP, UTCP and `AGENTS.md`
 - [Command line, CI and React](https://md2magic.cybertechmind.com/docs/command-line.md)
 - [VS Code](https://md2magic.cybertechmind.com/docs/vscode.md)
