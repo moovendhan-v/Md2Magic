@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Scripts, type Showing, VoiceFrame } from "@/components/embed";
 import { TopicCard } from "@/components/topics";
 import { type Lines, saidIn } from "@/components/tour";
-import { canvasOf } from "@/lib/canvas";
+import { appOf, canvasOf } from "@/lib/canvas";
 import type { ProductId } from "@/lib/products";
 import { showOf, stepsIn } from "@/lib/tour";
 import { hashOf } from "@/lib/voice-file";
@@ -51,7 +51,7 @@ export function Maker() {
       if (!VOICES.some((g) => g.voices.some(([id]) => id === job.voice))) return failed(new Error(`There is no voice ${job.voice}`));
       voices.choose(job.voice);
       void voices.open(async () => (job.old ? bytesOf(job.old) : null)).then(() =>
-        setTask({ ...job, app: /\.arch$/i.test(job.file) ? "arch" : /^---\n[\s\S]*?^app:\s*["']?md2slides/m.test(job.text) ? "slides" : "docs", done, failed }));
+        setTask({ ...job, app: appOf(job.text, job.file), done, failed }));
     });
     return () => void delete window.md2magicVoice;
   }, []);

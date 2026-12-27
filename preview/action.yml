@@ -1,0 +1,19 @@
+name: Md2Magic preview
+description: Comments on a pull request with links that show its Markdown files as pages, with diagrams, slides and what changed.
+author: moovendhan-v
+branding:
+  icon: eye
+  color: purple
+inputs:
+  files:
+    description: Which Markdown files, as patterns, one per line. A line that begins with "!" leaves files out.
+    default: |
+      **/*.md
+      **/*.markdown
+      **/*.arch
+  token:
+    description: The token that reads the list of files and writes the comment. The workflow's own is enough.
+    default: ${{ github.token }}
+runs:
+  using: node24
+  main: index.mjs

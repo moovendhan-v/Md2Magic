@@ -2,9 +2,10 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Check, Copy, Dices, Globe, Link2, Lock, RefreshCw, Share2, X } from "lucide-react";
 import { Dialog } from "radix-ui";
 import { useState } from "react";
+import { Badge } from "@/components/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { endShare, type Share, share, sharesQuery } from "@/lib/api";
+import { endShare, type Share, share, sharesQuery, voiceHomeQuery } from "@/lib/api";
 import type { ProductId } from "@/lib/products";
 import { ago } from "@/lib/time";
 
@@ -41,6 +42,7 @@ function Panel(what: What) {
   const client = useQueryClient();
   const shares = useQuery(sharesQuery);
   const mine = shares.data?.find((s) => s.repo === what.repo && s.file === what.file);
+  const home = useQuery(voiceHomeQuery(what.repo, what.file));
   const others = shares.data?.filter((s) => s !== mine) ?? [];
   /** Only known here and now: the server keeps no password that could be read. */
   const [password, setPassword] = useState("");
@@ -92,6 +94,12 @@ function Panel(what: What) {
         </>
       ) : (
         <Settings key={mine?.id} was={mine} busy={save.isPending} failed={failed} onSave={save.mutate} onCancel={mine && (() => setChanging(false))} />
+      )}
+      {home.data?.public && (
+        <details className="border-t pt-4">
+          <summary className="mb-3 w-fit cursor-pointer rounded text-sm text-muted-foreground outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50">A badge for your README</summary>
+          <Badge at={{ repo: what.repo, file: what.file, ref: "HEAD" }} />
+        </details>
       )}
       {others.length > 0 && (
         <details className="border-t pt-4">

@@ -6,11 +6,12 @@ import remarkGfm from "remark-gfm";
 import { isSample, linkIn, remarks } from "@/lib/canvas";
 
 /** The file the text is from, which its links start at. */
-export const FileAt = createContext<{ repo: string; file: string } | null>(null);
+export const FileAt = createContext<{ repo: string; file: string; /** The address of another file. Without it, the hub shows it. */ open?(file: string): string; /** The address of a picture beside the file. */ picture?(src: string): string | undefined } | null>(null);
 
 function TextLink({ href = "", children }: { href?: string; children?: ReactNode }) {
   const at = useContext(FileAt);
   const to = at ? linkIn(href, at) : { href };
+  if (at?.open && to.file) return <a href={at.open(to.file)}>{children}</a>;
   if (at && to.file) return <Link to="/file" search={{ repo: at.repo, file: to.file }}>{children}</Link>;
   if (href.startsWith("#")) return <a href={href}>{children}</a>;
   // Beside a shared file there is nothing to open.
@@ -18,10 +19,16 @@ function TextLink({ href = "", children }: { href?: string; children?: ReactNode
   return <a href={to.href} target="_blank" rel="noopener noreferrer">{children}</a>;
 }
 
+/** Pictures from the web, and those beside the file where they can be had. */
+function Picture({ src, alt }: { src?: unknown; alt?: string }) {
+  const at = useContext(FileAt);
+  const from = typeof src !== "string" ? undefined : /^https:/.test(src) ? src : at?.picture?.(src);
+  return from ? <img src={from} alt={alt ?? ""} loading="lazy" referrerPolicy="no-referrer" /> : <em>{alt || "Picture"}</em>;
+}
+
 const PARTS: Components = {
   a: ({ href, children }) => <TextLink href={href}>{children}</TextLink>,
-  // Pictures beside the file are not loaded here.
-  img: ({ src, alt }) => (typeof src === "string" && /^https:/.test(src) ? <img src={src} alt={alt ?? ""} loading="lazy" referrerPolicy="no-referrer" /> : <em>{alt || "Picture"}</em>),
+  img: ({ src, alt }) => <Picture src={src} alt={alt} />,
   table: ({ children }) => <div className="overflow-x-auto"><table>{children}</table></div>,
 };
 

@@ -47,6 +47,8 @@ function pieces(text: string): Piece[] {
 }
 
 const FRONT = /^\uFEFF?---[ \t]*\n([\s\S]*?)\n(?:---|\.\.\.)[ \t]*(?:\n|$)/;
+/** Which app a file is for, by its name and by what it says itself at its beginning, not in an example further down. */
+export const appOf = (text: string, file = "page.md"): ProductId => (/\.arch$/i.test(file) ? "arch" : /^app:[ \t]*["']?md2slides\b/m.test(FRONT.exec(text.replace(/\r\n?/g, "\n"))?.[1] ?? "") ? "slides" : "docs");
 const HEADING = /^ {0,3}(#{1,6})[ \t]+(.+?)(?:[ \t]+#+)?[ \t]*$/;
 /** The same test as in md2arch and md2slides: both have ```arch, in two languages. */
 const OF_SLIDES = /=>|\]\s*\||^(?!\s*(?:group|entity)\s)[^"\n]*\{\s*$/m;

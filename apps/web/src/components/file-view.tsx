@@ -10,7 +10,7 @@ import { Chip, KINDS, TopicCard, Topics, useReading } from "@/components/topics"
 import { TourOf } from "@/components/tour";
 import { Button } from "@/components/ui/button";
 import { fileQuery, filesQuery, productsQuery, savedVoice, type Version, versionsQuery } from "@/lib/api";
-import { canvasOf, changesOf, countOf, type Part } from "@/lib/canvas";
+import { appOf, canvasOf, changesOf, countOf, type Part } from "@/lib/canvas";
 import { appsFor, openUrl, type ProductId } from "@/lib/products";
 import { ago } from "@/lib/time";
 import { hashOf } from "@/lib/voice-file";
@@ -52,7 +52,7 @@ export function FileView({ repo, file, version, onVersion, header, actions, loca
   const main = useRef<HTMLElement>(null);
 
   // Without the list of files, what the file says itself is enough to go by.
-  const app = known?.app ?? (/^---\n[\s\S]*?^app:\s*["']?md2slides/m.test(text.data?.text ?? "") ? "slides" : "docs");
+  const app = known?.app ?? appOf(text.data?.text ?? "");
   const canvas = useMemo(() => (text.data ? canvasOf({ text: text.data.text, app, path: file }) : null), [text.data, app, file]);
   const was = useMemo(() => (old.data && before ? canvasOf({ text: old.data.text, app, path: file }) : null), [old.data, before, app, file]);
   const compared = useMemo(() => (canvas && was ? changesOf(canvas, was) : null), [canvas, was]);
