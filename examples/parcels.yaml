@@ -1,7 +1,7 @@
 openapi: 3.2.0
 info:
   title: Parcel API
-  version: 1.1.0
+  version: 1.2.0
   summary: Send parcels, and know where they are.
   description: |
     An invented API, which shows what md2api can do. No server answers here, so **Try it** can answer from the examples.
@@ -15,7 +15,7 @@ info:
     | Limit | How much |
     | --- | --- |
     | Requests | 100 in a minute for each key |
-    | Weight | 50 kg |
+    | Weight | 30 kg |
   contact: { name: Parcel support, email: support@example.com }
   license: { name: MIT, url: https://opensource.org/license/mit }
 servers:
@@ -81,6 +81,14 @@ paths:
       summary: Send a parcel
       description: |
         Makes the label and tells the driver. You pay when the driver picks it up, and not before.
+
+        Send the same `Idempotency-Key` again when you got no answer. Then the parcel is not sent twice.
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: true
+          description: A new random text for each parcel.
+          schema: { type: string, format: uuid }
       requestBody:
         required: true
         content:
@@ -98,6 +106,7 @@ paths:
           content:
             application/json: { schema: { $ref: "#/components/schemas/Parcel" } }
         "401": { $ref: "#/components/responses/NoLogin" }
+        "409": { description: This Idempotency-Key was used for another parcel., content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
         "422": { description: A value is not right. `errors` says which one., content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
   /parcels/{parcel_id}:
     parameters:
@@ -275,7 +284,7 @@ components:
       properties:
         cents: { type: integer, minimum: 0, description: "In cents, because decimals lose money when they are added up.", examples: [890] }
         currency: { type: string, enum: [EUR, USD], default: EUR }
-    Weight: { type: integer, minimum: 1, maximum: 50000, description: In grams., examples: [1200] }
+    Weight: { type: integer, minimum: 1, maximum: 30000, description: In grams., examples: [1200] }
     Reference: { type: string, maxLength: 40, description: "Your own number for it, such as the one of the order.", examples: [S-2041] }
     Country: { type: string, pattern: "^[A-Z]{2}$", description: "Two letters, such as FR.", examples: [FR] }
     Problem:
