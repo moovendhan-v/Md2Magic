@@ -54,6 +54,8 @@ paths:
 
 The first page lists the endpoints that nobody has explained. **Copy a task for your AI** gives you a text for the AI that works in your code. It looks for the reason in the code and its history, and is told not to make one up.
 
+Drag the line beside the list or beside the code to make them wider. Your browser remembers it, and a double-click sets it back.
+
 ## Try it
 
 **Try it** sends a real request from your browser straight to the API. You choose the server, or write your own address such as `http://localhost:3000`.

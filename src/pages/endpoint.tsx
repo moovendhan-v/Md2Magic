@@ -3,6 +3,7 @@ import { type ReactNode, useMemo, useState } from "react";
 import { CopyButton, Heading, Method, Path, To } from "@/components/bits";
 import { Code, Panel, Pre, small } from "@/components/code";
 import { Note } from "@/components/note";
+import { Resize } from "@/components/resize";
 import { Fields, Row, Rules, Type } from "@/components/schema";
 import { Try } from "@/components/try";
 import { Button } from "@/components/ui/button";
@@ -35,7 +36,7 @@ export function Endpoint({ api, op, address, place, from, server, history, news,
       </div>
       {news}
       {op.deprecated && <p className="mt-4 rounded-lg bg-removed/10 px-3.5 py-2.5 text-sm"><strong className="font-medium">Old.</strong> It still works, but don't use it for something new.</p>}
-      <div className="mt-6 grid gap-x-10 gap-y-8 xl:grid-cols-[minmax(0,1fr)_minmax(24rem,31rem)]">
+      <div className="mt-6 grid gap-x-10 gap-y-8 xl:grid-cols-[minmax(0,1fr)_min(var(--code,31rem),68%)]">
         <div className="min-w-0">
           {op.note && <Note text={op.note} />}
           {!op.note && !op.summary && <p className="flex gap-2.5 rounded-lg border border-dashed px-3.5 py-3 text-sm text-muted-foreground"><Sparkles className="mt-0.5 size-4 shrink-0" /> Nobody has written down what this is for. Add a “summary” and a “description” to the file.</p>}
@@ -44,7 +45,7 @@ export function Endpoint({ api, op, address, place, from, server, history, news,
           {op.callbacks.length > 0 && <><Heading>What it sends to you afterwards</Heading><div className="space-y-3">{op.callbacks.map((c) => <details key={c.id} className="group rounded-xl border"><summary className="flex cursor-pointer items-center gap-2.5 px-4 py-3 text-sm"><Method method={c.method} /><span className="min-w-0 [overflow-wrap:anywhere]"><span className="font-medium">{c.title}</span>{c.title !== c.path && <span className="block font-mono text-xs text-muted-foreground">{c.path}</span>}</span></summary><div className="border-t px-4 pb-4">{c.note && <Note text={c.note} className="mt-4" />}<Parts api={api} op={c} address={address} /></div></details>)}</div></>}
           {history.length > 0 && <><Heading>What changed here</Heading><ol className="space-y-5 text-sm">{history.slice(0, 6).map(({ version, change }) => <li key={version.id}><p><To to={{ ...address, view: "changes", version: undefined }} className="font-medium underline-offset-4 hover:underline">{version.title}</To> <span className="text-muted-foreground">{version.author}, {ago(version.date)}</span></p>{change.kind === "added" ? <p className="mt-1 text-muted-foreground">It was there from this version on.</p> : <ul className="mt-1.5 space-y-1.5">{change.changes.slice(0, 8).map((c, i) => <ChangeRow key={i} c={c} />)}{change.changes.length > 8 && <li className="text-muted-foreground">and {change.changes.length - 8} more</li>}</ul>}</li>)}</ol></>}
         </div>
-        <div className="min-w-0 max-xl:-order-0"><div className="space-y-4 xl:sticky xl:top-6"><Samples api={api} op={op} server={server} /></div></div>
+        <div className="relative min-w-0"><Resize part="code" label="Width of the code" className="-left-7 max-xl:hidden" /><div className="space-y-4 xl:sticky xl:top-6"><Samples api={api} op={op} server={server} /></div></div>
       </div>
       <nav aria-label="Before and after" className="mt-14 grid gap-3 border-t pt-6 text-sm sm:grid-cols-2">{before ? <To to={{ ...address, op: before.id }} className="flex items-center gap-3 rounded-lg p-2 hover:bg-muted"><ArrowLeft className="size-4 shrink-0 text-muted-foreground" /><span className="min-w-0"><span className="block text-xs text-muted-foreground">Before</span><span className="font-medium [overflow-wrap:anywhere]">{before.title}</span></span></To> : <span />}{after && <To to={{ ...address, op: after.id }} className="flex items-center justify-end gap-3 rounded-lg p-2 text-right hover:bg-muted"><span className="min-w-0"><span className="block text-xs text-muted-foreground">Next</span><span className="font-medium [overflow-wrap:anywhere]">{after.title}</span></span><ArrowRight className="size-4 shrink-0 text-muted-foreground" /></To>}</nav>
       {trying && <Try api={api} op={op} place={place} from={from} onClose={() => setTrying(false)} />}

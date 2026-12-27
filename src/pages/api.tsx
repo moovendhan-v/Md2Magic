@@ -6,6 +6,7 @@ import { stringify } from "yaml";
 import { To } from "@/components/bits";
 import { download, Menu } from "@/components/menu";
 import { addressFor } from "@/components/server";
+import { Resize } from "@/components/resize";
 import { Sidebar } from "@/components/sidebar";
 import { ThemeToggle } from "@/components/theme";
 import { Button } from "@/components/ui/button";
@@ -117,9 +118,10 @@ export function ApiPage({ address, place }: { address: Address; place: Place }) 
       <div className="grid min-h-0 lg:grid-cols-[auto_1fr]">
         {api && address.view === "docs" && <>
           {side && <button type="button" aria-label="Close the list" className="fixed inset-0 z-30 bg-black/50 lg:hidden" onClick={() => setSide(false)} />}
-          <aside className={`min-h-0 w-76 max-w-[85vw] border-r bg-background max-lg:fixed max-lg:inset-y-0 max-lg:left-0 max-lg:z-40 max-lg:transition-[translate,visibility] ${side ? "" : "max-lg:invisible max-lg:-translate-x-full"}`}>
+          <aside className={`relative min-h-0 w-76 max-w-[85vw] lg:w-[var(--list,19rem)] lg:max-w-[45vw] border-r bg-background max-lg:fixed max-lg:inset-y-0 max-lg:left-0 max-lg:z-40 max-lg:transition-[translate,visibility] ${side ? "" : "max-lg:invisible max-lg:-translate-x-full"}`}>
             {side && <Button variant="ghost" size="icon" aria-label="Close the list" className="absolute top-3 -right-11 bg-background lg:hidden" onClick={() => setSide(false)}><X /></Button>}
             <Sidebar api={api} address={address} news={news} onPick={() => setSide(false)} />
+            <Resize part="list" label="Width of the list" className="-right-2 max-lg:hidden" />
           </aside>
         </>}
         <main ref={main} className="relative flex min-h-0 min-w-0 flex-col overflow-y-auto *:shrink-0 lg:col-start-2">
