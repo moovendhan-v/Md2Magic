@@ -1,9 +1,18 @@
 # md2arch
 
-Diagrams as code, generated from your repositories and synced to GitHub.
-Architecture, flowchart, entity relationship and sequence diagrams. See [docs/PLAN.md](docs/PLAN.md).
+**Say what talks to what, and get an architecture diagram.** Write a few lines, drag boxes on the canvas, or have it drawn from the Terraform, Kubernetes or Docker Compose files of a repository.
 
-[**Documentation**](https://md2magic.cybertechmind.com/docs/diagrams)
+[![An AWS architecture on the canvas, with numbered steps on the arrows](.github/media/canvas.webp)](https://md2arch.cybertechmind.com)
+
+[**Open the canvas**](https://md2arch.cybertechmind.com) (no login) · [Documentation](https://md2magic.cybertechmind.com/docs/diagrams)
+
+- **It finds the places.** You never have to line up a box by hand, and you still can.
+- **Icons** of AWS, Azure, Google Cloud, Kubernetes and many tools
+- **Steps** on the arrows, to go through a diagram one at a time
+- **Flowcharts, data models and sequences** from the same kind of text
+- **PNG and SVG**, and an MCP server so that an AI can change the diagram you have open
+
+How it is built is in [docs/PLAN.md](docs/PLAN.md).
 
 ## Quick start
 
@@ -216,6 +225,10 @@ Put a step in front of a connection to number it: `1. user -> web`, then `2a. we
 
 Both read at most 60 files. Terraform variables and locals are not evaluated, and Helm templates are
 skipped. Signed out, GitHub allows 60 requests an hour, so sign in for larger repositories.
+
+## Part of Md2Magic
+
+[Md2Magic](https://md2magic.cybertechmind.com) shows documents, slides, diagrams and databases of one Markdown file on one page, and reads it aloud. Its apps also work alone: [md2docs](https://github.com/moovendhan-v/md2Docs), [md2slides](https://github.com/moovendhan-v/md2-slides), [md2db](https://github.com/moovendhan-v/md2db), [md2api](https://github.com/moovendhan-v/md2api).
 
 ## Licence
 
