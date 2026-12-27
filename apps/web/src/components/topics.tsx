@@ -1,5 +1,5 @@
 import { FileText, ListChecks, type LucideIcon, Network, Presentation, Search } from "lucide-react";
-import { type RefObject, useContext, useEffect, useRef, useState } from "react";
+import { type ReactNode, type RefObject, useContext, useEffect, useRef, useState } from "react";
 import { TextLanguage } from "@/components/document-text";
 import type { Showing } from "@/components/embed";
 import { PartView } from "@/components/file-part";
@@ -101,7 +101,7 @@ const CHANGE: Record<Change | "removed", [string, string]> = {
   removed: ["Removed", "bg-destructive/15 text-destructive"],
 };
 
-export function TopicCard({ topic: t, change, was, present }: { topic: Topic; change?: Change | "removed"; was?: Topic; present(s: Showing): void }) {
+export function TopicCard({ topic: t, change, was, present, run }: { topic: Topic; change?: Change | "removed"; was?: Topic; present(s: Showing): void; /** Starts the topic, if it is a runbook. */ run?: ReactNode }) {
   const [then, setThen] = useState(false);
   const { lang, dir } = inLanguage(useContext(TextLanguage));
   const changed = change === "changed" && !!was;
@@ -116,6 +116,7 @@ export function TopicCard({ topic: t, change, was, present }: { topic: Topic; ch
             {([[true, "Before"], [false, "After"]] as const).map(([v, name]) => <button key={name} type="button" aria-pressed={then === v} onClick={() => setThen(v)} className={`h-7 rounded-md px-3 text-xs font-medium outline-none focus-visible:ring-3 focus-visible:ring-ring/50 ${then === v ? "bg-accent text-foreground" : "text-muted-foreground hover:text-foreground"}`}>{name}</button>)}
           </div>
         )}
+        {run}
       </div>
       <div data-parts="" className="space-y-5 px-4 pt-3 pb-5 sm:px-6 sm:pb-6">
         {/* A part that stays the same keeps its frame when only the text around it changes. */}

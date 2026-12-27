@@ -1,0 +1,34 @@
+{
+  "openapi": "3.0.3",
+  "info": { "title": "Projects", "version": "1" },
+  "servers": [{ "url": "/api/v1" }],
+  "paths": {
+    "/projects": {
+      "get": { "summary": "List projects", "responses": { "200": { "description": "OK", "content": { "application/json": { "schema": { "type": "object", "properties": { "data": { "type": "array", "items": { "$ref": "#/components/schemas/Project" } } } } } } } } },
+      "post": {
+        "summary": "Create a project",
+        "requestBody": { "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Project" }, "example": { "name": "Garden", "apiKey": "<CANARY_EXAMPLE>" } } } },
+        "responses": { "201": { "description": "Made", "content": { "application/json": { "schema": { "type": "object", "properties": { "data": { "$ref": "#/components/schemas/Project" } } } } } } }
+      }
+    },
+    "/projects/{id}": {
+      "get": { "summary": "Read a project", "responses": { "200": { "description": "OK" } } },
+      "patch": { "summary": "Change a project", "requestBody": { "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Project" } } } }, "responses": { "200": { "description": "OK" } } },
+      "delete": { "summary": "Delete a project", "responses": { "204": { "description": "Gone" } } }
+    },
+    "/projects/{id}/archive": { "post": { "summary": "Archive a project", "responses": { "204": { "description": "Done" } } } },
+    "/projects/{id}/publish": { "post": { "summary": "Publish a project", "responses": { "204": { "description": "Done" } } } },
+    "/tasks": {
+      "post": {
+        "summary": "Create a task",
+        "requestBody": { "content": { "application/json": { "schema": { "type": "object", "required": ["projectId", "title"], "properties": { "projectId": { "type": "string" }, "title": { "type": "string" } } } } } },
+        "responses": { "201": { "description": "Made", "content": { "application/json": { "schema": { "type": "object", "properties": { "id": { "type": "string" } } } } } } }
+      }
+    },
+    "/tasks/{taskId}": { "get": { "summary": "Read a task", "responses": { "200": { "description": "OK" } } }, "put": { "summary": "Change a task", "responses": { "200": { "description": "OK" } } } },
+    "/health": { "get": { "responses": { "200": { "description": "OK" } } } }
+  },
+  "components": {
+    "schemas": { "Project": { "type": "object", "properties": { "id": { "type": "string", "readOnly": true }, "name": { "type": "string" }, "apiKey": { "type": "string" }, "parent": { "$ref": "#/components/schemas/Project" } } } }
+  }
+}

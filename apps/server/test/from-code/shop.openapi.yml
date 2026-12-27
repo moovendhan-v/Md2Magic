@@ -1,0 +1,129 @@
+openapi: 3.1.0
+info:
+  title: Bookshop API
+  version: 2.1.0
+  description: |
+    Sell books from your own website. Customers fill a cart, check out and pay.
+    Test it with the key `<CANARY_ABOUT>`. Ask ops@bookshop.example for more.
+
+    ## More
+    This part is not needed.
+servers:
+  - url: https://{region}.bookshop.example/v2
+    variables: { region: { default: eu } }
+  - url: https://admin:<CANARY_SERVER>@internal.bookshop.example
+security: [{ customer: [] }]
+tags: [{ name: Carts }]
+paths:
+  /login:
+    post:
+      operationId: login
+      tags: [Account]
+      summary: Sign in with email and password
+      security: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email: { type: string, format: email, example: real.person@bookshop.example }
+                password: { type: string, example: "<CANARY_PASSWORD>" }
+      responses:
+        "200":
+          description: Signed in
+          content:
+            application/json:
+              schema: { type: object, properties: { access_token: { type: string, example: "<CANARY_TOKEN>" }, expires_in: { type: integer } } }
+              example: { access_token: "<CANARY_ANSWER>" }
+  /books:
+    get:
+      operationId: listBooks
+      tags: [Books]
+      summary: List books
+      security: []
+      parameters: [{ name: genre, in: query, required: true, schema: { type: string, enum: [crime, travel] } }]
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Book" } } } } }
+  /books/{bookId}:
+    get:
+      operationId: getBook
+      tags: [Books]
+      summary: Read about a book
+      security: []
+      responses: { "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Book" } } } } }
+  /carts:
+    post:
+      operationId: createCart
+      tags: [Carts]
+      summary: Start a cart
+      responses:
+        "201":
+          description: Made
+          content: { application/json: { schema: { $ref: "#/components/schemas/Cart" } } }
+          links:
+            fill: { operationId: addItem, parameters: { cartId: "$response.body#/id" } }
+            order: { operationRef: "#/paths/~1carts~1{cartId}~1checkout/post", parameters: { cartId: "$response.body#/id" } }
+  /carts/{cartId}/items:
+    post:
+      operationId: addItem
+      tags: [Carts]
+      summary: Put a book into the cart
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [bookId, copies]
+              properties: { bookId: { type: integer, example: 4711 }, copies: { type: integer, minimum: 2 }, note: { type: string } }
+      responses: { "201": { description: Added } }
+  /carts/{cartId}/checkout:
+    post:
+      operationId: checkOut
+      tags: [Carts]
+      summary: Turn the cart into an order
+      responses:
+        "201":
+          description: Ordered
+          content: { application/json: { schema: { $ref: "#/components/schemas/Order" } } }
+          links:
+            cancel: { operationId: cancelOrder, parameters: { path.orderId: "$response.body#/id" } }
+            pay: { operationId: payOrder, parameters: { orderId: "$response.body#/id" } }
+  /orders/{orderId}/cancel:
+    post: { operationId: cancelOrder, tags: [Orders], summary: Cancel an order, responses: { "204": { description: Gone } } }
+  /orders/{orderId}/pay:
+    parameters: [{ name: X-Shop-Key, in: header, required: true, schema: { type: string }, example: "<CANARY_HEADER>" }]
+    post:
+      operationId: payOrder
+      tags: [Orders]
+      summary: Pay for an order
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [method, card_number, callback_url]
+              properties:
+                method: { enum: [card, invoice] }
+                card_number: { type: string, example: "<CANARY_CARD>" }
+                callback_url: { type: string, format: uri, example: "https://hooks.example/<CANARY_HOOK>" }
+      responses: { "202": { description: Started } }
+      callbacks:
+        paymentDone:
+          "{$request.body#/callback_url}":
+            post: { summary: The payment is done, responses: { "200": { description: Thanks } } }
+  /orders/{orderId}:
+    get: { operationId: getOrder, tags: [Orders], summary: Read an order, responses: { "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Order" } } } } } }
+  /old-orders:
+    get: { operationId: oldOrders, tags: [Orders], summary: List orders of the old shop, deprecated: true, responses: { "200": { description: OK } } }
+webhooks:
+  bookSoldOut:
+    post: { summary: A book is sold out, responses: { "200": { description: Thanks } } }
+components:
+  securitySchemes:
+    customer: { type: http, scheme: bearer, description: "Use <CANARY_SCHEME>" }
+  schemas:
+    Book: { type: object, properties: { id: { type: integer }, title: { type: string, example: A Walk } } }
+    Cart: { type: object, properties: { id: { type: string }, items: { type: array, items: { type: object, properties: { bookId: { type: integer } } } } } }
+    Order: { type: object, properties: { id: { type: string }, cartId: { type: string }, state: { type: string } } }

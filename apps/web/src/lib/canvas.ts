@@ -27,6 +27,8 @@ export interface Topic {
 export interface Canvas {
   title: string;
   topics: Topic[];
+  /** It says that it is a runbook. runbook.ts reads its steps. */
+  runbook?: true;
 }
 
 interface Piece { fence?: { language: string; source: string }; lines: string[] }
@@ -91,7 +93,8 @@ export const REMARK = "\u2063";
 export const remarks = (text: string, bare = false) => pieces(text).map((p) => (p.fence ? p.lines.join("\n") : remarked(p.lines.join("\n"), bare))).join("\n");
 const remarked = (text: string, bare: boolean) =>
   text
-    .replace(/<!--[\s\S]*?-->/g, "")
+    // One in a sentence about comments, as `<!-- this -->`, is not a comment.
+    .replace(/(`+)[^`\n]+?\1(?!`)|<!--[\s\S]*?-->/g, (m) => (m.startsWith("<!--") ? "" : m))
     .replace(/^ {0,3}@audio\b.*$/gim, "")
     .replace(/^ {0,3}@(note|summary|summari[sz]e)\b(?:[ \t]+(\d{1,3})(?=[ \t]*[:.)]))?[ \t]*[:.)]?[ \t]*(\S.*)$/gim, (_, kind: string, step: string | undefined, said: string) => bare ? `\n> ${REMARK}${step ? `**${step}.** ` : ""}${said}\n` : `\n> **${/^note$/i.test(kind) ? "Note" : "Summary"}${step ? ` · step ${step}` : ""}:** ${said}\n`);
 
@@ -159,6 +162,7 @@ export function canvasOf(file: { text: string; app: ProductId; path: string }): 
   const { own: language } = languagesIn(text);
   const opening = topics[0]?.title === "Overview" && title && language && !isEnglish(language) ? title : "";
   return {
+    ...(/^runbook[ \t]*:[ \t]*["']?(?:true|yes)\b/im.test(front) && { runbook: true as const }),
     title: title || name.charAt(0).toUpperCase() + name.slice(1).replace(/[-_]+/g, " "),
     topics: topics.map(({ pieces: ps, ...t }, i) => ({ ...t, title: (i === 0 && opening) || t.title, raw: ps.map((p) => p.lines.join("\n")).join("\n").trim(), parts: partsOf(ps, i === 0 && t.title === "Overview" && title ? title : t.title) })),
   };
@@ -173,7 +177,8 @@ function partsOf(ps: Piece[], topic: string): Part[] {
   ps.forEach((p, i) => {
     if (!p.fence) {
       for (const l of p.lines) heading = plain(HEADING.exec(l)?.[2] ?? "") || heading;
-      const md = textOf(p).replace(PICTURE, "").trim();
+      // Spaces before the first word stay: after code in a list, they say that the text is still in that item.
+      const md = textOf(p).replace(PICTURE, "").trimEnd().replace(/^(?:[ \t]*\n)+/, "");
       if (md) addText(md);
     } else if (isDiagram(p)) {
       const { language, source } = p.fence;

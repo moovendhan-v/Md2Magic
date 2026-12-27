@@ -161,7 +161,7 @@ function Paste() {
           <Button size="lg" variant="outline" className="h-11 px-5 focus-within:ring-3" asChild>
             <label><FileUp /> Open a file<input type="file" accept=".md,.markdown,text/markdown,text/plain" className="sr-only" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f && f.size <= 1_000_000) void f.text().then((t) => { change(t); setOpen(true); }); }} /></label>
           </Button>
-          <Button size="lg" variant="outline" className="h-11 px-5" title="A diagram from Docker Compose, Kubernetes or Terraform" asChild><a href="/view?from=code"><FileCode2 /> From code</a></Button>
+          <Button size="lg" variant="outline" className="h-11 px-5" title="Diagrams from Docker Compose, Kubernetes, Terraform or OpenAPI" asChild><a href="/view?from=code"><FileCode2 /> From code</a></Button>
         </div>
         <form className="border-t pt-5" onSubmit={(e) => {
           e.preventDefault();

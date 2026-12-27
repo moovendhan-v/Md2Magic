@@ -1,6 +1,6 @@
 ---
 name: md2magic
-description: Explains anything as a web page instead of a long chat answer, with text, diagrams that play step by step, slides and a spoken tour. Use when someone wants to learn or understand a topic, a codebase, a pull request or an incident ("teach me", "explain", "how does ... work", "I don't get it"), or asks for documentation, an architecture diagram, a design document or a talk.
+description: Explains anything as a web page instead of a long chat answer, with text, diagrams that play step by step, slides and a spoken tour. Use when someone wants to learn or understand a topic, a codebase, a pull request or an incident ("teach me", "explain", "how does ... work", "I don't get it"), or asks for documentation, an architecture diagram, a design document, a runbook or a talk.
 ---
 
 # Md2Magic
@@ -34,6 +34,8 @@ Leave out what the subject does not need. Use plain words, short sentences, and 
 For documentation or a design, use the topics of the subject itself. Where a topic describes code of the repository, write `<!-- covers: src/orders, deploy/*.yml -->` below its heading, with the real paths. Readers don't see it, and the [docs check](https://md2magic.cybertechmind.com/docs/docs-check.md) asks about the topic when that code changes.
 
 If they write to you in another language, write the page in it, and put `language: ta` (its code) in the front matter, so that it is not read by an English voice. If they want a file of a repository in more languages, follow "Other languages" in the format.
+
+For a runbook, write `runbook: true` in the front matter and the steps as a numbered list. Each step has one thing to do, its command in a code block, `- Expect: ...`, and `- If not: go to step 5` where that helps. Write values as `<DB_HOST>` or `$HOST`, and never write a real password or key. **Run it** on the page then goes through it step by step. Only write commands that you found in the repository or know to be right.
 
 ## 4. Open the page
 

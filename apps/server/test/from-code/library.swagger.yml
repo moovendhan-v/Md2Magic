@@ -1,0 +1,35 @@
+swagger: "2.0"
+info: { title: Library, version: "1.0", description: Lend books. }
+host: library.example
+basePath: /v1
+schemes: [http, https]
+securityDefinitions:
+  key: { type: apiKey, name: X-Library-Key, in: header, description: "<CANARY_KEY>" }
+  login: { type: basic }
+security: [{ key: [] }]
+paths:
+  /members:
+    post:
+      operationId: createMember
+      parameters: [{ name: body, in: body, required: true, schema: { $ref: "#/definitions/NewMember" } }]
+      responses: { 201: { description: Made, schema: { $ref: "#/definitions/Member" } } }
+  /members/{memberId}:
+    parameters: [{ $ref: "#/parameters/memberId" }]
+    get: { operationId: getMember, responses: { 200: { description: OK, schema: { $ref: "#/definitions/Member" } } } }
+    delete: { operationId: deleteMember, security: [{ login: [] }], responses: { 204: { description: Gone } } }
+  /loans:
+    post:
+      operationId: createLoan
+      consumes: [application/x-www-form-urlencoded]
+      parameters:
+        - { name: memberId, in: formData, type: integer, required: true }
+        - { name: until, in: formData, type: string, format: date, required: true }
+      responses: { 201: { description: Made, schema: { $ref: "#/definitions/Loan" } } }
+  /loans/{loanId}/return:
+    post: { operationId: returnLoan, responses: { 204: { description: Done } } }
+parameters:
+  memberId: { name: memberId, in: path, required: true, type: integer }
+definitions:
+  Member: { allOf: [{ $ref: "#/definitions/NewMember" }, { type: object, properties: { id: { type: integer } } }] }
+  NewMember: { type: object, required: [name, pin], properties: { name: { type: string, example: Sam }, pin: { type: string, example: "<CANARY_PIN>" } } }
+  Loan: { type: object, properties: { id: { type: integer }, until: { type: string } } }

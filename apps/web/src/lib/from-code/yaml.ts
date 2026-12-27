@@ -24,7 +24,8 @@ const WRONG: Record<string, string> = {
 };
 
 export async function readYaml(text: string): Promise<Values[]> {
-  if (/^\s*(?:-\s+)?\{\{-?\s|:\s*\{\{/m.test(text)) throw new Unreadable("This looks like a Helm template. Run helm template, and use what it prints.");
+  // An API may show templates of its own in its descriptions.
+  if (!/^["']?(openapi|swagger)["']?:/m.test(text) && /^\s*(?:-\s+)?\{\{-?\s|:\s*\{\{/m.test(text)) throw new Unreadable("This looks like a Helm template. Run helm template, and use what it prints.");
   // It is only loaded when there is YAML to read.
   const { LineCounter, parseAllDocuments } = await import("yaml");
   const lines = new LineCounter();

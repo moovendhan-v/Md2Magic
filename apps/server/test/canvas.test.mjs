@@ -88,6 +88,7 @@ test("decks, single diagrams and files without headings open too", () => {
 test("what is only for reading aloud is not shown", () => {
   assert.equal(remarks("@audio 2: psst\n<!-- @note hidden -->\nmail@note.com").trim(), "mail@note.com");
   assert.equal(remarks("@note 2: It **waits**.").trim(), "> **Note · step 2:** It **waits**.");
+  assert.equal(remarks("Write `<!-- covers: a -->` here<!-- not shown -->."), "Write `<!-- covers: a -->` here.");
 });
 
 test("versions are compared by topic", () => {
@@ -136,4 +137,9 @@ test("a file is slides when it says so itself, not in an example", () => {
   assert.equal(appOf("# How to\n\n```md\n---\napp: md2slides\n---\n```\n"), "docs");
   assert.equal(appOf("---\ntitle: x\n---\n\napp: md2slides\n"), "docs");
   assert.equal(appOf("a -> b", "docs/x.arch"), "arch");
+});
+
+test("canvas: what stands below code in a list stays in its item", () => {
+  const [topic] = canvasOf({ text: "# T\n\n1. One\n\n   ```sh\n   ls\n   ```\n\n   - in one\n\n2. Two\n", app: "docs", path: "a.md" }).topics;
+  assert.deepEqual(topic.parts, [{ kind: "text", md: "1. One\n\n   ```sh\n   ls\n   ```\n\n   - in one\n\n2. Two" }]);
 });

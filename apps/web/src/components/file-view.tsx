@@ -6,6 +6,7 @@ import { FileAt, TextLanguage } from "@/components/document-text";
 import { PresentFrame, type Showing } from "@/components/embed";
 import { EditAt } from "@/components/file-part";
 import { type InLanguages, LanguageNotes, LanguageSwitch, type Read, useLanguages, useSamePlace } from "@/components/languages";
+import { RunFile, RunTopic, useRunbook } from "@/components/runbook";
 import { Side } from "@/components/side";
 import { Chip, KINDS, QuizChip, TopicCard, Topics, useReading } from "@/components/topics";
 import { TourOf } from "@/components/tour";
@@ -89,6 +90,8 @@ function OneFile({ repo, file, version, onVersion, header, actions, local, busy,
 
   const { active, go, mark, free } = useReading(main, canvas);
   useSamePlace(canvas, lang, active, go);
+  // An earlier version is to read. A run is about what is right now.
+  const runbook = useRunbook(version ? null : canvas);
 
   const fileAt = useMemo(() => ({ repo, file }), [repo, file]);
   const choose = (v?: Version) => onVersion(v && v.id !== versions[0]?.id ? v.id : undefined);
@@ -132,7 +135,8 @@ function OneFile({ repo, file, version, onVersion, header, actions, local, busy,
                     {apps.map((p) => starts[p.id] && <Button key={p.id} variant="ghost" size="sm" asChild><a href={openUrl(starts[p.id]!, repo, file)} title={`Edit in ${p.name}`}><p.icon className={p.color} /> {EDIT[p.id]}</a></Button>)}
                   </div>
                 )}
-                {!!canvas?.topics.length && <Button title="Reads the file aloud from top to end, and plays its diagrams and slides" onClick={() => tour("tour")}><Route /> Take a tour</Button>}
+                {runbook && <RunFile book={runbook} canvas={canvas!} />}
+                {!!canvas?.topics.length && <Button variant={runbook ? "outline" : "default"} title="Reads the file aloud from top to end, and plays its diagrams and slides" onClick={() => tour("tour")}><Route /> Take a tour</Button>}
                 {!!canvas?.topics.length && !local && <Button variant="outline" size="icon" className="max-md:hidden" aria-label="Download as a video" title="Download the tour as a video, with its voice" onClick={() => tour("film")}><Video /></Button>}
                 {!!canvas?.topics.length && !version && actions?.({ file, title: canvas.title, app })}
                 <LanguageSwitch languages={languages} />
@@ -162,7 +166,7 @@ function OneFile({ repo, file, version, onVersion, header, actions, local, busy,
               </div>
             )}
             {canvas && !canvas.topics.length && <p className="rounded-2xl border border-dashed bg-card px-4 py-14 text-center text-sm text-muted-foreground">This file is empty.</p>}
-            {canvas?.topics.map((t) => <TopicCard key={t.id} topic={t} change={compared?.changes.get(t.id)} was={comparing ? was?.topics.find((o) => o.id === t.id) : undefined} present={setShowing} />)}
+            {canvas?.topics.map((t) => <TopicCard key={t.id} topic={t} change={compared?.changes.get(t.id)} was={comparing ? was?.topics.find((o) => o.id === t.id) : undefined} present={setShowing} run={!version && !runbook && <RunTopic canvas={canvas} topic={t} />} />)}
             {comparing && compared?.removed.map((t) => <TopicCard key={`gone-${t.id}`} topic={t} change="removed" present={setShowing} />)}
           </div>
         </main>
