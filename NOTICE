@@ -1,0 +1,11 @@
+md2db
+Copyright (c) 2026 Moovendhan V. MIT licence, see LICENSE.
+
+md2db reads DBML and SQL with @dbml/parse and @dbml/core, which are
+Copyright 2019 Holistics Software Pte Ltd.
+and are used under the Apache License, Version 2.0:
+https://www.apache.org/licenses/LICENSE-2.0
+Source: https://github.com/holistics/dbml
+
+md2db is an independent project. It is not made by, or connected with, Holistics,
+dbdiagram.io or dbdocs.io.

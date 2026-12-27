@@ -1,5 +1,6 @@
 import type { Client } from "pg";
 import { tagged } from "../src/lib/dbml.ts";
+import { MADE } from "../src/lib/write.ts";
 import { DEFAULT_SCHEMA, idOf, type Schema, type Table } from "../src/lib/schema.ts";
 
 /* Reads the structure of a Postgres database. It only asks the catalog, never a table with data. */
@@ -29,19 +30,19 @@ export async function readPostgres(url: string): Promise<Schema> {
       const unique = mine.filter((r) => r.kind === "u").map((r) => ({ name: r.name, columns: byNumber(t.oid, r.keys) }));
       const checks = mine.filter((r) => r.kind === "c");
       return {
-        id: idOf(t.schema, t.name), schema: t.schema, name: t.name, note: t.note?.trim() || undefined, meta: {}, checks: checks.map((c) => c.text.replace(/^CHECK \((.*)\)( NOT VALID)?$/s, "$1")),
+        id: idOf(t.schema, t.name), schema: t.schema, name: t.name, note: t.note?.trim() || undefined, meta: {}, checks: checks.map((c) => tidy(c.text.replace(/^CHECK \((.*)\)( NOT VALID)?$/s, "$1"))),
         columns: of(columns, t.oid).map((c) => {
           const serial = /^nextval\(/.test(c.value ?? "") || !!c.identity;
           const { note, tag } = tagged(c.note ?? undefined);
           return {
             name: c.name, type: c.tt === "e" ? idOf(c.ts, c.tn) : short(c.type), pk: pk.includes(c.name), unique: unique.some((u) => u.columns.length === 1 && u.columns[0] === c.name),
-            notNull: c.required, increment: serial, default: serial || c.value === null ? undefined : c.generated ? undefined : plain(c.value), note: note ?? (c.generated ? `Made from other columns: ${c.value}` : undefined), checks: [], enum: c.tt === "e" ? idOf(c.ts, c.tn) : undefined, meta: tag ? { classification: tag } : ({} as Record<string, string>),
+            notNull: c.required, increment: serial, default: serial || c.value === null ? undefined : c.generated ? undefined : plain(tidy(c.value)), note: note ?? (c.generated ? `${MADE}${tidy(c.value ?? "")}` : undefined), checks: [], enum: c.tt === "e" ? idOf(c.ts, c.tn) : undefined, meta: tag ? { classification: tag } : ({} as Record<string, string>),
           };
         }),
         indexes: [
           ...(pk.length > 1 ? [{ columns: pk, unique: false, pk: true }] : []),
           ...unique.filter((u) => u.columns.length > 1).map((u) => ({ ...u, unique: true, pk: false })),
-          ...of(indexes, t.oid).map((i) => ({ name: i.name, columns: i.parts.map((p) => (/^[a-z_]\w*$/.test(p) ? p : /^"[^"]+"$/.test(p) ? p.slice(1, -1) : `(${p.replace(/^\((.*)\)$/s, "$1")})`)), unique: i.uniq, pk: false, type: /^(btree|hash)$/.test(i.method) && i.method !== "btree" ? i.method : undefined, note: [i.note, i.partial && `Only for rows where ${i.partial}.`].filter(Boolean).join(" ") || undefined })),
+          ...of(indexes, t.oid).map((i) => ({ name: i.name, columns: i.parts.map((p) => (/^[a-z_]\w*$/.test(p) ? p : /^"[^"]+"$/.test(p) ? p.slice(1, -1) : `(${tidy(p.replace(/^\((.*)\)$/s, "$1"))})`)), unique: i.uniq, pk: false, type: /^(btree|hash)$/.test(i.method) && i.method !== "btree" ? i.method : undefined, note: [i.note, i.partial && `Only for rows where ${tidy(i.partial)}.`].filter(Boolean).join(" ") || undefined })),
         ],
       };
     });
@@ -60,3 +61,9 @@ export async function readPostgres(url: string): Promise<Schema> {
 const short = (t: string) => t.replace("character varying", "varchar").replace(/^character\b/, "char").replace(/^timestamp(\(\d\))? with time zone/, "timestamptz$1").replace(/^timestamp(\(\d\))? without time zone/, "timestamp$1").replace(/^time(\(\d\))? with time zone/, "timetz$1").replace(/^time(\(\d\))? without time zone/, "time$1");
 /** 'open'::order_status as 'open'. */
 const plain = (v: string) => v.replace(/^('(?:[^']|'')*'|-?[\d.]+|true|false)::[\w. "]+(\(\d+(,\d+)?\))?(\[\])?$/, "$1").replace(/^'(.*)'$/s, (_, s: string) => `'${s.replace(/''/g, "'")}'`);
+/** Postgres writes a type behind each value. `status = ANY (ARRAY['a'::text])` is `status in ('a')` to a reader. */
+const tidy = (v: string) => v
+  .replace(/::(?:character varying|timestamp with(?:out)? time zone|double precision|"?[a-z_]\w*"?(?:\."?[a-z_]\w*"?)?)(?:\(\d+(?:,\d+)?\))?(?:\[\])?/gi, "")
+  .replace(/(?<![\w"])\((\w+)\) (?==|<>|!?~|IS)/g, "$1 ")
+  .replace(/\(\((\w+)\)\)/g, "($1)")
+  .replace(/= ANY \(\(?ARRAY\[((?:'[^']*'|[-\d.]+)(?:, (?:'[^']*'|[-\d.]+))*)\]\)?\)/g, "in ($1)");

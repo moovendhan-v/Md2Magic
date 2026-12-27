@@ -38,6 +38,8 @@ export function toText(s: Schema): string {
   return `${out.join("\n\n")}\n`;
 }
 
+/** What a column begins with when only the database says something about it. What a person writes is better. */
+export const MADE = "Made from other columns: ";
 /** The structure of the database, with what people wrote in the file. A comment in the database is newer than the file, so it wins. */
 export function merge(file: Schema | undefined, db: Schema): Schema {
   if (!file) return db;
@@ -48,7 +50,7 @@ export function merge(file: Schema | undefined, db: Schema): Schema {
     if (!o) return t;
     return {
       ...t, note: t.note ?? o.note, meta: { ...o.meta, ...t.meta }, color: o.color, alias: o.alias, group: o.group, records: o.records,
-      columns: t.columns.map((c) => { const p = o.columns.find((x) => x.name === c.name); return p ? { ...c, note: c.note ?? p.note, meta: { ...p.meta, ...c.meta } } : c; }),
+      columns: t.columns.map((c) => { const p = o.columns.find((x) => x.name === c.name); return p ? { ...c, note: (c.note?.startsWith(MADE) ? undefined : c.note) ?? p.note ?? c.note, meta: { ...p.meta, ...c.meta } } : c; }),
       indexes: t.indexes.map((i) => ({ ...i, note: i.note ?? o.indexes.find((x) => x.name === i.name && x.columns.join() === i.columns.join())?.note })),
     };
   };

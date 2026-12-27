@@ -54,6 +54,9 @@ function Picture({ schema, boxes, areas = [], c, focus, onPick, onDown }: { sche
   const by = useMemo(() => new Map(boxes.map((b) => [b.id, b])), [boxes]);
   const near = useMemo(() => new Set(schema.refs.filter((r) => r.from.table === focus || r.to.table === focus).flatMap((r) => [r.from.table, r.to.table])), [schema, focus]);
   const lines = schema.refs.map((r) => ({ r, l: lineOf(r, by) })).filter((x) => x.l).sort((a, b) => Number(isOn(a.r)) - Number(isOn(b.r)));
+  // In a large drawing, what connects two areas would cover what is in them. It is there when a table is chosen.
+  const group = new Map(schema.tables.map((t) => [t.id, t.group]));
+  const apart = (r: Schema["refs"][number]) => areas.length > 0 && group.get(r.from.table) !== group.get(r.to.table);
   function isOn(r: Schema["refs"][number]) { return !!focus && (r.from.table === focus || r.to.table === focus); }
   return (
     <>
@@ -61,7 +64,7 @@ function Picture({ schema, boxes, areas = [], c, focus, onPick, onDown }: { sche
       {lines.map(({ r, l }) => {
         const on = isOn(r);
         const color = on ? c.on : (r.color ?? c.line);
-        return <g key={r.id} opacity={focus && !on ? 0.15 : 1}><path d={l!.path} fill="none" stroke={color} strokeWidth={on ? 2 : 1.25} /><End at={l!.from} many={r.from.many} optional={r.from.optional} color={color} page={c.page} /><End at={l!.to} many={r.to.many} optional={r.to.optional || (!r.to.many && schema.tables.some((t) => t.id === r.from.table && t.columns.some((x) => r.from.columns.includes(x.name) && !x.notNull && !x.pk)))} color={color} page={c.page} /></g>;
+        return <g key={r.id} opacity={focus ? (on ? 1 : 0.12) : apart(r) ? 0.18 : 1}><path d={l!.path} fill="none" stroke={color} strokeWidth={on ? 2 : 1.25} /><End at={l!.from} many={r.from.many} optional={r.from.optional} color={color} page={c.page} /><End at={l!.to} many={r.to.many} optional={r.to.optional || (!r.to.many && schema.tables.some((t) => t.id === r.from.table && t.columns.some((x) => r.from.columns.includes(x.name) && !x.notNull && !x.pk)))} color={color} page={c.page} /></g>;
       })}
       {boxes.map((b) => {
         const t = schema.tables.find((x) => x.id === b.id)!;
@@ -85,6 +88,22 @@ export function Mini({ schema, table, address }: { schema: Schema; table: Table;
       <svg viewBox={`-30 -20 ${d.w + 60} ${d.h + 40}`} width={d.w + 60} height={d.h + 40} className="mx-auto block max-w-full max-lg:max-w-none" role="group" aria-label={`${table.id} and the tables it is connected to`}>
         <Picture schema={part} boxes={d.boxes} c={c} onPick={(id) => go({ ...address, table: id })} onDown={(_, id) => go({ ...address, table: id })} />
       </svg>
+    </div>
+  );
+}
+
+/** All tables in a page of another website, which moves with its own wheel. */
+export function Still({ schema }: { schema: Schema }) {
+  const c = PALETTE[useDark() ? "dark" : "light"];
+  const [focus, setFocus] = useState<string>();
+  const by = bestBy(schema);
+  const plan = useMemo(() => draw(schema, schema.tables.length > 20 ? "names" : schema.tables.length > 8 ? "keys" : "all", (t) => partOf(t, by)), [schema, by]);
+  const pick = (id: string) => setFocus(focus === id ? undefined : id);
+  const t = schema.tables.find((x) => x.id === focus);
+  return (
+    <div>
+      <svg viewBox={`-24 -24 ${plan.w + 48} ${plan.h + 48}`} className="mx-auto block w-full" style={{ maxWidth: plan.w + 48 }} role="group" aria-label="Diagram of all tables"><Picture schema={schema} boxes={plan.boxes} areas={plan.areas} c={c} focus={focus} onPick={pick} onDown={(_, id) => pick(id)} /></svg>
+      <p className="min-h-16 border-t px-4 py-3 text-sm" aria-live="polite">{t ? <><span className="font-semibold">{t.id}</span> <span className="text-muted-foreground">{t.note ? why(t) : "Nobody has written down yet why it is there."}</span></> : <span className="text-muted-foreground">Choose a table to see why it is there.</span>}</p>
     </div>
   );
 }
@@ -216,7 +235,7 @@ export function Diagram({ schema, address, name, place }: { schema: Schema; addr
   };
 
   return (
-    <div className="relative h-full overflow-hidden">
+    <div className="relative min-h-0 flex-1 shrink! overflow-hidden">
       <div ref={frame} onPointerDown={(e) => down(e)} onPointerMove={move} onPointerUp={up} onPointerCancel={up} className="size-full touch-none cursor-grab select-none active:cursor-grabbing">
         <svg className="block size-full" role="group" aria-label="Diagram of all tables"><g ref={svg} transform={`translate(${view.x} ${view.y}) scale(${view.k})`}><Picture schema={schema} boxes={boxes} areas={Object.keys(moved).length ? [] : plan.areas} c={c} focus={focus?.id} onPick={pick} onDown={down} /></g></svg>
       </div>

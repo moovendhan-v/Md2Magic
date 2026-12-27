@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { type Address, go, type Place, type View } from "@/lib/address";
 import { diff } from "@/lib/diff";
 import { blobUrl } from "@/lib/github";
+import { closeHub } from "@/lib/hub";
 import { pack } from "@/lib/link";
 import { fromMarkdown } from "@/lib/source";
 import { type Db, type File, keepDraft, keyOf, NotRead, useDb, usePast, useVersions } from "@/lib/use-db";
@@ -54,6 +55,7 @@ export function Database({ address, place }: { address: Address; place: Place })
     cache.removeQueries({ queryKey: ["db", "draft"] });
     go({ place: { from: "draft" }, view: "edit", table: address.table });
   };
+  const inHub = place.from === "hub";
   const share = async () => {
     try {
       if (place.from === "github" || place.from === "example") await navigator.clipboard.writeText(location.href);
@@ -76,22 +78,22 @@ export function Database({ address, place }: { address: Address; place: Place })
     <div className="grid h-dvh grid-rows-[auto_1fr]">
       <header className="flex h-14 items-center gap-1 border-b px-2 sm:gap-2 sm:px-3">
         {db && <Button variant="ghost" size="icon" className="lg:hidden" aria-label="Tables" aria-expanded={side} onClick={() => setSide(true)}><MenuIcon /></Button>}
-        <a href="/" onClick={(e) => { if (e.metaKey || e.ctrlKey) return; e.preventDefault(); go({ view: "wiki" }); }} aria-label="md2db, start page" className="shrink-0"><img src="/logo.svg" alt="" className="size-7" /></a>
+        {!inHub && <a href="/" onClick={(e) => { if (e.metaKey || e.ctrlKey) return; e.preventDefault(); go({ view: "wiki" }); }} aria-label="md2db, start page" className="shrink-0"><img src="/logo.svg" alt="" className="size-7" /></a>}
         <To to={{ place, view: "wiki", version: address.version }} className="min-w-0 truncate px-1 font-semibold max-sm:hidden">{title}</To>
         {!!list?.length && address.view !== "changes" && <DropdownMenu.Root>
           <DropdownMenu.Trigger asChild><Button variant={version ? "secondary" : "ghost"} size="sm" className="max-w-44 min-w-0 text-muted-foreground max-sm:hidden" aria-label="Version"><span className="truncate">{shown ? (shown.number ? `#${shown.number} ${shown.title}` : shown.title) : version ? version.slice(0, 7) : "Latest version"}</span> <ChevronDown /></Button></DropdownMenu.Trigger>
           <DropdownMenu.Portal><DropdownMenu.Content align="start" sideOffset={6} className="z-50 max-h-96 w-80 max-w-[90vw] overflow-y-auto rounded-xl border bg-popover p-1 text-sm shadow-lg">{list.slice(0, 50).map((v, i) => <DropdownMenu.Item key={v.id} onSelect={() => go({ ...address, version: i ? v.id : undefined })} className="cursor-default rounded-lg px-2.5 py-1.5 outline-none data-highlighted:bg-muted"><span className="block truncate font-medium">{v.title}</span><span className="text-xs text-muted-foreground">{v.number ? `#${v.number}, ` : ""}{new Date(v.date).toLocaleDateString("en", { dateStyle: "medium" })}{i ? "" : ", latest"}</span></DropdownMenu.Item>)}</DropdownMenu.Content></DropdownMenu.Portal>
         </DropdownMenu.Root>}
         <nav aria-label="Pages" className="mx-auto flex gap-1">{TABS.map(({ id, label, icon: Icon }) => { const on = address.view === id; return <Button key={id} asChild variant="ghost" className={on ? "bg-muted" : "text-muted-foreground"}><To to={{ ...address, view: id, was: undefined, version: id === "changes" ? undefined : address.version }} aria-current={on ? "page" : undefined}><Icon className={on ? "text-db" : ""} /><span className="max-sm:sr-only">{label}</span></To></Button>; })}</nav>
-        {file && !version && <Button variant="ghost" className={address.view === "edit" ? "bg-muted" : "text-muted-foreground"} onClick={edit}><Pencil /><span className="max-md:sr-only">Edit</span></Button>}
+        {file && !version && !inHub && <Button variant="ghost" className={address.view === "edit" ? "bg-muted" : "text-muted-foreground"} onClick={edit}><Pencil /><span className="max-md:sr-only">Edit</span></Button>}
         {file && <Menu label="More" button={<Button variant="ghost" size="icon" aria-label="More"><MoreHorizontal /></Button>} items={[
-          ["Copy a link", () => void share()],
+          ...(inHub ? [] : [["Copy a link", () => void share()] as [string, () => void]]),
           ["Copy the text", () => void navigator.clipboard.writeText(file.text).then(() => setSaid("The text is copied."), () => setSaid("The browser did not allow it."))],
           [`Save ${file.name.split("/").at(-1)}`, () => download(file.text, file.name.split("/").at(-1)!)],
           ...(db ? [...(file.kind !== "dbml" ? [["Save as DBML", () => void dbml().then((t) => download(t, `${base}.dbml`))] as [string, () => void]] : []), ...DIALECTS.map((d) => [`Save as SQL for ${d[1]}`, () => void saveSql(d)] as [string, () => void])] : []),
           ...(place.from === "github" ? [["See the file on GitHub", () => void open(blobUrl(place.at, version ?? place.at.ref), "_blank", "noreferrer")] as [string, () => void]] : []),
         ]} />}
-        <ThemeToggle />
+        {inHub ? <Button variant="ghost" onClick={closeHub}><X /> Close</Button> : <ThemeToggle />}
       </header>
 
       <div className="grid min-h-0 lg:grid-cols-[auto_1fr]">
@@ -102,16 +104,16 @@ export function Database({ address, place }: { address: Address; place: Place })
             <Sidebar key={keyOf(place)} schema={db.schema} address={address} onPick={() => setSide(false)} />
           </aside>
         </>}
-        <main ref={main} className="min-h-0 min-w-0 overflow-y-auto lg:col-start-2">
+        <main ref={main} className="flex min-h-0 min-w-0 flex-col overflow-y-auto *:shrink-0 lg:col-start-2">
           {version && <p className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b bg-changed/10 px-5 py-2 text-sm">You see an old version{shown && `, from ${new Date(shown.date).toLocaleDateString("en", { dateStyle: "medium" })}`}. <To to={{ ...address, version: undefined }} className="font-medium underline underline-offset-4">Go to the latest</To></p>}
-          {place.from === "draft" && address.view !== "edit" && file && <p className="flex flex-wrap items-center gap-x-3 border-b px-5 py-2 text-sm text-muted-foreground">This is a draft in your browser. Save the file, and commit it to your repository.</p>}
+          {place.from === "draft" && address.view !== "edit" && file && <p className="border-b px-5 py-2 text-sm text-muted-foreground">This draft is only in your browser.<span className="max-sm:hidden"> Save the file, and commit it to your repository.</span></p>}
           {address.view === "edit" && file ? <Edit key={file.name + keyOf(place)} name={file.name} kind={file.kind} text={file.text} onChange={() => void cache.invalidateQueries({ queryKey: ["db", "draft"], refetchType: "none" })} />
-            : address.view === "changes" && list ? <div className="mx-auto max-w-4xl p-5 sm:p-10"><Changes key={list[0]?.id} address={address} versions={list} past={past.data} loading={past.isPending && list.length > 0} /></div>
+            : address.view === "changes" && list ? <div className="mx-auto w-full max-w-4xl p-5 sm:p-10"><Changes key={list[0]?.id} address={address} versions={list} past={past.data} loading={past.isPending && list.length > 0} /></div>
             : got.isPending ? <Waiting />
             : wrong ? <Wrong e={wrong} onEdit={edit} canEdit={!version} />
             : got.error ? <Message title="This can't be opened" text={got.error.message} />
             : db && (address.view === "diagram" ? <Diagram key={keyOf(place) + (version ?? "")} schema={db.schema} address={address} name={base} place={keyOf(place)} />
-              : <div className="mx-auto max-w-4xl p-5 pb-20 sm:p-10 sm:pb-24">{address.table ? table ? <TablePage schema={db.schema} table={table} address={address} file={file!.name} past={version ? undefined : past.data} /> : <Message title={`There is no table “${address.table}”`} text="It may have another name in this version." to={{ ...address, table: undefined }} /> : <Wiki schema={db.schema} address={address} file={file!.name} versions={version ? undefined : list} diffs={diffs} />}</div>)}
+              : <div className="mx-auto w-full max-w-4xl p-5 pb-20 sm:p-10 sm:pb-24">{address.table ? table ? <TablePage schema={db.schema} table={table} address={address} file={file!.name} past={version ? undefined : past.data} /> : <Message title={`There is no table “${address.table}”`} text="It may have another name in this version." to={{ ...address, table: undefined }} /> : <Wiki schema={db.schema} address={address} file={file!.name} versions={version ? undefined : list} diffs={diffs} />}</div>)}
           {address.view === "changes" && versions.error && <Message title="The versions can't be read" text={versions.error.message} />}
         </main>
       </div>

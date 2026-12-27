@@ -46,7 +46,7 @@ export function Home({ wrong }: { wrong?: boolean }) {
   const write = () => { keepDraft({ name: "schema.dbml", kind: "dbml", text: START }); go({ place: { from: "draft" }, view: "edit" }); };
   return (
     <div className={`min-h-dvh ${over ? "outline-4 -outline-offset-8 outline-db outline-dashed" : ""}`} onDragOver={(e) => { e.preventDefault(); setOver(true); }} onDragLeave={(e) => { if (!e.relatedTarget) setOver(false); }} onDrop={drop}>
-      <header className="mx-auto flex h-16 max-w-6xl items-center gap-2.5 px-5"><img src="/logo.svg" alt="" className="size-8" /><span className="text-lg font-semibold">md2db</span><span className="ml-auto" /><Button asChild variant="ghost"><a href="https://md2magic.cybertechmind.com">Part of Md2Magic</a></Button><ThemeToggle /></header>
+      <header className="mx-auto flex h-16 max-w-6xl items-center gap-2.5 px-5"><img src="/logo.svg" alt="" className="size-8" /><span className="text-lg font-semibold">md2db</span><span className="ml-auto" /><Button asChild variant="ghost"><a href="/docs">Docs</a></Button><Button asChild variant="ghost" className="max-sm:hidden"><a href="https://md2magic.cybertechmind.com">Part of Md2Magic</a></Button><ThemeToggle /></header>
       <main className="mx-auto max-w-6xl px-5 pb-20">
         <div className="grid items-center gap-x-14 gap-y-10 pt-10 lg:grid-cols-[1fr_1.05fr] lg:pt-16">
           <div>
@@ -71,6 +71,7 @@ export function Home({ wrong }: { wrong?: boolean }) {
           </To>
         </div>
         <dl className="mt-20 grid gap-x-14 gap-y-9 border-t pt-10 sm:grid-cols-2">{PARTS.map((p) => <div key={p.title}><dt className="text-lg font-semibold">{p.title}</dt><dd className="mt-1.5 max-w-[56ch] text-pretty text-muted-foreground">{p.text}</dd></div>)}</dl>
+        <footer className="mt-16 flex flex-wrap gap-x-6 gap-y-2 border-t pt-6 text-sm text-muted-foreground"><a href="/docs" className="hover:text-foreground">Docs</a><a href="/llms.txt" className="hover:text-foreground">For AI (llms.txt)</a><a href="https://md2docs.cybertechmind.com" className="hover:text-foreground">md2docs</a><a href="https://md2slides.cybertechmind.com" className="hover:text-foreground">md2slides</a><a href="https://md2arch.cybertechmind.com" className="hover:text-foreground">md2arch</a><span className="ml-auto">Open source, MIT licence</span></footer>
       </main>
     </div>
   );

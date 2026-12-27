@@ -117,4 +117,13 @@ Please write a note for each table and column in the list:
 4. Change nothing but notes. In DBML, a table has \`Note: '...'\` inside its braces, and a column has \`[note: '...']\`. In SQL, use \`COMMENT ON TABLE\` and \`COMMENT ON COLUMN\`.
 `;
 }
-export const why = (t: { note?: string }) => firstSentence(t.note);
+/** The first sentence, and the ones after it while it is still very short. */
+export function why(t: { note?: string }): string {
+  let [text, rest] = ["", (t.note ?? "").split(/\n\s*\n/).find((p) => firstSentence(p)) ?? ""];
+  for (let s = firstSentence(rest); s && text.length < 45; s = firstSentence(rest)) {
+    text = `${text} ${s}`.trim();
+    const at = rest.search(/[.!?](\s|$)/);
+    rest = at < 0 ? "" : rest.slice(at + 1);
+  }
+  return text;
+}

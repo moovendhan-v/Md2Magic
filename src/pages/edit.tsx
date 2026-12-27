@@ -31,7 +31,7 @@ export function Edit({ name, kind, text, onChange }: { name: string; kind: Kind;
   const wrong = new Set(problems?.map((p) => p.line));
   const count = now.split("\n").length;
   return (
-    <div className="flex h-full min-h-0 flex-col">
+    <div className="flex min-h-0 flex-1 shrink! flex-col">
       <div className="relative flex min-h-0 flex-1 overflow-hidden font-mono text-[13px] leading-[21px]">
         <pre ref={lines} aria-hidden className="w-12 shrink-0 overflow-hidden border-r py-3 pr-2.5 text-right text-muted-foreground/70 select-none">{Array.from({ length: count }, (_, i) => <div key={i} className={wrong.has(i + 1) ? "font-bold text-removed" : undefined}>{i + 1}</div>)}<div className="h-40" /></pre>
         <textarea ref={area} value={now} spellCheck={false} aria-label={`The text of ${name}`} aria-invalid={!!problems} onChange={(e) => setNow(e.target.value)} onScroll={(e) => { lines.current!.scrollTop = e.currentTarget.scrollTop; }} onKeyDown={(e) => {

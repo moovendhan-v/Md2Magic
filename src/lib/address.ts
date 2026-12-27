@@ -4,7 +4,7 @@ import { type OnGitHub, valid } from "./github.ts";
 /* What is shown is in the address, so that every table and every comparison has a link. */
 
 export type View = "wiki" | "diagram" | "changes" | "edit";
-export type Place = { from: "github"; at: OnGitHub } | { from: "example" } | { from: "link"; packed: string } | { from: "draft" };
+export type Place = { from: "github"; at: OnGitHub } | { from: "example" } | { from: "link"; packed: string } | { from: "draft" } | { from: "hub"; name: string };
 export interface Address { place?: Place; wrong?: boolean; view: View; table?: string; version?: string; was?: string }
 
 const VIEWS: View[] = ["wiki", "diagram", "changes", "edit"];
@@ -19,6 +19,7 @@ export function addressOf(search: string, hash: string): Address {
   const packed = /^#db=([\w-]+)/.exec(hash)?.[1];
   if (packed) return { place: { from: "link", packed }, ...more };
   if (q.has("example")) return { place: { from: "example" }, ...more };
+  if (q.has("hub")) return { place: { from: "hub", name: q.get("hub")! }, ...more };
   if (q.has("draft")) return { place: { from: "draft" }, ...more };
   return more;
 }
@@ -30,12 +31,13 @@ export function urlOf(a: Address): string {
     add("repo", a.place.at.repo);
     add("file", a.place.at.file);
     if (a.place.at.ref !== "HEAD") add("ref", a.place.at.ref);
-  } else if (a.place && a.place.from !== "link") q.push(a.place.from);
+  } else if (a.place?.from === "hub") add("hub", a.place.name);
+  else if (a.place && a.place.from !== "link") q.push(a.place.from);
   if (a.view !== "wiki") add("view", a.view);
   add("table", a.table);
   add("version", a.version);
   add("was", a.was);
-  return `/${q.length ? `?${q.join("&")}` : ""}${a.place?.from === "link" ? `#db=${a.place.packed}` : ""}`;
+  return `/${a.place?.from === "hub" ? "embed" : ""}${q.length ? `?${q.join("&")}` : ""}${a.place?.from === "link" ? `#db=${a.place.packed}` : ""}`;
 }
 
 const listeners = new Set<() => void>();
