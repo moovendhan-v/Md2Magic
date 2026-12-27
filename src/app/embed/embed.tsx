@@ -8,7 +8,7 @@ import { scriptOf } from "@/domain/deck/speech";
 import { slideLabel } from "@/domain/deck/queries";
 import { EngineProvider } from "@/engine/provider";
 import { Presenter } from "@/features/present/presenter";
-import { hearHost, tell, useHost } from "@/features/present/voice/host";
+import { foreign, hearHost, tell, useHost } from "@/features/present/voice/host";
 import { usePrepared } from "@/features/present/voice/use-prepared";
 import { usePresenterKeys } from "@/hooks/use-presenter-keys";
 import { useViewportWidth } from "@/hooks/use-viewport-width";
@@ -21,10 +21,11 @@ import { usePresent } from "@/stores/present";
  * `md2magic:ready`. It hears `{ type: "md2magic:size", height }`, `{ type: "md2magic:open", index }` when a slide is
  * clicked, `md2magic:shown` when the presenter is on the screen, and `md2magic:close` when presenting ends.
  *
- * With `{ type: "md2magic:voice", voice, play?, brief? }` that page makes the voices: it hears `md2magic:say` with
+ * With `{ type: "md2magic:voice", voice, play?, brief?, lang? }` that page makes the voices: it hears `md2magic:say` with
  * `{ id, text, voice }`, and answers `{ type: "md2magic:said", id, audio }`. With `play`, the deck is part of a tour:
  * it reads itself aloud, and says `md2magic:played` at the end. An empty frame answers
- * `{ type: "md2magic:lines", id, md, brief }`, what a tour would say, with `{ type: "md2magic:lines", id, lines }`.
+ * `{ type: "md2magic:lines", id, md, brief, lang? }`, what a tour would say, with `{ type: "md2magic:lines", id, lines }`.
+ * `lang` is the language of the text, if it is not English: a voice of the device reads it, whatever `voice` says.
  */
 interface Show {
   md: string;
@@ -38,6 +39,7 @@ interface Ask {
   id: unknown;
   md: string;
   brief: boolean;
+  lang?: string;
   n: number;
 }
 let asked = 0;
@@ -54,7 +56,7 @@ export function Embed() {
   useEffect(() => {
     const hear = (e: MessageEvent) => {
       if (e.source !== window.parent || hearHost(e.data)) return;
-      if (e.data?.type === "md2magic:lines" && typeof e.data.md === "string") return setAsks((all) => [...all, { id: e.data.id, md: e.data.md, brief: e.data.brief === true, n: ++asked }]);
+      if (e.data?.type === "md2magic:lines" && typeof e.data.md === "string") return setAsks((all) => [...all, { id: e.data.id, md: e.data.md, brief: e.data.brief === true, lang: foreign(e.data.lang), n: ++asked }]);
       if (e.data?.type !== "md2magic:show" || typeof e.data.md !== "string") return;
       const { md, name, mode, index, dark } = e.data;
       const title = typeof name === "string" && name ? name : "Slides";
@@ -90,7 +92,7 @@ function Script({ ask, onDone }: { ask: Ask; onDone(): void }) {
   useEffect(() => {
     // The one before is open until this one is.
     if (src !== ask.md) return;
-    tell("lines", { id: ask.id, lines: scriptOf(deck.slides, options, notes, ask.brief).flatMap((lines) => lines.map((l) => l.text)).filter(Boolean) });
+    tell("lines", { id: ask.id, lines: scriptOf(deck.slides, options, notes, ask.brief, ask.lang).flatMap((lines) => lines.map((l) => l.text)).filter(Boolean) });
     done();
   }, [ask, src, deck, options, notes]);
   return null;

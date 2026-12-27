@@ -37,16 +37,18 @@ const small = "text-xs font-normal text-muted-foreground";
 const round = "grid size-9 shrink-0 place-items-center rounded-md border border-zinc-800 text-zinc-300 hover:bg-zinc-900 disabled:opacity-40";
 
 /** Reads the deck aloud, point by point, and shows on the slide which one it is at. */
-export function ReadAloud({ index, stage, notes, natural }: { index: number; stage: RefObject<HTMLElement | null>; notes: boolean; natural: boolean }) {
+export function ReadAloud({ index, stage, notes, natural: offered }: { index: number; stage: RefObject<HTMLElement | null>; notes: boolean; natural: boolean }) {
   const { deck, options } = useDeck();
   const p = usePresent();
   const v = useVoice();
   const host = useHost();
   /** Md2Magic shows it on the way through a file. */
   const tour = host.play !== undefined;
-  const voice: Voice = tour ? (host.voice as Voice) : natural ? v.voice : "device";
+  // The natural voices only speak English.
+  const natural = offered && !host.lang;
+  const voice: Voice = host.lang ? "device" : tour ? (host.voice as Voice) : natural ? v.voice : "device";
   const own = notes && v.notes;
-  const script = useMemo(() => scriptOf(deck.slides, options, own, tour && host.brief), [deck.slides, options, own, tour, host.brief]);
+  const script = useMemo(() => scriptOf(deck.slides, options, own, tour && host.brief, host.lang), [deck.slides, options, own, tour, host.brief, host.lang]);
   const lines = script[index];
   /** Where it is on this slide. On another one it begins at the top; at `lines.length` it has said all of it. */
   const [place, setPlace] = useState({ index, at: 0, turn: 0 });

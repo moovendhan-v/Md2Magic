@@ -2,6 +2,7 @@ import { useEffect, useMemo } from "react";
 import { useDeck } from "@/app-shell/deck-context";
 import { speechOf } from "@/domain/deck/speech";
 import { useVoice, VOICE_KEY } from "@/stores/voice";
+import { useHost } from "./host";
 import { useAhead, useEarlyVoice } from "./use-speech";
 
 /** As many as are kept, with room for other decks. */
@@ -11,6 +12,8 @@ const MOST = 150;
 export function usePrepared(on: boolean) {
   const { deck, options } = useDeck();
   const { voice, used, notes } = useVoice();
+  // The natural voices only speak English.
+  const english = !useHost((s) => s.lang);
   // The voice may be chosen in another frame of the same page.
   useEffect(() => {
     const hear = (e: StorageEvent) => {
@@ -23,6 +26,6 @@ export function usePrepared(on: boolean) {
     () => (on && used ? deck.slides.flatMap((_, i) => speechOf(deck.slides, i, options, notes)).map((l) => l.text).filter(Boolean).slice(0, MOST) : []),
     [on, used, deck.slides, options, notes],
   );
-  useAhead(texts, voice, on && used);
+  useAhead(texts, voice, on && used && english);
   useEarlyVoice(on && !used, voice);
 }
