@@ -1,8 +1,8 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { createMemoryHistory, createRootRoute, createRouter, RouterProvider } from "@tanstack/react-router";
-import { ArrowLeft, ArrowRight, Check, FileUp, Link2 } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, FileCode2, FileUp, Link2 } from "lucide-react";
 import { ThemeProvider, useTheme } from "next-themes";
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { Reader, SaveFile } from "@/components/reader";
 import { ThemeToggle } from "@/components/theme-toggle";
@@ -16,6 +16,8 @@ import { fromAddress, fromLink, viewUrl } from "@/lib/on-github";
 import { OnGitHubPage } from "./github";
 import { Maker } from "./maker";
 import "../index.css";
+
+const FromCode = lazy(() => import("@/components/from-code"));
 
 /*
  * Shows a Markdown file that is not in a repository, and has no login or other pages of the hub in it.
@@ -73,6 +75,8 @@ function Paste() {
   const [text, setText] = useState("");
   const [onGitHub, setOnGitHub] = useState("");
   const [open, setOpen] = useState(false);
+  /** Files of code are asked for instead of Markdown. */
+  const [code, setCode] = useState(() => new URLSearchParams(location.search).get("from") === "code");
   const [link, setLink] = useState<{ state: "" | "busy" | "copied"; url?: string; until?: string; wrong?: string }>({ state: "" });
   const example = new URLSearchParams(location.search).get("example");
   /** The page came inside its link. */
@@ -131,6 +135,16 @@ function Paste() {
         actions={<><Button size="lg" variant="outline" className="px-4" disabled={link.state === "busy"} title="Puts it on the web for 30 days, for everyone who has the link" onClick={() => void share()}>{link.state === "copied" ? <Check /> : <Link2 />} {link.state === "copied" ? "Link copied" : link.state === "busy" ? "Making a link" : link.url ? "Copy the link" : "Get a short link"}</Button><SaveFile text={text} title={title} /></>} />
     );
   }
+  if (code) {
+    return (
+      <div className="flex min-h-dvh flex-col">
+        <Header />
+        <Suspense fallback={<div role="status" aria-label="Loading" className="m-6 h-56 animate-pulse rounded-2xl bg-muted motion-reduce:animate-none" />}>
+          <FromCode onPage={(page) => { change(page); setCode(false); setOpen(true); }} />
+        </Suspense>
+      </div>
+    );
+  }
   return (
     <div className="flex min-h-dvh flex-col">
       <Header />
@@ -147,6 +161,7 @@ function Paste() {
           <Button size="lg" variant="outline" className="h-11 px-5 focus-within:ring-3" asChild>
             <label><FileUp /> Open a file<input type="file" accept=".md,.markdown,text/markdown,text/plain" className="sr-only" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f && f.size <= 1_000_000) void f.text().then((t) => { change(t); setOpen(true); }); }} /></label>
           </Button>
+          <Button size="lg" variant="outline" className="h-11 px-5" title="A diagram from Docker Compose, Kubernetes or Terraform" asChild><a href="/view?from=code"><FileCode2 /> From code</a></Button>
         </div>
         <form className="border-t pt-5" onSubmit={(e) => {
           e.preventDefault();
