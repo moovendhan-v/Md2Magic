@@ -14,7 +14,7 @@ import { Together } from "@/components/together";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
 import { meQuery, productsQuery } from "@/lib/api";
-import { PRODUCTS, type ProductId } from "@/lib/products";
+import { PRODUCTS, type ProductId, productInfo } from "@/lib/products";
 
 const STEPS = [
   ["Write it, or let an AI write it", "Plain Markdown in your repository. Your AI tool learns the format from one text file, llms.txt."],
@@ -43,6 +43,7 @@ const QUESTIONS: [string, ReactNode][] = [
 export function Landing() {
   const signedIn = !!useQuery(meQuery).data?.user;
   const products = useQuery(productsQuery).data;
+  const db = products?.some((p) => p.id === "db") && productInfo("db");
   const linkTo = (id: ProductId) => {
     const p = products?.find((s) => s.id === id);
     return signedIn ? p?.startUrl : p?.url;
@@ -168,6 +169,23 @@ export function Landing() {
               </article>
             ))}
           </div>
+          {db && (
+            <article className={`${db.field}`}>
+              <div className="mx-auto grid max-w-7xl gap-x-12 gap-y-8 px-4 py-10 sm:px-8 sm:py-14 lg:grid-cols-2">
+                <div>
+                  <db.icon className="size-12" strokeWidth={1.5} aria-hidden />
+                  <h3 className="mt-8 font-display text-3xl font-extrabold tracking-tight">{db.name}</h3>
+                  <p className="mt-3 max-w-md text-lg leading-relaxed">{db.text}</p>
+                  <a href="https://md2db.cybertechmind.com/?example" className="mt-9 flex h-12 w-fit items-center gap-2 rounded-lg bg-zinc-950 px-5 font-medium text-white outline-none transition-colors hover:bg-zinc-800 focus-visible:ring-3 focus-visible:ring-current">
+                    See a database <ArrowRight className="size-4" aria-hidden />
+                  </a>
+                </div>
+                <ul className="divide-y divide-current/25 self-end border-y border-current/25">
+                  {db.points.map((t) => <li key={t} className="py-3">{t}</li>)}
+                </ul>
+              </div>
+            </article>
+          )}
         </section>
 
         <section id="yours" className="mx-auto max-w-7xl scroll-mt-4 px-4 pt-20 sm:px-8 sm:pt-28">

@@ -51,6 +51,7 @@ Each part has an editor of its own, which also works alone. Md2Magic is one plac
 | [md2docs](https://github.com/moovendhan-v/md2Docs) | Word, PDF and HTML documents |
 | [md2slides](https://github.com/moovendhan-v/md2-slides) | Slides, with a presenter view |
 | [md2arch](https://github.com/moovendhan-v/md2arcch) | Architecture diagrams, flowcharts, data models and sequences |
+| [md2db](https://github.com/moovendhan-v/md2db) | Pages that say why each table of a database is there |
 
 ## One file, one canvas
 
