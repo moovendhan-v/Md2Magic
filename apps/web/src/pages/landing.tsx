@@ -1,11 +1,12 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { ArrowRight, Plus } from "lucide-react";
+import { ArrowRight, Play, Plus } from "lucide-react";
 import { type ReactNode, useId, useState } from "react";
 import { GitHubIcon, Logo } from "@/components/brand";
 import { Yours } from "@/components/yours";
 import { Board } from "@/components/board";
 import { Film } from "@/components/film";
+import { Intro } from "@/components/intro";
 import { Learn } from "@/components/learn";
 import { Pains } from "@/components/pains";
 import { Playground } from "@/components/playground";
@@ -77,10 +78,21 @@ export function Landing() {
             </h1>
             <div>
               <p className="text-lg leading-relaxed text-muted-foreground">Explain a system once, in one file. Md2Magic shows it, presents it and reads it aloud, straight from your GitHub repository.</p>
-              {start("mt-5 h-12 px-6 text-base")}
+              <div className="mt-5 flex flex-wrap gap-3">
+                {start("h-12 px-6 text-base")}
+                <Button size="lg" variant="outline" className="h-12 px-6 text-base" asChild><a href="#film"><Play className="fill-current" /> Watch the film</a></Button>
+              </div>
             </div>
           </div>
           <Playground linkTo={linkTo} />
+        </section>
+
+        <section className="mx-auto max-w-7xl px-4 pt-20 sm:px-8 sm:pt-28">
+          <div id="film" className="mb-8 grid scroll-mt-6 gap-4 lg:grid-cols-2 lg:items-end lg:gap-12">
+            <h2 className="font-display text-3xl font-extrabold tracking-tight text-balance sm:text-5xl">See all of it in two minutes</h2>
+            <p className="text-lg leading-relaxed text-muted-foreground">One file, the three apps, export to Word and PowerPoint, and a page that Claude Code writes for you.</p>
+          </div>
+          <Intro />
         </section>
 
         <section id="why" className="mx-auto max-w-7xl scroll-mt-4 px-4 pt-20 sm:px-8 sm:pt-28">

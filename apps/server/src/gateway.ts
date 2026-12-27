@@ -17,6 +17,9 @@ const redirect = (location: string) => new Response(null, { status: 302, headers
 /** The website's own file, which is there at every address (run_worker_first in wrangler.jsonc). */
 const SWITCHER = "/_md2magic/switcher.js";
 
+/** The film on the landing page. */
+const FILM = "https://www.youtube-nocookie.com/embed/";
+
 /** Sends each request to the hub or to a product, by the host name it was made to. */
 export class Gateway {
   constructor(
@@ -46,7 +49,7 @@ export class Gateway {
     const res = new Response(found.body, found);
     // The page for other apps to show files in. It has no login, and only shows what the app around it says.
     const view = /^\/view(\.html)?$/.test(url.pathname);
-    res.headers.set("content-security-policy", hubCsp(this.config.products.map((p) => `${p.frames}/embed`), view ? "*" : "'none'"));
+    res.headers.set("content-security-policy", hubCsp([...this.config.products.map((p) => `${p.frames}/embed`), ...(view ? [] : [FILM])], view ? "*" : "'none'"));
     res.headers.set("x-content-type-options", "nosniff");
     res.headers.set("referrer-policy", "strict-origin-when-cross-origin");
     if (view || url.pathname.startsWith("/s/")) {
