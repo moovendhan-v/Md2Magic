@@ -1,6 +1,7 @@
 import * as vscode from "vscode";
 import type { FromPage, Start, ToPage } from "../../apps/web/src/vscode/protocol";
 import { describe } from "../../apps/server/src/files";
+import { rightVoice } from "../../apps/server/src/voice-head";
 import { APPS, edit } from "./apps";
 import { type Repository, onGitHub, repositoryOf } from "./git";
 import { pageHtml } from "./html";
@@ -122,14 +123,19 @@ class Source {
       if (!this.repository || !/^[0-9a-f]{40,64}$/.test(version)) throw new Refused(404, "Not Found");
       return { text: await this.committed(version).catch(() => { throw new Refused(404, "Not Found"); }) };
     }
-    if (pathname.endsWith("/voice")) return this.voice();
+    if (pathname.endsWith("/voice")) return this.voice(searchParams.get("hash") ?? undefined);
     if (pathname.endsWith("/versions")) return this.versions(Math.max(1, Number(searchParams.get("page")) || 1));
     throw new Refused(404, "Not Found");
   }
 
-  /** The voice that was saved with the file, as it was when Git last fetched. */
-  private async voice() {
-    const saved = await this.repository?.buffer(VOICES, `${this.document.uri.fsPath}.voice`).catch(() => null);
+  /** The voice that was saved with the file: beside it, or on the branch for voices as Git last fetched it. */
+  private async voice(hash?: string) {
+    const { uri } = this.document;
+    const saved = await rightVoice(
+      hash,
+      () => Promise.resolve(vscode.workspace.fs.readFile(uri.with({ path: `${uri.path}.voice` }))).catch(() => null),
+      async () => (await this.repository?.buffer(VOICES, `${uri.fsPath}.voice`).catch(() => null)) ?? null,
+    );
     if (!saved?.length) throw new Refused(404, "Not Found");
     return new Uint8Array(saved);
   }

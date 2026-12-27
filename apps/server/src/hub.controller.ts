@@ -4,6 +4,7 @@ import { Config } from "./config.js";
 import { GitHubService, MAX_VOICE } from "./github.service.js";
 import { check } from "./products.js";
 import { clearedSession } from "./session.js";
+import { headOf } from "./voice-head.js";
 import { SessionsService } from "./sessions.service.js";
 
 /** Names become part of an address at GitHub. */
@@ -16,15 +17,6 @@ function repoOf(owner: string, name: string) {
 export function pathOf(path: unknown) {
   if (typeof path !== "string" || path.length > 1000 || !/\.(md|markdown|arch)$/i.test(path) || path.split("/").some((p) => !p || p === "." || p === "..")) throw new BadRequestException("That is not a file to open");
   return path;
-}
-
-/** The format is described in apps/web/src/lib/voice-file.ts. */
-function isVoice(bytes: Buffer) {
-  try {
-    return JSON.parse(bytes.subarray(4, 4 + bytes.readUInt32LE(0)).toString("utf8")).v === 1;
-  } catch {
-    return false;
-  }
 }
 
 /** Nothing is said with 204: most files have no voice. */
@@ -78,15 +70,21 @@ export class HubController {
 
   /** The voice that was saved with a file, so that it does not have to be made again. */
   @Get("api/repos/:owner/:name/voice")
-  async voice(@Param("owner") owner: string, @Param("name") name: string, @Query("path") path: unknown, @Req() req: Request, @Res() res: Response) {
+  async voice(@Param("owner") owner: string, @Param("name") name: string, @Query("path") path: unknown, @Query("hash") hash: unknown, @Req() req: Request, @Res() res: Response) {
     const at = pathOf(path);
-    sendVoice(res, await this.asUser(req, res, (token) => this.github.voice(token, repoOf(owner, name), at)));
+    sendVoice(res, await this.asUser(req, res, (token) => this.github.voice(token, repoOf(owner, name), at, typeof hash === "string" ? hash : undefined)));
+  }
+
+  @Get("api/repos/:owner/:name/voice-home")
+  voiceHome(@Param("owner") owner: string, @Param("name") name: string, @Query("path") path: unknown, @Req() req: Request, @Res({ passthrough: true }) res: Response) {
+    return this.asUser(req, res, (token) => this.github.voiceHome(token, repoOf(owner, name), pathOf(path)));
   }
 
   /** Saves it, with the person's own access to the repository. */
   @Post("api/repos/:owner/:name/voice")
-  async saveVoice(@Param("owner") owner: string, @Param("name") name: string, @Query("path") path: unknown, @Req() req: Request, @Res({ passthrough: true }) res: Response) {
+  async saveVoice(@Param("owner") owner: string, @Param("name") name: string, @Query("path") path: unknown, @Query("to") to: unknown, @Req() req: Request, @Res({ passthrough: true }) res: Response) {
     if (req.headers.origin !== this.config.origin) throw new ForbiddenException("Wrong origin");
+    if (to !== "main" && to !== "branch") throw new BadRequestException("Say where to save it");
     const [repo, at] = [repoOf(owner, name), pathOf(path)];
     return this.asUser(req, res, async (token) => {
       const chunks: Buffer[] = [];
@@ -97,8 +95,8 @@ export class HubController {
       }
       if (size > MAX_VOICE) throw new PayloadTooLargeException("This voice is too long to save");
       const voice = Buffer.concat(chunks);
-      if (!isVoice(voice)) throw new BadRequestException("That is not a voice");
-      await this.github.saveVoice(token, repo, at, voice).catch((err: unknown) => {
+      if (!headOf(voice)) throw new BadRequestException("That is not a voice");
+      await this.github.saveVoice(token, repo, at, voice, to === "main").catch((err: unknown) => {
         // What GitHub says to someone who may read but not write.
         if (err instanceof HttpException && [403, 404].includes(err.getStatus())) throw new ForbiddenException("You can't save to this repository");
         throw err;

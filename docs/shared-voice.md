@@ -8,8 +8,18 @@ There is no server that you have to pay for. The voice is kept in your repositor
 
 1. Open the file in Md2Magic and press **Take a tour**.
 2. When all of it is ready, press **Save the voice** in the bar below.
+3. Choose where to save it, and press **Upload to GitHub**. Nothing is uploaded before that.
 
-You need to be allowed to push to the repository. After the text has changed, only the sentences that are new are made again. Press the button once more to save them.
+| Where | What it does |
+| --- | --- |
+| The main branch, beside the file | Adds one commit with `shop.md.voice` next to `shop.md`. Each update stays in the history of the repository, about 0.3 MB for a minute of speech. If your main branch is deployed by itself, it may start a deployment. |
+| `md2magic-voice`, a branch of its own | Your main branch and its history stay as they are. This is the only way when the main branch takes pull requests only. |
+
+You need to be allowed to push to the repository.
+
+## When the text changes
+
+Start the tour after you have changed the file, and Md2Magic asks whether to update the voice. It says how many sentences are new. Only those are made again, and then the saved voice is replaced. With **Not now**, you still hear the new text, and nothing is uploaded.
 
 ## Let GitHub do it
 
@@ -87,11 +97,11 @@ To make the voices of the files you have already, open **Actions** on GitHub, ch
 
 ## Where it is kept
 
-The voices are on a branch of their own, `md2magic-voice`. The voice of `docs/shop.md` is `docs/shop.md.voice` there. Your files, your `main` branch and its history stay as they are.
+The voice of `docs/shop.md` is `docs/shop.md.voice`, beside the file or on the branch `md2magic-voice`. The Action always uses the branch, so that it does not add a commit to your main branch each time. If there are two, the one that was made for the present text is used.
 
 - A second of speech takes about 5 kB.
-- The branch always has one commit, so old voices do not pile up.
-- To remove all voices, delete the branch.
+- The branch `md2magic-voice` always has one commit, so old voices do not pile up. Do not merge it: GitHub may offer that after a push, and you can ignore it.
+- To remove a voice, delete its `.voice` file. To remove all on the branch, delete the branch.
 - Some hosts build every branch. If yours does, leave `md2magic-voice` out in its settings.
 
 ## What people hear

@@ -6,7 +6,10 @@ import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuLabel, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import type { Canvas, Part } from "@/lib/canvas";
 import { showOf, type Step, stepsIn } from "@/lib/tour";
+import { SaveVoice } from "@/components/save-voice";
+import { saveVoice, voiceHomeQuery, type VoicePlace } from "@/lib/api";
 import { hashOf } from "@/lib/voice-file";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { nameOf, say, useVoices, VOICES, voices } from "@/lib/voices";
 
 /** The next diagram or deck opens out of sight when it is this many steps away. */
@@ -39,8 +42,11 @@ export const saidIn = (s: Step, lines: Lines | null) => ("say" in s ? [s.say] : 
 export interface Saving {
   /** The whole file, which the voice is made for. */
   text: string;
-  send(voice: Uint8Array<ArrayBuffer>): Promise<unknown>;
+  repo: string;
+  file: string;
 }
+/** Texts whose voice someone did not want to update. They are not asked again. */
+const declined = new Set<string>();
 
 /**
  * The tour of a file and what gets it ready. With `early`, its voice is made while someone reads the page, so that it
@@ -92,7 +98,22 @@ function Tour({ canvas, root, lines, full, setFull, saving, onTopic, onClose }: 
   if (preparing && (!natural || over || (lines && wait === 0))) setPreparing(false);
   // It should not happen, but a computer can get slower. Then rather one longer stop than many.
   else if (!preparing && !hurry && playing && waiting && natural) setPreparing(true);
-  const running = playing && !preparing;
+  const client = useQueryClient();
+  const home = useQuery({ ...voiceHomeQuery(saving?.repo ?? "", saving?.file ?? ""), enabled: !!saving });
+  const [hash, setHash] = useState("");
+  const written = saving?.text;
+  useEffect(() => {
+    let gone = false;
+    if (written !== undefined) void hashOf(written).then((h) => !gone && setHash(h));
+    return () => void (gone = true);
+  }, [written]);
+  /** Asks before it writes to the repository. `update`: the text is another one than when the voice was saved. */
+  const [asking, setAsking] = useState<"" | "save" | "update">("");
+  /** Where it goes as soon as all of it is made. */
+  const [sending, setSending] = useState<VoicePlace | null>(null);
+  const changed = !!home.data?.push && natural && !!lines && !!hash && !!voices.savedFor && voices.savedFor !== hash && voices.hasSaved(all) && voices.unsaved(all) > 0;
+  if (changed && !asking && !sending && !declined.has(hash)) setAsking("update");
+  const running = playing && !preparing && !asking;
   // Most of the time it is ready at once, and nothing flashes up.
   const [patient, setPatient] = useState(true);
   useEffect(() => {
@@ -105,18 +126,31 @@ function Tour({ canvas, root, lines, full, setFull, saving, onTopic, onClose }: 
   }, [preparing, playing, quiet]);
 
   const [keeping, setKeeping] = useState<{ state: "" | "busy" | "done"; wrong?: string }>({ state: "" });
-  const keepable = !!saving && natural && !!lines && of > 0 && made === of && (keeping.state !== "" || !voices.isSaved(all));
-  const keepVoice = async () => {
+  const keepable = !!saving && natural && !!lines && of > 0 && made === of && home.data?.push !== false && (keeping.state !== "" || !voices.isSaved(all));
+  const keepVoice = async (to: VoicePlace) => {
     setKeeping({ state: "busy" });
     try {
       const { bytes, done } = await voices.file(all, await hashOf(saving!.text));
-      await saving!.send(bytes);
+      await saveVoice(saving!.repo, saving!.file, bytes, to);
       done();
+      void client.invalidateQueries({ queryKey: voiceHomeQuery(saving!.repo, saving!.file).queryKey });
       setKeeping({ state: "done" });
       setTimeout(() => setKeeping({ state: "" }), 4000);
     } catch (err) {
       setKeeping({ state: "", wrong: `The voice was not saved: ${err instanceof Error ? err.message : "that did not work"}` });
     }
+  };
+
+  const complete = !!sending && !!lines && of > 0 && made === of && keeping.state === "";
+  const deliver = useEffectEvent(() => {
+    if (sending) void keepVoice(sending);
+    setSending(null);
+  });
+  useEffect(() => void (complete && deliver()), [complete]);
+  const answered = (to?: VoicePlace) => {
+    if (asking === "update") declined.add(hash);
+    setAsking("");
+    if (to) setSending(to);
   };
 
   const go = (to: number) => setAt(Math.max(0, Math.min(steps.length, to)));
@@ -214,6 +248,7 @@ function Tour({ canvas, root, lines, full, setFull, saving, onTopic, onClose }: 
         <PresentFrame key={showAt} show={show.show} ahead={showAt !== at} tour={{ play: showAt === at && running, brief: !full }}
           onSaying={(said) => setHeard({ at: showAt, text: said })} onPlayed={() => setTimeout(() => next(showAt), 600)} onClose={() => next(showAt)} />
       )}
+      {asking && saving && <SaveVoice repo={saving.repo} file={saving.file} voice={voice} lines={new Set(all).size} fresh={asking === "update" ? voices.unsaved(all) : undefined} bytes={voices.weigh(all)} onSave={answered} onClose={() => answered()} />}
       {preparing && playing && !patient && !quiet && (
         <div className="fixed inset-x-0 top-0 bottom-(--tour) z-[55] grid place-items-center bg-background/75 p-4">
           <div role="status" className="w-full max-w-sm rounded-2xl border bg-popover p-6 shadow-2xl">
@@ -247,7 +282,7 @@ function Tour({ canvas, root, lines, full, setFull, saving, onTopic, onClose }: 
             <p role="status" className="truncate text-xs text-muted-foreground tabular-nums">{over ? "Press Again to hear it once more." : behind ? (playing ? `Keep reading. The tour starts by itself${soon ? ` in ${soon}` : ""}.` : "Press Play to begin when it is ready.") : status}</p>
           </div>
           {behind && made > 0 && loading === null && <Button variant="outline" onClick={now}><Play /> Start now</Button>}
-          {keepable && <Button variant="outline" disabled={keeping.state !== ""} aria-label="Save the voice" title="Saves the voice in the repository, so that it is ready at once for everyone who opens this file" onClick={() => void keepVoice()}><Save /> <span className="max-sm:hidden" aria-live="polite">{keeping.state === "busy" ? "Saving" : keeping.state === "done" ? "Saved for everyone" : "Save the voice"}</span></Button>}
+          {keepable && <Button variant="outline" disabled={keeping.state !== ""} aria-label="Save the voice" title="Saves the voice in the repository, so that it is ready at once for everyone who opens this file" onClick={() => setAsking("save")}><Save /> <span className="max-sm:hidden" aria-live="polite">{keeping.state === "busy" ? "Saving" : keeping.state === "done" ? "Saved for everyone" : "Save the voice"}</span></Button>}
           <DropdownMenu>
             <DropdownMenuTrigger asChild><Button variant="outline" aria-label="Voice and length" title="Voice and length" className="max-sm:ml-auto"><SlidersHorizontal /> <span className="max-sm:hidden">{nameOf(voice)}</span></Button></DropdownMenuTrigger>
             <DropdownMenuContent side="top" align="end" className="z-[70] w-72">

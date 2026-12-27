@@ -36,7 +36,7 @@ const FILES = {
 };
 
 /** The branch with the voices, at the stand-in GitHub. */
-const saved = { ref: null, objects: new Map(), refuses: false };
+const saved = { ref: null, main: null, objects: new Map(), refuses: false, guarded: false, raced: false };
 const VOICE = Buffer.concat([Buffer.from([7, 0, 0, 0]), Buffer.from('{"v":1}'), Buffer.alloc(2_000_000, 7)]);
 async function voices(req, pathname, query, send) {
   const { ref, objects } = saved;
@@ -47,13 +47,24 @@ async function voices(req, pathname, query, send) {
     return send(201, { sha });
   };
   if (pathname.endsWith(".voice")) {
-    if (!ref || query.get("ref") !== "md2magic-voice") return send(404, { message: "No commit found" });
-    const entry = objects.get(objects.get(ref).tree).tree[0];
+    const at = query.get("ref") === "md2magic-voice" ? ref : saved.main;
+    if (!at) return send(404, { message: "No commit found" });
+    const entry = objects.get(objects.get(at).tree).tree[0];
     assert.equal(entry.path, "talks/a b.md.voice");
     return new Response(Buffer.from(objects.get(entry.sha).content, "base64"));
   }
   const what = pathname.slice("/repos/ada/notes/git/".length);
   if (req.method === "GET" && what === "ref/heads/md2magic-voice") return ref ? send(200, { object: { sha: ref } }) : send(404, { message: "Not Found" });
+  if (req.method === "GET" && what === "ref/heads/main") return send(200, { object: { sha: saved.main ?? "0".repeat(40) } });
+  if (req.method === "GET" && what === `commits/${"0".repeat(40)}`) return send(200, { tree: { sha: "9".repeat(40) } });
+  if (req.method === "PATCH" && what === "refs/heads/main") {
+    const body = await req.json();
+    assert.equal(body.force, false, "nobody's commits are lost");
+    if (saved.guarded) return send(422, { message: "Changes must be made through a pull request." });
+    if (!saved.raced) return (saved.raced = true), send(422, { message: "Update is not a fast forward" });
+    saved.main = body.sha;
+    return send(200, {});
+  }
   if (req.method === "GET" && what.startsWith("commits/")) return send(200, { tree: { sha: objects.get(what.slice(8)).tree } });
   if (req.method === "POST" && ["blobs", "trees", "commits"].includes(what)) return make(what);
   if (req.method === "POST" && what === "refs") {
@@ -105,6 +116,8 @@ async function github(req) {
     const commit = (sha, author) => ({ sha, commit: { message: "Say it better\n\nwith more words", author: { name: "Ada L", date: "2026-01-02T00:00:00Z" } }, author });
     return send(200, searchParams.get("page") === "1" ? Array.from({ length: 50 }, () => commit("c".repeat(40), { login: "ada", avatar_url: "https://example.com/a.png" })) : [commit("d".repeat(40), null)]);
   }
+  if (pathname === "/repos/ada/notes") return send(200, { default_branch: "main", private: false, permissions: { push: !saved.refuses } });
+  if (pathname === "/repos/ada/notes/contents/talks") return send(200, [{ path: "talks/a b.md" }, ...(saved.main ? [{ path: "talks/a b.md.voice" }] : [])]);
   if (pathname.startsWith("/repos/ada/notes/git/") || pathname === "/repos/ada/notes/contents/talks/a%20b.md.voice") return voices(req, pathname, searchParams, send);
   if (pathname === "/repos/ada/empty/git/trees/HEAD") return send(409, { message: "Git Repository is empty." });
   if (pathname.startsWith("/repos/")) return send(404, { message: "Not Found" });
@@ -317,7 +330,7 @@ test("a shared file opens with its password only, for as long as its owner wants
 test("a voice is saved on a branch of its own, and goes with a shared link", async () => {
   const { cookie } = await signIn();
   const origin = "http://hub.localhost";
-  const at = (path = "talks/a b.md") => `/api/repos/ada/notes/voice?${new URLSearchParams({ path })}`;
+  const at = (path = "talks/a b.md", more = { to: "branch" }) => `/api/repos/ada/notes/voice?${new URLSearchParams({ path, ...more })}`;
   const raw = async (path, headers = { cookie }) => {
     const res = await mf.dispatchFetch(`${origin}${path}`, { headers });
     return { status: res.status, body: Buffer.from(await res.arrayBuffer()), type: res.headers.get("content-type") };
@@ -333,6 +346,7 @@ test("a voice is saved on a branch of its own, and goes with a shared link", asy
   assert.equal((await save(few, undefined, "../x.md")).status, 400);
   assert.equal((await save(few, undefined, ".github/workflows/x.yml")).status, 400);
   assert.equal((await save("<html>")).status, 400);
+  assert.equal((await ask("hub.localhost", at(undefined, {}), { method: "POST", headers: { cookie, origin }, body: few })).status, 400, "it has to be said where");
   assert.equal((await save(Buffer.concat([VOICE, Buffer.alloc(12_000_000)]))).status, 413);
   assert.equal(saved.objects.size, 0, "nothing reached GitHub");
   saved.refuses = true;
@@ -358,7 +372,32 @@ test("a voice is saved on a branch of its own, and goes with a shared link", asy
   assert.ok((await raw(`/api/shared/${id}/voice`, { cookie: ticket })).body.equals(VOICE));
   await ask("hub.localhost", `/api/shares/${id}`, { method: "DELETE", headers: { origin, cookie } });
   assert.equal((await raw(`/api/shared/${id}/voice`, { cookie: ticket })).status, 204);
-  saved.ref = null;
+
+  // Beside the file: a commit like any other, after what others pushed.
+  const packed = (hash) => {
+    const head = Buffer.from(JSON.stringify({ v: 1, voice: "af_heart", hash }));
+    const size = Buffer.alloc(4);
+    size.writeUInt32LE(head.length);
+    return Buffer.concat([size, head, Buffer.from(hash)]);
+  };
+  const beside = (body) => ask("hub.localhost", at(undefined, { to: "main" }), { method: "POST", headers: { cookie, origin }, body });
+  const home = async () => (await ask("hub.localhost", "/api/repos/ada/notes/voice-home?path=talks/a%20b.md", { headers: { cookie } })).json();
+  assert.deepEqual(await home(), { branch: "main", push: true, public: true, beside: false });
+  saved.guarded = true;
+  const refused = await beside(packed("old"));
+  assert.equal(refused.status, 409);
+  assert.match(refused.json().message, /md2magic-voice/);
+  saved.guarded = false;
+  assert.equal((await beside(packed("old"))).status, 201);
+  const commit = saved.objects.get(saved.main);
+  assert.deepEqual(commit.parents, ["0".repeat(40)], "the history goes on");
+  assert.equal(saved.objects.get(commit.tree).base_tree, "9".repeat(40));
+  assert.equal((await home()).beside, true);
+  // The one that was made for this text is right, wherever it is.
+  await save(packed("new"));
+  const said = async (hash) => (await raw(at(undefined, { hash }))).body.subarray(-3).toString();
+  assert.deepEqual([await said("old"), await said("new"), await said("other")], ["old", "new", "old"]);
+  saved.ref = saved.main = null;
 });
 
 test("an AI tool makes a page that ends by itself, and gets its link", async () => {

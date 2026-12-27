@@ -58,8 +58,11 @@ const todo = wanted.flatMap((file) => {
   const text = readFileSync(file, "utf8");
   const had = old.get(`${file}.voice`);
   const { hash, voice: was } = had ? about(had) : {};
+  const now = createHash("sha256").update(text.replace(/\r\n?/g, "\n")).digest("hex");
+  // Someone saved it beside the file.
+  if (existsSync(`${file}.voice`) && about(readFileSync(`${file}.voice`)).hash === now) return [];
   const voice = process.env.VOICE || was || "af_heart";
-  const same = hash === createHash("sha256").update(text.replace(/\r\n?/g, "\n")).digest("hex") && was === voice;
+  const same = hash === now && was === voice;
   return same || !text.trim() ? [] : [{ file, text, voice, ...(had && was === voice ? { old: had.toString("base64") } : {}) }];
 });
 console.log(`${wanted.length} files, ${todo.length} of them are new or have changed.`);

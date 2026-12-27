@@ -2,6 +2,7 @@ import { HttpException, Injectable } from "@nestjs/common";
 import { Config } from "./config.js";
 import { type Entry, type FileEntry, describe, isOurs, picturesOf } from "./files.js";
 import type { Session } from "./session.js";
+import { rightVoice } from "./voice-head.js";
 
 const WEB = "https://github.com";
 const API = "https://api.github.com";
@@ -10,6 +11,13 @@ const API = "https://api.github.com";
 const READ = { files: 300, perRequest: 100, fileBytes: 100_000, bytes: 4_000_000 };
 
 export type Grant = Pick<Session, "token" | "scope" | "expires" | "refresh">;
+
+/** What is not there is no mistake. */
+const orNull = <T>(asked: Promise<T>): Promise<T | null> =>
+  asked.catch((err: unknown) => {
+    if (err instanceof HttpException && err.getStatus() === 404) return null;
+    throw err;
+  });
 
 /** A commit that changed a file. */
 export interface Version {
@@ -22,7 +30,7 @@ export interface Version {
 const VERSIONS = 50;
 /** More than a person writes, and still quick to draw. */
 const MAX_FILE = 2_000_000;
-/** Where the voices of the files are kept. It has one commit, so what was replaced takes no room. */
+/** Where voices are kept that are not beside their files. It has one commit, so what was replaced takes no room. */
 const VOICES = "md2magic-voice";
 /** More than an hour of speech. */
 export const MAX_VOICE = 12_000_000;
@@ -147,32 +155,50 @@ export class GitHubService {
     };
   }
 
-  /** The voice that was saved for a file, or null. */
-  async voice(token: string, repo: string, path: string): Promise<Buffer | null> {
-    try {
-      const where = `${path}.voice`.split("/").map(encodeURIComponent).join("/");
-      const res = await this.ask(token, `/repos/${repo}/contents/${where}?ref=${VOICES}`, undefined, "application/vnd.github.raw+json");
-      const voice = Buffer.from(await res.arrayBuffer());
-      return voice.length <= MAX_VOICE ? voice : null;
-    } catch (err) {
-      if (err instanceof HttpException && err.getStatus() === 404) return null;
-      throw err;
-    }
+  /** The voice that was saved for a file, or null. `hash`: of the text that it should be for. */
+  voice(token: string, repo: string, path: string, hash?: string): Promise<Buffer | null> {
+    const where = `/repos/${repo}/contents/${`${path}.voice`.split("/").map(encodeURIComponent).join("/")}`;
+    const read = (ref: string) => async () => {
+      const res = await orNull(this.ask(token, where + ref, undefined, "application/vnd.github.raw+json"));
+      const voice = res && Buffer.from(await res.arrayBuffer());
+      return voice && voice.length <= MAX_VOICE ? voice : null;
+    };
+    return rightVoice(hash, read(""), read(`?ref=${VOICES}`));
   }
 
-  /** Saves the voice of a file beside those of the others. */
-  async saveVoice(token: string, repo: string, path: string, voice: Buffer) {
+  /** Where a voice can be saved, and whether this person may. */
+  async voiceHome(token: string, repo: string, path: string) {
+    const folder = path.split("/").slice(0, -1).map(encodeURIComponent).join("/");
+    const [about, near] = await Promise.all([
+      this.get<{ default_branch: string; private: boolean; permissions?: { push?: boolean } }>(token, `/repos/${repo}`),
+      orNull(this.get<{ path: string }[]>(token, `/repos/${repo}/contents/${folder}`)),
+    ]);
+    return { branch: about.default_branch, push: about.permissions?.push === true, public: !about.private, beside: Array.isArray(near) && near.some((f) => f.path === `${path}.voice`) };
+  }
+
+  /** Saves the voice of a file: beside it, or on the branch for voices. */
+  async saveVoice(token: string, repo: string, path: string, voice: Buffer, beside: boolean) {
     const git = `/repos/${repo}/git`;
-    const last = await this.get<{ object: { sha: string } }>(token, `${git}/ref/heads/${VOICES}`).catch((err: unknown) => {
-      if (err instanceof HttpException && err.getStatus() === 404) return null;
-      throw err;
-    });
-    const base = last && (await this.get<{ tree: { sha: string } }>(token, `${git}/commits/${last.object.sha}`)).tree.sha;
     const blob = await this.get<{ sha: string }>(token, `${git}/blobs`, { content: voice.toString("base64"), encoding: "base64" });
-    const tree = await this.get<{ sha: string }>(token, `${git}/trees`, { ...(base && { base_tree: base }), tree: [{ path: `${path}.voice`, mode: "100644", type: "blob", sha: blob.sha }] });
-    const commit = await this.get<{ sha: string }>(token, `${git}/commits`, { message: "Voices of the Markdown files, made by Md2Magic\n\n[skip ci]", tree: tree.sha, parents: [] });
-    if (last) await this.ask(token, `${git}/refs/heads/${VOICES}`, { sha: commit.sha, force: true }, undefined, "PATCH");
-    else await this.ask(token, `${git}/refs`, { ref: `refs/heads/${VOICES}`, sha: commit.sha });
+    const branch = beside ? (await this.get<{ default_branch: string }>(token, `/repos/${repo}`)).default_branch : VOICES;
+    const name = branch.split("/").map(encodeURIComponent).join("/");
+    const put = async () => {
+      const last = await orNull(this.get<{ object: { sha: string } }>(token, `${git}/ref/heads/${name}`));
+      const base = last && (await this.get<{ tree: { sha: string } }>(token, `${git}/commits/${last.object.sha}`)).tree.sha;
+      const tree = await this.get<{ sha: string }>(token, `${git}/trees`, { ...(base && { base_tree: base }), tree: [{ path: `${path}.voice`, mode: "100644", type: "blob", sha: blob.sha }] });
+      const message = beside ? `Voice of ${path}` : "Voices of the Markdown files, made by Md2Magic";
+      // Beside the file it is a commit like any other. The branch for voices has no history.
+      const commit = await this.get<{ sha: string }>(token, `${git}/commits`, { message: `${message}\n\n[skip ci]`, tree: tree.sha, parents: beside && last ? [last.object.sha] : [] });
+      if (last) await this.ask(token, `${git}/refs/heads/${name}`, { sha: commit.sha, force: !beside }, undefined, "PATCH");
+      else await this.ask(token, `${git}/refs`, { ref: `refs/heads/${branch}`, sha: commit.sha });
+    };
+    try {
+      // Someone else may have pushed in between.
+      await put().catch((err: unknown) => (err instanceof HttpException && /fast.?forward/i.test(err.message) ? put() : Promise.reject(err)));
+    } catch (err) {
+      if (beside && err instanceof HttpException && [403, 409, 422].includes(err.getStatus())) throw new HttpException(`GitHub does not allow a direct push to ${branch}. Save it to the branch ${VOICES} instead.`, 409);
+      throw err;
+    }
   }
 
   async picture(token: string, repo: string, sha: string): Promise<Buffer> {
