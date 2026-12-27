@@ -835,5 +835,294 @@
    ],
    "additionalProperties": false
   }
+ },
+ {
+  "name": "db.database_overview",
+  "description": "What this database is for, and why each table is there. Start here before you write SQL, a migration or a model.",
+  "inputs": {
+   "type": "object",
+   "properties": {},
+   "required": []
+  },
+  "reads": true
+ },
+ {
+  "name": "db.table",
+  "description": "Everything about one table: why it is there, each column with its reason, relations in words, indexes, allowed values, events, and which columns are private.",
+  "inputs": {
+   "type": "object",
+   "properties": {
+    "name": {
+     "type": "string",
+     "description": "The name of the table, such as orders or core.users"
+    }
+   },
+   "required": [
+    "name"
+   ]
+  },
+  "reads": true
+ },
+ {
+  "name": "db.search_database",
+  "description": "Find tables, columns, events and settings by words in their name or in their reason.",
+  "inputs": {
+   "type": "object",
+   "properties": {
+    "words": {
+     "type": "string",
+     "description": "Words to look for, such as invoice address"
+    }
+   },
+   "required": [
+    "words"
+   ]
+  },
+  "reads": true
+ },
+ {
+  "name": "db.join_path",
+  "description": "How to get from one table to another: the shortest chain of joins with their columns.",
+  "inputs": {
+   "type": "object",
+   "properties": {
+    "from": {
+     "type": "string",
+     "description": "The first table"
+    },
+    "to": {
+     "type": "string",
+     "description": "The other table"
+    }
+   },
+   "required": [
+    "from",
+    "to"
+   ]
+  },
+  "reads": true
+ },
+ {
+  "name": "db.private_data",
+  "description": "The columns with personal data or secrets. Ask before you write logs, exports, API answers or test data.",
+  "inputs": {
+   "type": "object",
+   "properties": {},
+   "required": []
+  },
+  "reads": true
+ },
+ {
+  "name": "db.events",
+  "description": "The events and messages of the system: who sends each one, who listens, and what it carries.",
+  "inputs": {
+   "type": "object",
+   "properties": {},
+   "required": []
+  },
+  "reads": true
+ },
+ {
+  "name": "db.settings",
+  "description": "The environment variables of the system: what each is for, and whether it is required. Names only, never values.",
+  "inputs": {
+   "type": "object",
+   "properties": {},
+   "required": []
+  },
+  "reads": true
+ },
+ {
+  "name": "db.database_changes",
+  "description": "What changed in the database between two versions in Git, in plain words, and what it can break. Without a version, it lists the last commits.",
+  "inputs": {
+   "type": "object",
+   "properties": {
+    "from": {
+     "type": "string",
+     "description": "The older commit, branch or tag, such as main"
+    },
+    "to": {
+     "type": "string",
+     "description": "The newer one. Without it, the file as it is now."
+    }
+   },
+   "required": []
+  },
+  "reads": true
+ },
+ {
+  "name": "db.unexplained_tables",
+  "description": "The tables that have no written reason yet, with a task that says how to find it in the code and write it down.",
+  "inputs": {
+   "type": "object",
+   "properties": {},
+   "required": []
+  },
+  "reads": true
+ },
+ {
+  "name": "api.api_overview",
+  "description": "What this API is for, its servers and logins, and every endpoint with what it does. Start here before you write code that calls the API.",
+  "inputs": {
+   "type": "object",
+   "properties": {},
+   "required": []
+  },
+  "reads": true
+ },
+ {
+  "name": "api.endpoint",
+  "description": "Everything about one endpoint: login, parameters with their limits, what to send, every answer with an example.",
+  "inputs": {
+   "type": "object",
+   "properties": {
+    "name": {
+     "type": "string",
+     "description": "The endpoint, such as “GET /parcels/{id}”, or its operationId"
+    }
+   },
+   "required": [
+    "name"
+   ]
+  },
+  "reads": true
+ },
+ {
+  "name": "api.search_api",
+  "description": "Find endpoints, fields and models by words in their name or explanation.",
+  "inputs": {
+   "type": "object",
+   "properties": {
+    "words": {
+     "type": "string",
+     "description": "Words to look for, such as cancel order"
+    }
+   },
+   "required": [
+    "words"
+   ]
+  },
+  "reads": true
+ },
+ {
+  "name": "api.model",
+  "description": "Everything about one model: its fields with their rules, and which endpoints use it.",
+  "inputs": {
+   "type": "object",
+   "properties": {
+    "name": {
+     "type": "string",
+     "description": "The name of the model, such as Parcel"
+    }
+   },
+   "required": [
+    "name"
+   ]
+  },
+  "reads": true
+ },
+ {
+  "name": "api.request_example",
+  "description": "Code that calls one endpoint, with what it needs and an example of each value.",
+  "inputs": {
+   "type": "object",
+   "properties": {
+    "name": {
+     "type": "string",
+     "description": "The endpoint, such as “GET /parcels/{id}”, or its operationId"
+    },
+    "language": {
+     "type": "string",
+     "description": "One of curl, js, python, go, java, php, csharp, ruby, http. Without it: curl"
+    }
+   },
+   "required": [
+    "name"
+   ]
+  },
+  "reads": true
+ },
+ {
+  "name": "api.check_json",
+  "description": "Whether a JSON value fits what the file says about an endpoint. Use it for test data, for code that builds a request, and for answers that were recorded.",
+  "inputs": {
+   "type": "object",
+   "properties": {
+    "name": {
+     "type": "string",
+     "description": "The endpoint, such as “GET /parcels/{id}”, or its operationId"
+    },
+    "json": {
+     "type": "string",
+     "description": "The JSON text"
+    },
+    "status": {
+     "type": "string",
+     "description": "For an answer: its status, such as 200. Without it, the JSON is what is sent."
+    }
+   },
+   "required": [
+    "name",
+    "json"
+   ]
+  },
+  "reads": true
+ },
+ {
+  "name": "api.integration_plan",
+  "description": "What to do in an app that uses this API, since the version it was written for: which calls to stop, which to correct, which endpoints are new, with all details of each. Use it when the API has a new version, or when somebody asks what is new, what to update or what to integrate.",
+  "inputs": {
+   "type": "object",
+   "properties": {
+    "from": {
+     "type": "string",
+     "description": "The commit, branch or tag of the version that the app uses now. Without it, the one this server was started with, or the version before."
+    },
+    "to": {
+     "type": "string",
+     "description": "The newer commit. Without it, the API as it is now."
+    },
+    "only": {
+     "type": "string",
+     "description": "new, updated or gone. Without it, all three."
+    },
+    "name": {
+     "type": "string",
+     "description": "Only this endpoint. The endpoint, such as “GET /parcels/{id}”, or its operationId"
+    }
+   },
+   "required": []
+  },
+  "reads": true
+ },
+ {
+  "name": "api.api_changes",
+  "description": "Every change in the API between two versions, and first what can break programs that use it. For those who write the API. Without a version, it lists the last commits.",
+  "inputs": {
+   "type": "object",
+   "properties": {
+    "from": {
+     "type": "string",
+     "description": "The older commit, branch or tag, such as main"
+    },
+    "to": {
+     "type": "string",
+     "description": "The newer one. Without it, the API as it is now."
+    }
+   },
+   "required": []
+  },
+  "reads": true
+ },
+ {
+  "name": "api.unexplained_endpoints",
+  "description": "The endpoints that nobody has explained yet, with a task that says how to find it in the code and write it down.",
+  "inputs": {
+   "type": "object",
+   "properties": {},
+   "required": []
+  },
+  "reads": true
  }
 ]

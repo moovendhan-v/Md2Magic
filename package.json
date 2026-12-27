@@ -12,8 +12,9 @@
     "packages/*"
   ],
   "scripts": {
-    "build": "npm run build -w md2magic-mcp && npm run build -w @md2magic/web && npm run build -w @md2magic/server",
+    "build": "npm run build -w md2magic-mcp && npm run build -w @md2magic/web && npm run pack:mcp && npm run build -w @md2magic/server",
     "dev": "npm run build && node scripts/dev.mjs",
+    "pack:mcp": "npm pack -w md2magic-mcp --pack-destination apps/web/dist && mv apps/web/dist/md2magic-mcp-*.tgz apps/web/dist/md2magic-mcp.tgz",
     "deploy": "npm run build && wrangler deploy",
     "typecheck": "npm run typecheck --workspaces",
     "test": "npm run build && wrangler deploy --dry-run --outdir dist && npm test -w md2magic-mcp && npm test -w @md2magic/server",

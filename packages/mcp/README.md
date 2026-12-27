@@ -1,6 +1,6 @@
 # md2magic-mcp
 
-One MCP server for [Md2Magic](https://md2magic.cybertechmind.com): documents, slides and architecture diagrams from Markdown.
+One MCP server for [Md2Magic](https://md2magic.cybertechmind.com): documents, slides and architecture diagrams from Markdown, and what the database and the APIs of your project are for.
 
 You add one server and get the tools of all products. Your AI sees only two of them, so its memory stays free:
 
@@ -29,6 +29,8 @@ It needs Node.js 20 or later.
 | --- | --- | --- |
 | `slides.…` | [md2slides-mcp](https://www.npmjs.com/package/md2slides-mcp) | On your computer. It writes decks into your project |
 | `arch.…` | [md2arch-mcp](https://www.npmjs.com/package/md2arch-mcp) | On your computer, with the diagram that is open in your browser |
+| `db.…` | [md2db](https://md2db.cybertechmind.com) | On your computer. It reads the database file of your project |
+| `api.…` | [md2api](https://md2api.cybertechmind.com) | On your computer. It reads the OpenAPI file of your project. `api.integration_plan` says what to update and to add when the API has a new version |
 | `docs.get_syntax`, `arch.get_syntax`, `md2magic.…` | The website | Over the web, without a key |
 
 `npx md2magic-mcp tools` lists all of them. A product's server starts when one of its tools is used for the first time. Each can still be added alone.

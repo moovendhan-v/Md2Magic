@@ -116,6 +116,24 @@ Codex takes the same with `codex mcp add md2arch -- npx -y md2arch-mcp`. Other c
 
 Documents need no server. The assistant writes the file.
 
+**Databases.** Says why each table is there, how to join two of them, and what is private. [About md2db](databases.md)
+
+```bash
+claude mcp add md2db -- npx -y https://md2db.cybertechmind.com/md2db.tgz mcp
+```
+
+**APIs.** Says all about an endpoint, and what to update and to add in your app when the API has a new version. [About md2api](apis.md)
+
+```bash
+claude mcp add md2api -- npx -y https://md2api.cybertechmind.com/md2api.tgz mcp
+```
+
+**All of them in one.** Your assistant only sees `find_tool` and `use_tool`, and a server starts when it is needed:
+
+```bash
+claude mcp add md2magic-all -- npx -y https://md2magic.cybertechmind.com/md2magic-mcp.tgz
+```
+
 ## UTCP
 
 With [UTCP](https://utcp.io), an agent calls the tools directly over HTTP. The manual is at <https://md2magic.cybertechmind.com/utcp.json>.
@@ -128,6 +146,12 @@ With [UTCP](https://utcp.io), an agent calls the tools directly over HTTP. The m
 | `list_diagram_icons` | Names of icons |
 | `search_slides`, `get_slides_example` | Finds ready-made slides, and gets their Markdown |
 | `validate_slides` | Checks slides, and names problems with their line |
+
+The tools that run on your computer, those of md2db and md2api among them, come with one command. It adds them to `.utcp_config.json` in your project, and keeps everything else in it:
+
+```bash
+npx -y https://md2magic.cybertechmind.com/md2magic-mcp.tgz utcp init
+```
 
 To check slides without any client:
 
