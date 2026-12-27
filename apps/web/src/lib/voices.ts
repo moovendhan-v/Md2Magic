@@ -197,6 +197,9 @@ class Voices {
     return { made: lines.filter((l) => l.made).length, of: lines.length, wait: waitFor(lines, this.state.speed) };
   }
 
+  /** About how many milliseconds it takes to say all of this. */
+  length = (texts: string[]) => texts.reduce((sum, text) => sum + text.length * LETTER + PAUSE, 0);
+
   /** What the page itself says next. The first `urgent` lines come before what its frames ask for. `later`: perhaps, so without hurry. */
   want(texts: string[], urgent: number, later = false) {
     this.own = texts;

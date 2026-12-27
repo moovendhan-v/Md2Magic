@@ -180,6 +180,11 @@
 /* What is read stays clear of the bar. */
 :root:has(#tour), :root:has(#tour) main { scroll-padding-bottom: var(--tour); }
 :root:has(#tour) main { padding-bottom: var(--tour); }
+/* While a tour is recorded, only the file itself is in the picture, and it is larger. */
+:root[data-filming] [data-unfilmed] { display: none; }
+:root[data-filming] figcaption :is(button, a) { visibility: hidden; }
+:root[data-filming] main { grid-column: 1 / -1; scrollbar-width: none; }
+@media (width >= 64rem) { :root[data-filming] main > div { zoom: 1.2; } }
 /* What the tour is reading. */
 [data-tour] { border-radius: 0.35rem; outline: 2px solid var(--color-blue-500, #3b82f6); outline-offset: 0.35rem; background: color-mix(in oklab, #3b82f6 12%, transparent); }
 tr[data-tour] { outline-offset: -2px; }

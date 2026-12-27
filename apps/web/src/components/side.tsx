@@ -23,7 +23,7 @@ export function Side({ tabs }: { tabs: { id: string; name: string; icon: LucideI
   };
   const toggle = folded ? "Show the side panel" : "Hide the side panel";
   return (
-    <aside className={`flex min-h-0 flex-col border-b lg:border-r lg:border-b-0 ${folded ? "lg:w-13" : "lg:w-72"}`}>
+    <aside data-unfilmed className={`flex min-h-0 flex-col border-b lg:border-r lg:border-b-0 ${folded ? "lg:w-13" : "lg:w-72"}`}>
       <div className={`flex shrink-0 gap-1 border-b p-2 ${folded ? "lg:flex-col-reverse lg:border-b-0" : ""}`}>
         <div role="tablist" aria-label="Beside the canvas" className={`flex min-w-0 flex-1 gap-1 ${folded ? "lg:flex-col" : ""}`}>
           {tabs.map(({ id, name, icon: Icon }) => (

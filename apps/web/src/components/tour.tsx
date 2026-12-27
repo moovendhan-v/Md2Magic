@@ -1,4 +1,4 @@
-import { ChevronsLeft, ChevronsRight, Pause, Play, RotateCcw, Save, SlidersHorizontal, X } from "lucide-react";
+import { ChevronsLeft, ChevronsRight, Pause, Play, RotateCcw, Save, SlidersHorizontal, Video, X } from "lucide-react";
 import { type RefObject, useCallback, useEffect, useEffectEvent, useMemo, useState } from "react";
 import { isSmooth } from "@/lib/smooth";
 import { PresentFrame, scriptKey, Scripts, type Showing, VoiceFrame } from "@/components/embed";
@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuLabel, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import type { Canvas, Part } from "@/lib/canvas";
 import { showOf, type Step, stepsIn } from "@/lib/tour";
+import { FilmTour, type Phase } from "@/components/film-tour";
 import { SaveVoice } from "@/components/save-voice";
 import { saveVoice, voiceHomeQuery, type VoicePlace } from "@/lib/api";
 import { hashOf } from "@/lib/voice-file";
@@ -57,7 +58,7 @@ const declined = new Set<string>();
  * The tour of a file and what gets it ready. With `early`, its voice is made while someone reads the page, so that it
  * can begin at once.
  */
-export function TourOf({ canvas, main, touring, early, saving, onTopic, onClose }: { canvas: Canvas; main: RefObject<HTMLElement | null>; touring: boolean; early: boolean; saving?: Saving; onTopic(id: string): void; onClose(): void }) {
+export function TourOf({ canvas, main, touring, film, early, saving, onTopic, onClose }: { canvas: Canvas; main: RefObject<HTMLElement | null>; touring: boolean; /** It is opened to be recorded. */ film?: boolean; early: boolean; saving?: Saving; onTopic(id: string): void; onClose(): void }) {
   const [full, setFull] = useState(() => kept(LENGTH, "full"));
   const found = canvas.topics.flatMap((t) => t.parts).filter((p): p is Exclude<Part, { kind: "text" }> => p.kind !== "text").map(showOf);
   // The same as long as only the text around them changes.
@@ -70,14 +71,14 @@ export function TourOf({ canvas, main, touring, early, saving, onTopic, onClose 
     <>
       <VoiceFrame ahead={early && lines && !touring ? ahead : null} />
       {!lines && (early || touring) && <Scripts shows={shows} brief={!full} onLines={(all) => setScript({ shows, full, lines: all })} />}
-      {touring && main.current && <Tour key={canvas.title} canvas={canvas} root={main.current} lines={lines} full={full} setFull={setFull} saving={saving} onTopic={onTopic} onClose={onClose} />}
+      {touring && main.current && <Tour key={`${canvas.title} ${!!film}`} film={film} canvas={canvas} root={main.current} lines={lines} full={full} setFull={setFull} saving={saving} onTopic={onTopic} onClose={onClose} />}
     </>
   );
 }
 const NONE: Lines = new Map();
 
 /** Reads the file aloud from top to end. Diagrams and slides open, play, and close again. */
-function Tour({ canvas, root, lines, full, setFull, saving, onTopic, onClose }: { canvas: Canvas; root: HTMLElement; /** What the diagrams and slides say; null while that is asked. */ lines: Lines | null; full: boolean; setFull(full: boolean): void; saving?: Saving; onTopic(id: string): void; onClose(): void }) {
+function Tour({ film, canvas, root, lines, full, setFull, saving, onTopic, onClose }: { film?: boolean; canvas: Canvas; root: HTMLElement; /** What the diagrams and slides say; null while that is asked. */ lines: Lines | null; full: boolean; setFull(full: boolean): void; saving?: Saving; onTopic(id: string): void; onClose(): void }) {
   const steps = useMemo(() => stepsIn(root, canvas, !full), [root, canvas, full]);
   const [at, setAt] = useState(0);
   const [playing, setPlaying] = useState(true);
@@ -91,6 +92,8 @@ function Tour({ canvas, root, lines, full, setFull, saving, onTopic, onClose }: 
   const [hurry, setHurry] = useState(false);
   /** It gets ready in the bar below, and the page stays free to read. */
   const [quiet, setQuiet] = useState(() => kept(QUIET, "yes"));
+  /** It is recorded, or about to be. */
+  const [filming, setFilming] = useState<Phase | null>(film ? "ask" : null);
   const step = steps[at] as Step | undefined;
   const words = step && "say" in step ? step.say : "";
   const over = !step;
@@ -117,8 +120,8 @@ function Tour({ canvas, root, lines, full, setFull, saving, onTopic, onClose }: 
   /** Where it goes as soon as all of it is made. */
   const [sending, setSending] = useState<VoicePlace | null>(null);
   const changed = !!home.data?.push && natural && !!lines && !!hash && !!voices.savedFor && voices.savedFor !== hash && voices.hasSaved(all) && voices.unsaved(all) > 0;
-  if (changed && !asking && !sending && !declined.has(hash)) setAsking("update");
-  const running = playing && !preparing && !asking;
+  if (changed && !filming && !asking && !sending && !declined.has(hash)) setAsking("update");
+  const running = playing && !preparing && !asking && (!filming || filming === "tour");
 
   const tooLong = preparing && natural && !!lines && !asking && !sending && !(saving && (!hash || home.isLoading)) && !!wait && wait > LONG && voices.canStandIn();
   const relieve = useEffectEvent(() => voices.standIn(wait ?? LONG));
@@ -131,7 +134,7 @@ function Tour({ canvas, root, lines, full, setFull, saving, onTopic, onClose }: 
   const isBack = voices.isBack(all);
   /** What was read of the notes about the voices. */
   const [seen, setSeen] = useState<"" | "instead" | "back">("");
-  const note = !instead || (preparing && !quiet && playing) ? "" : isBack ? (seen === "back" ? "" : "back") : seen ? "" : "instead";
+  const note = !instead || filming || (preparing && !quiet && playing) ? "" : isBack ? (seen === "back" ? "" : "back") : seen ? "" : "instead";
   useEffect(() => {
     if (note !== "instead" || !running) return;
     const timer = setTimeout(() => setSeen("instead"), 12_000);
@@ -238,7 +241,7 @@ function Tour({ canvas, root, lines, full, setFull, saving, onTopic, onClose }: 
     setPlaying(true);
   });
   const key = useEffectEvent((e: KeyboardEvent) => {
-    if (e.key === "Escape" && !e.defaultPrevented && !(step && "show" in step) && !document.querySelector("[role=menu]")) onClose();
+    if (!filming && e.key === "Escape" && !e.defaultPrevented && !(step && "show" in step) && !document.querySelector("[role=menu]")) onClose();
   });
   useEffect(() => {
     const click = (e: MouseEvent) => pick(e);
@@ -278,7 +281,7 @@ function Tour({ canvas, root, lines, full, setFull, saving, onTopic, onClose }: 
           onSaying={(said) => setHeard({ at: showAt, text: said })} onPlayed={() => setTimeout(() => next(showAt), 600)} onClose={() => next(showAt)} />
       )}
       {asking && saving && <SaveVoice repo={saving.repo} file={saving.file} voice={voice} lines={new Set(all).size} fresh={asking === "update" ? voices.unsaved(all) : undefined} bytes={voices.weigh(all)} onSave={answered} onClose={() => answered()} />}
-      {preparing && playing && !patient && !quiet && (
+      {preparing && playing && !patient && !quiet && !filming && (
         <div className="fixed inset-x-0 top-0 bottom-(--tour) z-[55] grid place-items-center bg-background/75 p-4">
           <div role="status" className="w-full max-w-sm rounded-2xl border bg-popover p-6 shadow-2xl">
             <p className="font-display text-xl font-bold tracking-tight">{instead ? `${nameOf(voice)} reads for now` : loading !== null ? "Getting the voice" : "Preparing the voice"}</p>
@@ -304,6 +307,12 @@ function Tour({ canvas, root, lines, full, setFull, saving, onTopic, onClose }: 
           </div>
         </div>
       )}
+      {filming && (
+        <FilmTour title={canvas.title} voice={natural ? nameOf(voice) : null}
+          other={instead ? { name: nameOf(instead.voice), about: isBack ? `${nameOf(instead.voice)} is ready too.` : `${nameOf(instead.voice)} takes longer to get ready.`, use: wantBack } : natural ? null : { name: "Heart", about: "Heart is a natural voice, made in your browser.", use: () => { voices.choose("af_heart"); setPreparing(true); } }}
+          made={made} of={lines ? of : 0} length={voices.length(all)} over={over} phase={filming} setPhase={setFilming}
+          rewind={() => { setAt(0); setPlaying(true); }} onClose={() => (film || filming !== "ask" ? onClose() : setFilming(null))} />
+      )}
       <div id="tour" role="group" aria-label="Tour" className="fixed inset-x-0 bottom-0 z-[60] h-(--tour) border-t bg-card shadow-[0_-8px_30px_rgb(0_0_0/0.18)]">
         <div aria-hidden className="relative h-1 bg-muted *:absolute *:inset-y-0 *:left-0 *:transition-[width] *:duration-500"><div className="bg-foreground/25" style={{ width: percent(until < 0 ? steps.length : until) }} /><div className="bg-blue-500" style={{ width: percent(at) }} /></div>
         <div className="flex h-full items-center gap-2 px-3 pb-0.5 max-sm:flex-wrap max-sm:content-center sm:px-5">
@@ -323,6 +332,7 @@ function Tour({ canvas, root, lines, full, setFull, saving, onTopic, onClose }: 
           </div>
           {behind && made > 0 && loading === null && <Button variant="outline" onClick={now}><Play /> Start now</Button>}
           {keepable && <Button variant="outline" disabled={keeping.state !== ""} aria-label="Save the voice" title="Saves the voice in the repository, so that it is ready at once for everyone who opens this file" onClick={() => setAsking("save")}><Save /> <span className="max-sm:hidden" aria-live="polite">{keeping.state === "busy" ? "Saving" : keeping.state === "done" ? "Saved for everyone" : "Save the voice"}</span></Button>}
+          {location.protocol.startsWith("http") && <Button variant="outline" className="max-md:hidden" aria-label="Download as a video" title="Download the tour as a video, with its voice" onClick={() => setFilming("ask")}><Video /> <span className="max-lg:hidden">Video</span></Button>}
           <DropdownMenu>
             <DropdownMenuTrigger asChild><Button variant="outline" aria-label="Voice and length" title="Voice and length" className="max-sm:ml-auto"><SlidersHorizontal /> <span className="max-sm:hidden">{nameOf(voice)}</span></Button></DropdownMenuTrigger>
             <DropdownMenuContent side="top" align="end" className="z-[70] w-72">
