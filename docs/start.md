@@ -76,3 +76,4 @@ More in [AI tools](ai-tools.md).
 - [The file format](file-format.md): how text, diagrams and slides live in one file
 - [Documents](documents.md), [Slides](slides.md) and [Diagrams](diagrams.md): everything each of them can hold
 - [Present](present.md): steps, reading aloud and live traffic
+- [Badge and pull request preview](github.md): show the page to everyone who finds your repository
