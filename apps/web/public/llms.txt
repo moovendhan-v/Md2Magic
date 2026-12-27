@@ -1,6 +1,6 @@
 # Md2Magic
 
-> One Markdown file in a GitHub repository holds a document, its architecture diagrams, its slides and questions for the reader (`quiz` blocks). Md2Magic shows the whole file as one canvas, by topic, in any version from its Git history. To make or change something, write the Markdown file and commit it. No account or API is needed for that. A file can also become a page with a link at once, without a repository.
+> One Markdown file in a GitHub repository holds a document, its architecture diagrams, its slides, questions for the reader (`quiz` blocks) and the reasons behind it (`decision` blocks). Md2Magic shows the whole file as one canvas, by topic, in any version from its Git history. To make or change something, write the Markdown file and commit it. No account or API is needed for that. A file can also become a page with a link at once, without a repository.
 
 ## Read this before writing a file
 
@@ -19,7 +19,7 @@
 
 - [All of the documentation in one file](https://md2magic.cybertechmind.com/llms-docs.txt): for questions about the apps, not needed to write a file
 - [Getting started](https://md2magic.cybertechmind.com/docs/start.md)
-- [Present, read aloud and live traffic](https://md2magic.cybertechmind.com/docs/present.md): keys, voices, and what the numbers in a diagram do
+- [Present, read aloud, live traffic and what breaks](https://md2magic.cybertechmind.com/docs/present.md): keys, voices, what the numbers in a diagram do, and what stops when a box is off
 - [One voice for everyone](https://md2magic.cybertechmind.com/docs/shared-voice.md): make the voice of a file once and keep it in the repository, by hand or with a GitHub Action
 - [Badge and pull request preview](https://md2magic.cybertechmind.com/docs/github.md): open any Markdown file of a public repository as a page, with a badge for the README, and links to the changed pages on each pull request
 - [Is this still true?](https://md2magic.cybertechmind.com/docs/docs-check.md): a GitHub Action that asks about topics when the code they describe changes, and `<!-- covers: src/orders -->`, which says what a topic describes

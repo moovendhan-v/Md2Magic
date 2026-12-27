@@ -11,6 +11,7 @@ A Md2Magic file is ordinary Markdown. GitHub shows it, `git diff` compares it, a
 | A code block marked `md2slides` | Slides |
 | A code block marked `quiz` | Questions for the reader |
 | `runbook: true` between the `---` lines at the top | The file is a [runbook](runbooks.md), which can be run step by step |
+| A code block marked `decision` | Why something is as it is |
 | Everything else | The document |
 
 ## Topics
@@ -42,6 +43,7 @@ Lines beside a diagram explain it when it is presented.
 | `@summary: ...` | Before the first step | Yes |
 | `@note 2: ...` | In step 2 | Yes |
 | `@audio 2: ...` | No | In step 2, instead of the note |
+| `@down queue: ...` | In [What breaks](present.md), while the box `queue` is off | No |
 | `<!-- covers: src/orders -->` | No | No. It says which code the topic describes, for the [docs check](docs-check.md) |
 
 The language of the diagram itself is described in [Diagrams](diagrams.md).
@@ -101,6 +103,53 @@ Which of these are sent?
 
 Answers stay in the open page. They are not stored or sent. Everyone who can open the file on GitHub can also see the right answers there, so this is for learning, not for an exam.
 
+## Decisions
+<!-- covers: apps/web/src/lib/decision.ts -->
+
+A block marked `decision` says why something is as it is, for those who come later. It stands beside the diagram it is about.
+
+````md
+## Orders
+
+```md2arch
+api "Order API"
+db "Orders DB" [shape: cylinder]
+api -> db : Save
+```
+
+```decision
+Postgres instead of DynamoDB
+status: accepted
+date: 2026-03-14
+about: Orders DB, Order API
+Why: Orders need transactions across three tables.
+Instead of: DynamoDB, MySQL
+But: We have to look after failover ourselves.
+```
+````
+
+| Line | What it is |
+| --- | --- |
+| The first line | What was decided. Only this line is needed |
+| `status:` | `proposed`, `accepted`, `replaced` or `rejected`. Without it, the decision counts as accepted |
+| `replaced by:` | The title of the decision that came after it, or a link to another file |
+| `date:` | Such as `2026-03-14` |
+| `about:` | Boxes of the diagrams, by name or id, separated by commas. If two boxes have the same name, write it with its small text: `Orders | Aurora` |
+| `Why:` | The reason |
+| `Instead of:` | What else was looked at |
+| `But:` | What it costs |
+
+- A line that is indented goes on with the line above. A list with `-` works too.
+- In a diagram on the page, a box with decisions has a small mark. Click the box to see them. Diagrams written in the language of md2slides have no marks.
+- The number of decisions below the title opens all of them, the newest first. You can show only those about one box.
+- [The tour](present.md) says each accepted decision and why.
+- Don't change an old decision when you change your mind. Write a new one, and add `replaced by:` to the old one.
+- If something can't be read, the card says what.
+
+Is a decision still true when the code has changed? Put it into a topic with a `covers` line, and the [docs check](docs-check.md) asks about the topic when a pull request changes that code.
+
+**Files that are one decision (ADR).** A Markdown file with the headings `Context` and `Decision`, and with a status, `Consequences` or `Considered Options`, shows its status and date below its title. A link in "Superseded by" opens the next file. You don't have to change such files. The page does not collect the decisions of a whole folder.
+
 ## Which app a file belongs to
 
 `app` can be `md2docs`, `md2slides` or `md2arch`. Without it, the app is guessed from the content and the folder. A file that is only a deck says `app: md2slides` and has no `md2slides` block: the whole file is the deck.
@@ -126,6 +175,7 @@ languages: de, ta
 - Codes are those of the web, such as `de`, `pt-BR` or `zh-Hant`. A file can name up to 30.
 - If the main file isn't in English, give it a `language` too.
 - Translate headings, text, tables, the names and labels in diagrams, slides, and what is said in `@summary`, `@note` and `@audio`.
+- In `decision` blocks, keep words such as `status:` and `Why:`, and translate what comes after them.
 - Keep the topics in the same order and number, because the reader's place is found by counting them. Keep code, links, the ids and icons in diagrams, and words such as `@note 2:` and `Note:`.
 - When the main file changes, change its translations too. Nothing is translated by itself.
 
@@ -140,4 +190,4 @@ How it is read aloud is described in [Present, read aloud and live traffic](pres
 
 - HTML is not shown on the canvas.
 - Pictures on the canvas need an `https:` address.
-- In a Word or PDF export, `md2arch`, `md2slides` and `quiz` blocks appear as code. For a diagram in the export, save it in md2arch with its picture, and insert that picture with **Insert → Diagram from md2arch**.
+- In a Word or PDF export, `md2arch`, `md2slides`, `quiz` and `decision` blocks appear as code. For a diagram in the export, save it in md2arch with its picture, and insert that picture with **Insert → Diagram from md2arch**.

@@ -1,5 +1,6 @@
 import type { Showing } from "@/components/embed";
 import { type Canvas, isShown, onlyAsks, REMARK, type Shown } from "./canvas.ts";
+import { spokenDecision } from "./decision.ts";
 import { lettersIn } from "./languages.ts";
 
 /** One thing the tour does: say a piece of the text, or show a diagram or the slides until they have played. */
@@ -87,6 +88,7 @@ export function stepsIn(root: HTMLElement, canvas: Canvas, brief: boolean, lang?
       const own = topic.parts[Number(part.dataset.part)];
       if (part.dataset.part !== undefined) {
         if (own && isShown(own)) steps.push({ topic: topic.id, el: part, show: showOf(own) });
+        else if (own?.kind === "decision") say(part, spokenDecision(own.decision, brief, !lang));
         continue;
       }
       for (const el of part.children as Iterable<HTMLElement>) {
@@ -98,7 +100,7 @@ export function stepsIn(root: HTMLElement, canvas: Canvas, brief: boolean, lang?
           }
         } else if (/^[UO]L$/.test(el.tagName)) {
           for (const item of el.querySelectorAll<HTMLElement>("li")) if (points-- > 0) say(item, brief ? briefly(ownText(item), 1) : ownText(item));
-        } else if (el.tagName === "BLOCKQUOTE" && shows && /^\s*((Summary|Note)\b|\u2063)/.test(el.textContent ?? "")) {
+        } else if (el.tagName === "BLOCKQUOTE" && shows && /^\s*((Summary|Note)\b|Down ·|\u2063)/.test(el.textContent ?? "")) {
           // The diagram says it itself.
         } else if (/^(P|BLOCKQUOTE)$/.test(el.tagName)) {
           if (texts-- > 0) say(el, brief ? briefly(el.textContent ?? "") : (el.textContent ?? ""));

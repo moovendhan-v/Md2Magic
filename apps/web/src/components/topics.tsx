@@ -1,11 +1,12 @@
-import { FileText, ListChecks, type LucideIcon, Network, Presentation, Search } from "lucide-react";
+import { FileText, ListChecks, type LucideIcon, Network, Presentation, Scale, Search } from "lucide-react";
 import { type ReactNode, type RefObject, useContext, useEffect, useRef, useState } from "react";
 import { TextLanguage } from "@/components/document-text";
 import type { Showing } from "@/components/embed";
+import { DECISION } from "@/components/decisions";
 import { PartView } from "@/components/file-part";
 import { QUIZ } from "@/components/quiz";
 import { Input } from "@/components/ui/input";
-import { type Canvas, type Change, countOf, onlyAsks, plain, questionsIn, type Topic } from "@/lib/canvas";
+import { type Canvas, type Change, countOf, decisionsIn, onlyAsks, plain, questionsIn, type Topic } from "@/lib/canvas";
 import { inLanguage } from "@/lib/languages";
 import { type ProductId, productInfo } from "@/lib/products";
 import { isSmooth, useSmooth } from "@/lib/smooth";
@@ -59,15 +60,17 @@ export function useReading(main: RefObject<HTMLElement | null>, canvas: Canvas |
     return () => { document.title = "Md2Magic"; };
   }, [canvas, main]);
 
-  const go = (id: string) => {
+  /** `el`: something in the topic, to go right there. */
+  const go = (id: string, el?: HTMLElement) => {
     clicked.current = id;
     setActive(id);
-    const to = document.getElementById(id);
+    const topic = document.getElementById(id);
+    const to = el ?? topic;
     to?.scrollIntoView({ behavior: isSmooth() ? "smooth" : "auto" });
     // Diagrams that it passes are drawn on the way and move the topic, so it is followed until they are.
     settle.current?.();
     const grown = new ResizeObserver(() => clicked.current === id && to?.scrollIntoView({ behavior: isSmooth() ? "smooth" : "auto" }));
-    if (to?.parentElement) grown.observe(to.parentElement);
+    if (topic?.parentElement) grown.observe(topic.parentElement);
     const timer = setTimeout(() => settle.current?.(), FOLLOWED);
     settle.current = () => {
       grown.disconnect();
@@ -157,7 +160,7 @@ export function Topics({ canvas, query, setQuery, active, changes, go, present }
             <button key={t.id} type="button" aria-current={active === t.id ? "location" : undefined} onClick={() => go(t.id)} className={`${row} ${active === t.id ? "bg-accent font-medium" : "text-muted-foreground hover:bg-accent/60 hover:text-foreground"}`}>
               <span className="min-w-0 flex-1"><bdi lang={lang} className="block truncate">{t.title}</bdi>{hit && <span className="block truncate text-xs font-normal text-muted-foreground">{hit}</span>}</span>
               {change && <span className={`size-1.5 shrink-0 rounded-full ${change === "new" ? "bg-emerald-500" : "bg-docs"}`}><span className="sr-only">{CHANGE[change][0]}</span></span>}
-              <span className="flex shrink-0 gap-1">{KINDS.map((k) => counts[k.id] > 0 && <k.icon key={k.id} className={`size-3.5 ${productInfo(k.id)!.color}`} aria-label={`has ${k.many}`} />)}{questionsIn([t]).length > 0 && <ListChecks className={`size-3.5 ${QUIZ}`} aria-label="has questions" />}</span>
+              <span className="flex shrink-0 gap-1">{KINDS.map((k) => counts[k.id] > 0 && <k.icon key={k.id} className={`size-3.5 ${productInfo(k.id)!.color}`} aria-label={`has ${k.many}`} />)}{questionsIn([t]).length > 0 && <ListChecks className={`size-3.5 ${QUIZ}`} aria-label="has questions" />}{decisionsIn([t]).length > 0 && <Scale className={`size-3.5 ${DECISION}`} aria-label="has decisions" />}</span>
             </button>
           );
         })}

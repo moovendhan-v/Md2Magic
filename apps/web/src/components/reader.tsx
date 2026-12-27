@@ -5,6 +5,7 @@ import { PresentFrame, type Showing } from "@/components/embed";
 import { TextLanguage } from "@/components/document-text";
 import { type InLanguages, LanguageNotes, LanguageSwitch, useSamePlace } from "@/components/languages";
 import { RunFile, RunTopic, useRunbook } from "@/components/runbook";
+import { AdrHead, DecisionChip, Decisions } from "@/components/decisions";
 import { Side } from "@/components/side";
 import { Chip, KINDS, QuizChip, TopicCard, Topics, useReading } from "@/components/topics";
 import { TourOf } from "@/components/tour";
@@ -72,6 +73,7 @@ export function Reader({ file, header, note, actions, voice, titled, invite, was
   }, [canvas, titled]);
   return (
     <TextLanguage value={lang}>
+    <Decisions canvas={canvas} go={go} still={touring === "film"}>
     <div className="flex min-h-dvh flex-col lg:h-dvh">
       <div data-unfilmed className="contents">{header}</div>
       <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)] content-start lg:grid-cols-[auto_minmax(0,1fr)] lg:content-stretch">
@@ -81,8 +83,9 @@ export function Reader({ file, header, note, actions, voice, titled, invite, was
             <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
               <div className="min-w-0">
                 <h1 {...inLanguage(lang)} className="text-left font-display text-2xl font-extrabold tracking-tight text-balance sm:text-3xl">{canvas.title}</h1>
+                <AdrHead adr={canvas.adr} />
                 {note && <p data-unfilmed className="mt-1 text-sm text-muted-foreground">{note}</p>}
-                <ul aria-label="In this file" className="mt-3 flex flex-wrap gap-2">{KINDS.map((k) => counts[k.id] > 0 && <Chip key={k.id} kind={k} count={counts[k.id]} />)}<QuizChip topics={canvas.topics} /></ul>
+                <ul aria-label="In this file" className="mt-3 flex flex-wrap gap-2">{KINDS.map((k) => counts[k.id] > 0 && <Chip key={k.id} kind={k} count={counts[k.id]} />)}<QuizChip topics={canvas.topics} /><DecisionChip /></ul>
               </div>
               <div data-unfilmed className="flex flex-wrap items-center gap-2">
                 {runbook && <RunFile book={runbook} canvas={canvas} />}
@@ -119,6 +122,7 @@ export function Reader({ file, header, note, actions, voice, titled, invite, was
       )}
       {showing && <PresentFrame show={showing} onClose={() => setShowing(null)} />}
     </div>
+    </Decisions>
     </TextLanguage>
   );
 }

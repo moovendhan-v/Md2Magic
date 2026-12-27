@@ -31,7 +31,7 @@ For something to learn, this order works well:
 
 Leave out what the subject does not need. Use plain words, short sentences, and one example that runs through the whole page. Explain a term when it first appears.
 
-For documentation or a design, use the topics of the subject itself. Where a topic describes code of the repository, write `<!-- covers: src/orders, deploy/*.yml -->` below its heading, with the real paths. Readers don't see it, and the [docs check](https://md2magic.cybertechmind.com/docs/docs-check.md) asks about the topic when that code changes.
+For documentation or a design, use the topics of the subject itself. Where a topic describes code of the repository, write `<!-- covers: src/orders, deploy/*.yml -->` below its heading, with the real paths. Readers don't see it, and the [docs check](https://md2magic.cybertechmind.com/docs/docs-check.md) asks about the topic when that code changes. Write each important choice as a `decision` block beside its diagram, with the reason, what else was looked at and what it costs. Only write reasons that you were given or found, for example in commits or pull requests, and ask for those that are missing.
 
 If they write to you in another language, write the page in it, and put `language: ta` (its code) in the front matter, so that it is not read by an English voice. If they want a file of a repository in more languages, follow "Other languages" in the format.
 

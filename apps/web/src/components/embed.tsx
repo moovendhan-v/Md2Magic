@@ -12,13 +12,13 @@ export interface Showing {
   app: App;
   name: string;
   md: string;
-  mode: "view" | "present" | "live" | "edit";
+  mode: "view" | "present" | "live" | "failure" | "edit";
   /** The slide to begin with. */
   index?: number;
   /** To edit: another number starts again from `md`. */
   turn?: number;
 }
-type Heard = { type: "md2magic:touched" } | { type: "md2magic:edited"; source: string; svg: string } | { type: "md2magic:ready" } | { type: "md2magic:size"; height: number } | { type: "md2magic:open"; index: number } | { type: "md2magic:shown" } | { type: "md2magic:close" } | { type: "md2magic:played" } | { type: "md2magic:saying"; text: string } | { type: "md2magic:say"; id: number; text: string; voice: string } | { type: "md2magic:unsay"; id: number };
+type Heard = { type: "md2magic:touched" } | { type: "md2magic:edited"; source: string; svg: string } | { type: "md2magic:ready" } | { type: "md2magic:size"; height: number } | { type: "md2magic:open"; index: number } | { type: "md2magic:picked"; names: unknown } | { type: "md2magic:shown" } | { type: "md2magic:close" } | { type: "md2magic:played" } | { type: "md2magic:saying"; text: string } | { type: "md2magic:say"; id: number; text: string; voice: string } | { type: "md2magic:unsay"; id: number };
 /** It is part of a tour: whether it plays now, and only says the most important. */
 export interface Touring {
   play: boolean;
@@ -33,7 +33,7 @@ const PATIENCE = 20_000;
 const UNSAID = 4000;
 
 /** A diagram or slides, drawn by the app they belong to, in a frame that is only given this text. */
-function Frame({ show, tour, onHeard, onLost, className, height }: { show: Showing; tour?: Touring; onHeard?(m: Heard): void; onLost?(): void; className?: string; height?: number }) {
+function Frame({ show, tour, marks, onHeard, onLost, className, height }: { show: Showing; tour?: Touring; /** Boxes of the diagram that have something to show here. */ marks?: string[]; onHeard?(m: Heard): void; onLost?(): void; className?: string; height?: number }) {
   const dark = useTheme().resolvedTheme === "dark";
   const status = useQuery(productsQuery).data?.find((p) => p.id === show.app);
   const frame = useRef<HTMLIFrameElement>(null);
@@ -67,6 +67,11 @@ function Frame({ show, tour, onHeard, onLost, className, height }: { show: Showi
   useEffect(() => {
     if (ready && origin) frame.current?.contentWindow?.postMessage({ type: "md2magic:show", name, md, mode, index, turn, dark }, origin);
   }, [ready, origin, name, md, mode, index, turn, dark]);
+  // An older app does not know this, and leaves its boxes as they are.
+  const names = JSON.stringify(marks ?? []);
+  useEffect(() => {
+    if (ready && origin && show.app === "arch" && show.mode === "view") frame.current?.contentWindow?.postMessage({ type: "md2magic:marks", names: JSON.parse(names) }, origin);
+  }, [ready, origin, names, show.app, show.mode]);
   useEffect(() => {
     if (ready) return;
     const timer = setTimeout(() => lost(), PATIENCE);
@@ -93,7 +98,7 @@ export function EditFrame({ md, turn, onEdit, onTouch, onLost }: { md: string; t
 }
 
 /** Part of the page. It only loads when it is nearly in sight. */
-export function Embed({ show, onOpen, onDrawn }: { show: Showing; onOpen?(index: number): void; onDrawn?(): void }) {
+export function Embed({ show, marks, onOpen, onPick, onDrawn }: { show: Showing; /** Boxes that can be clicked, by name, and the names of the one that was. */ marks?: string[]; onPick?(names: string[]): void; onOpen?(index: number): void; onDrawn?(): void }) {
   const box = useRef<HTMLDivElement>(null);
   const [near, setNear] = useState(false);
   const [height, setHeight] = useState<number>();
@@ -110,9 +115,10 @@ export function Embed({ show, onOpen, onDrawn }: { show: Showing; onOpen?(index:
   if (lost || (status && !status.online)) return <p className="p-6 text-sm text-muted-foreground">{app.name} is not answering right now, so this cannot be drawn. It is still in the file.</p>;
   return (
     <div ref={box} className="relative" style={{ minHeight: height ?? 260 }}>
-      {near && <Frame show={show} height={height ?? 260} className={`block w-full transition-opacity duration-300 ${height ? "" : "opacity-0"}`} onLost={() => setLost(true)} onHeard={(m) => {
+      {near && <Frame show={show} marks={marks} height={height ?? 260} className={`block w-full transition-opacity duration-300 ${height ? "" : "opacity-0"}`} onLost={() => setLost(true)} onHeard={(m) => {
         if (m.type === "md2magic:size" && m.height > 0) setHeight(Math.min(20_000, m.height));
         else if (m.type === "md2magic:open") onOpen?.(m.index);
+        else if (m.type === "md2magic:picked" && Array.isArray(m.names)) onPick?.(m.names.filter((n) => typeof n === "string"));
       }} />}
       {!height && <div role="status" className="absolute inset-0 grid place-items-center"><span className="sr-only">Drawing {show.name}</span><app.icon className={`size-8 animate-pulse motion-reduce:animate-none ${app.color}`} strokeWidth={1.5} aria-hidden /></div>}
     </div>

@@ -12,7 +12,7 @@ import { isSmooth } from "@/lib/smooth";
 export const QUIZ = "text-emerald-600 dark:text-emerald-400";
 
 /** Text of the file, in its own language. The words around it are English. */
-const Line = ({ text }: { text: string }) => <span {...inLanguage(useContext(TextLanguage))}>{inlineOf(text).map(({ as, text: t }, i) => (as === "code" ? <code key={i} className="rounded bg-muted px-1 py-0.5 font-mono text-[.87em]">{t}</code> : as === "strong" ? <strong key={i} className="font-semibold">{t}</strong> : as === "em" ? <em key={i}>{t}</em> : t))}</span>;
+export const Line = ({ text }: { text: string }) => <span {...inLanguage(useContext(TextLanguage))}>{inlineOf(text).map(({ as, text: t }, i) => (as === "code" ? <code key={i} className="rounded bg-muted px-1 py-0.5 font-mono text-[.87em]">{t}</code> : as === "strong" ? <strong key={i} className="font-semibold">{t}</strong> : as === "em" ? <em key={i}>{t}</em> : t))}</span>;
 
 /**
  * One question after the other. It says at once whether an answer is right. What was chosen stays in this page, and is

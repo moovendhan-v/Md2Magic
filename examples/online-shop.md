@@ -37,6 +37,38 @@ group aws "AWS" [icon: cloud] {
 | API | 2 copies | 10 |
 | Workers | 2 copies | 20 |
 
+## Why it is built this way
+
+```decision
+Put orders into a queue before they are saved
+status: accepted
+date: 2026-03-14
+about: Orders | SQS, API | ECS Fargate
+Why: The shop answers right away, also on a busy day. An order waits safely when a worker stops.
+Instead of: Saving in the API, more copies of the API
+But: The customer has an answer before the order is saved. If saving fails, someone has to tell them.
+```
+
+```decision
+Aurora instead of DynamoDB
+status: accepted
+date: 2026-02-03
+about: Orders | Aurora
+Why: An order, its items and its payment are saved together or not at all. People also ask questions about orders that nobody can know yet, and SQL can answer them.
+Instead of: DynamoDB, MySQL on our own servers
+But: One server does all the writing, so it has to be large enough for the workers.
+```
+
+```decision
+Save orders in the API
+status: replaced
+replaced by: Put orders into a queue before they are saved
+date: 2026-02-03
+about: API | ECS Fargate, Orders | Aurora
+Why: It was the least to build, and the customer only had an answer once the order was saved.
+But: On a busy day, everyone waited for the database.
+```
+
 ## Talk for the team
 
 Ten minutes, for everyone who joins the project.

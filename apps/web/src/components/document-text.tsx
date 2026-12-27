@@ -12,7 +12,7 @@ export const TextLanguage = createContext<string | undefined>(undefined);
 /** The file the text is from, which its links start at. */
 export const FileAt = createContext<{ repo: string; file: string; /** The address of another file. Without it, the hub shows it. */ open?(file: string): string; /** The address of a picture beside the file. */ picture?(src: string): string | undefined } | null>(null);
 
-function TextLink({ href = "", children }: { href?: string; children?: ReactNode }) {
+export function TextLink({ href = "", children }: { href?: string; children?: ReactNode }) {
   const at = useContext(FileAt);
   const lang = useContext(TextLanguage);
   const to = at ? linkIn(href, at) : { href };

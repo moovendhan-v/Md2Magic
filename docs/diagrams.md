@@ -128,6 +128,15 @@ A flow has up to 8 steps, and each one is a call or a message in the file. The p
 - **References** (`$ref`) are followed inside the file only. Put an API with several files into one file first.
 - **Your own AI can go on from there.** Press **Copy the text**, and give it to your AI with the saved page. It asks for better names and a better order.
 
+## What needs what
+
+**What breaks** in the presenter switches boxes off and [follows the arrows](present.md). It is right if the arrows are:
+
+- Draw an arrow from what needs something to what it needs: `api -> db`.
+- Draw the queue, topic or stream where there is one. It keeps what is before it going.
+- Use a dashed arrow for what the caller can do without.
+- Give a cache or a replica its icon or its name: `cache "Cache" [icon: redis]`.
+
 ## From a repository
 
 **From repo** reads up to 60 files of a repository and draws what it finds: dependencies and Docker Compose services, Prisma models, GitHub workflows, Terraform or Kubernetes manifests.

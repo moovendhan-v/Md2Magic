@@ -5,9 +5,9 @@ import { productInfo } from "@/lib/products";
 
 export const pictureUrl = (repo: string, sha: string) => `/api/repos/${repo}/pictures/${sha}`;
 
-/** What the small previews can't draw is left out: comments, HTML, pictures, where links go, and the answers of a quiz. */
+/** What the small previews can't draw is left out: comments, HTML, pictures, where links go, the answers of a quiz, and decisions. */
 const clean = (text: string) =>
-  text.replace(/^ {0,3}(`{3,}|~{3,})[ \t]*quiz\b[\s\S]*?(?:^ {0,3}\1[ \t]*$|(?![\s\S]))/gim, "").replace(/<!--[\s\S]*?(-->|$)/g, "").replace(/!\[[^\]]*\]\([^)]*\)/g, "").replace(/\[([^\]]*)\]\([^)]*\)/g, "$1").replace(/<\/?[a-z][^>]*>/gi, "").replace(/^\s*(```|~~~).*$/gm, "").trim();
+  text.replace(/^ {0,3}(`{3,}|~{3,})[ \t]*(?:quiz|decision)\b[\s\S]*?(?:^ {0,3}\1[ \t]*$|(?![\s\S]))/gim, "").replace(/<!--[\s\S]*?(-->|$)/g, "").replace(/!\[[^\]]*\]\([^)]*\)/g, "").replace(/\[([^\]]*)\]\([^)]*\)/g, "$1").replace(/<\/?[a-z][^>]*>/gi, "").replace(/^\s*(```|~~~).*$/gm, "").trim();
 
 /** How a file looks, on its app's colour: the first page, the first slide, or the diagram. */
 export function Thumbnail({ repo, file, picture = file.pictures?.[0] }: { repo: string; file: FileEntry; picture?: { sha: string } }) {
