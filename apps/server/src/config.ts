@@ -3,6 +3,10 @@ import type { Env } from "./env.js";
 export const PRODUCT_IDS = ["docs", "slides", "arch"] as const;
 export type ProductId = (typeof PRODUCT_IDS)[number];
 
+/** What a file is for. A database is drawn by md2db, which is only a website: no login goes there. */
+export const FILE_APPS = [...PRODUCT_IDS, "db"] as const;
+export type FileApp = (typeof FILE_APPS)[number];
+
 export interface Product {
   id: ProductId;
   /** Public origin, such as https://docs.md2magic.example.com */
@@ -35,6 +39,8 @@ export class Config {
   readonly products: Product[];
   readonly github: { clientId: string; clientSecret: string };
   readonly sessionSecret: string;
+  /** Where md2db is. Without it, databases are shown as text. */
+  readonly databases: string | null;
 
   constructor(env: Env) {
     const hub = new URL(env.PUBLIC_URL || "http://md2magic.localhost:3000");
@@ -50,6 +56,7 @@ export class Config {
       const url = new URL(env[`${binding}_URL`] || `${hub.protocol}//${id}.${hub.host}`);
       return { id, ...rest, origin: url.origin, host: url.host, frames: new URL(env[`${binding}_FRAMES`] || url).origin, service: env[binding] };
     });
+    this.databases = env.DB_FRAMES ? new URL(env.DB_FRAMES).origin : null;
     this.check();
   }
 

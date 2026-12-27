@@ -71,7 +71,7 @@ test("a file is taken apart into topics with text, diagrams and slides", () => {
   assert.deepEqual(c.topics[2].parts[0].titles, ["First", "Second"]);
   assert.match(c.topics[2].parts[1].md, /## not a topic/);
   assert.equal(c.topics[3].parts[0].app, "slides");
-  assert.deepEqual(countOf(c.topics), { docs: 4, arch: 2, slides: 2 });
+  assert.deepEqual(countOf(c.topics), { docs: 4, arch: 2, db: 0, slides: 2 });
 });
 
 test("decks, single diagrams and files without headings open too", () => {
@@ -144,4 +144,14 @@ test("a file is slides when it says so itself, not in an example", () => {
 test("canvas: what stands below code in a list stays in its item", () => {
   const [topic] = canvasOf({ text: "# T\n\n1. One\n\n   ```sh\n   ls\n   ```\n\n   - in one\n\n2. Two\n", app: "docs", path: "a.md" }).topics;
   assert.deepEqual(topic.parts, [{ kind: "text", md: "1. One\n\n   ```sh\n   ls\n   ```\n\n   - in one\n\n2. Two" }]);
+});
+
+test("a database is a part of a file, or a file of its own", () => {
+  const { topics } = canvasOf({ text: "# Shop\n\n## Orders\n\nWhy.\n\n```dbml\nTable orders { id int }\n```\n", app: "docs", path: "shop.md" });
+  assert.deepEqual(topics[0].parts.map((p) => p.kind), ["text", "database"]);
+  assert.deepEqual(topics[0].parts[1], { kind: "database", name: "Orders", md: "Table orders { id int }" });
+  assert.equal(countOf(topics).db, 1);
+  assert.equal(appOf("Table a { id int }", "db/shop.dbml"), "db");
+  assert.deepEqual(canvasOf({ text: "Table a { id int }", app: "db", path: "db/shop.dbml" }).topics.map((t) => [t.title, t.parts[0].kind]), [["shop", "database"]]);
+  assert.equal(linkIn("../db/shop.dbml", { repo: "a/b", file: "docs/x.md" }).file, "db/shop.dbml");
 });

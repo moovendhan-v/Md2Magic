@@ -1,7 +1,7 @@
 import crypto from "node:crypto";
 import { BadRequestException, Controller, Delete, ForbiddenException, Get, HttpCode, HttpException, NotFoundException, Param, PayloadTooLargeException, Post, Req, Res, UnauthorizedException } from "@nestjs/common";
 import type { Request, Response } from "express";
-import { Config, PRODUCT_IDS, type ProductId } from "./config.js";
+import { Config, FILE_APPS, type FileApp } from "./config.js";
 import { GitHubService } from "./github.service.js";
 import { pathOf, sendVoice } from "./hub.controller.js";
 import { type Session, readCookie } from "./session.js";
@@ -44,7 +44,7 @@ export class SharesController {
     if (typeof repo !== "string" || !/^[\w.-]+\/[\w.-]+$/.test(repo) || repo.split("/").some((n) => /^\.+$/.test(n))) throw new BadRequestException("That is not a repository");
     const path = pathOf(file);
     if (typeof title !== "string" || !title.trim() || title.length > 300) throw new BadRequestException("The file needs a title");
-    if (!PRODUCT_IDS.includes(app as ProductId)) throw new BadRequestException("That is not an app");
+    if (!FILE_APPS.includes(app as FileApp)) throw new BadRequestException("That is not an app");
     if (password !== undefined && password !== null && (typeof password !== "string" || password.length < 8 || password.length > 200)) throw new BadRequestException("The password needs at least 8 characters");
     if (days !== undefined && days !== null && !(Number.isInteger(days) && (days as number) >= 1 && (days as number) <= 365)) throw new BadRequestException("That is not a number of days");
 
@@ -70,7 +70,7 @@ export class SharesController {
     };
     // First on the list: a link that is not on it could never be ended.
     await list.put(info);
-    const done = await this.shares.file(id).write(id, { title: info.title, file: path.split("/").pop()!, app: app as ProductId, text, updated: now }, info.expires, password as string | null | undefined, voice && new Uint8Array(voice));
+    const done = await this.shares.file(id).write(id, { title: info.title, file: path.split("/").pop()!, app: app as FileApp, text, updated: now }, info.expires, password as string | null | undefined, voice && new Uint8Array(voice));
     if (!done) throw new BadRequestException("The password of this link was lost. Choose a new one.");
     return info;
   }

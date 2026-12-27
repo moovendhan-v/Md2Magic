@@ -1,10 +1,10 @@
-import type { ProductId } from "./config.js";
+import type { FileApp, ProductId } from "./config.js";
 
 /** A file of a repository that one of the products can open. */
 export interface FileEntry {
   path: string;
   title: string;
-  app: ProductId;
+  app: FileApp;
   /** The file says itself which app it is for, with `app: md2slides` in its front matter. */
   tagged: boolean;
   /** What md2arch drew of each page, saved beside the file. */
@@ -28,7 +28,7 @@ export interface Entry {
 const APPS: Record<string, ProductId> = { md2docs: "docs", md2slides: "slides", md2arch: "arch" };
 const OTHERS = /(^|\/)(\.[^/]+|node_modules|vendor|dist|build)\//;
 
-export const isOurs = (path: string) => /\.(md|markdown|arch)$/i.test(path) && !OTHERS.test(path);
+export const isOurs = (path: string) => /\.(md|markdown|arch|dbml)$/i.test(path) && !OTHERS.test(path);
 
 /** `shop.md` → `shop.checkout.svg`, which is named "Checkout". */
 export function picturesOf(path: string, svgs: Entry[]): Picture[] {
@@ -80,6 +80,7 @@ function excerptOf(text: string) {
 
 /** Which app a file is for, and what it calls itself. `text` is empty when it was not read. */
 export function describe(path: string, text: string): FileEntry {
+  if (/\.dbml$/i.test(path)) return { path, title: nameOf(path), app: "db", tagged: false };
   const meta = frontMatter(text);
   const tag = Object.hasOwn(APPS, meta.get("app")?.toLowerCase() ?? "") ? APPS[meta.get("app")!.toLowerCase()] : undefined;
   const heading = /^ {0,3}#[ \t]+(.+?)(?:[ \t]+#+)?[ \t]*\r?$/m.exec(text)?.[1];

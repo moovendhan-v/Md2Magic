@@ -2,14 +2,14 @@ import crypto from "node:crypto";
 import { DurableObject } from "cloudflare:workers";
 import { Config } from "./config.js";
 import type { Env } from "./env.js";
-import type { ProductId } from "./config.js";
+import type { FileApp } from "./config.js";
 import { openBytes, openSealed, seal, sealBytes } from "./session.js";
 
 /** What a link shows: a copy of the file, from when it was shared or last updated. */
 export interface SharedText {
   title: string;
   file: string;
-  app: ProductId;
+  app: FileApp;
   text: string;
   updated: number;
   /** Of a page that an AI tool made, without a login: when it ends. */
