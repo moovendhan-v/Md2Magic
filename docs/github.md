@@ -31,12 +31,12 @@ To get it ready to paste, open [View a file](https://md2magic.cybertechmind.com/
 
 When a pull request changes a Markdown file, a comment links to the page as readers will see it. Changed topics are marked, and **Before** shows what they were. The comment is updated with each push.
 
-Put this file in your repository as `.github/workflows/preview.yml`, on the main branch. It works from the next pull request on.
+Put this file in your repository as `.github/workflows/preview.yml`. It works from the next pull request on, without a setting or a key.
 
 ```yaml
 name: Preview
 on:
-  pull_request_target:
+  pull_request:
     paths: ["**/*.md"]
 permissions:
   contents: read
@@ -59,6 +59,7 @@ To leave files out, name them with a `!`:
             !docs/old/**
 ```
 
-- **Is it safe?** `pull_request_target` lets it comment on pull requests from forks too. That is only dangerous for workflows that run code of the pull request. This one never downloads it: it asks GitHub which files have changed, and writes the comment. Do not add a step to this job that checks out the pull request. To be sure that the action itself does not change, write the ID of a commit instead of `main`.
+- **Pull requests from forks** get the links in the summary of the run, under **Checks**, and no comment: there, GitHub only lets a workflow read.
+- **Is it safe?** It never downloads what is in the pull request. It asks GitHub which files have changed, and writes the comment. To be sure that the action itself does not change, write the ID of a commit instead of `main`.
 - **Private repositories** get links that open after a login with GitHub.
 - **What does it cost?** It takes a few seconds. Public repositories can use GitHub's standard computers for free. Private ones have free minutes each month.

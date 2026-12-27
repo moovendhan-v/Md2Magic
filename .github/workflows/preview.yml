@@ -1,8 +1,7 @@
 # Comments on pull requests with links to their pages. See docs/github.md
 name: Preview
 on:
-  # Nothing of the pull request is checked out or run here.
-  pull_request_target:
+  pull_request:
     paths: ["**/*.md", "**/*.arch"]
 concurrency:
   group: md2magic-preview-${{ github.event.number }}

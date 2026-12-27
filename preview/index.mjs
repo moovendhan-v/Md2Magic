@@ -1,5 +1,5 @@
 // Comments on a pull request with links to its pages. It only asks GitHub's API: nothing from the pull request is checked
-// out or run, so it is safe with "pull_request_target".
+// out or run.
 import { appendFileSync, readFileSync } from "node:fs";
 import { comment, MARK } from "./lib.mjs";
 
@@ -27,7 +27,7 @@ async function all(path) {
 }
 
 const { pull_request: pull } = JSON.parse(readFileSync(GITHUB_EVENT_PATH, "utf8"));
-if (!pull) throw new Error("This action is for pull requests. Use it with \"on: pull_request_target\".");
+if (!pull) throw new Error("This action is for pull requests. Use it with \"on: pull_request\".");
 if (!pull.head.repo) {
   console.log("The repository of this pull request is gone, so there is nothing to show.");
   process.exit(0);
@@ -49,5 +49,5 @@ try {
   else if (mine.body !== body) await api(`issues/comments/${mine.id}`, { method: "PATCH", body: { body } });
 } catch (err) {
   if (err.status !== 403) throw err;
-  console.log("::warning::The comment could not be written. Give the job \"permissions: pull-requests: write\", and use \"on: pull_request_target\" for pull requests from forks. The links are in the summary of this run.");
+  console.log("::warning::The comment could not be written, so the links are in the summary of this run. GitHub only allows reading for pull requests from forks. For others, give the job \"permissions: pull-requests: write\".");
 }
