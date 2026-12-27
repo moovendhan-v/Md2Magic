@@ -3,6 +3,7 @@ import { Link } from "@tanstack/react-router";
 import { ArrowRight, Play, Plus } from "lucide-react";
 import { type ReactNode, useId, useState } from "react";
 import { GitHubIcon, Logo } from "@/components/brand";
+import { WhatsNew } from "@/components/whats-new";
 import { Yours } from "@/components/yours";
 import { Board } from "@/components/board";
 import { Film } from "@/components/film";
@@ -36,7 +37,7 @@ const PROMISES = [
 const QUESTIONS: [string, ReactNode][] = [
   ["Do I have to learn a new language?", <>If you know Markdown, you know most of it. Slides are headings and lists, and a diagram is lines such as <code className="rounded bg-muted px-1.5 py-0.5 font-mono text-[0.9em]">api -&gt; db</code>. Each app has an editor that shows the result while you type.</>],
   ["What can people with a shared link do?", "Read the file, take the tour, and present its diagrams and slides. They can't change anything or see the rest of your repository. You can end a link at any time."],
-  ["Does it work with my AI tool?", "Yes. ChatGPT, Claude, Codex and others can read the format from llms.txt. With the skill they also give you a link to a finished page. For tools that call other tools there are MCP servers and UTCP manuals."],
+  ["Does it work with my AI tool?", "Yes. ChatGPT, Claude, Codex and others can read the format from llms.txt. With the skill they also give you a link to a finished page. For tools that call other tools there is one MCP server that reaches all apps, databases and APIs too, and the same for UTCP."],
   ["What happens to my files if I stop using it?", "Nothing. They are Markdown files in your repository, and GitHub shows their text like that of any other."],
 ];
 
@@ -66,6 +67,7 @@ export function Landing() {
         <nav aria-label="Page" className="ml-6 flex gap-6 text-sm text-muted-foreground max-sm:hidden">
           <a href="#why" className="hover:text-foreground">Why</a>
           <a href="#learn" className="hover:text-foreground">Learn with AI</a>
+          <a href="#new" className="hover:text-foreground max-lg:hidden">API changes</a>
           <a href="#how" className="hover:text-foreground">How it works</a>
           <a href="#yours" className="hover:text-foreground">No lock-in</a>
           <a href="#apps" className="hover:text-foreground">Apps</a>
@@ -153,6 +155,14 @@ export function Landing() {
           </div>
           <Board />
           <p className="mt-6 text-muted-foreground">Is it running already? <a href="/view?from=code" className="text-foreground underline underline-offset-4">Draw it from Docker Compose, Kubernetes, Terraform or OpenAPI files</a>. They stay on your computer.</p>
+        </section>
+
+        <section id="new" className="mx-auto max-w-7xl scroll-mt-4 px-4 pt-20 sm:px-8 sm:pt-28">
+          <div className="mb-10 grid gap-4 lg:grid-cols-2 lg:items-end lg:gap-12">
+            <h2 className="font-display text-3xl font-extrabold tracking-tight text-balance sm:text-5xl">The API changed. Your AI knows what to do.</h2>
+            <p className="text-lg leading-relaxed text-muted-foreground">md2api compares the versions of your OpenAPI file in Git. You see what to update and what you can use now, and your AI gets it as a plan.</p>
+          </div>
+          <WhatsNew />
         </section>
 
         <section id="apps" className="scroll-mt-4">
