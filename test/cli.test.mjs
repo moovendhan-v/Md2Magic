@@ -78,3 +78,22 @@ test("the MCP server answers", async (t) => {
   assert.equal((await use("table", {})).bad, true);
   assert.equal((await ask("nope")).error.code, -32601);
 });
+
+test("UTCP: the config keeps what is in it, and the tools answer over HTTP only here", async (t) => {
+  const d = here();
+  writeFileSync(join(d, "shop.md"), readFileSync(new URL("../examples/shop.md", import.meta.url)));
+  writeFileSync(join(d, ".utcp_config.json"), '{"variables":{"A":"b"},"manual_call_templates":[{"name":"other"},{"name":"md2db"}]}');
+  assert.equal(run(d, "utcp", "init", "shop.md").status, 0);
+  const kept = JSON.parse(readFileSync(join(d, ".utcp_config.json"), "utf8"));
+  assert.deepEqual([kept.variables.A, kept.manual_call_templates.map((x) => x.name)], ["b", ["other", "md2db"]]);
+  writeFileSync(join(d, ".utcp_config.json"), "{");
+  assert.match(run(d, "utcp", "init").all, /left as it is/);
+  const p = spawn(process.execPath, [cli, "utcp", "serve", "--port", "0"], { cwd: d, env });
+  t.after(() => p.kill());
+  const origin = /http:\S+:\d+/.exec((await createInterface({ input: p.stdout })[Symbol.asyncIterator]().next()).value)[0];
+  const manual = await (await fetch(`${origin}/utcp`)).json();
+  const use = (name, body, headers = {}) => fetch(manual.tools.find((x) => x.name === name).tool_call_template.url, { method: "POST", body, headers });
+  assert.match((await (await use("table", '{"name":"orders"}')).json()).result, /orders/);
+  assert.equal((await use("table", "{}")).status, 422);
+  assert.equal((await use("table", "{}", { origin: "https://evil.example" })).status, 403);
+});

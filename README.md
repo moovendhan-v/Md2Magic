@@ -23,10 +23,11 @@ DATABASE_URL=postgres://… npx md2db sync docs/database.dbml
 - Give it to your AI as an MCP server that runs on your computer:
 
 ```bash
-claude mcp add md2db -- npx -y md2db mcp
+npx md2db utcp init
+claude mcp add md2db -- npx -y https://md2db.cybertechmind.com/md2db.tgz mcp
 ```
 
-The command is not on npm yet. Until then, run it from this repository: `npm ci && npm run build:cli && node packages/md2db/dist/index.js`.
+The command is not on npm yet, so write `npx https://md2db.cybertechmind.com/md2db.tgz` in place of `npx md2db`.
 
 All of it is explained in [the documentation](docs/guide.md), which is also [on the website](https://md2db.cybertechmind.com/docs).
 

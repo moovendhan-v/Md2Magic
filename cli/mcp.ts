@@ -10,7 +10,7 @@ import * as words from "./words.ts";
 
 const VERSIONS = ["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"];
 type Args = Record<string, string | undefined>;
-interface Tool { name: string; description: string; args?: Record<string, string>; needs?: string[]; run: (s: Schema, a: Args, file: string) => string | Promise<string> }
+export interface Tool { name: string; description: string; args?: Record<string, string>; needs?: string[]; run: (s: Schema, a: Args, file: string) => string | Promise<string> }
 
 const tableIn = (s: Schema, name: string) => {
   const t = s.tables.find((x) => x.id === name) ?? s.tables.find((x) => x.id.toLowerCase() === name.toLowerCase() || x.name.toLowerCase() === name.toLowerCase() || x.alias === name);
@@ -34,23 +34,27 @@ export const TOOLS: Tool[] = [
   { name: "unexplained_tables", description: "The tables that have no written reason yet, with a task that says how to find it in the code and write it down.", run: (s, _, file) => { const c = coverage(s); return c.missing.length ? askAi(s, c.missing, file) : "Every table says why it is there."; } },
 ];
 
+/** One call of a tool. The file is read each time, so that an answer is never older than it. */
+export async function call(name: string | undefined, args: Args, named?: string): Promise<{ text: string; bad?: boolean }> {
+  const tool = TOOLS.find((t) => t.name === name);
+  if (!tool) return { text: `There is no tool “${name}”.`, bad: true };
+  try {
+    for (const n of tool.needs ?? []) if (typeof args[n] !== "string" || !args[n].trim()) throw new Say(`“${n}” is missing.`);
+    const file = find(named);
+    return { text: await tool.run(await load(file), args, file) };
+  } catch (e) { return { text: e instanceof Error ? e.message : String(e), bad: true }; }
+}
+export const inputOf = (t: Tool) => ({ type: "object", properties: Object.fromEntries(Object.entries(t.args ?? {}).map(([k, description]) => [k, { type: "string", description }])), required: t.needs ?? [] });
+
 export function serve(named?: string) {
   const send = (m: object) => process.stdout.write(`${JSON.stringify({ jsonrpc: "2.0", ...m })}\n`);
   const answer = async (method: string, params: { name?: string; arguments?: Args; protocolVersion?: string } = {}): Promise<object | undefined> => {
     if (method === "initialize") return { protocolVersion: VERSIONS.includes(params.protocolVersion ?? "") ? params.protocolVersion : VERSIONS[0], capabilities: { tools: {} }, serverInfo: { name: "md2db", version: __VERSION__ }, instructions: "The documentation of this project's database. Look here before you guess what a table or a column is for. When it says that a reason is not written, don't make one up." };
     if (method === "ping") return {};
-    if (method === "tools/list") return { tools: TOOLS.map((t) => ({ name: t.name, description: t.description, inputSchema: { type: "object", properties: Object.fromEntries(Object.entries(t.args ?? {}).map(([k, description]) => [k, { type: "string", description }])), required: t.needs ?? [] }, annotations: { readOnlyHint: true, openWorldHint: false } })) };
+    if (method === "tools/list") return { tools: TOOLS.map((t) => ({ name: t.name, description: t.description, inputSchema: inputOf(t), annotations: { readOnlyHint: true, openWorldHint: false } })) };
     if (method !== "tools/call") return undefined;
-    const tool = TOOLS.find((t) => t.name === params.name);
-    const say = (text: string, isError = false) => ({ content: [{ type: "text", text }], ...(isError && { isError }) });
-    if (!tool) return say(`There is no tool “${params.name}”.`, true);
-    try {
-      const args = params.arguments ?? {};
-      for (const n of tool.needs ?? []) if (typeof args[n] !== "string" || !args[n].trim()) throw new Say(`“${n}” is missing.`);
-      // It is read each time, so that an answer is never older than the file.
-      const file = find(named);
-      return say(await tool.run(await load(file), args, file));
-    } catch (e) { return say(e instanceof Error ? e.message : String(e), true); }
+    const { text, bad } = await call(params.name, params.arguments ?? {}, named);
+    return { content: [{ type: "text", text }], ...(bad && { isError: true }) };
   };
   createInterface({ input: process.stdin }).on("line", (line) => {
     if (!line.trim()) return;

@@ -10,6 +10,7 @@ import { fromMarkdown, kindOf } from "../src/lib/source.ts";
 import { intoMarkdown, merge, toText } from "../src/lib/write.ts";
 import { at, find, load, Say } from "./files.ts";
 import { serve } from "./mcp.ts";
+import { addTo, http, template } from "./utcp.ts";
 import * as words from "./words.ts";
 
 const HELP = `md2db ${__VERSION__}: know why every table is there
@@ -27,6 +28,9 @@ const HELP = `md2db ${__VERSION__}: know why every table is there
   md2db table <name>           All about one table
       --file <file>
   md2db mcp [file]             The MCP server, for Claude and other AI tools
+  md2db utcp init [file]       The same tools for UTCP: adds them to .utcp_config.json
+  md2db utcp serve [file]      Over HTTP, with the manual at http://127.0.0.1:4012/utcp
+      --port <port>
 
   Without a file, it takes the only .dbml file of the repository, or else the only
   Markdown file with a dbml block.`;
@@ -55,10 +59,23 @@ function pick(s: Schema, only?: string, without?: string): Schema {
 }
 
 async function main() {
-  const { values: o, positionals: [command, a, b] } = parseArgs({ allowPositionals: true, options: { url: { type: "string" }, from: { type: "string" }, only: { type: "string" }, without: { type: "string" }, min: { type: "string" }, file: { type: "string" }, help: { type: "boolean", short: "h" }, version: { type: "boolean", short: "v" } } });
+  const { values: o, positionals: [command, a, b] } = parseArgs({ allowPositionals: true, options: { url: { type: "string" }, from: { type: "string" }, only: { type: "string" }, without: { type: "string" }, min: { type: "string" }, file: { type: "string" }, port: { type: "string" }, help: { type: "boolean", short: "h" }, version: { type: "boolean", short: "v" } } });
   if (o.version) return console.log(__VERSION__);
   if (o.help || !command) return console.log(HELP);
   if (command === "mcp") return serve(a ?? o.file);
+  if (command === "utcp") {
+    const named = b ?? o.file;
+    const args = named ? [named] : [];
+    if (!a) return console.log(JSON.stringify({ manual_call_templates: [template(args)] }, null, 2));
+    if (a === "init") return console.log(addTo(resolve(".utcp_config.json"), args));
+    if (a !== "serve") throw new Say("Say md2db utcp, md2db utcp init, or md2db utcp serve.");
+    const port = Number(o.port ?? 4012);
+    if (!Number.isInteger(port) || port < 0 || port > 65535) throw new Say(`“${o.port}” is not a port.`);
+    const server = http(named, port);
+    server.on("error", (e: NodeJS.ErrnoException) => { console.error(e.code === "EADDRINUSE" ? `Port ${port} is in use. Take another one with --port.` : e.message); process.exit(1); });
+    server.on("listening", () => { const at = server.address(); console.log(`The manual for UTCP is at http://127.0.0.1:${typeof at === "object" && at ? at.port : port}/utcp\nStop it with Ctrl+C.`); });
+    return;
+  }
   if (command === "sync") {
     let file: string;
     try { file = a ? resolve(a) : find(o.file); } catch (e) { if (a || o.file || !/There is no \.dbml/.test((e as Error).message)) throw e; file = resolve("docs/database.dbml"); }

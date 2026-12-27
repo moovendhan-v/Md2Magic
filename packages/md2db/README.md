@@ -92,6 +92,12 @@ md2db has an MCP server. It runs on your computer, reads the file in your projec
 claude mcp add md2db -- npx -y md2db mcp
 ```
 
+The same tools for UTCP:
+
+```bash
+npx md2db utcp init
+```
+
 For Cursor, Claude Desktop and others:
 
 ```json
