@@ -70,7 +70,7 @@ export function Sidebar({ schema, address, onPick }: { schema: Schema; address: 
           {parts.length > 1 && <Button variant="ghost" size="icon-sm" className="text-muted-foreground" aria-label={allShut ? "Open all groups" : "Close all groups"} title={allShut ? "Open all groups" : "Close all groups"} onClick={() => setShut(allShut ? new Set() : new Set(parts.map((p) => p.name)))}>{allShut ? <ChevronsUpDown /> : <ChevronsDownUp />}</Button>}
         </div>
       </div>
-      <nav ref={list as never} aria-label="Tables" className="min-h-0 flex-1 overflow-y-auto px-2 pb-6 text-sm">
+      <nav ref={list as never} aria-label="Tables" className="relative min-h-0 flex-1 overflow-y-auto px-2 pb-6 text-sm">
         {parts.map((p) => {
           const closed = shut.has(p.name) && !words;
           return (

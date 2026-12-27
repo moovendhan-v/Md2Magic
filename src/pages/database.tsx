@@ -104,7 +104,7 @@ export function Database({ address, place }: { address: Address; place: Place })
             <Sidebar key={keyOf(place)} schema={db.schema} address={address} onPick={() => setSide(false)} />
           </aside>
         </>}
-        <main ref={main} className="flex min-h-0 min-w-0 flex-col overflow-y-auto *:shrink-0 lg:col-start-2">
+        <main ref={main} className="relative flex min-h-0 min-w-0 flex-col overflow-y-auto *:shrink-0 lg:col-start-2">
           {version && <p className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b bg-changed/10 px-5 py-2 text-sm">You see an old version{shown && `, from ${new Date(shown.date).toLocaleDateString("en", { dateStyle: "medium" })}`}. <To to={{ ...address, version: undefined }} className="font-medium underline underline-offset-4">Go to the latest</To></p>}
           {place.from === "draft" && address.view !== "edit" && file && <p className="border-b px-5 py-2 text-sm text-muted-foreground">This draft is only in your browser.<span className="max-sm:hidden"> Save the file, and commit it to your repository.</span></p>}
           {address.view === "edit" && file ? <Edit key={file.name + keyOf(place)} name={file.name} kind={file.kind} text={file.text} onChange={() => void cache.invalidateQueries({ queryKey: ["db", "draft"], refetchType: "none" })} />
