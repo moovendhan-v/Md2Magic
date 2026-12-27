@@ -1,12 +1,18 @@
 # md2slides
 
-Markdown slide decks synced to GitHub. One `.md` file = one deck. Write Markdown, restyle any block
-visually, present with a full presenter view, and push changes as commits.
+**Your slides are a Markdown file.** Write text or click on the slide, present with notes and a phone as the remote, and keep every version in Git.
+
+[![Markdown on the left, and the slide it makes on the right](.github/media/editor.webp)](https://md2slides.cybertechmind.com)
+
+[**Try it**](https://md2slides.cybertechmind.com) · [Documentation](https://md2magic.cybertechmind.com/docs/slides)
+
+- **More than 300 templates**, mostly for developers: system design, incidents, releases, APIs, databases
+- **Charts, code and diagrams** that are text, so a pull request shows what changed
+- **PowerPoint in**, and PowerPoint, PDF or HTML out
+- **Made for AI tools:** `claude plugin install md2slides --marketplace moovendhan-v/md2-slides`
 
 Built with **Next.js (App Router)**, **shadcn/ui**, **Zustand**, **TanStack Query + Table**, and a
 **Rust core compiled to WebAssembly** that runs in the browser and in Cloudflare Workers / server runtimes.
-
-[**Documentation**](https://md2magic.cybertechmind.com/docs/slides)
 
 ## Quick start
 
@@ -231,6 +237,10 @@ make it durable, save `store.snapshot()` bytes to Cloudflare KV or R2 in `src/se
 - The GitHub token never reaches the browser: it lives in an encrypted, http-only, SameSite=Lax cookie and every GitHub call goes through `/api/github/*`. OAuth uses a one-time `state` cookie against CSRF.
 - The AI key stays on the server and is never sent to the browser or returned by `/api/ai/health`.
 - `/api/ai` is rate limited to 10 requests/min per IP per instance, and `/api/ai/health` to 12 checks/min.
+
+## Part of Md2Magic
+
+[Md2Magic](https://md2magic.cybertechmind.com) shows documents, slides, diagrams and databases of one Markdown file on one page, and reads it aloud. Its apps also work alone: [md2docs](https://github.com/moovendhan-v/md2Docs), [md2arch](https://github.com/moovendhan-v/md2arcch), [md2db](https://github.com/moovendhan-v/md2db), [md2api](https://github.com/moovendhan-v/md2api).
 
 ## Licence
 
