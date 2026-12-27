@@ -1,0 +1,19 @@
+# Comments on pull requests with links to their pages. See docs/github.md
+name: Preview
+on:
+  # Nothing of the pull request is checked out or run here.
+  pull_request_target:
+    paths: ["**/*.md", "**/*.arch"]
+concurrency:
+  group: md2magic-preview-${{ github.event.number }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: moovendhan-v/Md2Magic/preview@main

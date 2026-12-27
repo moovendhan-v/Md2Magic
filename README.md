@@ -6,12 +6,15 @@
 
 [**Open this example**](https://md2magic.cybertechmind.com/view?example=https) (no login) · [Watch the film](https://youtu.be/NH10k1XXHZ4) (2 minutes) · [Website](https://md2magic.cybertechmind.com) · [Documentation](https://md2magic.cybertechmind.com/docs) · [VS Code extension](https://marketplace.visualstudio.com/items?itemName=moovendhan-the-cybertechmind.md2magic)
 
+[![Take a tour](https://md2magic.cybertechmind.com/_md2magic/badge.svg)](https://md2magic.cybertechmind.com/view?repo=moovendhan-v/Md2Magic&file=examples/notification-system.md&tour) ← Put a badge like this into your own README: [how it works](https://md2magic.cybertechmind.com/docs/github)
+
 ## What you get
 
 - **A page from plain text.** The text, the diagrams and the slides of a subject are in one file, by topic, with every version from Git.
 - **Take a tour.** A natural voice reads the page and walks through each diagram, step by step. The voice is made in your browser, so there is no server to pay for.
 - **Download the tour as a video.** With the voice, made in your browser (Chrome or Edge on a computer). Nothing is uploaded.
 - **Live traffic.** Send requests through a diagram, press **Rush**, and see what fills up and what scales.
+- **A preview on every pull request.** A GitHub Action links to the changed pages, with the changed topics marked. [Add it](https://md2magic.cybertechmind.com/docs/github)
 - **No lock-in.** It is Markdown in your repository. Without Md2Magic, you can still read it.
 - **Made for AI tools.** They only have to write a text file. There is a skill, an MCP server and an `llms.txt`.
 

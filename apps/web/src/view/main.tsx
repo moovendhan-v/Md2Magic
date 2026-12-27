@@ -1,16 +1,19 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { createMemoryHistory, createRootRoute, createRouter, RouterProvider } from "@tanstack/react-router";
-import { ArrowLeft, Check, FileUp, Link2 } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, FileUp, Link2 } from "lucide-react";
 import { ThemeProvider, useTheme } from "next-themes";
 import { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { Reader, SaveFile } from "@/components/reader";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { makePage } from "@/lib/api";
-import { canvasOf } from "@/lib/canvas";
+import { appOf, canvasOf } from "@/lib/canvas";
 import { textIn } from "@/lib/in-link";
 import { PRODUCTS, type ProductId } from "@/lib/products";
+import { fromAddress, fromLink, viewUrl } from "@/lib/on-github";
+import { OnGitHubPage } from "./github";
 import { Maker } from "./maker";
 import "../index.css";
 
@@ -29,7 +32,7 @@ const tell = new Set<(s: Shown) => void>();
 if (inside) {
   addEventListener("message", ({ source, data }: MessageEvent) => {
     if (source !== parent || data?.type !== "md2magic:file" || typeof data.text !== "string") return;
-    const app = PRODUCTS.find((p) => p.id === data.app)?.id ?? (/^---\n[\s\S]*?^app:\s*["']?md2slides/m.test(data.text) ? "slides" : "docs");
+    const app = PRODUCTS.find((p) => p.id === data.app)?.id ?? appOf(data.text);
     const name = typeof data.name === "string" && data.name.trim() ? data.name.trim().replaceAll("/", " ") : "Page";
     shown = { text: data.text, app, file: `${name}${app === "arch" ? ".arch" : ".md"}`, dark: typeof data.dark === "boolean" ? data.dark : undefined };
     for (const t of tell) t(shown);
@@ -62,9 +65,13 @@ const Header = ({ back }: { back?(): void }) => (
   </header>
 );
 
+const asked = fromAddress(location.search);
+const FromGitHub = () => <OnGitHubPage at={asked!} invite={new URLSearchParams(location.search).has("tour")} header={<Header />} />;
+
 /** For someone whose AI tool can't make a page itself: paste what it wrote. */
 function Paste() {
   const [text, setText] = useState("");
+  const [onGitHub, setOnGitHub] = useState("");
   const [open, setOpen] = useState(false);
   const [link, setLink] = useState<{ state: "" | "busy" | "copied"; url?: string; until?: string; wrong?: string }>({ state: "" });
   const example = new URLSearchParams(location.search).get("example");
@@ -119,7 +126,7 @@ function Paste() {
   if (open) {
     const { title } = canvasOf({ text, app: "docs", path: "page.md" });
     return (
-      <Reader titled file={{ text, app: /^---\n[\s\S]*?^app:\s*["']?md2slides/m.test(text) ? "slides" : "docs", file: "page.md" }} header={<Header back={() => setOpen(false)} />}
+      <Reader titled file={{ text, app: appOf(text), file: "page.md" }} header={<Header back={() => setOpen(false)} />}
         note={<span aria-live="polite">{link.wrong ?? (link.url ? <><a href={link.url} className="underline underline-offset-4">{link.url}</a> works until {new Date(link.until!).toLocaleDateString(undefined, { dateStyle: "medium" })}</> : carried === "yes" ? "This page is inside its link, and stored on no server." : "Only on this computer, until you make a link.")}</span>}
         actions={<><Button size="lg" variant="outline" className="px-4" disabled={link.state === "busy"} title="Puts it on the web for 30 days, for everyone who has the link" onClick={() => void share()}>{link.state === "copied" ? <Check /> : <Link2 />} {link.state === "copied" ? "Link copied" : link.state === "busy" ? "Making a link" : link.url ? "Copy the link" : "Get a short link"}</Button><SaveFile text={text} title={title} /></>} />
     );
@@ -131,6 +138,7 @@ function Paste() {
         <div>
           <h1 className="font-display text-3xl font-extrabold tracking-tight text-balance sm:text-4xl">Paste what your AI wrote</h1>
           {carried === "broken" && <p role="alert" className="mt-3 rounded-xl border border-destructive/40 bg-destructive/10 px-4 py-3">This link is not complete, so its page cannot be shown. Some apps cut long links. Ask for a short one, or paste the text here.</p>}
+          {asked === null && <p role="alert" className="mt-3 rounded-xl border border-destructive/40 bg-destructive/10 px-4 py-3">This link does not name a Markdown file on GitHub. Paste the address of the file below.</p>}
           <p className="mt-2 text-lg text-muted-foreground">It becomes a page with its diagrams and slides, and it can be read to you. It stays on this computer.</p>
         </div>
         <textarea autoFocus aria-label="Markdown" value={text} maxLength={200_000} onChange={(e) => change(e.target.value)} spellCheck={false} placeholder={"# How DNS works\n\n## From a name to a number\n…"} className="min-h-72 flex-1 resize-none rounded-xl border bg-card p-4 font-mono text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 sm:text-sm" />
@@ -140,13 +148,27 @@ function Paste() {
             <label><FileUp /> Open a file<input type="file" accept=".md,.markdown,text/markdown,text/plain" className="sr-only" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f && f.size <= 1_000_000) void f.text().then((t) => { change(t); setOpen(true); }); }} /></label>
           </Button>
         </div>
+        <form className="border-t pt-5" onSubmit={(e) => {
+          e.preventDefault();
+          const at = fromLink(onGitHub);
+          // The page is wherever this website is.
+          if (at) location.assign(`/view?${viewUrl(at).split("?")[1]}`);
+          else setOnGitHub((v) => v.trim() ? `${v.trim()} ` : "");
+        }}>
+          <label htmlFor="on-github" className="font-medium">Or open a file from GitHub</label>
+          <div className="mt-2 flex gap-2">
+            <Input id="on-github" value={onGitHub} onChange={(e) => setOnGitHub(e.target.value)} spellCheck={false} autoComplete="off" placeholder="https://github.com/owner/name/blob/main/docs/page.md" className="h-11 min-w-0" aria-invalid={onGitHub.endsWith(" ")} aria-describedby="on-github-note" />
+            <Button type="submit" size="lg" variant="outline" className="h-11 px-5" disabled={!onGitHub.trim()}>Open <ArrowRight /></Button>
+          </div>
+          <p id="on-github-note" aria-live="polite" className="mt-2 text-sm text-muted-foreground">{onGitHub.endsWith(" ") ? "That is not the address of a Markdown file or a repository on GitHub." : "For public repositories, without a login. There you also get a badge for your README."}</p>
+        </form>
       </main>
     </div>
   );
 }
 
 const client = new QueryClient({ defaultOptions: { queries: { staleTime: 30_000 } } });
-const Page = inside ? Inside : new URLSearchParams(location.search).has("make") ? Maker : Paste;
+const Page = inside ? Inside : new URLSearchParams(location.search).has("make") ? Maker : asked ? FromGitHub : Paste;
 // The parts of the website need a router. Here there is one page, so no link in a file leads into the hub.
 const router = createRouter({ routeTree: createRootRoute({ component: Page }), history: createMemoryHistory({ initialEntries: ["/"] }), defaultNotFoundComponent: Page });
 createRoot(document.getElementById("root")!).render(

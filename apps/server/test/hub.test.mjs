@@ -461,6 +461,9 @@ test("other apps can show files in /view, and no other page of the hub", async (
   const csp = async (path) => (await ask("hub.localhost", path)).headers["content-security-policy"];
   assert.match(await csp("/view"), /frame-ancestors \*$/);
   assert.doesNotMatch(await csp("/view"), /youtube/);
+  // It gets public files from GitHub, and the pages with a login do not.
+  assert.match(await csp("/view"), /connect-src 'self' https:\/\/raw\.githubusercontent\.com;/);
+  assert.match(await csp("/dashboard"), /connect-src 'self';/);
   for (const path of ["/", "/dashboard", "/view/x", "/viewer", "/s/x"]) assert.match(await csp(path), /frame-ancestors 'none'$/, path);
   const page = await ask("hub.localhost", "/view");
   assert.equal(page.status, 200);

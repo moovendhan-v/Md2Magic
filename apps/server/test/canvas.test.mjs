@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { canvasOf, changesOf, countOf, isSample, linkIn, remarks, slideTitles } from "../../web/src/lib/canvas.ts";
+import { appOf, canvasOf, changesOf, countOf, isSample, linkIn, remarks, slideTitles } from "../../web/src/lib/canvas.ts";
 
 const FILE = `---
 app: md2docs
@@ -128,4 +128,12 @@ test("links in a file lead to files here, or out", () => {
   assert.deepEqual(linkIn("run.sh", at), { href: "https://github.com/a/b/blob/HEAD/docs/run.sh" });
   assert.deepEqual(linkIn("https://x.y/z.md", at), { href: "https://x.y/z.md" });
   assert.deepEqual(linkIn("#talk", at), { href: "#talk" });
+});
+
+test("a file is slides when it says so itself, not in an example", () => {
+  assert.equal(appOf("---\napp: md2slides\n---\n# Talk"), "slides");
+  assert.equal(appOf("---\r\ntitle: x\r\napp: \"md2slides\"\r\n---\r\n# Talk"), "slides");
+  assert.equal(appOf("# How to\n\n```md\n---\napp: md2slides\n---\n```\n"), "docs");
+  assert.equal(appOf("---\ntitle: x\n---\n\napp: md2slides\n"), "docs");
+  assert.equal(appOf("a -> b", "docs/x.arch"), "arch");
 });

@@ -3,12 +3,14 @@ import type { SessionsService } from "./sessions.service.js";
 import { SESSION_COOKIE, clearedSession, cookiesFor, readCookie } from "./session.js";
 
 /** Scripts only from the hub itself, so text that sneaks into a page can't run as one. */
-const hubCsp = (frames: string[], within: string) => [
+const hubCsp = (frames: string[], within: string, connect = "'self'") => [
   // Diagrams and slides are drawn by the products themselves, in frames.
   `frame-src ${frames.join(" ")}`,
   "default-src 'self'", "script-src 'self'", "style-src 'self' 'unsafe-inline'", "img-src 'self' data: https:",
   // The voice of a tour, which comes from the frame that makes it.
   "media-src 'self' blob:",
+  // A page with nothing of the visitor's in it gets public files from GitHub.
+  `connect-src ${connect}`,
   "object-src 'none'", "base-uri 'none'", "form-action 'self'", `frame-ancestors ${within}`,
 ].join("; ");
 
@@ -49,7 +51,7 @@ export class Gateway {
     const res = new Response(found.body, found);
     // The page for other apps to show files in. It has no login, and only shows what the app around it says.
     const view = /^\/view(\.html)?$/.test(url.pathname);
-    res.headers.set("content-security-policy", hubCsp([...this.config.products.map((p) => `${p.frames}/embed`), ...(view ? [] : [FILM])], view ? "*" : "'none'"));
+    res.headers.set("content-security-policy", hubCsp([...this.config.products.map((p) => `${p.frames}/embed`), ...(view ? [] : [FILM])], view ? "*" : "'none'", view ? "'self' https://raw.githubusercontent.com" : undefined));
     res.headers.set("x-content-type-options", "nosniff");
     res.headers.set("referrer-policy", "strict-origin-when-cross-origin");
     if (view || url.pathname.startsWith("/s/")) {
