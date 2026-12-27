@@ -7,6 +7,7 @@ const without = (text: string, ...tables: string[]) => tables.reduce((s, t) => s
 const drop = (text: string, ...lines: RegExp[]) => lines.reduce((s, l) => s.replace(l, ""), text);
 
 const STEPS: { title: string; text?: string; author: string; date: string; before: (s: string) => string }[] = [
+  { title: "Make room for longer tracking numbers", text: "A new carrier has numbers with 72 characters, and ours were cut off.", author: "Jonas", date: "2026-12-23T08:05:00Z", before: (s) => s.replace(/^  tracking_number .*$/m, "  tracking_number varchar(60)") },
   { title: "Take back a part of an order", text: "People sent back one shirt of three, and we could only refund the whole order.", author: "Mira", date: "2026-12-21T12:30:00Z", before: (s) => without(s, "returns") },
   { title: "Count the stock of each warehouse", text: "One number for all warehouses sold sofas that were 600 km away.", author: "Jonas", date: "2026-12-17T15:45:00Z", before: (s) => without(s, "warehouses", "stock")
     .replace("The price is here, because an XL can cost more than an S.", "Price and stock are here, because an XL can cost more than an S and be sold out.")

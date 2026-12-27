@@ -203,7 +203,7 @@ Table shipments [headercolor: #EA580C] {
   id bigint [pk, increment]
   order_id bigint [not null, ref: > orders.id]
   carrier varchar(40) [not null]
-  tracking_number varchar(60)
+  tracking_number varchar(100) [note: 'Empty until the carrier has the parcel.']
   shipped_at timestamptz
   Note: 'One parcel. A large order can be sent in several.'
 }
