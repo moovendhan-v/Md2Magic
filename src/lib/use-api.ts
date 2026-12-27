@@ -3,6 +3,7 @@ import type { Place } from "./address.ts";
 import type { Api, Problem } from "./api.ts";
 import type { Past } from "./diff.ts";
 import { beside, MOST, textOf, type Version, versionsOf } from "./github.ts";
+import { store } from "./keep.ts";
 import { unpack } from "./link.ts";
 import { FILES, type Kind, kindOf, kindOfText, type Load, read } from "./source.ts";
 
@@ -10,6 +11,17 @@ export interface File { name: string; kind: Kind; text: string }
 /** A file that can't be read as an API. The text is there, so that it can be put right. */
 export class NotRead extends Error {
   constructor(readonly problems: Problem[], readonly file: File) { super(problems[0].message); }
+}
+
+/** The older file that somebody chose, to see what is new in one that has no versions. It is only kept until the page is closed. */
+const olds = store<Record<string, { name: string; api: Api }>>({});
+export const useOld = (p: Place) => olds.use()[keyOf(p)];
+export async function chooseOld(p: Place, file: globalThis.File): Promise<string | undefined> {
+  if (!FILES.test(file.name)) return "Choose a .yaml, .json or .md file.";
+  if (file.size > MOST) return "This file is too large to show.";
+  const got = await read(await file.text(), kindOf(file.name)).catch((e: Error) => ({ api: undefined, problems: [{ message: e.message }] }));
+  if (!got.api) return `${file.name} can't be read: ${got.problems[0]?.message}`;
+  olds.set({ ...olds.get(), [keyOf(p)]: { name: file.name, api: got.api } });
 }
 
 const DRAFT = "md2api:draft";

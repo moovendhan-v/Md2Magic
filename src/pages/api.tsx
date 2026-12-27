@@ -12,13 +12,16 @@ import { Button } from "@/components/ui/button";
 import { type Address, go, type Place, type View } from "@/lib/address";
 import { operationIn, serversOf } from "@/lib/api";
 import { diff, historyOf } from "@/lib/diff";
+import { lastDifferent, newsOf } from "@/lib/news";
+import { plan } from "@/lib/plan";
 import { blobUrl } from "@/lib/github";
 import { useServer } from "@/lib/keep";
 import { pack } from "@/lib/link";
 import { fromMarkdown, parse } from "@/lib/source";
-import { type File, keepDraft, keyOf, NotRead, useApi, usePast, useVersions } from "@/lib/use-api";
+import { type File, keepDraft, keyOf, NotRead, useApi, useOld, usePast, useVersions } from "@/lib/use-api";
 import { endpoint, model, overview, partsOf } from "@/lib/words";
-import { Changes } from "@/pages/changes";
+import { EndpointNews, WhatsNew } from "@/pages/news";
+import { Changes, label } from "@/pages/changes";
 import { Edit } from "@/pages/edit";
 import { Endpoint } from "@/pages/endpoint";
 import { Model } from "@/pages/model";
@@ -36,6 +39,16 @@ export function ApiPage({ address, place }: { address: Address; place: Place }) 
   const got = useApi(place, version);
   const past = usePast(place, list, got.data);
   const diffs = useMemo(() => new Map(past.data?.slice(1).map((p, i) => [p.version.id, diff(past.data[i].api, p.api)])), [past.data]);
+  const old = useOld(place);
+  const olds = useMemo(() => { const all = past.data ?? []; const i = version ? all.findIndex((p) => p.version.id === version) : all.length - 1; return i > 0 ? all.slice(0, i).reverse() : []; }, [past.data, version]);
+  const was = useMemo(() => {
+    if (old) return { id: "", name: old.name, api: old.api };
+    const p = !got.data ? undefined : address.since ? olds.find((x) => x.version.id === address.since) : lastDifferent(olds, got.data.api);
+    return p && { id: p.version.id, name: `“${label(p.version)}” (${p.version.id.slice(0, 7)})`, api: p.api };
+  }, [old, olds, got.data, address.since]);
+  const news = useMemo(() => (was && got.data ? newsOf(was.api, got.data.api) : undefined), [was, got.data]);
+  const fresh = address.since !== undefined ? news : undefined;
+  const task = (ops?: string[]) => plan(got.data!.api, news!, { from: was!.name, to: version ? version.slice(0, 7) : "now", ops, rest: "Ask me for them, or use the MCP server of md2api." });
   const [side, setSide] = useState(false);
   const [said, setSaid] = useState<string>();
   const main = useRef<HTMLElement>(null);
@@ -50,7 +63,7 @@ export function ApiPage({ address, place }: { address: Address; place: Place }) 
   const title = api?.title ?? file?.name.split("/").at(-1) ?? "md2api";
   const shown = list?.find((v) => v.id === version);
   const from = place.from === "url" ? place.url : undefined;
-  const order = useMemo(() => (api ? [...new Set(partsOf(api).flatMap((p) => p.operations))] : []), [api]);
+  const order = useMemo(() => (api ? [...new Set(partsOf(api).flatMap((p) => p.operations))].filter((o) => !fresh || fresh.d.ops.some((x) => x.id === o.id)) : []), [api, fresh]);
   const history = useMemo(() => (op && !version && past.data ? historyOf(past.data.map((p) => ({ version: p.version, api: p.api, diff: diffs.get(p.version.id) })), op.id) : []), [op, version, past.data, diffs]);
   useEffect(() => { document.title = `${op ? `${op.title} · ` : hasModel ? `${address.model} · ` : ""}${title} · md2api`; }, [title, op, hasModel, address.model]);
   useEffect(() => { main.current?.scrollTo(0, 0); }, [address.view, address.op, address.model]);
@@ -75,7 +88,7 @@ export function ApiPage({ address, place }: { address: Address; place: Place }) 
     const { root } = parse(file!.kind === "md" ? fromMarkdown(file!.text).spec : file!.text);
     download(to === "json" ? `${JSON.stringify(root, null, 2)}\n` : stringify(root, { lineWidth: 0 }), `${base}.${to}`);
   };
-  const forAi = () => copy(op ? endpoint(api!, op) : hasModel ? model(api!, address.model!) : overview(api!), "Copied as Markdown. Paste it to your AI.");
+  const forAi = () => copy(op ? endpoint(api!, op) : hasModel ? model(api!, address.model!) : fresh ? task() : overview(api!), "Copied as Markdown. Paste it to your AI.");
 
   return (
     <div className="grid h-dvh grid-rows-[auto_1fr]">
@@ -106,7 +119,7 @@ export function ApiPage({ address, place }: { address: Address; place: Place }) 
           {side && <button type="button" aria-label="Close the list" className="fixed inset-0 z-30 bg-black/50 lg:hidden" onClick={() => setSide(false)} />}
           <aside className={`min-h-0 w-76 max-w-[85vw] border-r bg-background max-lg:fixed max-lg:inset-y-0 max-lg:left-0 max-lg:z-40 max-lg:transition-[translate,visibility] ${side ? "" : "max-lg:invisible max-lg:-translate-x-full"}`}>
             {side && <Button variant="ghost" size="icon" aria-label="Close the list" className="absolute top-3 -right-11 bg-background lg:hidden" onClick={() => setSide(false)}><X /></Button>}
-            <Sidebar api={api} address={address} onPick={() => setSide(false)} />
+            <Sidebar api={api} address={address} news={news} onPick={() => setSide(false)} />
           </aside>
         </>}
         <main ref={main} className="relative flex min-h-0 min-w-0 flex-col overflow-y-auto *:shrink-0 lg:col-start-2">
@@ -118,8 +131,9 @@ export function ApiPage({ address, place }: { address: Address; place: Place }) 
             : got.isPending ? <Waiting />
             : wrong ? <Wrong e={wrong} onEdit={edit} canEdit={!version} />
             : got.error ? <Message title="This can't be opened" text={got.error.message} />
-            : api && (address.op ? op ? <Endpoint key={op.id} api={api} op={op} address={address} place={keyOf(place)} from={from} server={addressFor(serversOf(api, op), server.index === -1 ? { ...server, index: 0 } : server, from)} history={history} before={order[order.indexOf(op) - 1]} after={order[order.indexOf(op) + 1]} /> : <Message title={`There is no endpoint “${address.op}”`} text="It may have another path in this version." to={{ ...address, op: undefined }} />
+            : api && (address.op ? op ? <Endpoint key={op.id} api={api} op={op} address={address} place={keyOf(place)} from={from} server={addressFor(serversOf(api, op), server.index === -1 ? { ...server, index: 0 } : server, from)} history={history} news={fresh && <EndpointNews news={fresh} id={op.id} from={was!.name} task={() => task([op.id])} />} before={order[order.indexOf(op) - 1]} after={order[order.indexOf(op) + 1]} /> : <Message title={`There is no endpoint “${address.op}”`} text="It may have another path in this version." to={{ ...address, op: undefined }} />
               : address.model ? hasModel ? <Model key={address.model} api={api} name={address.model} address={address} /> : <Message title={`There is no model “${address.model}”`} text="It may have another name in this version." to={{ ...address, model: undefined }} />
+              : address.since !== undefined ? <WhatsNew key={keyOf(place)} api={api} address={address} place={place} news={news} was={was} olds={olds.map((p) => p.version)} loading={versions.isPending || (past.isPending && !!list?.length)} error={versions.error?.message} task={() => task()} />
               : <Overview api={api} address={address} place={keyOf(place)} from={from} file={file!.name} versions={version ? undefined : list} diffs={diffs} />)}
         </main>
       </div>

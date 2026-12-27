@@ -49,7 +49,9 @@ test("the MCP server", async (t) => {
   const ask = async (method, params) => { p.stdin.write(`${JSON.stringify({ jsonrpc: "2.0", id: ++id, method, params })}\n`); const m = JSON.parse((await lines.next()).value); assert.equal(m.id, id); return m.result; };
   const use = async (name, args) => { const r = await ask("tools/call", { name, arguments: args }); return { text: r.content[0].text, bad: !!r.isError }; };
   assert.equal((await ask("initialize", { protocolVersion: "2025-06-18" })).protocolVersion, "2025-06-18");
-  assert.equal((await ask("tools/list")).tools.length, 8);
+  assert.equal((await ask("tools/list")).tools.length, 9);
+  assert.match((await use("integration_plan")).text, /only one version/);
+  assert.match((await use("integration_plan", { from: "https://example.com/a.json" })).text, /Name a commit/);
   assert.match((await use("api_overview")).text, /POST \/parcels/);
   assert.match((await use("endpoint", { name: "sendParcel" })).text, /weight_g/);
   assert.match((await use("endpoint", { name: "POST /parcel" })).text, /Similar ones/);
@@ -88,4 +90,59 @@ test("the mock server answers from the examples", async (t) => {
   // It is read again when somebody writes it.
   writeFileSync(join(d, "openapi.yaml"), readFileSync(example, "utf8").replace("  /lockers:\n", "  /boxes:\n"));
   assert.equal((await get("/boxes?near=45.7,4.8")).r.status, 200);
+});
+
+/** An API with two versions: one endpoint is gone, one needs more, and one is new. */
+const versions = () => {
+  const d = here();
+  const spec = (paths) => JSON.stringify({ openapi: "3.1.0", info: { title: "Pets", version: "1" }, paths });
+  const get = (...parameters) => ({ get: { parameters, responses: { 200: { description: "ok" } } } });
+  const q = (name) => ({ name, in: "query", required: true, schema: { type: "string" } });
+  writeFileSync(join(d, "old.json"), spec({ "/pets": get(), "/cats": get(), "/same": get() }));
+  writeFileSync(join(d, "openapi.json"), spec({ "/pets": get(), "/cats": get(), "/same": get() }));
+  commit(d, "First");
+  writeFileSync(join(d, "openapi.json"), spec({ "/pets": get(q("owner")), "/dogs": get(), "/same": get() }));
+  commit(d, "Second");
+  // It changes nothing in the API, so the plan looks further back.
+  writeFileSync(join(d, "openapi.json"), `${readFileSync(join(d, "openapi.json"), "utf8")}\n`);
+  commit(d, "A new line");
+  return d;
+};
+test("a plan says what to stop, to correct and to add", () => {
+  const d = versions();
+  const all = run(d, "plan", "--file", "openapi.json").stdout;
+  assert.match(all, /1 new, 1 updated, 1 gone/);
+  assert.match(all, /Stop calling `GET \/cats`[^]*Correct `GET \/pets`[^]*New: `GET \/dogs`/);
+  assert.match(all, /`owner` text \(required\)/);
+  assert.doesNotMatch(all, /\/same/);
+  assert.equal(run(d, "plan", "old.json", "openapi.json").stdout.replace("From old.json to openapi.json", ""), all.replace(/From \w+ to now/, ""));
+  const fresh = run(d, "plan", "HEAD~2", "--only", "new", "--file", "openapi.json").stdout;
+  assert.match(fresh, /GET \/dogs/);
+  assert.doesNotMatch(fresh, /GET \/pets/);
+  assert.match(run(d, "plan", "HEAD~1", "--file", "openapi.json").stdout, /Nothing to do/);
+  assert.match(run(d, "plan", "--only", "old").all, /not one of new, updated, gone/);
+});
+test("UTCP: the config keeps what is in it, and the tools answer over HTTP only here", async (t) => {
+  const d = versions();
+  writeFileSync(join(d, ".utcp_config.json"), '{"variables":{"A":"b"},"manual_call_templates":[{"name":"other"},{"name":"md2api"}]}');
+  assert.equal(run(d, "utcp", "init", "openapi.json", "--done", "old.json").status, 0);
+  const kept = JSON.parse(readFileSync(join(d, ".utcp_config.json"), "utf8"));
+  assert.deepEqual([kept.variables.A, kept.manual_call_templates.map((x) => x.name)], ["b", ["other", "md2api"]]);
+  assert.deepEqual(kept.manual_call_templates[1].config.mcpServers.local.args.slice(2), ["mcp", "openapi.json", "--done", "old.json"]);
+  writeFileSync(join(d, ".utcp_config.json"), "{");
+  assert.match(run(d, "utcp", "init").all, /left as it is/);
+  assert.equal(readFileSync(join(d, ".utcp_config.json"), "utf8"), "{");
+
+  const p = spawn(process.execPath, [cli, "utcp", "serve", "openapi.json", "--done", "old.json", "--port", "0"], { cwd: d });
+  t.after(() => p.kill());
+  const origin = /http:\S+:\d+/.exec((await createInterface({ input: p.stdout })[Symbol.asyncIterator]().next()).value)[0];
+  const manual = await (await fetch(`${origin}/utcp`)).json();
+  assert.equal(manual.tools.length, 9);
+  const tool = manual.tools.find((x) => x.name === "integration_plan");
+  const use = (body, headers = {}) => fetch(tool.tool_call_template.url, { method: "POST", body, headers });
+  assert.match((await (await use('{"only":"new"}')).json()).result, /From old\.json[^]*GET \/dogs/);
+  assert.equal((await use('{"only":"all"}')).status, 422);
+  assert.equal((await use("[")).status, 400);
+  assert.equal((await use("{}", { origin: "https://evil.example" })).status, 403);
+  assert.equal((await fetch(`${origin}/tools/nope`, { method: "POST" })).status, 404);
 });

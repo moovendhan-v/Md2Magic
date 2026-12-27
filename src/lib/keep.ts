@@ -4,7 +4,7 @@ import type { Keys } from "./request.ts";
 
 /* Small choices that all pages share. */
 
-function store<T>(first: T) {
+export function store<T>(first: T) {
   let now = first;
   const all = new Set<() => void>();
   const set = (v: T) => { now = v; all.forEach((l) => l()); };

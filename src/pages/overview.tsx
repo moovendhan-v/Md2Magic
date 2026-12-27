@@ -1,4 +1,5 @@
-import { ChevronRight, ExternalLink, TriangleAlert } from "lucide-react";
+import { ChevronRight, ExternalLink, Sparkles, TriangleAlert } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { CopyButton, Counts, Heading, Method, Path, To } from "@/components/bits";
 import { Note } from "@/components/note";
 import { addressFor, ServerChoice } from "@/components/server";
@@ -24,6 +25,7 @@ export function Overview({ api, address, place, from, file, versions, diffs }: {
       {api.summary && <p className="mt-3 max-w-[60ch] text-lg text-pretty text-muted-foreground">{api.summary}</p>}
       <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-1 text-sm">
         <CopyButton variant="outline" size="sm" text={() => overview(api)}>Copy for AI</CopyButton>
+        <Button asChild variant="outline" size="sm"><To to={{ ...address, since: "" }}><Sparkles /> What is new</To></Button>
         {([[api.more?.url, api.more?.note ?? "Read more"], [api.contact?.url, api.contact?.name ?? "Contact"], [api.terms, "Terms"]] as const).map(([url, name]) => url && /^https?:/i.test(url) && <a key={name} href={url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-muted-foreground hover:text-foreground">{name} <ExternalLink className="size-3.5" /></a>)}
       </div>
       {last && <To to={{ ...address, view: "changes" }} className="mt-6 flex items-center gap-3 rounded-xl border px-4 py-3 text-sm hover:bg-muted/50">{d?.risks.length ? <TriangleAlert role="img" aria-label="It can break programs" className="size-4 shrink-0 text-changed" /> : null}<span className="min-w-0 flex-1"><span className="font-medium">{last.title}</span><span className="block text-muted-foreground">{last.author}, {ago(last.date)}</span></span>{d && <Counts count={d.count} />}<ChevronRight aria-hidden className="size-4 shrink-0 text-muted-foreground" /></To>}

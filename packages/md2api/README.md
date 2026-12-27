@@ -8,6 +8,8 @@ npx md2api changes main --fail    # What changed since main? Fails when it can b
 npx md2api mock --port 4010       # A server that answers from the examples
 npx md2api show "POST /parcels"   # One endpoint as Markdown
 npx md2api code "POST /parcels" --in python
+npx md2api plan                   # What to update and to add in an app that uses it
+npx md2api utcp init              # The tools for UTCP
 claude mcp add md2api -- npx -y md2api mcp
 ```
 

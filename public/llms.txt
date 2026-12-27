@@ -7,16 +7,20 @@
 1. Find the file: openapi.yaml, openapi.json or swagger.json in the repository, or an address of the server such as /openapi.json or /v3/api-docs. Swagger 2.0 and OpenAPI 3.0, 3.1 and 3.2 are read, in one file or in many, and Markdown with an ```openapi block.
 2. Give each endpoint a `summary` (at most eight words) and a `description` that says when somebody needs it. Look in the code, the tests and `git log`. If you can't find the reason, don't make one up: list it as a question.
 3. Give fields a `description` and `examples` when their name is not enough, and write limits as `minimum`, `maxLength`, `enum` and `pattern`.
-4. Run `npx md2api check`. It names mistakes and endpoints without an explanation.
-5. Before a change is merged, run `npx md2api changes main --fail`. It names what can break programs that use the API.
+4. Run `npx -y https://md2api.cybertechmind.com/md2api.tgz check`. It names mistakes and endpoints without an explanation.
+5. Before a change is merged, run `npx -y https://md2api.cybertechmind.com/md2api.tgz changes main --fail`. It names what can break programs that use the API.
 6. Give the link: https://md2api.cybertechmind.com/?repo=OWNER/REPO&file=openapi.yaml (public repositories). Add `&op=POST /parcels` for one endpoint.
 
 ## MCP
 
-`npx -y md2api mcp` is a local MCP server that only reads. Tools: api_overview, endpoint, search_api, model, request_example, check_json, api_changes, unexplained_endpoints.
+`npx -y https://md2api.cybertechmind.com/md2api.tgz mcp` is a local MCP server that only reads. Tools: api_overview, endpoint, search_api, model, request_example, check_json, integration_plan, api_changes, unexplained_endpoints.
 
 ## More
 
 - [Documentation](https://md2api.cybertechmind.com/docs)
 - [Example](https://md2api.cybertechmind.com/?example)
 - [Md2Magic](https://md2magic.cybertechmind.com): documents, slides, diagrams and databases from Markdown
+
+`integration_plan` (or `plan` in a terminal) says what to do in an app when its API has a new version: which calls to stop, which to correct, and which endpoints are new, with all details. `only` can be new, updated or gone. Start the server with an address of the API and `--done <file or commit>` when the app was written for an older version of an API of somebody else.
+
+For UTCP, `utcp init` adds the same tools to `.utcp_config.json`.

@@ -5,7 +5,7 @@ import { type OnGitHub, valid } from "./github.ts";
 
 export type View = "docs" | "changes" | "edit";
 export type Place = { from: "github"; at: OnGitHub } | { from: "url"; url: string } | { from: "link"; packed: string } | { from: "draft" };
-export interface Address { place?: Place; wrong?: boolean; view: View; op?: string; model?: string; part?: string; version?: string; was?: string }
+export interface Address { place?: Place; wrong?: boolean; view: View; op?: string; model?: string; part?: string; version?: string; was?: string; /** Show only what is new since this version. "" is the last version that was different. */ since?: string }
 
 export const EXAMPLE: Place = { from: "github", at: { repo: "moovendhan-v/md2api", file: "examples/parcels.yaml", ref: "main" } };
 const VIEWS: View[] = ["docs", "changes", "edit"];
@@ -14,7 +14,7 @@ export const isOpen = (url: string) => { try { const u = new URL(url); return u.
 export function addressOf(search: string, hash: string): Address {
   const q = new URLSearchParams(search);
   const view = VIEWS.find((v) => v === q.get("view")) ?? "docs";
-  const more = { view, op: q.get("op") ?? undefined, model: q.get("model") ?? undefined, version: q.get("version") ?? undefined, was: q.get("was") ?? undefined };
+  const more = { view, op: q.get("op") ?? undefined, model: q.get("model") ?? undefined, version: q.get("version") ?? undefined, was: q.get("was") ?? undefined, since: q.get("new") ?? undefined };
   if (q.has("repo")) {
     const at = { repo: q.get("repo")!, file: q.get("file") || "openapi.yaml", ref: q.get("ref") || "HEAD" };
     return valid(at) ? { place: { from: "github", at }, ...more } : { wrong: true, ...more };
@@ -41,6 +41,7 @@ export function urlOf(a: Address): string {
   add("model", a.model);
   add("version", a.version);
   add("was", a.was);
+  if (a.since !== undefined) q.push(a.since ? `new=${part(a.since)}` : "new");
   return `/${q.length ? `?${q.join("&")}` : ""}${a.place?.from === "link" ? `#api=${a.place.packed}` : ""}`;
 }
 

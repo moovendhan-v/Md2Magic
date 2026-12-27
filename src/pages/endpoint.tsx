@@ -1,5 +1,5 @@
 import { ArrowLeft, ArrowRight, ExternalLink, Play, Sparkles } from "lucide-react";
-import { useMemo, useState } from "react";
+import { type ReactNode, useMemo, useState } from "react";
 import { CopyButton, Heading, Method, Path, To } from "@/components/bits";
 import { Code, Panel, Pre, small } from "@/components/code";
 import { Note } from "@/components/note";
@@ -19,7 +19,7 @@ import { ago } from "@/lib/time";
 import { answerNote, endpoint, placeWords, schemeWords } from "@/lib/words";
 import { ChangeRow } from "@/pages/changes";
 
-export function Endpoint({ api, op, address, place, from, server, history, before, after }: { api: Api; op: Operation; address: Address; place: string; from?: string; server: string; history: { version: Version; change: OpChange }[]; before?: Operation; after?: Operation }) {
+export function Endpoint({ api, op, address, place, from, server, history, news, before, after }: { api: Api; op: Operation; address: Address; place: string; from?: string; server: string; history: { version: Version; change: OpChange }[]; news?: ReactNode; before?: Operation; after?: Operation }) {
   const [trying, setTrying] = useState(false);
   const real = op.kind === "endpoint";
   return (
@@ -33,6 +33,7 @@ export function Endpoint({ api, op, address, place, from, server, history, befor
         {real && <Button className="h-10 px-4" onClick={() => setTrying(true)}><Play /> Try it</Button>}
         <CopyButton variant="ghost" className="h-10 text-muted-foreground" title="All about this endpoint as Markdown" text={() => endpoint(api, op)}>Copy for AI</CopyButton>
       </div>
+      {news}
       {op.deprecated && <p className="mt-4 rounded-lg bg-removed/10 px-3.5 py-2.5 text-sm"><strong className="font-medium">Old.</strong> It still works, but don't use it for something new.</p>}
       <div className="mt-6 grid gap-x-10 gap-y-8 xl:grid-cols-[minmax(0,1fr)_minmax(24rem,31rem)]">
         <div className="min-w-0">

@@ -28,10 +28,12 @@ It reads Swagger 2.0 and OpenAPI 3.0, 3.1 and 3.2, in YAML or JSON, in one file 
 npx md2api check                  # Is the file right?
 npx md2api changes main --fail    # Does it break programs?
 npx md2api mock                   # A server from the examples
-claude mcp add md2api -- npx -y md2api mcp
+npx md2api plan                   # What to update and to add in an app that uses it, as a task for your AI
+npx md2api utcp init              # The tools for UTCP
+claude mcp add md2api -- npx -y https://md2api.cybertechmind.com/md2api.tgz mcp
 ```
 
-The command is not on npm yet. Until then, run it from this repository: `npm ci && npm run build:cli && node packages/md2api/dist/index.js`.
+The command is not on npm yet, so write `npx https://md2api.cybertechmind.com/md2api.tgz` in place of `npx md2api`.
 
 All of it is explained in [the documentation](docs/guide.md), which is also [on the website](https://md2api.cybertechmind.com/docs).
 

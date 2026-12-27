@@ -53,8 +53,8 @@ function DiffView({ d, address }: { d: Diff; address: Address }) {
   );
 }
 
-const select = "h-9 min-w-0 flex-1 rounded-lg border border-input bg-background px-2.5 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50";
-const label = (v: Version) => `${v.number ? `#${v.number} ` : ""}${v.title}`;
+export const select = "h-9 min-w-0 flex-1 rounded-lg border border-input bg-background px-2.5 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50";
+export const label = (v: Version) => `${v.number ? `#${v.number} ` : ""}${v.title}`;
 
 export function Changes({ address, versions, past, diffs, loading }: { address: Address; versions: Version[]; past?: Past<Version>[]; diffs: Map<string, Diff>; loading: boolean }) {
   const [shown, setShown] = useState(20);
