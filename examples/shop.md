@@ -85,11 +85,27 @@ Table product_variants [headercolor: #059669] {
   size varchar(20)
   color varchar(40)
   price_cents int [not null, note: 'In cents, because decimals lose money when they are added up.']
-  stock int [not null, default: 0, check: `stock >= 0`, note: 'What is on the shelf now. It goes down when an order is paid, not when something is put into a cart.']
-  Note: 'One size and colour of a product. Price and stock are here, because an XL can cost more than an S and be sold out.'
+  Note: 'One size and colour of a product. The price is here, because an XL can cost more than an S.'
   indexes {
     product_id
     (product_id, size, color) [unique]
+  }
+}
+
+Table warehouses [headercolor: #059669] {
+  id bigint [pk, increment]
+  name varchar(80) [not null]
+  country_code char(2) [not null, ref: > countries.code]
+  Note: 'Where parcels start. An order is sent from the nearest one that has everything.'
+}
+
+Table stock [headercolor: #059669, owner: 'Warehouse team'] {
+  warehouse_id bigint [ref: > warehouses.id]
+  variant_id bigint [ref: > product_variants.id]
+  quantity int [not null, default: 0, check: `quantity >= 0`, note: 'What is on the shelf now. It goes down when an order is paid, not when something is put into a cart.']
+  Note: 'How many of a variant each warehouse has. No row means that it was never there.'
+  indexes {
+    (warehouse_id, variant_id) [pk]
   }
 }
 
@@ -220,6 +236,8 @@ TableGroup Catalog [color: #059669, note: 'What the shop sells.'] {
   categories
   products
   product_variants
+  warehouses
+  stock
   reviews
   tags
   product_tags

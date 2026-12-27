@@ -7,6 +7,9 @@ const without = (text: string, ...tables: string[]) => tables.reduce((s, t) => s
 const drop = (text: string, ...lines: RegExp[]) => lines.reduce((s, l) => s.replace(l, ""), text);
 
 const STEPS: { title: string; text?: string; author: string; date: string; before: (s: string) => string }[] = [
+  { title: "Count the stock of each warehouse", text: "One number for all warehouses sold sofas that were 600 km away.", author: "Jonas", date: "2026-12-17T15:45:00Z", before: (s) => without(s, "warehouses", "stock")
+    .replace("The price is here, because an XL can cost more than an S.", "Price and stock are here, because an XL can cost more than an S and be sold out.")
+    .replace(/^  price_cents .*added up\.'\]\n/m, (line) => `${line}  stock int [not null, default: 0, check: \`stock >= 0\`, note: 'What is on the shelf now. It goes down when an order is paid, not when something is put into a cart.']\n`) },
   { title: "Add vouchers", text: "For the summer sale, and for support to say sorry.", author: "Aiko", date: "2026-12-14T09:00:00Z", before: (s) => drop(without(s, "vouchers"), /^  voucher_id .*\n/m, /^  discount_cents .*\n/m) },
   { title: "Let people review what they bought", text: "Shoppers asked support whether a shirt runs small. Now they can read it.", author: "Mira", date: "2026-12-11T10:15:00Z", before: (s) => without(s, "reviews") },
   { title: "Write down events and settings", text: "Nobody knew who listens to order.paid.", author: "Jonas", date: "2026-12-09T13:10:00Z", before: (s) => s.replace(/\n```events\n[\s\S]*$/, "") },
