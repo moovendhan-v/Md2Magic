@@ -1,5 +1,5 @@
 import type { Showing } from "@/components/embed";
-import type { Canvas, Part } from "./canvas.ts";
+import { type Canvas, isShown, onlyAsks, type Shown } from "./canvas.ts";
 
 /** One thing the tour does: say a piece of the text, or show a diagram or the slides until they have played. */
 export type Step = { topic: string; el: HTMLElement } & ({ say: string } | { show: Showing });
@@ -42,7 +42,7 @@ export function pieces(text: string, most = 130): string[] {
   return out;
 }
 
-export const showOf = (p: Exclude<Part, { kind: "text" }>): Showing => ({ app: p.kind === "slides" ? "slides" : p.app, name: p.name, md: p.md, mode: "present" });
+export const showOf = (p: Shown): Showing => ({ app: p.kind === "slides" ? "slides" : p.app, name: p.name, md: p.md, mode: "present" });
 
 /** An item without the lists inside it. */
 const ownText = (el: Element) => [...el.childNodes].filter((n) => !(n instanceof HTMLUListElement || n instanceof HTMLOListElement)).map((n) => n.textContent).join("");
@@ -53,17 +53,17 @@ export function stepsIn(root: HTMLElement, canvas: Canvas, brief: boolean): Step
   canvas.topics.forEach((topic, n) => {
     const section = [...root.querySelectorAll<HTMLElement>("[data-topic]")].find((s) => s.dataset.topic === topic.id);
     const title = section?.querySelector("h2");
-    if (!section || !title) return;
+    if (!section || !title || onlyAsks(topic)) return;
     const say = (el: HTMLElement, text: string) => pieces(spoken(text)).forEach((piece) => steps.push({ topic: topic.id, el, say: piece }));
     say(title, n === 0 && topic.title === "Overview" ? canvas.title : topic.title);
-    const shows = topic.parts.some((p) => p.kind !== "text");
+    const shows = topic.parts.some(isShown);
     /** How much text there still is in a short tour. */
     let texts = brief ? 1 : Infinity;
     let points = brief ? (shows ? 2 : 4) : Infinity;
     for (const part of section.querySelectorAll<HTMLElement>("[data-parts] > .document, [data-parts] > [data-part]")) {
       const own = topic.parts[Number(part.dataset.part)];
       if (part.dataset.part !== undefined) {
-        if (own && own.kind !== "text") steps.push({ topic: topic.id, el: part, show: showOf(own) });
+        if (own && isShown(own)) steps.push({ topic: topic.id, el: part, show: showOf(own) });
         continue;
       }
       for (const el of part.children as Iterable<HTMLElement>) {

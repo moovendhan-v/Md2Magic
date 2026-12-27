@@ -25,7 +25,7 @@ For something to learn, this order works well:
 4. `## Step by step`: one topic for each idea that needs more. Short text, then a table, code or a small diagram, whichever shows it best.
 5. `## Common mistakes`: what people get wrong, and how to notice it.
 6. `## In short`: a `md2slides` block with 4 to 6 slides.
-7. `## Check yourself`: three to five questions, each with its answer below it.
+7. Three to five questions in `quiz` blocks, each at the end of the topic it is about. The reader answers them there, and again after the tour. The format says how to write them.
 
 Leave out what the subject does not need. Use plain words, short sentences, and one example that runs through the whole page. Explain a term when it first appears.
 

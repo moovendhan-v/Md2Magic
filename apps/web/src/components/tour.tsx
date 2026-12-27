@@ -4,7 +4,8 @@ import { isSmooth } from "@/lib/smooth";
 import { PresentFrame, scriptKey, Scripts, type Showing, VoiceFrame } from "@/components/embed";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuLabel, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import type { Canvas, Part } from "@/lib/canvas";
+import { AfterTour } from "@/components/quiz";
+import { type Canvas, isShown, onlyAsks } from "@/lib/canvas";
 import { showOf, type Step, stepsIn } from "@/lib/tour";
 import { FilmTour, type Phase } from "@/components/film-tour";
 import type { Format } from "@/lib/short";
@@ -61,7 +62,7 @@ const declined = new Set<string>();
  */
 export function TourOf({ canvas, main, touring, film, early, saving, onTopic, onClose }: { canvas: Canvas; main: RefObject<HTMLElement | null>; touring: boolean; /** It is opened to be recorded. */ film?: boolean; early: boolean; saving?: Saving; onTopic(id: string): void; onClose(): void }) {
   const [full, setFull] = useState(() => kept(LENGTH, "full"));
-  const found = canvas.topics.flatMap((t) => t.parts).filter((p): p is Exclude<Part, { kind: "text" }> => p.kind !== "text").map(showOf);
+  const found = canvas.topics.flatMap((t) => t.parts).filter(isShown).map(showOf);
   // The same as long as only the text around them changes.
   const key = JSON.stringify(found);
   const shows = useMemo<Showing[]>(() => JSON.parse(key), [key]);
@@ -318,8 +319,9 @@ function Tour({ film, canvas, root, lines, full, setFull, saving, onTopic, onClo
           </div>
         </div>
       )}
+      {over && !filming && <AfterTour canvas={canvas} wait={!!note} onTopic={onTopic} />}
       {filming && (
-        <FilmTour title={canvas.title} topics={canvas.topics} only={only} setOnly={(id) => restart(() => setOnly(id))} format={format} setFormat={setFormat}
+        <FilmTour title={canvas.title} topics={canvas.topics.filter((t) => !onlyAsks(t))} only={only} setOnly={(id) => restart(() => setOnly(id))} format={format} setFormat={setFormat}
           topic={title ?? canvas.title} saying={filming === "tour" && !over ? words || (heard.at === at ? heard.text : "") : ""} progress={progress}
           voice={natural ? nameOf(voice) : null}
           other={instead ? { name: nameOf(instead.voice), about: isBack ? `${nameOf(instead.voice)} is ready too.` : `${nameOf(instead.voice)} takes longer to get ready.`, use: wantBack } : natural ? null : { name: "Heart", about: "Heart is a natural voice, made in your browser.", use: () => { voices.choose("af_heart"); setPreparing(true); } }}

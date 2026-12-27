@@ -12,6 +12,8 @@ Open a file in Md2Magic and press **Take a tour**. It goes through the file from
 
 The tour reads a summary: the beginning of each topic, its first points, and what you wrote for the steps of a diagram with `@note` and `@audio`. Choose **Everything** beside the voice to hear all of it. Code is never read.
 
+If the file has [questions for the reader](file-format.md), the tour does not read them. It offers **Try the quiz** at its end: one question at a time, with the answer right after it, and links to the topics to read again. Questions are left out of a video.
+
 ### Download it as a video
 <!-- covers: apps/web/src/components/film-tour.tsx, apps/web/src/lib/record.ts, apps/web/src/lib/short.ts, apps/web/src/lib/music.ts -->
 

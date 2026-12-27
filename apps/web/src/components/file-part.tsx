@@ -2,6 +2,7 @@ import { Activity, Pencil, Play } from "lucide-react";
 import { createContext, type ReactNode, useCallback, useContext, useMemo } from "react";
 import { DocumentText } from "@/components/document-text";
 import { Embed, type Showing } from "@/components/embed";
+import { QuizPart } from "@/components/quiz";
 import { Button } from "@/components/ui/button";
 import { canvasOf, type Part } from "@/lib/canvas";
 import { type ProductId, productInfo } from "@/lib/products";
@@ -30,6 +31,7 @@ export function PartView({ part: p, place, present }: { part: Part; /** Which pa
   const preview = useCallback((source: string): ReactNode => <SampleView source={source} present={present} />, [present]);
   const edit = useContext(EditAt);
   if (p.kind === "text") return <DocumentText md={p.md} preview={preview} />;
+  if (p.kind === "quiz") return <QuizPart quiz={p} />;
   const app = p.kind === "slides" ? "slides" : p.app;
   const info = productInfo(app)!;
   const base = { app, name: p.name, md: p.md } as const;

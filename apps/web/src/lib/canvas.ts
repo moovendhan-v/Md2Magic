@@ -1,15 +1,21 @@
 import type { ProductId } from "./products";
+import { type Question, type Quiz, quizOf } from "./quiz.ts";
 
 /**
  * A Markdown file taken apart: its topics, and in each the text, the diagrams and the slides.
  *   ```md2arch or ```arch   a diagram, in md2arch's language or in the one md2slides uses
  *   ```md2slides            slides, separated by `---`
+ *   ```quiz                 questions for the reader
  */
 export type Part =
   | { kind: "text"; md: string }
   /** `md` is a file of its own for md2arch, with the text around the diagram, which says what happens in its steps. */
   | { kind: "diagram"; name: string; md: string; app: "arch" | "slides" }
-  | { kind: "slides"; name: string; md: string; titles: string[] };
+  | { kind: "slides"; name: string; md: string; titles: string[] }
+  | ({ kind: "quiz" } & Quiz);
+/** What an app draws, and a tour plays. */
+export type Shown = Extract<Part, { kind: "diagram" | "slides" }>;
+export const isShown = (p: Part): p is Shown => p.kind === "diagram" || p.kind === "slides";
 export interface Topic {
   id: string;
   title: string;
@@ -170,6 +176,7 @@ function partsOf(ps: Piece[], topic: string): Part[] {
         parts.push({ kind: "diagram", app: "arch", name: heading, md: `## ${heading}\n\n${before.trim()}\n\n${fenced("md2arch", source)}\n${textOf(ps[i + 1]).replace(/^ {0,3}#+[ \t][\s\S]*$/m, "")}` });
       }
     } else if (["md2slides", "slides"].includes(p.fence.language)) parts.push({ kind: "slides", name: heading, md: p.fence.source, titles: slideTitles(p.fence.source) });
+    else if (p.fence.language === "quiz") parts.push({ kind: "quiz", ...quizOf(p.fence.source) });
     else addText(p.lines.join("\n"));
   });
   function addText(md: string) {
@@ -188,8 +195,8 @@ export function linkIn(href: string, { repo, file }: { repo: string; file: strin
   return { ...(/\.(md|markdown|arch)$/i.test(path) && { file: path }), href: `https://github.com/${repo}/blob/HEAD${pathname}${hash}` };
 }
 
-/** An example of the format, written as code: it has a diagram or slides in it that can be shown. */
-export const isSample = (language: string, source: string) => /^(md|markdown)$/i.test(language) && pieces(source).some((p) => p.fence && ["md2arch", "arch", "md2slides", "slides"].includes(p.fence.language));
+/** An example of the format, written as code: it has a diagram, slides or a quiz in it that can be shown. */
+export const isSample = (language: string, source: string) => /^(md|markdown)$/i.test(language) && pieces(source).some((p) => p.fence && ["md2arch", "arch", "md2slides", "slides", "quiz"].includes(p.fence.language));
 
 /** What there is in a file or topic. */
 export function countOf(topics: Topic[]) {
@@ -200,6 +207,11 @@ export function countOf(topics: Topic[]) {
     slides: parts.reduce((n, p) => n + (p.kind === "slides" ? p.titles.length : 0), 0),
   };
 }
+
+/** The questions of a file, each with the topic it is in. */
+export const questionsIn = (topics: Topic[]): (Question & { topic: string })[] => topics.flatMap((t) => t.parts.flatMap((p) => (p.kind === "quiz" ? p.questions.map((q) => ({ ...q, topic: t.id })) : [])));
+/** A topic that only asks. A tour has nothing to say about it, and nobody can read there what they did not know. */
+export const onlyAsks = (t: Topic) => t.parts.length > 0 && t.parts.every((p) => p.kind === "quiz");
 
 export type Change = "new" | "changed";
 /** What is different from the version before, by topic. */

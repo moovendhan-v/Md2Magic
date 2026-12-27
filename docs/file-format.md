@@ -9,6 +9,7 @@ A Md2Magic file is ordinary Markdown. GitHub shows it, `git diff` compares it, a
 | `## Heading` | A topic. People search for topics and jump to them |
 | A code block marked `md2arch` | A diagram |
 | A code block marked `md2slides` | Slides |
+| A code block marked `quiz` | Questions for the reader |
 | Everything else | The document |
 
 ## Topics
@@ -69,6 +70,36 @@ Note: Only the speaker sees this line.
 
 Everything a slide can hold is in [Slides](slides.md).
 
+## Questions for the reader
+
+A block marked `quiz` asks what someone remembers. Readers answer in the topic, and after [the tour](present.md) they can go through all questions of the file.
+
+````md
+## The handshake
+
+After it, both sides know a secret that was never sent.
+
+```quiz
+What can the router see after the handshake?
+- [ ] The password
+- [x] Only noise
+> Both sides share a secret that was never sent.
+
+Which of these are sent?
+- [x] Both halves of the key exchange
+- [x] The certificate
+- [ ] The secret
+```
+````
+
+- A blank line separates questions.
+- A question has 2 to 6 answers. `[x]` marks a right one, and there can be more than one.
+- The line with `>` explains the answer. You can leave it out.
+- Put a question into the topic it is about. After a wrong answer, the result has a link to that topic.
+- If something is missing, the page says what, in place of the question.
+
+Answers stay in the open page. They are not stored or sent. Everyone who can open the file on GitHub can also see the right answers there, so this is for learning, not for an exam.
+
 ## Which app a file belongs to
 
 `app` can be `md2docs`, `md2slides` or `md2arch`. Without it, the app is guessed from the content and the folder. A file that is only a deck says `app: md2slides` and has no `md2slides` block: the whole file is the deck.
@@ -82,4 +113,4 @@ Everything a slide can hold is in [Slides](slides.md).
 
 - HTML is not shown on the canvas.
 - Pictures on the canvas need an `https:` address.
-- In a Word or PDF export, `md2arch` and `md2slides` blocks appear as code. For a diagram in the export, save it in md2arch with its picture, and insert that picture with **Insert → Diagram from md2arch**.
+- In a Word or PDF export, `md2arch`, `md2slides` and `quiz` blocks appear as code. For a diagram in the export, save it in md2arch with its picture, and insert that picture with **Insert → Diagram from md2arch**.

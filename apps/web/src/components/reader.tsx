@@ -3,7 +3,7 @@ import { Dialog } from "radix-ui";
 import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { PresentFrame, type Showing } from "@/components/embed";
 import { Side } from "@/components/side";
-import { Chip, KINDS, TopicCard, Topics, useReading } from "@/components/topics";
+import { Chip, KINDS, QuizChip, TopicCard, Topics, useReading } from "@/components/topics";
 import { TourOf } from "@/components/tour";
 import { Button } from "@/components/ui/button";
 import { canvasOf, changesOf, countOf } from "@/lib/canvas";
@@ -64,7 +64,7 @@ export function Reader({ file, header, note, actions, voice, titled, invite, was
               <div className="min-w-0">
                 <h1 className="font-display text-2xl font-extrabold tracking-tight text-balance sm:text-3xl">{canvas.title}</h1>
                 {note && <p data-unfilmed className="mt-1 text-sm text-muted-foreground">{note}</p>}
-                <ul aria-label="In this file" className="mt-3 flex flex-wrap gap-2">{KINDS.map((k) => counts[k.id] > 0 && <Chip key={k.id} kind={k} count={counts[k.id]} />)}</ul>
+                <ul aria-label="In this file" className="mt-3 flex flex-wrap gap-2">{KINDS.map((k) => counts[k.id] > 0 && <Chip key={k.id} kind={k} count={counts[k.id]} />)}<QuizChip topics={canvas.topics} /></ul>
               </div>
               <div data-unfilmed className="flex flex-wrap items-center gap-2">
                 {canvas.topics.length > 0 && <Button size="lg" className="px-4" title="Reads the file aloud from top to end, and plays its diagrams and slides" onClick={() => start("tour")}><Route /> Take a tour</Button>}
