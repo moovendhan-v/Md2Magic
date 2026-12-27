@@ -1,7 +1,7 @@
 openapi: 3.2.0
 info:
   title: Parcel API
-  version: 1.3.0
+  version: 1.4.0
   summary: Send parcels, and know where they are.
   description: |
     An invented API, which shows what md2api can do. No server answers here, so **Try it** can answer from the examples.
@@ -150,6 +150,28 @@ paths:
       responses:
         "204": { description: It is cancelled. }
         "404": { $ref: "#/components/responses/NotFound" }
+  /parcels/{parcel_id}/events:
+    parameters:
+      - { $ref: "#/components/parameters/ParcelId" }
+    get:
+      tags: [Parcels]
+      operationId: followParcel
+      summary: Follow a parcel live
+      description: The answer stays open, and each event comes when it happens.
+      parameters:
+        - { name: Last-Event-ID, in: header, description: Go on after this event when the connection was lost., schema: { type: string } }
+      responses:
+        "200":
+          description: One event after the other.
+          content:
+            text/event-stream:
+              itemSchema:
+                type: object
+                required: [event, data]
+                properties:
+                  id: { type: string, examples: ["41"] }
+                  event: { const: moved }
+                  data: { type: string, contentMediaType: application/json, contentSchema: { $ref: "#/components/schemas/Event" }, examples: ['{"status":"on_the_way","city":"Dijon"}'] }
   /parcels/{parcel_id}/label:
     parameters:
       - { $ref: "#/components/parameters/ParcelId" }
@@ -225,6 +247,7 @@ paths:
     get:
       tags: [Prices]
       operationId: listCountries
+      deprecated: true
       security: [{}]
       responses:
         "200": { description: Where we go., content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Country" } } } } }
