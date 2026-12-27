@@ -1,10 +1,10 @@
-import { Database, FileText, type LucideIcon, Network, Presentation } from "lucide-react";
+import { Braces, Database, FileText, type LucideIcon, Network, Presentation } from "lucide-react";
 
 export type ProductId = "docs" | "slides" | "arch" | "db";
 /** The products that have a page here and take the login. */
 export type AppId = Exclude<ProductId, "db">;
 
-export interface ProductInfo<Id extends ProductId = ProductId> {
+export interface ProductInfo<Id extends string = ProductId> {
   id: Id;
   name: string;
   makes: string;
@@ -60,7 +60,7 @@ export const PRODUCTS: ProductInfo<AppId>[] = [
 ];
 
 /** It shows databases, and has nothing to edit in a repository here. */
-const DB: ProductInfo<"db"> = {
+export const DB: ProductInfo<"db"> = {
   id: "db",
   name: "md2db",
   makes: "Database",
@@ -71,6 +71,20 @@ const DB: ProductInfo<"db"> = {
   color: "text-db",
   field: "bg-db-field text-white",
   accent: "text-emerald-400",
+};
+
+/** Only a website: it reads an OpenAPI file by its address, and Md2Magic sends nothing to it. */
+export const API: ProductInfo<"api"> = {
+  id: "api",
+  name: "md2api",
+  makes: "API",
+  make: "API",
+  icon: Braces,
+  text: "Open a Swagger file and get docs to read, to try, and to check for changes that break apps.",
+  points: ["Swagger 2 and OpenAPI 3.0 to 3.2", "Try it, with code in nine languages", "What each commit can break"],
+  color: "text-api",
+  field: "bg-api-field text-white",
+  accent: "text-cyan-400",
 };
 
 /** Which apps can open a file, by its name. */

@@ -1,0 +1,33 @@
+# APIs with md2api
+
+md2api turns an OpenAPI or Swagger file into docs: a page for each endpoint, code in nine languages, a way to try it, and what changed in every commit.
+
+[Open md2api](https://md2api.cybertechmind.com/) or [see an example](https://md2api.cybertechmind.com/?example)
+
+## Open your file
+
+Paste the address of the file, or of its public repository, on the start page. You can also open a file from your computer. It is read in your browser and sent nowhere.
+
+It reads Swagger 2.0 and OpenAPI 3.0, 3.1 and 3.2, in YAML or JSON, in one file or in many.
+
+A link that always shows the newest version, for your README:
+
+```markdown
+[API docs](https://md2api.cybertechmind.com/?repo=you/project&file=openapi.yaml)
+```
+
+md2api does not use the login of Md2Magic, so it can't open a file of a private repository by its address. Open that one from your computer.
+
+## Try it
+
+A request goes from your browser straight to your API. Your key stays in the tab, and only goes to the server you typed it for. The answer is compared with the file, so you see when the two don't fit.
+
+## See what can break
+
+Each commit is a version. **Changes** shows first what can break an app that uses the API, such as a field that is gone or one that is needed now.
+
+## Show the calls in order
+
+An OpenAPI file lists the calls, but not in which order to make them. [From code](https://md2magic.cybertechmind.com/view?from=code) in Md2Magic draws the main flows of the same file as a sequence diagram. [How it finds them](diagrams.md)
+
+A mock server, a check for pull requests, and an MCP server for your AI are in the [documentation of md2api](https://md2api.cybertechmind.com/docs).
