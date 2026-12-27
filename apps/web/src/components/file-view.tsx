@@ -6,7 +6,7 @@ import { FileAt } from "@/components/document-text";
 import { PresentFrame, type Showing } from "@/components/embed";
 import { EditAt } from "@/components/file-part";
 import { Side } from "@/components/side";
-import { Chip, KINDS, TopicCard, Topics, useReading } from "@/components/topics";
+import { Chip, KINDS, QuizChip, TopicCard, Topics, useReading } from "@/components/topics";
 import { TourOf } from "@/components/tour";
 import { Button } from "@/components/ui/button";
 import { fileQuery, filesQuery, productsQuery, savedVoice, type Version, versionsQuery } from "@/lib/api";
@@ -96,7 +96,7 @@ export function FileView({ repo, file, version, onVersion, header, actions, loca
                   {local ? <span className="truncate">{file}</span> : <a href={`https://github.com/${repo}/blob/${version ?? "HEAD"}/${file.split("/").map(encodeURIComponent).join("/")}`} target="_blank" rel="noreferrer" className="inline-flex min-w-0 items-center gap-1.5 hover:text-foreground"><span className="shrink-0 [&_svg]:size-3.5"><GitHubIcon /></span><span className="truncate">{file}</span></a>}
                   {current && <span>· changed {ago(current.date)} by {current.author}</span>}
                 </p>
-                {counts && <ul aria-label="In this file" className="mt-3 flex flex-wrap gap-2">{KINDS.map((k) => counts[k.id] > 0 && <Chip key={k.id} kind={k} count={counts[k.id]} />)}</ul>}
+                {counts && <ul aria-label="In this file" className="mt-3 flex flex-wrap gap-2">{KINDS.map((k) => counts[k.id] > 0 && <Chip key={k.id} kind={k} count={counts[k.id]} />)}<QuizChip topics={canvas!.topics} /></ul>}
               </div>
               <div data-unfilmed className="flex flex-wrap items-center gap-2">
                 {apps.some((p) => starts[p.id]) && (

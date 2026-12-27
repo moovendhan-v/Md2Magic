@@ -37,6 +37,14 @@ ca "Certificate authority" [icon: aws-certificate]
 @note 4: The server answers with its own half and its certificate. The browser checks the signature, and that the name is right.
 @note 5: Both now work out the same secret, which was never sent. From here on the router only sees noise.
 
+```quiz
+The café's router sees both halves of the key exchange. Why can't it work out the secret?
+- [ ] The halves are sent through another network
+- [x] Each side also keeps a private part, which is never sent
+- [ ] The certificate hides the two halves
+> The router sees the halves, but without one of the private parts they do not lead to the secret.
+```
+
 ## Two kinds of keys
 
 | | One shared key | A pair of keys |
@@ -46,6 +54,14 @@ ca "Certificate authority" [icon: aws-certificate]
 | Used for | All of the data | Agreeing on the shared key, and signing |
 
 HTTPS uses both: the slow kind once, to agree, and the fast kind for everything after that.
+
+```quiz
+Why does HTTPS not use the pair of keys for all of the data?
+- [ ] It would not be secret
+- [ ] Browsers can't use it
+- [x] It is far slower
+> The pair is only needed to agree on a shared key and to sign. The fast shared key does the rest.
+```
 
 ## See it yourself
 
@@ -61,6 +77,20 @@ curl -v https://example.com 2>&1 | grep -E "SSL|subject|issuer"
 - **"Nobody sees where I go."** The network usually still sees the name of the site, but not the page or what you type.
 - **Turning off the check.** Settings such as `verify=False` keep the encryption, but anyone in between can then pretend to be the server.
 - **Letting the certificate end.** Browsers refuse it from that second on. Renew it automatically.
+
+```quiz
+A page shows the lock. What do you know?
+- [ ] The company behind it is honest
+- [x] You really talk to the name in the address bar
+- [x] Others on the way can't read what you send
+- [ ] Nobody can see the name of the site
+> A fraud can have a certificate too, and the network usually still sees the name of the site.
+
+What would go wrong without the check of the certificate?
+- [ ] The connection would not be encrypted
+- [x] You could be talking to someone in between instead of the shop
+> It would still be encrypted, but nobody would have proved who is at the other end.
+```
 
 ## In short
 
@@ -94,11 +124,3 @@ Private, unchanged, and really them
 - Never turn off the certificate check
 - Renew certificates automatically
 ```
-
-## Check yourself
-
-**Why can't the café's router work out the secret?** It sees both halves that are sent, but each side also keeps a private part, and without one of them the secret can't be worked out.
-
-**What would go wrong without the certificate?** The connection would still be encrypted, but perhaps to someone in between instead of the shop.
-
-**Why not use the pair of keys for everything?** It is far slower. It is only needed to agree on a shared key.

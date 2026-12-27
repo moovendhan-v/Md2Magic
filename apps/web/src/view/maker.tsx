@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Scripts, type Showing, VoiceFrame } from "@/components/embed";
 import { TopicCard } from "@/components/topics";
 import { type Lines, saidIn } from "@/components/tour";
-import { appOf, canvasOf } from "@/lib/canvas";
+import { appOf, canvasOf, isShown } from "@/lib/canvas";
 import type { ProductId } from "@/lib/products";
 import { showOf, stepsIn } from "@/lib/tour";
 import { hashOf } from "@/lib/voice-file";
@@ -61,7 +61,7 @@ export function Maker() {
 function Making({ task }: { task: Task }) {
   const main = useRef<HTMLElement>(null);
   const canvas = useMemo(() => canvasOf({ text: task.text, app: task.app, path: task.file }), [task]);
-  const shows = useMemo<Showing[]>(() => canvas.topics.flatMap((t) => t.parts).flatMap((p) => (p.kind === "text" ? [] : [showOf(p)])), [canvas]);
+  const shows = useMemo<Showing[]>(() => canvas.topics.flatMap((t) => t.parts).filter(isShown).map(showOf), [canvas]);
   const [lines, setLines] = useState<Lines | null>(shows.length ? null : new Map());
   const take = useCallback((all: Lines) => setLines(all), []);
   useEffect(() => {

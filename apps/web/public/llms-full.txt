@@ -6,7 +6,7 @@
 
 1. The file begins with front matter that says `app: md2docs`, then one `# Title`.
 2. Every `## Heading` is a topic. Topics are what people search and jump to, so name them after what they explain: "ECS architecture", "SMS notifications", "Bulk processing".
-3. A diagram is a code block marked `md2arch`. Slides are a code block marked `md2slides`. Everything else is the document.
+3. A diagram is a code block marked `md2arch`. Slides are a code block marked `md2slides`. Questions for the reader are a code block marked `quiz`. Everything else is the document.
 4. Put a diagram and slides in the topic they belong to. A topic needs neither.
 5. If a block contains lines that begin with three backticks, such as slides with code, open and close it with four.
 6. Keep the headings of topics when you edit a file. Versions are compared by heading, so a renamed topic shows as a new one.
@@ -104,6 +104,26 @@ Slides are separated by a line with only `---`. The first `#` or `##` of a slide
 Cards, charts, timelines, columns, themes and more: https://md2slides.cybertechmind.com/llms-full.txt
 
 A file that is only a deck says `app: md2slides` in its front matter, and the whole file is written like that, without a code block around it.
+
+## Questions
+
+A reader answers them in their topic, and all of them after the tour. A wrong answer leads back to its topic, so put a question into the topic it is about, below the text and the notes.
+
+````md
+```quiz
+What can the router see after the handshake?
+- [ ] The password
+- [x] Only noise
+> Both sides share a secret that was never sent.
+
+Which of these are sent?
+- [x] Both halves of the key exchange
+- [x] The certificate
+- [ ] The secret
+```
+````
+
+A blank line separates questions. Each has 2 to 6 answers, and `[x]` marks the right ones: one or more. The `>` line says why, and can be left out. Text can have `code`, **bold** and *italics*. Ask what someone understood, not what they memorised, and let wrong answers be believable. Only ask what the file explains.
 
 ## Tell the user where to see it
 

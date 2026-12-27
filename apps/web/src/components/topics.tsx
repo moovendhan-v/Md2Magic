@@ -1,9 +1,10 @@
-import { FileText, type LucideIcon, Network, Presentation, Search } from "lucide-react";
+import { FileText, ListChecks, type LucideIcon, Network, Presentation, Search } from "lucide-react";
 import { type RefObject, useEffect, useRef, useState } from "react";
 import type { Showing } from "@/components/embed";
 import { PartView } from "@/components/file-part";
+import { QUIZ } from "@/components/quiz";
 import { Input } from "@/components/ui/input";
-import { type Canvas, type Change, countOf, plain, type Topic } from "@/lib/canvas";
+import { type Canvas, type Change, countOf, onlyAsks, plain, questionsIn, type Topic } from "@/lib/canvas";
 import { type ProductId, productInfo } from "@/lib/products";
 import { isSmooth, useSmooth } from "@/lib/smooth";
 
@@ -86,6 +87,12 @@ export function Chip({ kind: k, count }: { kind: (typeof KINDS)[number]; count: 
   return <li className="flex h-7 items-center gap-1.5 rounded-full border bg-card px-2.5 text-xs font-medium"><k.icon className={`size-3.5 ${app.color}`} aria-hidden /> {k.id === "docs" ? "Document" : `${count} ${count === 1 ? k.one : k.many}`}</li>;
 }
 
+/** How many questions there are. A video leaves them out. */
+export function QuizChip({ topics }: { topics: Topic[] }) {
+  const count = questionsIn(topics).length;
+  return count > 0 && <li data-unfilmed className="flex h-7 items-center gap-1.5 rounded-full border bg-card px-2.5 text-xs font-medium"><ListChecks className={`size-3.5 ${QUIZ}`} aria-hidden /> {count} {count === 1 ? "question" : "questions"}</li>;
+}
+
 const CHANGE: Record<Change | "removed", [string, string]> = {
   new: ["New", "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"],
   changed: ["Changed", "bg-docs/15 text-docs"],
@@ -97,7 +104,7 @@ export function TopicCard({ topic: t, change, was, present }: { topic: Topic; ch
   const changed = change === "changed" && !!was;
   const shown = changed && then ? was! : t;
   return (
-    <section id={change === "removed" ? undefined : t.id} data-topic={change === "removed" ? undefined : t.id} aria-label={t.title} className={`scroll-mt-4 overflow-hidden rounded-2xl border bg-card ${change === "removed" ? "opacity-70" : ""}`}>
+    <section id={change === "removed" ? undefined : t.id} data-topic={change === "removed" ? undefined : t.id} data-unfilmed={onlyAsks(t) || undefined} aria-label={t.title} className={`scroll-mt-4 overflow-hidden rounded-2xl border bg-card ${change === "removed" ? "opacity-70" : ""}`}>
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 pt-4 sm:px-6 sm:pt-5">
         <h2 className="min-w-0 text-lg font-semibold tracking-tight text-balance sm:text-xl">{t.title}</h2>
         {change && <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${CHANGE[change][1]}`}>{CHANGE[change][0]}</span>}
@@ -124,7 +131,7 @@ export function Topics({ canvas, query, setQuery, active, changes, go, present }
   const found = (t: Topic) => {
     if (!words.length || has(t.title)) return "";
     const line = t.raw.split("\n").find((l) => words.some((w) => l.toLowerCase().includes(w))) ?? "";
-    return plain(line.replace(/^[\s#>|-]+/, "")).slice(0, 90);
+    return plain(line.replace(/^[\s#>|-]+/, "").replace(/^\[[ x]?\]\s*/i, "")).slice(0, 90);
   };
   const row = "flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/50";
   return (
@@ -145,7 +152,7 @@ export function Topics({ canvas, query, setQuery, active, changes, go, present }
             <button key={t.id} type="button" aria-current={active === t.id ? "location" : undefined} onClick={() => go(t.id)} className={`${row} ${active === t.id ? "bg-accent font-medium" : "text-muted-foreground hover:bg-accent/60 hover:text-foreground"}`}>
               <span className="min-w-0 flex-1"><span className="block truncate">{t.title}</span>{hit && <span className="block truncate text-xs font-normal text-muted-foreground">{hit}</span>}</span>
               {change && <span className={`size-1.5 shrink-0 rounded-full ${change === "new" ? "bg-emerald-500" : "bg-docs"}`}><span className="sr-only">{CHANGE[change][0]}</span></span>}
-              <span className="flex shrink-0 gap-1">{KINDS.map((k) => counts[k.id] > 0 && <k.icon key={k.id} className={`size-3.5 ${productInfo(k.id)!.color}`} aria-label={`has ${k.many}`} />)}</span>
+              <span className="flex shrink-0 gap-1">{KINDS.map((k) => counts[k.id] > 0 && <k.icon key={k.id} className={`size-3.5 ${productInfo(k.id)!.color}`} aria-label={`has ${k.many}`} />)}{questionsIn([t]).length > 0 && <ListChecks className={`size-3.5 ${QUIZ}`} aria-label="has questions" />}</span>
             </button>
           );
         })}
