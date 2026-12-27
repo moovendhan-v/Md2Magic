@@ -53,6 +53,12 @@ export function makeFor(data: { type?: unknown; lines?: unknown; later?: unknown
   } else leave ??= presenting();
   if (!lines.length) return true;
   const natural = naturalOf(lines[0].voice);
+  // After a change of the voice, the other one stops, so that this one gets the whole computer.
+  for (const voice of ["af_heart", "eleanor"]) {
+    if (naturalOf(voice) === natural) continue;
+    void naturalOf(voice).want([], voice);
+    void naturalOf(voice).ahead([], voice);
+  }
   // What the page asks for again, it has lost.
   for (const line of lines) sent.delete(keyOf(line));
   if (natural.broken) natural.again();
