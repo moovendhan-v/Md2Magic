@@ -44,7 +44,7 @@ export function PartView({ part: p, place, present }: { part: Part; /** Which pa
     <figure data-part={place} className="overflow-hidden rounded-xl border">
       <figcaption className="flex items-center gap-2 border-b bg-muted/40 py-1.5 pr-1.5 pl-3 text-xs text-muted-foreground">
         <info.icon className={`size-3.5 shrink-0 ${info.color}`} aria-hidden />
-        <span className="min-w-0 flex-1 truncate">{p.kind === "slides" ? `${p.titles.length} ${p.titles.length === 1 ? "slide" : "slides"}` : "Diagram"}</span>
+        <span className="min-w-0 flex-1 truncate">{p.kind === "slides" ? `${p.titles.length} ${p.titles.length === 1 ? "slide" : "slides"}` : <span className="max-sm:sr-only">Diagram</span>}</span>
         {p.kind === "diagram" && p.app === "arch" && <Button variant="ghost" size="sm" onClick={() => present({ ...base, mode: "live" })}><Activity /> Live traffic</Button>}
         {p.kind === "diagram" && p.app === "arch" && !/^[ \t]*diagram[ \t]+(erd|sequence|flowchart)\b/m.test(p.md) && <Button variant="ghost" size="sm" title="What breaks if this goes down?" onClick={() => present({ ...base, mode: "failure" })}><Unplug /> <span className="max-sm:sr-only">What breaks</span></Button>}
         <Button variant="ghost" size="sm" onClick={() => present({ ...base, mode: "present" })}><Play /> Present</Button>
