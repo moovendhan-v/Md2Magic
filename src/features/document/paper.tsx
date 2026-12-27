@@ -1,10 +1,10 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { Pencil } from "lucide-react";
-import type { CSSProperties, Ref } from "react";
+import type { CSSProperties, ReactNode, Ref } from "react";
 import Markdown, { type Components } from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { DiagramScene } from "@/components/diagram/diagram-scene";
-import { viewBox } from "@/domain/layout/types";
+import { type Scene, viewBox } from "@/domain/layout/types";
 import { remarksIn } from "@/domain/present/moments";
 import { parseTitle } from "@/domain/document/blocks";
 import { parse } from "@/domain/dsl/parse";
@@ -36,7 +36,7 @@ const Text = ({ children }: { children: string }) => {
   return text.trim() ? <Markdown remarkPlugins={[remarkGfm]} components={PARTS}>{text}</Markdown> : null;
 };
 
-export function Drawing({ page, palette, onEdit }: { page: Pick<Doc, "name" | "source">; palette: Palette; onEdit?(): void }) {
+export function Drawing({ page, palette, onEdit, over }: { page: Pick<Doc, "name" | "source">; palette: Palette; onEdit?(): void; /** Drawn above it, and no part of the picture. */ over?(scene: Scene): ReactNode }) {
   const { data: scene, error } = useQuery({
     // The heading of the page is above it already.
     queryKey: ["paper", page.source],
@@ -52,8 +52,9 @@ export function Drawing({ page, palette, onEdit }: { page: Pick<Doc, "name" | "s
       ) : empty ? (
         <span className="block rounded-xl border border-dashed p-8 text-sm text-muted-foreground">An empty diagram. Click to draw it.</span>
       ) : scene ? (
-        <svg role="img" aria-label={`Diagram: ${page.name}`} className="mx-auto h-auto w-full max-sm:min-w-(--least)" style={{ maxWidth: scene.width * 1.2, "--least": `${scene.width * 0.5}px` } as CSSProperties} viewBox={viewBox(scene)}>
+        <svg role={over ? "group" : "img"} aria-label={`Diagram: ${page.name}`} className="mx-auto h-auto w-full max-sm:min-w-(--least)" style={{ maxWidth: scene.width * 1.2, "--least": `${scene.width * 0.5}px` } as CSSProperties} viewBox={viewBox(scene)}>
           <DiagramScene scene={scene} palette={palette} />
+          {over?.(scene)}
         </svg>
       ) : (
         <span className="block h-48 animate-pulse rounded-xl bg-muted motion-reduce:animate-none" />

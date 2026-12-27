@@ -13,6 +13,7 @@ import { useAhead, useEarlyVoice, type Voice } from "@/features/present/use-spee
 import { useUi } from "@/stores/ui";
 import { Edit } from "./edit";
 import { foreign, hearHost, tell, useHost } from "./host";
+import { Marks } from "./marks";
 import { makeFor } from "./voices";
 
 /**
@@ -27,6 +28,8 @@ import { makeFor } from "./voices";
  * `lang` is the language of the text, if it is not English: a voice of the device reads it, whatever `voice` says.
  * `{ type: "md2magic:lines", id, md, brief, lang? }` asks what a tour would say, and is answered with `{ type: "md2magic:lines", id, lines }`.
  * With the mode `edit` its first diagram can be changed, and each change is told with `{ type: "md2magic:edited", source, svg }`.
+ * With `{ type: "md2magic:marks", names }` the boxes with these names, or ids, can be clicked in the mode `view`, and it hears
+ * `{ type: "md2magic:picked", names }` with those that mean the box. Such a mark is only on this page, never in a picture or a video.
  * Another `md` or `turn` starts again from what was sent. The page around it keeps its own copy: nothing is saved here.
  * Nothing here reads an account or a repository.
  */
@@ -39,6 +42,7 @@ interface Show {
 
 export function Embed() {
   const [show, setShow] = useState<Show | null>(null);
+  const [marks, setMarks] = useState<string[]>([]);
   const [at, setAt] = useState(0);
   const root = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -49,6 +53,7 @@ export function Embed() {
         const { id, md, brief, lang } = e.data;
         return tell("lines", { id, lines: parseBook(md).pages.flatMap((p) => tourLinesOf(p.name, p.source, `${p.before}\n${p.after}`, brief === true, foreign(lang))).filter(Boolean) });
       }
+      if (e.data?.type === "md2magic:marks" && Array.isArray(e.data.names)) return setMarks(e.data.names.filter((n: unknown) => typeof n === "string"));
       if (e.data?.type !== "md2magic:show" || typeof e.data.md !== "string") return;
       const { md, mode, dark, turn } = e.data;
       // Only here: it is not the theme someone chose for md2arch.
@@ -114,7 +119,7 @@ export function Embed() {
   }
   return (
     <div ref={root} className="flow-root px-4 sm:px-6" style={{ background: palette.background }}>
-      {pages.map((p, i) => <Drawing key={i} page={p} palette={palette} />)}
+      {pages.map((p, i) => <Drawing key={i} page={p} palette={palette} over={marks.length ? (scene) => <Marks scene={scene} names={marks} palette={palette} /> : undefined} />)}
     </div>
   );
 }
