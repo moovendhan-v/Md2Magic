@@ -98,7 +98,7 @@ export function stepsIn(root: HTMLElement, canvas: Canvas, brief: boolean, lang?
           }
         } else if (/^[UO]L$/.test(el.tagName)) {
           for (const item of el.querySelectorAll<HTMLElement>("li")) if (points-- > 0) say(item, brief ? briefly(ownText(item), 1) : ownText(item));
-        } else if (el.tagName === "BLOCKQUOTE" && shows && /^\s*((Summary|Note)\b|\u2063)/.test(el.textContent ?? "")) {
+        } else if (el.tagName === "BLOCKQUOTE" && shows && /^\s*((Summary|Note)\b|Down ·|\u2063)/.test(el.textContent ?? "")) {
           // The diagram says it itself.
         } else if (/^(P|BLOCKQUOTE)$/.test(el.tagName)) {
           if (texts-- > 0) say(el, brief ? briefly(el.textContent ?? "") : (el.textContent ?? ""));

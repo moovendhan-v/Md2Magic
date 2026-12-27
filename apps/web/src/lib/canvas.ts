@@ -89,13 +89,14 @@ export function slideTitles(deck: string): string[] {
 
 /** Nobody sees it. It says that a quote is a remark, where no English word does. */
 export const REMARK = "\u2063";
-/** The lines `@note`, `@summary` and `@audio`, which md2arch reads out: shown as quotes, or not at all. Code stays as it is. `bare`: without the English words, for a text in another language. */
+/** The lines `@note`, `@summary`, `@audio` and `@down`, which md2arch reads: shown as quotes, or not at all. Code stays as it is. `bare`: without the English words, for a text in another language. */
 export const remarks = (text: string, bare = false) => pieces(text).map((p) => (p.fence ? p.lines.join("\n") : remarked(p.lines.join("\n"), bare))).join("\n");
 const remarked = (text: string, bare: boolean) =>
   text
     // One in a sentence about comments, as `<!-- this -->`, is not a comment.
     .replace(/(`+)[^`\n]+?\1(?!`)|<!--[\s\S]*?-->/g, (m) => (m.startsWith("<!--") ? "" : m))
     .replace(/^ {0,3}@audio\b.*$/gim, "")
+    .replace(/^ {0,3}@down[ \t]+"?([^:"\n]{1,80}?)"?[ \t]*:[ \t]*(\S.*)$/gim, (_, box: string, said: string) => `\n> ${bare ? `${REMARK}**` : "**Down · "}${box}:** ${said}\n`)
     .replace(/^ {0,3}@(note|summary|summari[sz]e)\b(?:[ \t]+(\d{1,3})(?=[ \t]*[:.)]))?[ \t]*[:.)]?[ \t]*(\S.*)$/gim, (_, kind: string, step: string | undefined, said: string) => bare ? `\n> ${REMARK}${step ? `**${step}.** ` : ""}${said}\n` : `\n> **${/^note$/i.test(kind) ? "Note" : "Summary"}${step ? ` · step ${step}` : ""}:** ${said}\n`);
 
 const slug = (title: string, taken: Set<string>) => {

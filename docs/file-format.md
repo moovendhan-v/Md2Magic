@@ -42,6 +42,7 @@ Lines beside a diagram explain it when it is presented.
 | `@summary: ...` | Before the first step | Yes |
 | `@note 2: ...` | In step 2 | Yes |
 | `@audio 2: ...` | No | In step 2, instead of the note |
+| `@down queue: ...` | In [What breaks](present.md), while the box `queue` is off | No |
 | `<!-- covers: src/orders -->` | No | No. It says which code the topic describes, for the [docs check](docs-check.md) |
 
 The language of the diagram itself is described in [Diagrams](diagrams.md).

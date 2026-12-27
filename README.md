@@ -17,6 +17,7 @@
 - **Download the tour as a video.** Wide, square or tall for Shorts and Reels, with the voice, subtitles and music that is free to use. The whole file, one topic, or one video for each topic in one go. It is made in your browser (Chrome or Edge on a computer). Nothing is uploaded.
 - **Diagrams from your code.** Drop a `docker-compose.yml`, Kubernetes manifests or Terraform files, and get a first diagram to change. Drop an OpenAPI file, and see in which order to make the calls. They are read in your browser and uploaded nowhere. [Try it](https://md2magic.cybertechmind.com/view?from=code)
 - **Live traffic.** Send requests through a diagram, press **Rush**, and see what fills up and what scales.
+- **What breaks if this goes down?** Click a box to switch it off, and see what stops, what waits and what still works. It follows from the arrows of the diagram. [The rules](https://md2magic.cybertechmind.com/docs/present)
 - **A preview on every pull request.** A GitHub Action links to the changed pages, with the changed topics marked. [Add it](https://md2magic.cybertechmind.com/docs/github)
 - **Is this still true?** Another Action finds the topics that describe code a pull request changes, and asks about them. [Add it](https://md2magic.cybertechmind.com/docs/docs-check)
 - **Where do I start?** A third Action puts the files of a pull request in a good order to read. With your own AI, a pull request or a whole repository gets a tour. [How it works](https://md2magic.cybertechmind.com/docs/explain)

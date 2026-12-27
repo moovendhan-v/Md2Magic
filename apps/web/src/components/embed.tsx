@@ -12,7 +12,7 @@ export interface Showing {
   app: App;
   name: string;
   md: string;
-  mode: "view" | "present" | "live" | "edit";
+  mode: "view" | "present" | "live" | "failure" | "edit";
   /** The slide to begin with. */
   index?: number;
   /** To edit: another number starts again from `md`. */

@@ -1,4 +1,4 @@
-# Present, read aloud and live traffic
+# Present, read aloud, live traffic and what breaks
 
 ## Take a tour
 
@@ -116,3 +116,48 @@ db "Database" [icon: aws-aurora]
 Open the preview and press **Live traffic**. Without numbers, one copy takes 50 requests a second, and there are at most 10.
 
 This is a model with a few plain rules. It explains how a system behaves, and does not replace a load test: 100 requests a second need two copies of what takes 50.
+
+## What breaks if this goes down?
+
+Press **What breaks** above a diagram, or choose it in the presenter beside **Live traffic**. Click a box to switch it off, and see what the others do. Click it again to switch it on. Several can be off at once, and the name of a group switches everything in it.
+
+| Sign | Meaning |
+| --- | --- |
+| Stopped | It needs something that is off |
+| Waiting | A queue. Messages wait in it until someone reads them again |
+| In part or slower | Some of what it does goes on |
+| Nothing to do | It runs, but nothing reaches it |
+| Works | Not affected, or it can do without what is off |
+
+The list beside the diagram gives the reason for each. Before you switch anything off, it shows all boxes, the most needed first. With the keyboard, go from box to box with `Tab` and press `Enter`.
+
+It follows from the arrows, by these rules:
+
+1. What calls something that is off stops too, and so does what calls that.
+2. A queue, topic or stream keeps two boxes apart. What writes to it goes on while its reader is off.
+3. Without a cache or a replica, it is slower. While the database is off, a cache still gives out what it has stored. Redis counts as a cache.
+4. A load balancer goes on with the copies that are left, such as `API 1` and `API 2`. So do workers that read the same queue.
+5. Users, gateways, web pages and decisions lose only the part that is off.
+6. A dashed arrow is optional. So is an arrow to logs, metrics or monitoring.
+
+One box stands for all of its copies: with `scale: 2-10`, all of them are off.
+
+Say more with a line beside the diagram. It begins with the id or the name of a box:
+
+````md
+## Reads
+
+```md2arch
+api "API" [icon: aws-fargate]
+limits "Limits" [icon: redis]
+db "Database" [icon: postgres]
+api -> limits
+api -> db
+```
+
+@down limits: stops. Nobody may order without a limit.
+````
+
+The text is shown while the box is off. If it begins with `stops.`, `slower.` or `works.`, that is what happens to the boxes that call it, whatever the arrows say.
+
+This is a way to think about a design and to explain it. It knows nothing about timeouts, retries or your code, and does not replace a test.

@@ -93,7 +93,7 @@ One statement per line:
 - `diagram erd`, `diagram sequence` and `diagram flowchart` on the first line are other kinds.
 - Live traffic: `handles: 50/s` is what one copy takes, `scale: 1-10` the least and most copies, `sends: 200/s` what a client sends.
 
-Lines of text next to a diagram are read aloud when it is presented: `@summary: ...` once, and `@note 3: ...` for step 3. `@audio 3: ...` is only spoken, never shown.
+Lines of text next to a diagram are read aloud when it is presented: `@summary: ...` once, and `@note 3: ...` for step 3. `@audio 3: ...` is only spoken, never shown. `@down cache: The API reads from the database.` says what happens while the box `cache` is off, for "What breaks" in the presenter. That view follows the arrows, so draw them from what needs something to what it needs, with the queue where there is one, and dash what is optional.
 
 All of it: https://md2arch.cybertechmind.com/llms-full.txt. Icon names: https://md2arch.cybertechmind.com/icons.txt. Only use names from that list.
 

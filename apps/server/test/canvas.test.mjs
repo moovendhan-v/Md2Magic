@@ -89,6 +89,8 @@ test("what is only for reading aloud is not shown", () => {
   assert.equal(remarks("@audio 2: psst\n<!-- @note hidden -->\nmail@note.com").trim(), "mail@note.com");
   assert.equal(remarks("@note 2: It **waits**.").trim(), "> **Note · step 2:** It **waits**.");
   assert.equal(remarks("Write `<!-- covers: a -->` here<!-- not shown -->."), "Write `<!-- covers: a -->` here.");
+  assert.equal(remarks("@down cache: The API is slower.\n@down nothing said").trim(), "> **Down · cache:** The API is slower.\n\n@down nothing said");
+  assert.equal(remarks("@down cache: Langsamer.", true).trim(), "> \u2063**cache:** Langsamer.");
 });
 
 test("versions are compared by topic", () => {

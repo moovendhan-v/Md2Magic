@@ -1,4 +1,4 @@
-import { Activity, Pencil, Play } from "lucide-react";
+import { Activity, Pencil, Play, Unplug } from "lucide-react";
 import { createContext, type ReactNode, useCallback, useContext, useMemo } from "react";
 import { DocumentText } from "@/components/document-text";
 import { Embed, type Showing } from "@/components/embed";
@@ -41,6 +41,7 @@ export function PartView({ part: p, place, present }: { part: Part; /** Which pa
         <info.icon className={`size-3.5 shrink-0 ${info.color}`} aria-hidden />
         <span className="min-w-0 flex-1 truncate">{p.kind === "slides" ? `${p.titles.length} ${p.titles.length === 1 ? "slide" : "slides"}` : "Diagram"}</span>
         {p.kind === "diagram" && p.app === "arch" && <Button variant="ghost" size="sm" onClick={() => present({ ...base, mode: "live" })}><Activity /> Live traffic</Button>}
+        {p.kind === "diagram" && p.app === "arch" && !/^[ \t]*diagram[ \t]+(erd|sequence|flowchart)\b/m.test(p.md) && <Button variant="ghost" size="sm" title="What breaks if this goes down?" onClick={() => present({ ...base, mode: "failure" })}><Unplug /> <span className="max-sm:sr-only">What breaks</span></Button>}
         <Button variant="ghost" size="sm" onClick={() => present({ ...base, mode: "present" })}><Play /> Present</Button>
         {edit(app, p) && <Button variant="ghost" size="sm" asChild><a href={edit(app, p)} title={`Edit in ${info.name}`}><Pencil /> Edit</a></Button>}
       </figcaption>
