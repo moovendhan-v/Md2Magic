@@ -1,0 +1,16 @@
+# Asks whether pages are still true when the code they describe changes. See docs/docs-check.md
+name: Docs check
+on: pull_request
+concurrency:
+  group: md2magic-check-${{ github.event.number }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  docs-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: moovendhan-v/Md2Magic/check@main

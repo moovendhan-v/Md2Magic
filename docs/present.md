@@ -13,6 +13,7 @@ Open a file in Md2Magic and press **Take a tour**. It goes through the file from
 The tour reads a summary: the beginning of each topic, its first points, and what you wrote for the steps of a diagram with `@note` and `@audio`. Choose **Everything** beside the voice to hear all of it. Code is never read.
 
 ### Download it as a video
+<!-- covers: apps/web/src/components/film-tour.tsx, apps/web/src/lib/record.ts, apps/web/src/lib/short.ts, apps/web/src/lib/music.ts -->
 
 Press the button with the camera beside **Take a tour**, or **Video** in the bar of the tour. Choose how it should be, and when the voice is ready, press **Start recording** and allow your browser to share this tab, with its sound. The tour plays once and is recorded, without menus and buttons. Then the video is in your downloads.
 
