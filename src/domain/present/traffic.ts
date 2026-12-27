@@ -88,13 +88,14 @@ const CALM = 4;
 const CATCH_UP = 10;
 const DEFAULT: Settings = { handles: 50, min: 1, max: 10, limit: Infinity };
 
-const words = (n: DiagramNode) => `${n.icon ?? ""} ${n.label} ${n.id}`.toLowerCase().replace(/[^a-z0-9]+/g, " ");
+export const words = (n: Pick<DiagramNode, "icon" | "label" | "id"> & { shape?: string }) => `${n.icon ?? ""} ${n.label} ${n.id}`.toLowerCase().replace(/[^a-z0-9]+/g, " ");
 const BALANCER = /\bload balanc|\b[ane]lb\b/;
+export const CLIENT = /\b(users?|clients?|customers?|browsers?|mobile|phones?|visitors?|shoppers?|devices?|internet)\b/;
 const QUEUE = /\b(sqs|queues?|kafka|msk|rabbitmq|kinesis|service bus|event hubs?|pub ?sub)\b/;
-const SERVICE = /\b(ecs|fargate|ec2|lambda|servers?|workers?|app runner|cloud run|functions?|pods?|deployment|containers?|virtual machines?|consumers?|compute|microservices?)\b/;
-const POLLS = /\b(polls?|receives?|consumes?|reads?|pulls?)\b/i;
+export const SERVICE = /\b(ecs|fargate|ec2|lambda|servers?|workers?|app runner|cloud run|functions?|pods?|deployment|containers?|virtual machines?|consumers?|compute|microservices?)\b/;
+export const POLLS = /\b(polls?|receives?|consumes?|reads?|pulls?)\b/i;
 
-function roleOf(n: DiagramNode, t: Traffic): Role {
+export function roleOf(n: DiagramNode, t: Traffic): Role {
   const icon = ` ${(n.icon ?? "").replace(/[^a-z0-9]+/gi, " ")} `;
   if (BALANCER.test(words(n))) return "balancer";
   // "Queue worker" is a worker: what the icon says counts more than the name.
@@ -149,7 +150,7 @@ export function planOf(diagram: Diagram): Plan {
   };
   const starts = [...parts.keys()].filter((id) => ways.some((w) => w.from === id) && !ways.some((w) => w.to === id));
   // Users and other clients start everything; what else has no arrow to it only does so if there are none.
-  const senders = starts.filter((id) => diagram.nodes.find((n) => n.id === id)?.traffic?.sends || /\b(users?|clients?|customers?|browsers?|mobile|phones?|visitors?|shoppers?|devices?|internet)\b/.test(words(diagram.nodes.find((n) => n.id === id) ?? { id, label: "", shape: "box" })));
+  const senders = starts.filter((id) => diagram.nodes.find((n) => n.id === id)?.traffic?.sends || CLIENT.test(words(diagram.nodes.find((n) => n.id === id) ?? { id, label: "", shape: "box" })));
   for (const id of senders.length ? senders : starts.length ? starts : ways.length ? [ways[0].from] : []) {
     parts.get(id)!.role = "source";
     parts.get(id)!.shown = false;

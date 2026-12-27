@@ -10,6 +10,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuLabel, DropdownMenuRadio
 import { lettersIn } from "@/domain/present/voice";
 import { introOf, linesOf, momentsOf, tourLinesOf, type Moment } from "@/domain/present/moments";
 import { StepList, StepsMenu } from "./step-list";
+import { canFail, needsOf } from "@/domain/present/failure";
 import { hasTraffic, planOf, usualRate } from "@/domain/present/traffic";
 import type { Box, Point, Scene } from "@/domain/layout/types";
 import type { Palette } from "@/domain/render/palette";
@@ -19,7 +20,8 @@ import { useMedia } from "@/hooks/use-media";
 import { tell, useHost } from "@/features/embed/host";
 import { useUi } from "@/stores/ui";
 import { fullScreen, useDrag, ZoomBar } from "./canvas";
-import { Live, ModeSwitch } from "./live";
+import { Failure } from "./failure";
+import { Live, type Mode, ModeSwitch } from "./live";
 import { canSpeak, hasNatural, isNatural, DEFAULT_VOICE, FULL_VOICES, QUICK_VOICES, useSpeech, type Voice } from "./use-speech";
 
 interface Props {
@@ -31,8 +33,8 @@ interface Props {
   /** Go to the page after this one, or before it. */
   onNext?(): void;
   onPrevious?(): void;
-  /** Begin with the live traffic. */
-  startLive?: boolean;
+  /** What it begins with, if the diagram has it. */
+  start?: Mode;
   /** Keep the direction in the text, also where there is little width. */
   asWritten?: boolean;
 }
@@ -81,7 +83,7 @@ function stageStyle(scene: Scene, moments: Moment[], at: number, accent: string)
 const sizeOf = (scene: Scene) => Math.min(window.innerWidth / scene.width, window.innerHeight / scene.height);
 
 /** A diagram that stays where it is while its arrows draw themselves, one step after the other. */
-export function Stage({ name, source, notes, palette, onNext, onPrevious, startLive = false, asWritten }: Props) {
+export function Stage({ name, source, notes, palette, onNext, onPrevious, start = "steps", asWritten }: Props) {
   const phone = useMedia("(max-width: 767px)");
   const { scene: written, error, diagram } = useDiagram(source, phone && !asWritten ? "down" : undefined);
   /** A video for phones is not wide, so a wide diagram goes down in it where that makes it clearly larger. */
@@ -89,10 +91,13 @@ export function Stage({ name, source, notes, palette, onNext, onPrevious, startL
   const turned = useDiagram(narrow ? source : "", "down");
   const scene = !narrow || !written || turned.error ? written : turned.scene && (sizeOf(turned.scene) > sizeOf(written) * 1.2 ? turned.scene : written);
   const plan = useMemo(() => planOf(diagram), [diagram]);
-  const [live, setLive] = useState(startLive);
+  const needs = useMemo(() => needsOf(diagram, notes), [diagram, notes]);
+  const [mode, setMode] = useState(start);
   const tour = useHost((s) => s.play !== undefined);
-  const modes = hasTraffic(plan) && !tour && <ModeSwitch live={live} onChange={setLive} />;
-  if (scene && live && modes) return <Live key={source} {...{ name, palette, scene, plan, modes }} usual={usualRate(diagram)} />;
+  const has: Mode[] = ["steps", ...(hasTraffic(plan) ? ["live" as const] : []), ...(canFail(needs) ? ["failure" as const] : [])];
+  const modes = has.length > 1 && !tour && <ModeSwitch mode={has.includes(mode) ? mode : "steps"} has={has} onChange={setMode} />;
+  if (scene && modes && mode === "failure" && canFail(needs)) return <Failure key={source} {...{ name, palette, scene, needs, modes }} />;
+  if (scene && modes && mode === "live" && hasTraffic(plan)) return <Live key={source} {...{ name, palette, scene, plan, modes }} usual={usualRate(diagram)} />;
   if (scene) return <Steps key={source} {...{ name, source, notes, palette, onNext, onPrevious, scene, modes }} />;
   return <div role="status" className="flex flex-1 items-center justify-center p-8 text-sm text-muted-foreground">{error ? `This diagram cannot be drawn: ${error}` : "Drawing…"}</div>;
 }

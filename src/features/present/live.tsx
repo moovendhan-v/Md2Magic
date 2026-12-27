@@ -1,6 +1,6 @@
 "use client";
 
-import { Activity, ListOrdered, Maximize, Pause, Play, RotateCcw, Zap } from "lucide-react";
+import { Activity, ListOrdered, Maximize, Pause, Play, RotateCcw, Unplug, Zap } from "lucide-react";
 import { useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
 import { DiagramScene } from "@/components/diagram/diagram-scene";
 import { calm } from "@/components/diagram/use-tween";
@@ -13,11 +13,15 @@ import { PALETTES, type Palette } from "@/domain/render/palette";
 import { fullScreen, useDrag, ZoomBar } from "./canvas";
 import { type Colors, Glow } from "./glow";
 
-export function ModeSwitch({ live, onChange }: { live: boolean; onChange(live: boolean): void }) {
+export type Mode = "steps" | "live" | "failure";
+const MODES = [["steps", "Steps", ListOrdered], ["live", "Live traffic", Activity], ["failure", "What breaks", Unplug]] as const;
+
+/** The ways to look at a diagram, of those that it has. */
+export function ModeSwitch({ mode, has, onChange }: { mode: Mode; has: Mode[]; onChange(mode: Mode): void }) {
   return (
     <div role="group" aria-label="Show" className="absolute top-3 left-1/2 z-10 flex -translate-x-1/2 gap-0.5 rounded-xl border bg-popover p-1 shadow-sm">
-      {([[false, "Steps", ListOrdered], [true, "Live traffic", Activity]] as const).map(([v, name, Icon]) => (
-        <button key={name} type="button" aria-pressed={live === v} onClick={() => onChange(v)} className={`flex h-7 items-center gap-1.5 rounded-lg px-3 text-xs font-medium whitespace-nowrap outline-none focus-visible:ring-2 focus-visible:ring-ring ${live === v ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"}`}>
+      {MODES.filter(([v]) => has.includes(v)).map(([v, name, Icon]) => (
+        <button key={name} type="button" aria-pressed={mode === v} onClick={() => onChange(v)} className={`flex h-7 items-center gap-1.5 rounded-lg px-3 text-xs font-medium whitespace-nowrap outline-none focus-visible:ring-2 focus-visible:ring-ring max-sm:px-2 ${mode === v ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"}`}>
           <Icon className="size-3.5" /> {name}
         </button>
       ))}

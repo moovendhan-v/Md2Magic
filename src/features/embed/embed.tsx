@@ -13,11 +13,12 @@ import { useAhead, useEarlyVoice, type Voice } from "@/features/present/use-spee
 import { useUi } from "@/stores/ui";
 import { Edit } from "./edit";
 import { foreign, hearHost, tell, useHost } from "./host";
+import { Marks } from "./marks";
 import { makeFor } from "./voices";
 
 /**
  * Diagrams inside another page, such as Md2Magic's. That page sends the Markdown with
- * `{ type: "md2magic:show", md, mode: "view" | "present" | "live" | "edit", dark }` once it has heard `md2magic:ready`, and hears
+ * `{ type: "md2magic:show", md, mode: "view" | "present" | "live" | "failure" | "edit", dark }` once it has heard `md2magic:ready`, and hears
  * `{ type: "md2magic:size", height }`, `md2magic:shown` when the presenter is on the screen,
  * and `md2magic:close`.
  *
@@ -27,18 +28,21 @@ import { makeFor } from "./voices";
  * `lang` is the language of the text, if it is not English: a voice of the device reads it, whatever `voice` says.
  * `{ type: "md2magic:lines", id, md, brief, lang? }` asks what a tour would say, and is answered with `{ type: "md2magic:lines", id, lines }`.
  * With the mode `edit` its first diagram can be changed, and each change is told with `{ type: "md2magic:edited", source, svg }`.
+ * With `{ type: "md2magic:marks", names }` the boxes with these names, or ids, can be clicked in the mode `view`, and it hears
+ * `{ type: "md2magic:picked", names }` with those that mean the box. Such a mark is only on this page, never in a picture or a video.
  * Another `md` or `turn` starts again from what was sent. The page around it keeps its own copy: nothing is saved here.
  * Nothing here reads an account or a repository.
  */
 interface Show {
   md: string;
-  mode: "view" | "present" | "live" | "edit";
+  mode: "view" | "present" | "live" | "failure" | "edit";
   dark: boolean;
   turn: number;
 }
 
 export function Embed() {
   const [show, setShow] = useState<Show | null>(null);
+  const [marks, setMarks] = useState<string[]>([]);
   const [at, setAt] = useState(0);
   const root = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -49,11 +53,12 @@ export function Embed() {
         const { id, md, brief, lang } = e.data;
         return tell("lines", { id, lines: parseBook(md).pages.flatMap((p) => tourLinesOf(p.name, p.source, `${p.before}\n${p.after}`, brief === true, foreign(lang))).filter(Boolean) });
       }
+      if (e.data?.type === "md2magic:marks" && Array.isArray(e.data.names)) return setMarks(e.data.names.filter((n: unknown) => typeof n === "string"));
       if (e.data?.type !== "md2magic:show" || typeof e.data.md !== "string") return;
       const { md, mode, dark, turn } = e.data;
       // Only here: it is not the theme someone chose for md2arch.
       document.documentElement.classList.toggle("dark", !!dark);
-      setShow({ md, mode: mode === "present" || mode === "live" || mode === "edit" ? mode : "view", dark: !!dark, turn: Number(turn) || 0 });
+      setShow({ md, mode: mode === "present" || mode === "live" || mode === "failure" || mode === "edit" ? mode : "view", dark: !!dark, turn: Number(turn) || 0 });
     };
     // The voice is chosen in the presenter, which Md2Magic opens in a frame of its own.
     const changed = (e: StorageEvent) => e.key === useUi.persist.getOptions().name && void useUi.persist.rehydrate();
@@ -108,13 +113,13 @@ export function Embed() {
           <Button variant="ghost" size="sm" className="ml-auto" onClick={() => tell("close")}><X /> Close</Button>
         </header>}
         {!film && <PageRow pages={pages} at={at} onPick={setAt} />}
-        <Stage key={at} name={page.name} source={page.source} notes={`${page.before}\n${page.after}`} palette={palette} startLive={show.mode === "live"} onNext={at + 1 < pages.length ? () => setAt(at + 1) : undefined} onPrevious={at > 0 ? () => setAt(at - 1) : undefined} />
+        <Stage key={at} name={page.name} source={page.source} notes={`${page.before}\n${page.after}`} palette={palette} start={show.mode === "live" || show.mode === "failure" ? show.mode : "steps"} onNext={at + 1 < pages.length ? () => setAt(at + 1) : undefined} onPrevious={at > 0 ? () => setAt(at - 1) : undefined} />
       </div>
     );
   }
   return (
     <div ref={root} className="flow-root px-4 sm:px-6" style={{ background: palette.background }}>
-      {pages.map((p, i) => <Drawing key={i} page={p} palette={palette} />)}
+      {pages.map((p, i) => <Drawing key={i} page={p} palette={palette} over={marks.length ? (scene) => <Marks scene={scene} names={marks} palette={palette} /> : undefined} />)}
     </div>
   );
 }

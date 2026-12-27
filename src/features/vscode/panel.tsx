@@ -72,7 +72,7 @@ export function Panel({ dark, tell }: { dark: boolean; tell(message: FromPanel):
       {mode === "view" ? (
         <Viewer key={index} name={page.name} source={page.source} palette={palette} onLine={(line) => tell({ type: "line", page: index, line })} onDrawn={(shapes) => tell({ type: "drawn", page: index, shapes })} />
       ) : (
-        <Stage key={`${index} ${mode}`} name={page.name} source={page.source} notes={`${page.before}\n${page.after}`} palette={palette} startLive={mode === "live"} asWritten onNext={index + 1 < pages.length ? () => setAt(index + 1) : undefined} onPrevious={index > 0 ? () => setAt(index - 1) : undefined} />
+        <Stage key={`${index} ${mode}`} name={page.name} source={page.source} notes={`${page.before}\n${page.after}`} palette={palette} start={mode === "live" ? "live" : "steps"} asWritten onNext={index + 1 < pages.length ? () => setAt(index + 1) : undefined} onPrevious={index > 0 ? () => setAt(index - 1) : undefined} />
       )}
     </div>
   );
