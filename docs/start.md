@@ -77,3 +77,4 @@ More in [AI tools](ai-tools.md).
 - [Documents](documents.md), [Slides](slides.md) and [Diagrams](diagrams.md): everything each of them can hold
 - [Present](present.md): steps, reading aloud and live traffic
 - [Badge and pull request preview](github.md): show the page to everyone who finds your repository
+- [Is this still true?](docs-check.md): find the pages that a code change made wrong

@@ -15,6 +15,7 @@
 - **Download the tour as a video.** Wide, square or tall for Shorts and Reels, with the voice, subtitles and music that is free to use. It is made in your browser (Chrome or Edge on a computer). Nothing is uploaded.
 - **Live traffic.** Send requests through a diagram, press **Rush**, and see what fills up and what scales.
 - **A preview on every pull request.** A GitHub Action links to the changed pages, with the changed topics marked. [Add it](https://md2magic.cybertechmind.com/docs/github)
+- **Is this still true?** Another Action finds the topics that describe code a pull request changes, and asks about them. [Add it](https://md2magic.cybertechmind.com/docs/docs-check)
 - **No lock-in.** It is Markdown in your repository. Without Md2Magic, you can still read it.
 - **Made for AI tools.** They only have to write a text file. There is a skill, an MCP server and an `llms.txt`.
 
