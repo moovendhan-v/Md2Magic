@@ -1,0 +1,4 @@
+{
+  "compilerOptions": { "module": "esnext", "moduleResolution": "bundler", "target": "es2023", "lib": ["es2023", "dom"], "strict": true, "skipLibCheck": true, "noEmit": true, "resolveJsonModule": true, "allowImportingTsExtensions": true, "types": ["node"] },
+  "include": ["src"]
+}

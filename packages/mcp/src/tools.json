@@ -1,0 +1,839 @@
+[
+ {
+  "name": "slides.get_syntax",
+  "description": "The full md2slides Markdown specification (blocks, layouts, themes, diagrams, presenter features). Read before writing a deck. With topics you get only those parts, which saves context.",
+  "inputs": {
+   "$schema": "http://json-schema.org/draft-07/schema#",
+   "type": "object",
+   "properties": {
+    "topics": {
+     "description": "Only these parts, separated by commas, e.g. basics, chart, code. Leave out for the whole specification",
+     "type": "string"
+    }
+   }
+  }
+ },
+ {
+  "name": "slides.search_library",
+  "description": "Find the decks, layouts and blocks that fit a topic. Returns a short list without Markdown, best match first. Then call get_example with an id.",
+  "inputs": {
+   "$schema": "http://json-schema.org/draft-07/schema#",
+   "type": "object",
+   "properties": {
+    "query": {
+     "type": "string",
+     "description": "What the slides are about, in a few words, e.g. kubernetes rollout or incident review"
+    },
+    "kind": {
+     "description": "deck = a whole talk, layout = one designed slide, block = a piece of a slide. Leave out for all",
+     "type": "string",
+     "enum": [
+      "deck",
+      "layout",
+      "block"
+     ]
+    },
+    "limit": {
+     "description": "Default 5",
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 20
+    }
+   },
+   "required": [
+    "query"
+   ]
+  },
+  "reads": true
+ },
+ {
+  "name": "slides.get_example",
+  "description": "The Markdown of one deck, layout or block from search_library, and how to use it.",
+  "inputs": {
+   "$schema": "http://json-schema.org/draft-07/schema#",
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "description": "An id from search_library"
+    }
+   },
+   "required": [
+    "id"
+   ]
+  },
+  "reads": true
+ },
+ {
+  "name": "slides.list_blocks",
+  "description": "Ready-made md2slides blocks (cards, stats, flows, timelines, code, charts, architecture and Mermaid diagrams…) with their Markdown.",
+  "inputs": {
+   "$schema": "http://json-schema.org/draft-07/schema#",
+   "type": "object",
+   "properties": {
+    "query": {
+     "description": "Filter by label or category",
+     "type": "string"
+    }
+   }
+  }
+ },
+ {
+  "name": "slides.list_templates",
+  "description": "Browse built-in and community templates by category, without their Markdown. To find one for a topic, use search_library.",
+  "inputs": {
+   "$schema": "http://json-schema.org/draft-07/schema#",
+   "type": "object",
+   "properties": {
+    "category": {
+     "description": "e.g. Developer or Business",
+     "type": "string"
+    },
+    "page": {
+     "description": "30 per page",
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 9007199254740991
+    }
+   }
+  }
+ },
+ {
+  "name": "slides.validate_deck",
+  "description": "Parse deck Markdown with the md2slides engine and report slide count, titles and problems (line, severity, message).",
+  "inputs": {
+   "$schema": "http://json-schema.org/draft-07/schema#",
+   "type": "object",
+   "properties": {
+    "markdown": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "markdown"
+   ]
+  }
+ },
+ {
+  "name": "slides.create_deck",
+  "description": "Validate and write a new deck .md file into the user's workspace/repo. Returns problems, a preview link and next steps. Refuses to overwrite unless overwrite is true.",
+  "inputs": {
+   "$schema": "http://json-schema.org/draft-07/schema#",
+   "type": "object",
+   "properties": {
+    "path": {
+     "type": "string",
+     "description": "File path relative to the workspace, ending in .md (e.g. decks/q3-review.md)"
+    },
+    "markdown": {
+     "type": "string",
+     "description": "The complete deck in md2slides Markdown"
+    },
+    "force": {
+     "description": "Write even if the deck has parser errors",
+     "type": "boolean"
+    },
+    "overwrite": {
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "path",
+    "markdown"
+   ]
+  }
+ },
+ {
+  "name": "slides.update_deck",
+  "description": "Validate and replace the contents of an existing deck .md file in the workspace.",
+  "inputs": {
+   "$schema": "http://json-schema.org/draft-07/schema#",
+   "type": "object",
+   "properties": {
+    "path": {
+     "type": "string",
+     "description": "File path relative to the workspace, ending in .md (e.g. decks/q3-review.md)"
+    },
+    "markdown": {
+     "type": "string",
+     "description": "The complete deck in md2slides Markdown"
+    },
+    "force": {
+     "description": "Write even if the deck has parser errors",
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "path",
+    "markdown"
+   ]
+  }
+ },
+ {
+  "name": "slides.read_deck",
+  "description": "Read an existing deck .md file from the workspace.",
+  "inputs": {
+   "$schema": "http://json-schema.org/draft-07/schema#",
+   "type": "object",
+   "properties": {
+    "path": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "path"
+   ]
+  },
+  "reads": true
+ },
+ {
+  "name": "slides.preview_link",
+  "description": "A view-only link that opens the deck in the md2slides viewer (the deck travels inside the link; nothing is uploaded).",
+  "inputs": {
+   "$schema": "http://json-schema.org/draft-07/schema#",
+   "type": "object",
+   "properties": {
+    "markdown": {
+     "type": "string"
+    },
+    "path": {
+     "type": "string"
+    }
+   }
+  }
+ },
+ {
+  "name": "arch.get_syntax",
+  "description": "How md2arch diagrams are written. Read this before writing one.",
+  "inputs": {
+   "type": "object",
+   "properties": {},
+   "additionalProperties": false
+  },
+  "reads": true
+ },
+ {
+  "name": "arch.list_diagrams",
+  "description": "The user's workspaces and their pages, which page is open, and what you are allowed to do. A workspace is one Markdown file in a repository of the user's; every page of it is a diagram.",
+  "inputs": {
+   "type": "object",
+   "properties": {},
+   "additionalProperties": false
+  },
+  "reads": true
+ },
+ {
+  "name": "arch.get_diagram",
+  "description": "A diagram's source text, nodes, groups, connections and version, with any proposals that still wait for the user.",
+  "inputs": {
+   "type": "object",
+   "properties": {
+    "diagram": {
+     "type": "string",
+     "maxLength": 100,
+     "description": "Diagram id from list_diagrams. Without it, the diagram the user has open"
+    }
+   },
+   "additionalProperties": false
+  },
+  "reads": true
+ },
+ {
+  "name": "arch.list_icons",
+  "description": "Find icon names: AWS, Azure, Google Cloud, Kubernetes, technology logos, general symbols and the user's own icons.",
+  "inputs": {
+   "type": "object",
+   "properties": {
+    "query": {
+     "description": "Name or nickname, such as queue, alb or postgres",
+     "type": "string",
+     "maxLength": 100
+    },
+    "provider": {
+     "type": "string",
+     "enum": [
+      "aws",
+      "azure",
+      "gcp",
+      "k8s",
+      "general",
+      "mine"
+     ]
+    }
+   },
+   "additionalProperties": false
+  },
+  "reads": true
+ },
+ {
+  "name": "arch.list_templates",
+  "description": "Sample architectures and workflows to start from, with their source text.",
+  "inputs": {
+   "type": "object",
+   "properties": {
+    "query": {
+     "description": "Words such as serverless, aks or release",
+     "type": "string",
+     "maxLength": 100
+    }
+   },
+   "additionalProperties": false
+  },
+  "reads": true
+ },
+ {
+  "name": "arch.validate_diagram",
+  "description": "Check source text without proposing it: syntax problems and unknown icons.",
+  "inputs": {
+   "type": "object",
+   "properties": {
+    "source": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 200000
+    }
+   },
+   "required": [
+    "source"
+   ],
+   "additionalProperties": false
+  },
+  "reads": true
+ },
+ {
+  "name": "arch.create_diagram",
+  "description": "Propose a new diagram, from source text or a template: a page of a workspace, or with a new workspace of its own. The user's other diagrams are left alone.",
+  "inputs": {
+   "type": "object",
+   "properties": {
+    "name": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 100
+    },
+    "workspace": {
+     "description": "Workspace id from list_diagrams to add a page to. Without it, a new workspace, which is a file of its own",
+     "type": "string",
+     "maxLength": 100
+    },
+    "source": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 200000
+    },
+    "template": {
+     "description": "Template id from list_templates, instead of source",
+     "type": "string",
+     "maxLength": 60
+    },
+    "summary": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 300,
+     "description": "One sentence for the user on what this changes and why"
+    },
+    "request_id": {
+     "description": "Any unique string. Sending the same one again returns the first result instead of proposing twice",
+     "type": "string",
+     "maxLength": 100
+    }
+   },
+   "required": [
+    "name",
+    "summary"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "arch.patch_diagram",
+  "description": "Propose changes to a diagram: add, update, move, connect, number or remove nodes, groups and connections. All edits are shown to the user as one change. Prefer this to rewrite_diagram.",
+  "inputs": {
+   "type": "object",
+   "properties": {
+    "diagram": {
+     "type": "string",
+     "maxLength": 100,
+     "description": "Diagram id from list_diagrams. Without it, the diagram the user has open"
+    },
+    "summary": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 300,
+     "description": "One sentence for the user on what this changes and why"
+    },
+    "edits": {
+     "minItems": 1,
+     "maxItems": 200,
+     "type": "array",
+     "items": {
+      "oneOf": [
+       {
+        "type": "object",
+        "properties": {
+         "op": {
+          "type": "string",
+          "const": "add_node"
+         },
+         "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z_][\\w.-]{0,63}$",
+          "description": "Id for the new item; must not be in use"
+         },
+         "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "pattern": "^[^\"\\n]*$"
+         },
+         "icon": {
+          "type": "string",
+          "maxLength": 80,
+          "pattern": "^[\\w:-]+$",
+          "description": "Icon name from list_icons, such as aws-lambda"
+         },
+         "shape": {
+          "type": "string",
+          "enum": [
+           "box",
+           "pill",
+           "diamond",
+           "cylinder"
+          ]
+         },
+         "color": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$",
+          "description": "Hex colour, such as #0ea5e9"
+         },
+         "group": {
+          "description": "Id of the group to put it in",
+          "type": "string",
+          "pattern": "^[A-Za-z_][\\w.-]{0,63}$"
+         }
+        },
+        "required": [
+         "op",
+         "id",
+         "label"
+        ],
+        "additionalProperties": false
+       },
+       {
+        "type": "object",
+        "properties": {
+         "op": {
+          "type": "string",
+          "const": "add_group"
+         },
+         "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z_][\\w.-]{0,63}$",
+          "description": "Id for the new item; must not be in use"
+         },
+         "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "pattern": "^[^\"\\n]*$"
+         },
+         "icon": {
+          "type": "string",
+          "maxLength": 80,
+          "pattern": "^[\\w:-]+$",
+          "description": "Icon name from list_icons, such as aws-lambda"
+         },
+         "color": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$",
+          "description": "Hex colour, such as #0ea5e9"
+         },
+         "group": {
+          "description": "Id of the group around it",
+          "type": "string",
+          "pattern": "^[A-Za-z_][\\w.-]{0,63}$"
+         },
+         "around": {
+          "description": "Ids of existing nodes and groups to move into it",
+          "maxItems": 100,
+          "type": "array",
+          "items": {
+           "type": "string",
+           "pattern": "^[A-Za-z_][\\w.-]{0,63}$"
+          }
+         }
+        },
+        "required": [
+         "op",
+         "id",
+         "label"
+        ],
+        "additionalProperties": false
+       },
+       {
+        "type": "object",
+        "properties": {
+         "op": {
+          "type": "string",
+          "const": "update"
+         },
+         "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z_][\\w.-]{0,63}$",
+          "description": "Id of a node or group"
+         },
+         "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "pattern": "^[^\"\\n]*$"
+         },
+         "icon": {
+          "type": "string",
+          "maxLength": 80,
+          "pattern": "^[\\w:-]+$",
+          "description": "Icon name from list_icons, such as aws-lambda"
+         },
+         "shape": {
+          "description": "Nodes only",
+          "type": "string",
+          "enum": [
+           "box",
+           "pill",
+           "diamond",
+           "cylinder"
+          ]
+         },
+         "color": {
+          "description": "null removes the colour",
+          "anyOf": [
+           {
+            "type": "string",
+            "pattern": "^#[0-9a-fA-F]{6}$",
+            "description": "Hex colour, such as #0ea5e9"
+           },
+           {
+            "type": "null"
+           }
+          ]
+         }
+        },
+        "required": [
+         "op",
+         "id"
+        ],
+        "additionalProperties": false
+       },
+       {
+        "type": "object",
+        "properties": {
+         "op": {
+          "type": "string",
+          "const": "remove"
+         },
+         "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z_][\\w.-]{0,63}$",
+          "description": "Id of a node or group; its connections go too"
+         },
+         "keep_contents": {
+          "description": "For a group: keep what is in it",
+          "type": "boolean"
+         }
+        },
+        "required": [
+         "op",
+         "id"
+        ],
+        "additionalProperties": false
+       },
+       {
+        "type": "object",
+        "properties": {
+         "op": {
+          "type": "string",
+          "const": "move"
+         },
+         "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z_][\\w.-]{0,63}$"
+         },
+         "group": {
+          "anyOf": [
+           {
+            "type": "string",
+            "pattern": "^[A-Za-z_][\\w.-]{0,63}$"
+           },
+           {
+            "type": "null"
+           }
+          ],
+          "description": "Id of the group to move it into; null moves it out"
+         }
+        },
+        "required": [
+         "op",
+         "id",
+         "group"
+        ],
+        "additionalProperties": false
+       },
+       {
+        "type": "object",
+        "properties": {
+         "op": {
+          "type": "string",
+          "const": "connect"
+         },
+         "from": {
+          "type": "string",
+          "pattern": "^[A-Za-z_][\\w.-]{0,63}$"
+         },
+         "to": {
+          "type": "string",
+          "pattern": "^[A-Za-z_][\\w.-]{0,63}$"
+         },
+         "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "pattern": "^[^\"\\n]*$"
+         },
+         "arrow": {
+          "type": "string",
+          "enum": [
+           "->",
+           "-->",
+           "<->"
+          ],
+          "description": "-> solid, --> dashed (asynchronous), <-> both ways"
+         },
+         "step": {
+          "description": "Its place in the flow: 1, 2, then 3a and 3b side by side. For a connection that exists, this changes its number",
+          "type": "string",
+          "pattern": "^\\d{1,3}[a-z]?$"
+         }
+        },
+        "required": [
+         "op",
+         "from",
+         "to"
+        ],
+        "additionalProperties": false
+       },
+       {
+        "type": "object",
+        "properties": {
+         "op": {
+          "type": "string",
+          "const": "disconnect"
+         },
+         "from": {
+          "type": "string",
+          "pattern": "^[A-Za-z_][\\w.-]{0,63}$"
+         },
+         "to": {
+          "type": "string",
+          "pattern": "^[A-Za-z_][\\w.-]{0,63}$"
+         },
+         "label": {
+          "description": "Needed when several connections join the two",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "pattern": "^[^\"\\n]*$"
+         }
+        },
+        "required": [
+         "op",
+         "from",
+         "to"
+        ],
+        "additionalProperties": false
+       },
+       {
+        "type": "object",
+        "properties": {
+         "op": {
+          "type": "string",
+          "const": "number_steps"
+         },
+         "clear": {
+          "description": "Remove the numbers instead",
+          "type": "boolean"
+         }
+        },
+        "required": [
+         "op"
+        ],
+        "additionalProperties": false,
+        "description": "Number all connections in the order of the flow"
+       },
+       {
+        "type": "object",
+        "properties": {
+         "op": {
+          "type": "string",
+          "const": "set_title"
+         },
+         "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "pattern": "^[^\"\\n]*$"
+         }
+        },
+        "required": [
+         "op",
+         "title"
+        ],
+        "additionalProperties": false
+       },
+       {
+        "type": "object",
+        "properties": {
+         "op": {
+          "type": "string",
+          "const": "set_direction"
+         },
+         "direction": {
+          "type": "string",
+          "enum": [
+           "right",
+           "down"
+          ]
+         }
+        },
+        "required": [
+         "op",
+         "direction"
+        ],
+        "additionalProperties": false
+       }
+      ]
+     },
+     "description": "Applied in order, so later edits can use ids added by earlier ones"
+    },
+    "expected_version": {
+     "description": "The version you read. The patch is refused if the diagram has changed since",
+     "type": "string",
+     "maxLength": 40
+    },
+    "request_id": {
+     "description": "Any unique string. Sending the same one again returns the first result instead of proposing twice",
+     "type": "string",
+     "maxLength": 100
+    }
+   },
+   "required": [
+    "summary",
+    "edits"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "arch.rewrite_diagram",
+  "description": "Propose a complete new text for a diagram. Needed for erd columns or a different diagram type; otherwise use patch_diagram.",
+  "inputs": {
+   "type": "object",
+   "properties": {
+    "diagram": {
+     "type": "string",
+     "maxLength": 100,
+     "description": "Diagram id from list_diagrams. Without it, the diagram the user has open"
+    },
+    "summary": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 300,
+     "description": "One sentence for the user on what this changes and why"
+    },
+    "source": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 200000
+    },
+    "expected_version": {
+     "type": "string",
+     "maxLength": 40,
+     "description": "The version you read with get_diagram"
+    },
+    "request_id": {
+     "description": "Any unique string. Sending the same one again returns the first result instead of proposing twice",
+     "type": "string",
+     "maxLength": 100
+    }
+   },
+   "required": [
+    "summary",
+    "source",
+    "expected_version"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "arch.get_proposal",
+  "description": "Whether the user has accepted or rejected a proposal.",
+  "inputs": {
+   "type": "object",
+   "properties": {
+    "proposal": {
+     "type": "string",
+     "maxLength": 100
+    }
+   },
+   "required": [
+    "proposal"
+   ],
+   "additionalProperties": false
+  },
+  "reads": true
+ },
+ {
+  "name": "arch.export_diagram",
+  "description": "A diagram as an SVG picture, drawn by the user's open md2arch tab.",
+  "inputs": {
+   "type": "object",
+   "properties": {
+    "diagram": {
+     "type": "string",
+     "maxLength": 100,
+     "description": "Diagram id from list_diagrams. Without it, the diagram the user has open"
+    }
+   },
+   "additionalProperties": false
+  },
+  "reads": true
+ },
+ {
+  "name": "arch.request_commit",
+  "description": "Ask the user to save a diagram's workspace to GitHub. They review it and choose the repository. md2arch is signed in to GitHub in their browser; you need no GitHub access and cannot commit yourself.",
+  "inputs": {
+   "type": "object",
+   "properties": {
+    "diagram": {
+     "type": "string",
+     "maxLength": 100,
+     "description": "Diagram id from list_diagrams. Without it, the diagram the user has open"
+    },
+    "message": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 200,
+     "description": "Suggested commit message"
+    },
+    "request_id": {
+     "description": "Any unique string. Sending the same one again returns the first result instead of proposing twice",
+     "type": "string",
+     "maxLength": 100
+    }
+   },
+   "required": [
+    "message"
+   ],
+   "additionalProperties": false
+  }
+ }
+]

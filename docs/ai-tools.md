@@ -51,6 +51,19 @@ An assistant only has to write a Markdown file. These addresses tell it how. The
 
 Every page here is also plain Markdown: add `.md` to its address, or press **Copy page**.
 
+## One connection for all tools
+
+The connector and the MCP server above also reach the tools of md2docs, md2slides and md2arch that work over the web: their syntax, ready-made slides, names of icons, and checking slides. You do not have to add each product.
+
+An assistant reads the list of all its tools again and again, and a long list fills its memory. So it only sees two more, however many there are:
+
+| Tool | Does |
+| --- | --- |
+| `find_tool` | Finds the tools that fit, and says what they need |
+| `use_tool` | Uses one of them |
+
+Tools that work with files on your computer, or with the diagram that is open in your browser, are in the servers under "MCP" below. Those run on your computer.
+
 ## In a chat
 
 ChatGPT, Claude, Gemini and others: paste this, and add your own request.

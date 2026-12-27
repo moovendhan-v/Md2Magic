@@ -33,6 +33,6 @@
 ## Tools
 
 - Make a page: `POST https://md2magic.cybertechmind.com/api/pages` with the Markdown as the body answers with its `url`. Everyone who has the link can read it, for 30 days. No key.
-- MCP server for the same: `https://md2magic.cybertechmind.com/api/mcp`
+- MCP server for the same: `https://md2magic.cybertechmind.com/api/mcp`. Its tools `find_tool` and `use_tool` reach the tools of md2docs, md2slides and md2arch
 - [UTCP manual](https://md2magic.cybertechmind.com/utcp.json): read the formats, search slide templates and check slides over plain HTTP, without a key
 - [md2arch-mcp on npm](https://www.npmjs.com/package/md2arch-mcp): MCP or UTCP on the user's computer, to read and change the diagram open in their browser
