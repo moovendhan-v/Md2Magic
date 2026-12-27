@@ -4,7 +4,7 @@
 
 ## Read this before writing a file
 
-- [The file format](https://md2magic.cybertechmind.com/llms-full.txt): everything needed to write a file, with a complete example
+- [The file format](https://md2magic.cybertechmind.com/llms-full.txt): everything needed to write a file, with a complete example, and how to write a translation
 
 - [Skill](https://md2magic.cybertechmind.com/skill.md): how to explain a topic as a page instead of a long chat answer, and give the user its link
 

@@ -14,6 +14,8 @@ The tour reads a summary: the beginning of each topic, its first points, and wha
 
 If the file has [questions for the reader](file-format.md), the tour does not read them. It offers **Try the quiz** at its end: one question at a time, with the answer right after it, and links to the topics to read again. Questions are left out of a video.
 
+A page in [another language](file-format.md) is read by a voice of your device in that language, because the natural voices speak only English. If your device has none, the tour goes on without sound and shows the words. You can add voices in the language settings of most devices. Some browsers make their voices on the web, and then the text is sent there.
+
 ### Download it as a video
 <!-- covers: apps/web/src/components/film-tour.tsx, apps/web/src/lib/record.ts, apps/web/src/lib/short.ts, apps/web/src/lib/music.ts -->
 
@@ -25,7 +27,7 @@ Press the button with the camera beside **Take a tour**, or **Video** in the bar
 - Recording takes as long as the video. Keep the tab in front, and don't change the size of the window: a large window gives a sharper video.
 - **Stop and save** ends it early and keeps what was recorded so far.
 - The video begins with the title of the file. The line “Made with Md2Magic” at the end can be left out.
-- The voice has to be a natural one. The voices of your device can't be recorded.
+- The voice has to be a natural one. The voices of your device can't be recorded, so videos are only in English for now.
 - It works in Chrome and Edge on a computer. Your browser makes the video itself, and nothing is uploaded.
 
 #### One video for each topic

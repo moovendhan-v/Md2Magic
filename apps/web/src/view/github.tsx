@@ -1,32 +1,61 @@
 import { useQuery } from "@tanstack/react-query";
 import { LogIn, RefreshCw } from "lucide-react";
-import { type ReactNode, useMemo } from "react";
+import { type ReactNode, useEffect, useMemo, useState } from "react";
 import { BadgeButton } from "@/components/badge";
 import { GitHubIcon } from "@/components/brand";
 import { FileAt } from "@/components/document-text";
+import { type Read, useLanguages } from "@/components/languages";
 import { Reader } from "@/components/reader";
 import { Button } from "@/components/ui/button";
 import { appOf } from "@/lib/canvas";
-import { blobUrl, NotThere, type OnGitHub, pictureOf, textOnGitHub, viewUrl, voiceOnGitHub } from "@/lib/on-github";
+import { blobUrl, fromAddress, NotThere, type OnGitHub, pictureOf, textOnGitHub, viewUrl, voiceOnGitHub } from "@/lib/on-github";
+import { mainOf } from "@/lib/languages";
 import { hashOf, unpack } from "@/lib/voice-file";
 
 const isCommit = (ref: string) => /^[\da-f]{40}$/.test(ref);
 
+const textQuery = ({ repo, ref, file }: OnGitHub) => ({ queryKey: ["on-github", repo, ref, file], queryFn: () => textOnGitHub({ repo, ref, file }), retry: (n: number, err: Error) => n < 2 && !(err instanceof NotThere) });
+
+/** What the address asks for, also after another language was chosen or the browser went back. */
+function useAddress(first: OnGitHub): [OnGitHub, (to: OnGitHub) => void] {
+  const [at, setAt] = useState(first);
+  useEffect(() => {
+    // A link to a topic is no other file.
+    const back = () => setAt((old) => { const now = fromAddress(location.search); return now && viewUrl(now) !== viewUrl(old) ? now : old; });
+    addEventListener("popstate", back);
+    return () => removeEventListener("popstate", back);
+  }, []);
+  return [at, (to) => {
+    history.pushState(null, "", `/view?${viewUrl(to).split("?")[1]}`);
+    setAt(to);
+  }];
+}
+
 /** A file of a public repository, for everyone. With `base`, it shows what a pull request changed. */
-export function OnGitHubPage({ at, invite, header }: { at: OnGitHub; invite: boolean; header: ReactNode }) {
-  const text = useQuery({ queryKey: ["on-github", at], queryFn: () => textOnGitHub(at), retry: (n, err) => n < 2 && !(err instanceof NotThere) });
+export function OnGitHubPage({ at: first, invite, header }: { at: OnGitHub; invite: boolean; header: ReactNode }) {
+  const [asked, open] = useAddress(first);
+  const useText = (path?: string): Read => {
+    const { data, error } = useQuery({ ...textQuery({ ...asked, file: path ?? "" }), enabled: !!path });
+    return { text: data, error };
+  };
+  const languages = useLanguages(asked.file, asked.lang, useText, (file, lang) => open({ ...asked, file, lang }));
+  const text = useQuery(textQuery(asked));
+  const shown = languages?.path ?? asked.file;
+  const { repo, ref, base } = asked;
+  const at = useMemo<OnGitHub>(() => ({ repo, ref, base, file: shown }), [repo, ref, base, shown]);
   // Not there means that all of it is new.
   const before = useQuery({ queryKey: ["on-github", at, "base"], queryFn: () => textOnGitHub({ ...at, ref: at.base! }).catch((err: unknown) => { if (err instanceof NotThere) return ""; throw err; }), enabled: !!at.base });
-  const app = appOf(text.data ?? "", at.file);
-  const file = useMemo(() => (text.data === undefined ? null : { text: text.data, app, file: at.file } as const), [text.data, app, at.file]);
-  // Links and pictures beside the file. What it links to opens the same way.
-  const around = useMemo(() => ({ repo: at.repo, file: at.file, open: (path: string) => viewUrl({ ...at, file: path, base: undefined }), picture: (src: string) => pictureOf(src, at) }), [at]);
-  if (file) {
+  const md = languages?.text;
+  const file = useMemo(() => (md === undefined ? null : { text: md, app: appOf(md, at.file), file: at.file } as const), [md, at.file]);
+  // Links and pictures beside the file. What it links to opens the same way, and in the same language.
+  const { lang } = asked;
+  const around = useMemo(() => ({ repo: at.repo, file: at.file, open: (path: string) => viewUrl({ ...at, file: path, base: undefined, lang: lang && !mainOf(path, lang) ? lang : undefined }), picture: (src: string) => pictureOf(src, at) }), [at, lang]);
+  if (file && languages) {
     return (
       <FileAt value={around}>
-        <Reader titled invite={invite} file={file} was={before.data} header={header} voice={async () => voiceOnGitHub(at, await hashOf(file.text), (v) => unpack(v)?.hash)}
+        <Reader titled languages={languages} invite={invite} file={file} was={before.data} header={header} voice={async () => voiceOnGitHub(at, await hashOf(file.text), (v) => unpack(v)?.hash)}
           note={<a href={blobUrl(at)} target="_blank" rel="noreferrer" className="inline-flex max-w-full items-center gap-1.5 hover:text-foreground"><span className="shrink-0 [&_svg]:size-3.5"><GitHubIcon /></span><span className="truncate">{at.repo}/{at.file}{at.ref !== "HEAD" && ` at ${isCommit(at.ref) ? at.ref.slice(0, 7) : at.ref}`}</span></a>}
-          actions={!at.base && <BadgeButton at={{ ...at, ref: isCommit(at.ref) ? "HEAD" : at.ref }} />} />
+          actions={!at.base && <BadgeButton at={{ ...asked, ref: isCommit(at.ref) ? "HEAD" : at.ref }} />} />
       </FileAt>
     );
   }

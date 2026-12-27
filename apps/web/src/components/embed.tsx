@@ -5,7 +5,7 @@ import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { framesOf, productsQuery } from "@/lib/api";
 import { productInfo } from "@/lib/products";
-import { useVoices, voices } from "@/lib/voices";
+import { SILENT, useVoices, voices } from "@/lib/voices";
 
 type App = "arch" | "slides";
 export interface Showing {
@@ -55,11 +55,11 @@ function Frame({ show, tour, onHeard, onLost, className, height }: { show: Showi
     return () => removeEventListener("message", listen);
   }, []);
   const { name, md, mode, index, turn } = show;
-  const { voice } = useVoices();
+  const { voice, lang } = useVoices();
   const [play, brief, film] = [tour?.play, tour?.brief, tour?.film];
   useEffect(() => {
-    if (ready && origin) frame.current?.contentWindow?.postMessage({ type: "md2magic:voice", voice, play, brief, film }, origin);
-  }, [ready, origin, voice, play, brief, film]);
+    if (ready && origin) frame.current?.contentWindow?.postMessage({ type: "md2magic:voice", play, brief, film, ...(lang ? { voice: SILENT, lang } : { voice }) }, origin);
+  }, [ready, origin, voice, lang, play, brief, film]);
   useEffect(() => {
     const win = frame.current?.contentWindow;
     return () => void (win && voices.forget(win));
@@ -217,7 +217,7 @@ export const scriptKey = (show: Showing) => `${show.app} ${show.md}`;
 const ANSWER = 10_000;
 
 /** Out of sight: asks the apps what a tour says in these diagrams and slides, so that all of it can be made before it begins. */
-export function Scripts({ shows, brief, onLines }: { shows: Showing[]; brief: boolean; onLines(lines: Map<string, string[]>): void }) {
+export function Scripts({ shows, brief, lang, onLines }: { shows: Showing[]; brief: boolean; /** Another language than English. */ lang?: string | null; onLines(lines: Map<string, string[]>): void }) {
   const products = useQuery(productsQuery).data;
   const frames = useRef(new Map<string, HTMLIFrameElement>());
   const done = useEffectEvent(onLines);
@@ -232,7 +232,7 @@ export function Scripts({ shows, brief, onLines }: { shows: Showing[]; brief: bo
       const app = apps.find((p) => frames.current.get(p.id)?.contentWindow === e.source && framesOf(p) === e.origin);
       if (!app) return;
       if (e.data?.type === "md2magic:ready") {
-        shows.forEach((s, id) => s.app === app.id && (e.source as Window).postMessage({ type: "md2magic:lines", id, md: s.md, brief }, e.origin));
+        shows.forEach((s, id) => s.app === app.id && (e.source as Window).postMessage({ type: "md2magic:lines", id, md: s.md, brief, ...(lang && { lang }) }, e.origin));
       } else if (e.data?.type === "md2magic:lines" && open.has(e.data.id) && shows[e.data.id].app === app.id && Array.isArray(e.data.lines)) {
         open.delete(e.data.id);
         lines.set(scriptKey(shows[e.data.id]), e.data.lines.filter((l: unknown) => typeof l === "string"));
@@ -248,6 +248,6 @@ export function Scripts({ shows, brief, onLines }: { shows: Showing[]; brief: bo
       removeEventListener("message", listen);
       clearTimeout(timer);
     };
-  }, [shows, brief, known]); // eslint-disable-line
-  return apps.map((p) => <iframe key={`${p.id}${brief}`} ref={(el) => void (el ? frames.current.set(p.id, el) : frames.current.delete(p.id))} title="Script" src={`${framesOf(p)}/embed`} aria-hidden tabIndex={-1} className="pointer-events-none fixed bottom-0 left-0 -z-10 size-px opacity-0" />);
+  }, [shows, brief, lang, known]); // eslint-disable-line
+  return apps.map((p) => <iframe key={`${p.id}${brief}${lang}`} ref={(el) => void (el ? frames.current.set(p.id, el) : frames.current.delete(p.id))} title="Script" src={`${framesOf(p)}/embed`} aria-hidden tabIndex={-1} className="pointer-events-none fixed bottom-0 left-0 -z-10 size-px opacity-0" />);
 }

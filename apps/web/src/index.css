@@ -155,11 +155,11 @@
 .document > :is(p, ul, ol, blockquote, h1, h2, h3, h4, h5, h6) { max-width: 72ch; }
 .document :is(h1, h2, h3, h4, h5, h6) { margin: 1.6em 0 0.5em; font-size: 1.1rem; font-weight: 650; line-height: 1.35; }
 .document :is(h4, h5, h6) { font-size: 1rem; }
-.document :is(ul, ol) { padding-left: 1.4rem; }
+.document :is(ul, ol) { padding-inline-start: 1.4rem; }
 .document ul { list-style: disc; }
 .document ol { list-style: decimal; }
 .document li { margin-block: 0.25em; }
-.document ul.contains-task-list { list-style: none; padding-left: 0.2rem; }
+.document ul.contains-task-list { list-style: none; padding-inline-start: 0.2rem; }
 .document a { text-decoration: underline; text-underline-offset: 3px; }
 .document strong { font-weight: 650; }
 .document blockquote { padding: 0.6rem 1rem; border-radius: 0.6rem; background: var(--muted); }
@@ -168,8 +168,10 @@
 .document pre { overflow-x: auto; border-radius: 0.6rem; background: var(--muted); padding: 0.9rem 1rem; line-height: 1.55; }
 .document pre code { padding: 0; background: none; }
 .document table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
-.document :is(th, td) { border-bottom: 1px solid var(--border); padding: 0.5rem 0.75rem; text-align: left; vertical-align: top; overflow-wrap: break-word; }
+.document :is(th, td) { border-bottom: 1px solid var(--border); padding: 0.5rem 0.75rem; text-align: start; vertical-align: top; overflow-wrap: break-word; }
 .document td code { white-space: nowrap; }
+/* Code goes from left to right in every language. */
+.document[dir="rtl"] :is(pre, code) { direction: ltr; unicode-bidi: isolate; text-align: left; }
 .document th { font-weight: 650; }
 .docs .document { font-size: 1rem; }
 .docs .document > h2 { margin-top: 2.6rem; font-size: 1.4rem; letter-spacing: -0.01em; }

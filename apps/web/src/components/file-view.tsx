@@ -2,15 +2,17 @@ import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { Check, Code, GitCompareArrows, History, ListTree, Pencil, RefreshCw, Route, Sparkles, Video } from "lucide-react";
 import { type ReactNode, useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
 import { GitHubIcon } from "@/components/brand";
-import { FileAt } from "@/components/document-text";
+import { FileAt, TextLanguage } from "@/components/document-text";
 import { PresentFrame, type Showing } from "@/components/embed";
 import { EditAt } from "@/components/file-part";
+import { type InLanguages, LanguageNotes, LanguageSwitch, type Read, useLanguages, useSamePlace } from "@/components/languages";
 import { Side } from "@/components/side";
 import { Chip, KINDS, QuizChip, TopicCard, Topics, useReading } from "@/components/topics";
 import { TourOf } from "@/components/tour";
 import { Button } from "@/components/ui/button";
 import { fileQuery, filesQuery, productsQuery, savedVoice, type Version, versionsQuery } from "@/lib/api";
 import { appOf, canvasOf, changesOf, countOf, type Part } from "@/lib/canvas";
+import { inLanguage, isEnglish } from "@/lib/languages";
 import { appsFor, openUrl, type ProductId } from "@/lib/products";
 import { ago } from "@/lib/time";
 import { hashOf } from "@/lib/voice-file";
@@ -27,15 +29,28 @@ interface Props {
   onVersion(id?: string): void;
   header: ReactNode;
   /** More buttons beside the title. */
-  actions?(about: { title: string; app: ProductId }): ReactNode;
+  actions?(about: { file: string; title: string; app: ProductId }): ReactNode;
   /** It is a file on this computer, shown in VS Code. */
   local?: boolean;
   /** Someone is writing in it, so the voice for a tour can wait. */
   busy?: boolean;
 }
 
+/** A file of a repository, in the language that `lang` asks for if there is one. */
+export function FileView({ lang, onLanguage, ...props }: Props & { lang?: string; /** Opens a file, or its translation. */ onLanguage(file: string, lang?: string): void }) {
+  const { repo, file, local } = props;
+  const useText = (path?: string): Read => {
+    // On this computer, only the file itself can be read.
+    const { data, error } = useQuery({ ...fileQuery(repo, path ?? ""), enabled: !!path && (!local || path === file) });
+    return { text: data?.text, error };
+  };
+  const languages = useLanguages(file, lang, useText, onLanguage);
+  if (!languages) return <div className="flex min-h-dvh flex-col">{props.header}<div role="status" aria-label="Loading" className="m-6 h-56 animate-pulse rounded-2xl bg-muted motion-reduce:animate-none" /></div>;
+  return <OneFile {...props} file={languages.path} languages={languages} />;
+}
+
 /** One Markdown file as a canvas: its text, diagrams and slides by topic, as it is now or was in any version. The website and the VS Code extension show the same. */
-export function FileView({ repo, file, version, onVersion, header, actions, local, busy }: Props) {
+function OneFile({ repo, file, version, onVersion, header, actions, local, busy, languages }: Props & { languages: InLanguages }) {
   const known = useQuery({ ...filesQuery(repo) }).data?.files.find((f) => f.path === file);
   const text = useQuery(fileQuery(repo, file, version));
   const history = useInfiniteQuery(versionsQuery(repo, file));
@@ -52,6 +67,12 @@ export function FileView({ repo, file, version, onVersion, header, actions, loca
   const [touring, setTouring] = useState<false | "tour" | "film">(false);
   const tour = (as: "tour" | "film") => { unlock(); setShowing(null); setTouring(as); };
   const main = useRef<HTMLElement>(null);
+  const { lang } = languages;
+  useEffect(() => {
+    voices.speakIn(lang);
+    setTouring(false);
+    return () => voices.speakIn();
+  }, [lang]);
 
   // Without the list of files, what the file says itself is enough to go by.
   const app = known?.app ?? appOf(text.data?.text ?? "");
@@ -61,11 +82,13 @@ export function FileView({ repo, file, version, onVersion, header, actions, loca
 
   // Someone may have saved the voice with the file.
   const read = text.data?.text;
-  const there = read !== undefined;
+  // Voices are only saved in English.
+  const there = read !== undefined && !(lang && !isEnglish(lang));
   const open = useEffectEvent(() => voices.open(async () => savedVoice(repo, file, await hashOf(read!))));
   useEffect(() => void (there && open()), [repo, file, there]);
 
   const { active, go, mark, free } = useReading(main, canvas);
+  useSamePlace(canvas, lang, active, go);
 
   const fileAt = useMemo(() => ({ repo, file }), [repo, file]);
   const choose = (v?: Version) => onVersion(v && v.id !== versions[0]?.id ? v.id : undefined);
@@ -81,6 +104,7 @@ export function FileView({ repo, file, version, onVersion, header, actions, loca
   };
   return (
     <FileAt value={fileAt}>
+    <TextLanguage value={lang}>
     <EditAt value={editAt}>
     <div className="flex min-h-dvh flex-col lg:h-dvh">
       <div data-unfilmed className="contents">{header}</div>
@@ -93,7 +117,7 @@ export function FileView({ repo, file, version, onVersion, header, actions, loca
           <div className="mx-auto max-w-6xl space-y-5 p-3 pb-16 sm:p-6 lg:px-8">
             <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
               <div className="min-w-0">
-                <h1 className="font-display text-2xl font-extrabold tracking-tight text-balance sm:text-3xl">{canvas?.title ?? known?.title ?? file.split("/").pop()}</h1>
+                <h1 {...inLanguage(lang)} className="text-left font-display text-2xl font-extrabold tracking-tight text-balance sm:text-3xl">{canvas?.title ?? known?.title ?? file.split("/").pop()}</h1>
                 <p data-unfilmed className="mt-1 flex flex-wrap items-center gap-x-2 text-sm text-muted-foreground">
                   {local ? <span className="truncate">{file}</span> : <a href={`https://github.com/${repo}/blob/${version ?? "HEAD"}/${file.split("/").map(encodeURIComponent).join("/")}`} target="_blank" rel="noreferrer" className="inline-flex min-w-0 items-center gap-1.5 hover:text-foreground"><span className="shrink-0 [&_svg]:size-3.5"><GitHubIcon /></span><span className="truncate">{file}</span></a>}
                   {current && <span>· changed {ago(current.date)} by {current.author}</span>}
@@ -110,11 +134,13 @@ export function FileView({ repo, file, version, onVersion, header, actions, loca
                 )}
                 {!!canvas?.topics.length && <Button title="Reads the file aloud from top to end, and plays its diagrams and slides" onClick={() => tour("tour")}><Route /> Take a tour</Button>}
                 {!!canvas?.topics.length && !local && <Button variant="outline" size="icon" className="max-md:hidden" aria-label="Download as a video" title="Download the tour as a video, with its voice" onClick={() => tour("film")}><Video /></Button>}
-                {!!canvas?.topics.length && !version && actions?.({ title: canvas.title, app })}
+                {!!canvas?.topics.length && !version && actions?.({ file, title: canvas.title, app })}
+                <LanguageSwitch languages={languages} />
                 <CopyForAi repo={local ? undefined : repo} file={file} />
               </div>
             </div>
 
+            <LanguageNotes languages={languages} />
             {version && (
               <div role="status" className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-docs/40 bg-docs/10 px-4 py-3 text-sm">
                 <p className="min-w-0"><strong className="font-semibold">{aside ? "Not on the main branch" : "An earlier version"}</strong>{current && at >= 0 ? <> from {day(current.date)}: {current.message}</> : <> ({version.slice(0, 7)})</>}</p>
@@ -145,6 +171,7 @@ export function FileView({ repo, file, version, onVersion, header, actions, loca
       {showing && <PresentFrame show={showing} onClose={() => setShowing(null)} />}
     </div>
     </EditAt>
+    </TextLanguage>
     </FileAt>
   );
 }

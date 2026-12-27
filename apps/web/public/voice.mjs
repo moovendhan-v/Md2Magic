@@ -39,6 +39,12 @@ const about = (bytes) => {
     return {};
   }
 };
+/** Another language that a file says it is in. The voices only speak English. */
+const other = (text) => {
+  const front = /^\uFEFF?---[ \t]*\n([\s\S]*?)\n(?:---|\.\.\.)[ \t]*(?:\n|$)/.exec(text.replace(/\r\n?/g, "\n"))?.[1] ?? "";
+  const code = /^language[ \t]*:[ \t]*["']?([a-z]{2,3})(?![a-z])/im.exec(front)?.[1].toLowerCase();
+  return code && code !== "en" ? code : undefined;
+};
 const save = (file, bytes) => {
   const to = path.join(out, file);
   mkdirSync(path.dirname(to), { recursive: true });
@@ -56,6 +62,10 @@ for (const [name, bytes] of old) {
 
 const todo = wanted.flatMap((file) => {
   const text = readFileSync(file, "utf8");
+  if (other(text)) {
+    console.log(`${file}: skipped. It is in another language (${other(text)}), and voices are only made in English for now.`);
+    return [];
+  }
   const had = old.get(`${file}.voice`);
   const { hash, voice: was } = had ? about(had) : {};
   const now = createHash("sha256").update(text.replace(/\r\n?/g, "\n")).digest("hex");

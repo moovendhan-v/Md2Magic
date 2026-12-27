@@ -111,3 +111,4 @@ The voice of `docs/shop.md` is `docs/shop.md.voice`, beside the file or on the b
 - A file without a saved voice works as always.
 - A [link that you share](security.md) takes the voice along. If you save the voice later, press **Update** in **Share**.
 - In VS Code, the voice comes with `git fetch`.
+- Saved voices are only for English for now. A translation is read by a voice of the reader's device, and the Action leaves out files whose `language` is another one.

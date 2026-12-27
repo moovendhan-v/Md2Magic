@@ -2,6 +2,7 @@ import type { QueryClient } from "@tanstack/react-query";
 import { createRootRouteWithContext, createRoute, createRouter, lazyRouteComponent, Link, Outlet, redirect } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { meQuery } from "@/lib/api";
+import { codeOf } from "@/lib/languages";
 import { productInfo, type ProductId } from "@/lib/products";
 import { useSmooth } from "@/lib/smooth";
 import { Dashboard } from "@/pages/dashboard";
@@ -55,11 +56,12 @@ const dashboard = createRoute({
 const file = createRoute({
   getParentRoute: () => root,
   path: "/file",
-  validateSearch: (s: Record<string, unknown>): { repo: string; file: string; version?: string } => ({
+  validateSearch: (s: Record<string, unknown>): { repo: string; file: string; version?: string; lang?: string } => ({
     repo: /^[\w.-]+\/[\w.-]+$/.test(String(s.repo)) ? String(s.repo) : "",
     file: text(s.file) ?? "",
     // Only digits would arrive as a number, and a commit is never that short.
     version: /^[0-9a-f]{40,64}$/.test(String(s.version)) ? String(s.version) : undefined,
+    lang: codeOf(s.lang),
   }),
   beforeLoad: async ({ context, search }) => {
     const me = await context.client.ensureQueryData(meQuery);

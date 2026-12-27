@@ -6,6 +6,10 @@ The dashboard lists the Markdown files of a repository. Open one, and you see th
 
 The list beside the page shows every topic, and whether it holds text, diagrams or slides. The search looks through titles and through everything that is written, also inside diagrams and slides.
 
+## Read it in another language
+
+If a file has [translations](file-format.md), a button shows the language you read. Choose another, and you stay at the same topic. The address keeps the language as `&lang=de`, so you can send it to someone. If your browser is set to one of the languages, the page offers it, but never changes by itself. The buttons of Md2Magic stay in English.
+
 ## Edit it
 
 - **Edit as** Document, Slides or Diagram opens the file in that app.

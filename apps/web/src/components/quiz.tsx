@@ -1,15 +1,18 @@
 import { ArrowRight, Check, ListChecks, RotateCcw, X } from "lucide-react";
 import { Dialog } from "radix-ui";
-import { type ReactNode, useEffect, useId, useMemo, useRef, useState } from "react";
+import { type ReactNode, useContext, useEffect, useId, useMemo, useRef, useState } from "react";
+import { TextLanguage } from "@/components/document-text";
 import { Button } from "@/components/ui/button";
 import { type Canvas, onlyAsks, questionsIn } from "@/lib/canvas";
 import { inlineOf, isRight, type Question, type Quiz } from "@/lib/quiz";
+import { inLanguage } from "@/lib/languages";
 import { isSmooth } from "@/lib/smooth";
 
 /** Its colour, beside those of the apps. */
 export const QUIZ = "text-emerald-600 dark:text-emerald-400";
 
-const Line = ({ text }: { text: string }) => inlineOf(text).map(({ as, text: t }, i) => (as === "code" ? <code key={i} className="rounded bg-muted px-1 py-0.5 font-mono text-[.87em]">{t}</code> : as === "strong" ? <strong key={i} className="font-semibold">{t}</strong> : as === "em" ? <em key={i}>{t}</em> : t));
+/** Text of the file, in its own language. The words around it are English. */
+const Line = ({ text }: { text: string }) => <span {...inLanguage(useContext(TextLanguage))}>{inlineOf(text).map(({ as, text: t }, i) => (as === "code" ? <code key={i} className="rounded bg-muted px-1 py-0.5 font-mono text-[.87em]">{t}</code> : as === "strong" ? <strong key={i} className="font-semibold">{t}</strong> : as === "em" ? <em key={i}>{t}</em> : t))}</span>;
 
 /**
  * One question after the other. It says at once whether an answer is right. What was chosen stays in this page, and is
@@ -72,7 +75,7 @@ function Run({ questions, end }: { questions: Question[]; end?(missed: number[],
           return (
             <li key={i}>
               <button type="button" disabled={answered} aria-pressed={several ? mine : undefined} onClick={() => (several ? setChosen(mine ? chosen.filter((c) => c !== i) : [...chosen, i]) : answer([i]))}
-                className={`flex w-full items-start gap-3 rounded-xl border px-3 py-2.5 text-left text-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/50 ${look}`}>
+                className={`flex w-full items-start gap-3 rounded-xl border px-3 py-2.5 text-start text-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/50 ${look}`}>
                 <span aria-hidden className={`mt-px grid size-4.5 shrink-0 place-items-center border ${several ? "rounded-[5px]" : "rounded-full"} ${!answered ? (mine ? "border-blue-500 bg-blue-500 text-white" : "border-muted-foreground/60") : a.right ? "border-emerald-600 bg-emerald-600 text-white" : mine ? "border-destructive bg-destructive text-white dark:text-zinc-950" : "border-muted-foreground/40"}`}>
                   {answered ? (a.right ? <Check className="size-3" strokeWidth={3} /> : mine && <X className="size-3" strokeWidth={3} />) : mine && <Check className="size-3" strokeWidth={3} />}
                 </span>

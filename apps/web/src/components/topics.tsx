@@ -1,10 +1,12 @@
 import { FileText, ListChecks, type LucideIcon, Network, Presentation, Search } from "lucide-react";
-import { type RefObject, useEffect, useRef, useState } from "react";
+import { type RefObject, useContext, useEffect, useRef, useState } from "react";
+import { TextLanguage } from "@/components/document-text";
 import type { Showing } from "@/components/embed";
 import { PartView } from "@/components/file-part";
 import { QUIZ } from "@/components/quiz";
 import { Input } from "@/components/ui/input";
 import { type Canvas, type Change, countOf, onlyAsks, plain, questionsIn, type Topic } from "@/lib/canvas";
+import { inLanguage } from "@/lib/languages";
 import { type ProductId, productInfo } from "@/lib/products";
 import { isSmooth, useSmooth } from "@/lib/smooth";
 
@@ -101,15 +103,16 @@ const CHANGE: Record<Change | "removed", [string, string]> = {
 
 export function TopicCard({ topic: t, change, was, present }: { topic: Topic; change?: Change | "removed"; was?: Topic; present(s: Showing): void }) {
   const [then, setThen] = useState(false);
+  const { lang, dir } = inLanguage(useContext(TextLanguage));
   const changed = change === "changed" && !!was;
   const shown = changed && then ? was! : t;
   return (
     <section id={change === "removed" ? undefined : t.id} data-topic={change === "removed" ? undefined : t.id} data-unfilmed={onlyAsks(t) || undefined} aria-label={t.title} className={`scroll-mt-4 overflow-hidden rounded-2xl border bg-card ${change === "removed" ? "opacity-70" : ""}`}>
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 pt-4 sm:px-6 sm:pt-5">
-        <h2 className="min-w-0 text-lg font-semibold tracking-tight text-balance sm:text-xl">{t.title}</h2>
+      <div dir={dir} className="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 pt-4 sm:px-6 sm:pt-5">
+        <h2 lang={lang} className="min-w-0 text-lg font-semibold tracking-tight text-balance sm:text-xl">{t.title}</h2>
         {change && <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${CHANGE[change][1]}`}>{CHANGE[change][0]}</span>}
         {changed && (
-          <div role="group" aria-label="Show this topic" className="ml-auto flex rounded-lg border p-0.5">
+          <div role="group" aria-label="Show this topic" className="ms-auto flex rounded-lg border p-0.5">
             {([[true, "Before"], [false, "After"]] as const).map(([v, name]) => <button key={name} type="button" aria-pressed={then === v} onClick={() => setThen(v)} className={`h-7 rounded-md px-3 text-xs font-medium outline-none focus-visible:ring-3 focus-visible:ring-ring/50 ${then === v ? "bg-accent text-foreground" : "text-muted-foreground hover:text-foreground"}`}>{name}</button>)}
           </div>
         )}
@@ -123,6 +126,7 @@ export function TopicCard({ topic: t, change, was, present }: { topic: Topic; ch
 }
 
 export function Topics({ canvas, query, setQuery, active, changes, go, present }: { canvas: Canvas | null; query: string; setQuery(q: string): void; active: string; changes?: Map<string, Change>; go(id: string): void; present(s: Showing): void }) {
+  const { lang } = inLanguage(useContext(TextLanguage));
   const words = query.toLowerCase().split(/\s+/).filter(Boolean);
   const has = (s: string) => words.every((w) => s.toLowerCase().includes(w));
   const deck = canvas?.topics.length === 1 && canvas.topics[0].parts.length === 1 && canvas.topics[0].parts[0].kind === "slides" ? canvas.topics[0].parts[0] : undefined;
@@ -143,14 +147,14 @@ export function Topics({ canvas, query, setQuery, active, changes, go, present }
       <nav aria-label="Topics" className="relative min-h-0 flex-1 overflow-y-auto p-2">
         {canvas && !topics.length && <p className="px-2.5 py-6 text-center text-sm text-muted-foreground">{words.length ? `Nothing in this file matches “${query}”.` : "There are no topics yet."}</p>}
         {deck ? deck.titles.map((title, i) => has(title) && (
-          <button key={i} type="button" onClick={() => present({ app: "slides", name: deck.name, md: deck.md, mode: "present", index: i })} className={`${row} hover:bg-accent/60`}><span className="w-6 shrink-0 text-xs text-muted-foreground tabular-nums">{i + 1}</span><span className="min-w-0 truncate">{title}</span></button>
+          <button key={i} type="button" onClick={() => present({ app: "slides", name: deck.name, md: deck.md, mode: "present", index: i })} className={`${row} hover:bg-accent/60`}><span className="w-6 shrink-0 text-xs text-muted-foreground tabular-nums">{i + 1}</span><bdi lang={lang} className="min-w-0 truncate">{title}</bdi></button>
         )) : topics.map((t) => {
           const counts = countOf([t]);
           const change = changes?.get(t.id);
           const hit = found(t);
           return (
             <button key={t.id} type="button" aria-current={active === t.id ? "location" : undefined} onClick={() => go(t.id)} className={`${row} ${active === t.id ? "bg-accent font-medium" : "text-muted-foreground hover:bg-accent/60 hover:text-foreground"}`}>
-              <span className="min-w-0 flex-1"><span className="block truncate">{t.title}</span>{hit && <span className="block truncate text-xs font-normal text-muted-foreground">{hit}</span>}</span>
+              <span className="min-w-0 flex-1"><bdi lang={lang} className="block truncate">{t.title}</bdi>{hit && <span className="block truncate text-xs font-normal text-muted-foreground">{hit}</span>}</span>
               {change && <span className={`size-1.5 shrink-0 rounded-full ${change === "new" ? "bg-emerald-500" : "bg-docs"}`}><span className="sr-only">{CHANGE[change][0]}</span></span>}
               <span className="flex shrink-0 gap-1">{KINDS.map((k) => counts[k.id] > 0 && <k.icon key={k.id} className={`size-3.5 ${productInfo(k.id)!.color}`} aria-label={`has ${k.many}`} />)}{questionsIn([t]).length > 0 && <ListChecks className={`size-3.5 ${QUIZ}`} aria-label="has questions" />}</span>
             </button>

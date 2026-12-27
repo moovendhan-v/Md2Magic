@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuLabel, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { AfterTour } from "@/components/quiz";
 import { type Canvas, isShown, onlyAsks } from "@/lib/canvas";
+import { englishName, ownName } from "@/lib/languages";
 import { showOf, type Step, stepsIn } from "@/lib/tour";
 import { FilmTour, type Phase } from "@/components/film-tour";
 import type { Format } from "@/lib/short";
@@ -13,6 +14,7 @@ import { SaveVoice } from "@/components/save-voice";
 import { saveVoice, voiceHomeQuery, type VoicePlace } from "@/lib/api";
 import { hashOf } from "@/lib/voice-file";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { OnlyEnglish } from "@/components/only-english";
 import { nameOf, say, useVoices, VOICES, voices } from "@/lib/voices";
 
 /** The next diagram or deck opens out of sight when it is this many steps away. */
@@ -62,17 +64,18 @@ const declined = new Set<string>();
  */
 export function TourOf({ canvas, main, touring, film, early, saving, onTopic, onClose }: { canvas: Canvas; main: RefObject<HTMLElement | null>; touring: boolean; /** It is opened to be recorded. */ film?: boolean; early: boolean; saving?: Saving; onTopic(id: string): void; onClose(): void }) {
   const [full, setFull] = useState(() => kept(LENGTH, "full"));
+  const { lang } = useVoices();
   const found = canvas.topics.flatMap((t) => t.parts).filter(isShown).map(showOf);
   // The same as long as only the text around them changes.
   const key = JSON.stringify(found);
   const shows = useMemo<Showing[]>(() => JSON.parse(key), [key]);
   const [script, setScript] = useState<{ shows: Showing[]; full: boolean; lines: Lines } | null>(null);
   const lines = !shows.length ? NONE : script?.shows === shows && script.full === full ? script.lines : null;
-  const ahead = useCallback(() => (main.current ? stepsIn(main.current, canvas, !full).flatMap((s) => saidIn(s, lines)) : []), [main, canvas, full, lines]);
+  const ahead = useCallback(() => (main.current ? stepsIn(main.current, canvas, !full, lang).flatMap((s) => saidIn(s, lines)) : []), [main, canvas, full, lines, lang]);
   return (
     <>
-      <VoiceFrame ahead={early && lines && !touring ? ahead : null} />
-      {!lines && (early || touring) && <Scripts shows={shows} brief={!full} onLines={(all) => setScript({ shows, full, lines: all })} />}
+      {!lang && <VoiceFrame ahead={early && lines && !touring ? ahead : null} />}
+      {!lines && (early || touring) && <Scripts shows={shows} brief={!full} lang={lang} onLines={(all) => setScript({ shows, full, lines: all })} />}
       {touring && main.current && <Tour key={`${canvas.title} ${!!film}`} film={film} canvas={canvas} root={main.current} lines={lines} full={full} setFull={setFull} saving={saving} onTopic={onTopic} onClose={onClose} />}
     </>
   );
@@ -90,14 +93,14 @@ const talksIn = (canvas: Canvas, steps: Step[], lines: Lines | null) => canvas.t
 function Tour({ film, canvas, root, lines, full, setFull, saving, onTopic, onClose }: { film?: boolean; canvas: Canvas; root: HTMLElement; /** What the diagrams and slides say; null while that is asked. */ lines: Lines | null; full: boolean; setFull(full: boolean): void; saving?: Saving; onTopic(id: string): void; onClose(): void }) {
   /** A video can be about one topic. */
   const [only, setOnly] = useState("");
-  const every = useMemo(() => stepsIn(root, canvas, !full), [root, canvas, full]);
+  const { voice, loading, broken, instead, lang, mute } = useVoices();
+  const every = useMemo(() => stepsIn(root, canvas, !full, lang), [root, canvas, full, lang]);
   const steps = useMemo(() => every.filter((s) => !only || s.topic === only), [every, only]);
   const [at, setAt] = useState(0);
   const [playing, setPlaying] = useState(true);
   const [waiting, setWaiting] = useState(false);
   /** What a diagram or deck is saying. */
   const [heard, setHeard] = useState({ at: -1, text: "" });
-  const { voice, loading, broken, instead } = useVoices();
   /** It gets ready, and begins once it can go on to the end without a stop. */
   const [preparing, setPreparing] = useState(true);
   /** Someone rather hears it now, with a wait here and there. */
@@ -146,6 +149,13 @@ function Tour({ film, canvas, root, lines, full, setFull, saving, onTopic, onClo
   }, [tooLong]);
   useEffect(() => () => voices.back(), []);
   const isBack = voices.isBack(all);
+  /** That there is no voice for the language is said once. */
+  const [told, setTold] = useState(false);
+  useEffect(() => {
+    if (!mute) return;
+    const timer = setTimeout(() => setTold(true), 12_000);
+    return () => clearTimeout(timer);
+  }, [mute]);
   /** What was read of the notes about the voices. */
   const [seen, setSeen] = useState<"" | "instead" | "back">("");
   const note = !instead || filming || (preparing && !quiet && playing) ? "" : isBack ? (seen === "back" ? "" : "back") : seen ? "" : "instead";
@@ -278,7 +288,7 @@ function Tour({ film, canvas, root, lines, full, setFull, saving, onTopic, onClo
     return (now < 0 ? before : now) / Math.max(1, all.length);
   }, [steps, at, lines, heard, words, all]);
   const text = over ? "That was the whole file." : words || (heard.at === at ? heard.text : "");
-  const status = keeping.wrong ?? (broken && !natural && voice !== "device"
+  const status = keeping.wrong ?? (mute ? `${topic + 1} of ${starts.length} · Without sound: no ${englishName(lang!)} voice on this device` : broken && !natural && voice !== "device"
     ? "The natural voice did not load, so this is your device's."
     : waiting && !preparing ? "Preparing the voice…" : `${topic + 1} of ${starts.length} · ${title}${natural && !preparing && made < of ? ` · voice ${Math.floor((100 * made) / of)}% ready` : ""}`);
   // What is ready from the beginning on, like the lighter part of the bar under a video.
@@ -329,7 +339,15 @@ function Tour({ film, canvas, root, lines, full, setFull, saving, onTopic, onClo
         </div>
       )}
       {over && !filming && <AfterTour canvas={canvas} wait={!!note} onTopic={onTopic} />}
-      {filming && (
+      {mute && lang && !told && !filming && (
+        <div role="status" className="fixed right-4 bottom-[calc(var(--tour)+1rem)] z-[58] w-[calc(100%-2rem)] max-w-sm rounded-2xl border bg-popover p-4 shadow-2xl animate-in fade-in-0 slide-in-from-bottom-2 motion-reduce:animate-none">
+          <p className="font-display font-bold tracking-tight">No {englishName(lang)} voice here</p>
+          <p className="mt-1 text-sm text-muted-foreground">This device has no voice for {englishName(lang)}, so the tour goes on without sound and shows the words. You can add a voice in the language settings of your device.</p>
+          <Button size="sm" variant="outline" className="mt-3" onClick={() => setTold(true)}>OK</Button>
+        </div>
+      )}
+      {filming && lang && <OnlyEnglish lang={lang} onClose={() => (film ? onClose() : setFilming(null))} />}
+      {filming && !lang && (
         <FilmTour title={canvas.title} topics={canvas.topics.filter((t) => !onlyAsks(t))} talks={talksIn(canvas, every, lines)} only={only} setOnly={(id) => restart(() => setOnly(id))} format={format} setFormat={setFormat}
           topic={title ?? canvas.title} saying={filming === "tour" && !over ? words || (heard.at === at ? heard.text : "") : ""} progress={progress}
           voice={natural ? nameOf(voice) : null}
@@ -351,14 +369,14 @@ function Tour({ film, canvas, root, lines, full, setFull, saving, onTopic, onClo
                 <p className="shrink-0 tabular-nums">{loading !== null ? `Getting the voice: ${loading}%` : `Preparing the voice: ${made} of ${of} lines`}</p>
                 <div role="progressbar" aria-label="The voice" aria-valuenow={Math.round(ready)} className="h-1.5 max-w-80 min-w-8 flex-1 overflow-hidden rounded-full bg-muted"><div className={`h-full rounded-full bg-blue-500 transition-[width] duration-500 ${loading === null && !made ? "animate-pulse motion-reduce:animate-none" : ""}`} style={{ width: `${ready}%` }} /></div>
               </div>
-            ) : <p className="truncate text-sm font-medium" title={text}>{text || "\u00a0"}</p>}
+            ) : <p lang={over ? undefined : (lang ?? undefined)} dir="auto" className={`text-left text-sm font-medium ${mute ? "line-clamp-2" : "truncate"}`} title={text}>{text || "\u00a0"}</p>}
             <p role="status" className="truncate text-xs text-muted-foreground tabular-nums">{over ? "Press Again to hear it once more." : behind ? (playing ? `Keep reading. The tour starts by itself${soon ? ` in ${soon}` : ""}.` : "Press Play to begin when it is ready.") : status}</p>
           </div>
           {behind && made > 0 && loading === null && <Button variant="outline" onClick={now}><Play /> Start now</Button>}
           {keepable && <Button variant="outline" disabled={keeping.state !== ""} aria-label="Save the voice" title="Saves the voice in the repository, so that it is ready at once for everyone who opens this file" onClick={() => setAsking("save")}><Save /> <span className="max-sm:hidden" aria-live="polite">{keeping.state === "busy" ? "Saving" : keeping.state === "done" ? "Saved for everyone" : "Save the voice"}</span></Button>}
           {location.protocol.startsWith("http") && <Button variant="outline" className="max-md:hidden" aria-label="Download as a video" title="Download the tour as a video, with its voice" onClick={() => setFilming("ask")}><Video /> <span className="max-lg:hidden">Video</span></Button>}
           <DropdownMenu>
-            <DropdownMenuTrigger asChild><Button variant="outline" aria-label="Voice and length" title="Voice and length" className="max-sm:ml-auto"><SlidersHorizontal /> <span className="max-sm:hidden">{nameOf(voice)}</span></Button></DropdownMenuTrigger>
+            <DropdownMenuTrigger asChild><Button variant="outline" aria-label="Voice and length" title="Voice and length" className="max-sm:ml-auto"><SlidersHorizontal /> <span className="max-sm:hidden">{lang ? <span lang={lang}>{ownName(lang)}</span> : nameOf(voice)}</span></Button></DropdownMenuTrigger>
             <DropdownMenuContent side="top" align="end" className="z-[70] w-72">
               <DropdownMenuLabel className={label}>How much is read</DropdownMenuLabel>
               <DropdownMenuRadioGroup value={full ? "full" : "short"} onValueChange={(v) => restart(() => {
@@ -369,6 +387,7 @@ function Tour({ film, canvas, root, lines, full, setFull, saving, onTopic, onClo
                 <DropdownMenuRadioItem value="full">Everything <span className="text-muted-foreground">all text and steps</span></DropdownMenuRadioItem>
               </DropdownMenuRadioGroup>
               <DropdownMenuSeparator />
+              {lang ? <DropdownMenuLabel className={label}>{mute ? `This device has no voice for ${englishName(lang)}.` : `A voice of your device reads the ${englishName(lang)} text. Some browsers make their voices on the web.`} The natural voices, videos and saved voices are only for English for now.</DropdownMenuLabel> : <>
               <DropdownMenuRadioGroup value={voice} onValueChange={(v) => (v === instead?.voice ? wantBack() : voices.choose(v))}>
                 {VOICES.map((g) => (
                   <div key={g.about}>
@@ -381,6 +400,7 @@ function Tour({ film, canvas, root, lines, full, setFull, saving, onTopic, onClo
               </DropdownMenuRadioGroup>
               <DropdownMenuSeparator />
               <DropdownMenuLabel className={label}>The voice is made on your computer. The text is not sent anywhere.</DropdownMenuLabel>
+              </>}
             </DropdownMenuContent>
           </DropdownMenu>
           <Button variant="ghost" size="icon" aria-label="End the tour" title="End the tour (Esc)" onClick={onClose}><X /></Button>

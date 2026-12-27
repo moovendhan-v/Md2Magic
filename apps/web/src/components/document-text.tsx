@@ -4,15 +4,20 @@ import { createContext, isValidElement, type ReactNode, useContext, useMemo, use
 import Markdown, { type Components } from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { isSample, linkIn, remarks } from "@/lib/canvas";
+import { inLanguage, isEnglish, mainOf } from "@/lib/languages";
+
+/** The language of the file, where that is known. */
+export const TextLanguage = createContext<string | undefined>(undefined);
 
 /** The file the text is from, which its links start at. */
 export const FileAt = createContext<{ repo: string; file: string; /** The address of another file. Without it, the hub shows it. */ open?(file: string): string; /** The address of a picture beside the file. */ picture?(src: string): string | undefined } | null>(null);
 
 function TextLink({ href = "", children }: { href?: string; children?: ReactNode }) {
   const at = useContext(FileAt);
+  const lang = useContext(TextLanguage);
   const to = at ? linkIn(href, at) : { href };
   if (at?.open && to.file) return <a href={at.open(to.file)}>{children}</a>;
-  if (at && to.file) return <Link to="/file" search={{ repo: at.repo, file: to.file }}>{children}</Link>;
+  if (at && to.file) return <Link to="/file" search={{ repo: at.repo, file: to.file, ...(lang && !isEnglish(lang) && !mainOf(to.file, lang) && { lang }) }}>{children}</Link>;
   if (href.startsWith("#")) return <a href={href}>{children}</a>;
   // Beside a shared file there is nothing to open.
   if (!/^(https?:|mailto:)/i.test(to.href ?? "")) return <span>{children}</span>;
@@ -67,7 +72,8 @@ function Sample({ source, preview, children }: { source: string; preview(source:
 
 /** The text of a file. HTML in it is left out, not run. `preview` draws an example of the format, and `parts` replaces how some elements look. */
 export function DocumentText({ md, preview, parts }: { md: string; preview?(source: string): ReactNode; parts?: Components }) {
-  const text = remarks(md);
+  const lang = useContext(TextLanguage);
+  const text = remarks(md, !!lang && !isEnglish(lang));
   const components = useMemo<Components>(() => ({
     ...PARTS,
     ...parts,
@@ -77,5 +83,5 @@ export function DocumentText({ md, preview, parts }: { md: string; preview?(sour
       return preview && isSample(/language-(\S+)/.exec(code.className ?? "")?.[1] ?? "", source) ? <Sample source={source} preview={preview}>{children}</Sample> : <Code source={source}>{children}</Code>;
     },
   }), [preview, parts]);
-  return text.trim() ? <div className="document"><Markdown remarkPlugins={[remarkGfm]} components={components} skipHtml>{text}</Markdown></div> : null;
+  return text.trim() ? <div className="document" {...inLanguage(lang)}><Markdown remarkPlugins={[remarkGfm]} components={components} skipHtml>{text}</Markdown></div> : null;
 }

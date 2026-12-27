@@ -104,6 +104,32 @@ Answers stay in the open page. They are not stored or sent. Everyone who can ope
 
 `app` can be `md2docs`, `md2slides` or `md2arch`. Without it, the app is guessed from the content and the folder. A file that is only a deck says `app: md2slides` and has no `md2slides` block: the whole file is the deck.
 
+## Other languages
+
+A translation is a file of its own beside the main one, with the code of its language in the name. The main file says which there are:
+
+```md
+---
+app: md2docs
+languages: de, ta
+---
+```
+
+| File | First lines |
+| --- | --- |
+| `docs/page.md` | `languages: de, ta` |
+| `docs/page.de.md` | `language: de` |
+| `docs/page.ta.md` | `language: ta` |
+
+- The page then has a button to change the language, and keeps the reader at the same topic. Only languages in `languages` are offered.
+- Codes are those of the web, such as `de`, `pt-BR` or `zh-Hant`. A file can name up to 30.
+- If the main file isn't in English, give it a `language` too.
+- Translate headings, text, tables, the names and labels in diagrams, slides, and what is said in `@summary`, `@note` and `@audio`.
+- Keep the topics in the same order and number, because the reader's place is found by counting them. Keep code, links, the ids and icons in diagrams, and words such as `@note 2:` and `Note:`.
+- When the main file changes, change its translations too. Nothing is translated by itself.
+
+How it is read aloud is described in [Present, read aloud and live traffic](present.md). An example is [`examples/https.md`](https://github.com/moovendhan-v/Md2Magic/blob/main/examples/https.md) with [`examples/https.de.md`](https://github.com/moovendhan-v/Md2Magic/blob/main/examples/https.de.md).
+
 ## Lines you should not write yourself
 
 - `![Checkout](shop.checkout.svg "md2arch")` is a picture that md2arch saves beside the file, so that GitHub shows the diagram.
