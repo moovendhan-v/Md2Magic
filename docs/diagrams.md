@@ -97,7 +97,7 @@ A connection labelled `80%` takes that part of the requests. What happens with t
 
 ## From your files
 
-Open [From code](https://md2magic.cybertechmind.com/view?from=code), and drop or paste Docker Compose, Kubernetes or Terraform files. They become a Markdown page with a first diagram, which you can change, take a tour of and save. The files are read in your browser and uploaded nowhere.
+Open [From code](https://md2magic.cybertechmind.com/view?from=code), and drop or paste Docker Compose, Kubernetes, Terraform or OpenAPI files. They become a Markdown page with a first diagram, which you can change, take a tour of and save. The files are read in your browser and uploaded nowhere.
 
 | From | Boxes and frames | Arrows |
 | --- | --- | --- |
@@ -111,6 +111,22 @@ Open [From code](https://md2magic.cybertechmind.com/view?from=code), and drop or
 - **Limits:** 100 files, 500 KB for each, 2 MB together. Helm templates have to be filled in first, with `helm template`.
 
 The files don't say everything. Check the diagram before you rely on it.
+
+### The flows of an API
+
+An OpenAPI file (3.0, 3.1 or Swagger 2, as YAML or JSON) lists the calls of an API, but not their order. From code finds the main flows, and writes a page with a sequence diagram, notes and `curl` examples for each one. At the end is a table of all calls. No AI is used. These are the rules:
+
+1. **Links first.** If the file has OpenAPI `links`, they give the order.
+2. **Then ids.** If the answer of `POST /orders` has an `id`, the calls that need an `orderId` or are below `/orders/{id}` come after it. What a call needs from elsewhere, such as a `productId`, comes before it.
+3. **One thing from beginning to end:** create, add to it, read, change, actions such as `/orders/{id}/pay`, and last what ends it, such as cancel or delete. If the answers don't show an id, the paths alone give the order, and the page says so.
+4. **Sign in** is the first step when the calls need a token and the file has a call that gives one.
+5. **Callbacks** come after the call that starts them. Webhooks have a diagram of their own, because the file doesn't say when they are sent.
+
+A flow has up to 8 steps, and each one is a call or a message in the file. The page starts with up to 6 flows. Tick others on or off before you make it. The page says what was left out.
+
+- **Examples** are made from the types and examples in the file. Tokens, passwords, keys, e-mail addresses and long codes are replaced by names such as `$TOKEN`. The address of the first server is shown. Look through the page before you share it.
+- **References** (`$ref`) are followed inside the file only. Put an API with several files into one file first.
+- **Your own AI can go on from there.** Press **Copy the text**, and give it to your AI with the saved page. It asks for better names and a better order.
 
 ## From a repository
 

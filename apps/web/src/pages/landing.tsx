@@ -146,7 +146,7 @@ export function Landing() {
             <p className="text-lg leading-relaxed text-muted-foreground">Draw on the real canvas. What you draw is a diagram, a slide and a document at the same time.</p>
           </div>
           <Board />
-          <p className="mt-6 text-muted-foreground">Is it running already? <a href="/view?from=code" className="text-foreground underline underline-offset-4">Draw it from Docker Compose, Kubernetes or Terraform files</a>. They stay on your computer.</p>
+          <p className="mt-6 text-muted-foreground">Is it running already? <a href="/view?from=code" className="text-foreground underline underline-offset-4">Draw it from Docker Compose, Kubernetes, Terraform or OpenAPI files</a>. They stay on your computer.</p>
         </section>
 
         <section id="apps" className="scroll-mt-4">

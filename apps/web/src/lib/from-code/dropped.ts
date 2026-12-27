@@ -13,9 +13,11 @@ export async function dropped(data: DataTransfer): Promise<CodeFile[]> {
   const walk = async (e: FileSystemEntry, top: boolean): Promise<void> => {
     if (out.length > MOST_FILES) return;
     if (e.isFile) {
-      if (!top && !/\.(ya?ml|tf|tofu)$/i.test(e.name)) return;
+      if (!top && !/\.(ya?ml|tf|tofu|json)$/i.test(e.name)) return;
       const f = await new Promise<File>((done, failed) => (e as FileSystemFileEntry).file(done, failed));
-      out.push(await readFile(f, e.fullPath.replace(/^\//, "")));
+      const read = await readFile(f, e.fullPath.replace(/^\//, ""));
+      // Folders are full of JSON for other things.
+      if (top || !/\.json$/i.test(e.name) || /"(openapi|swagger)"\s*:/.test(read.text)) out.push(read);
     } else if (top || !/^\.|^(node_modules|vendor)$/.test(e.name)) {
       const reader = (e as FileSystemDirectoryEntry).createReader();
       // A folder is given in pieces, and the last one is empty.
