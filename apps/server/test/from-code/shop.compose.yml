@@ -1,0 +1,68 @@
+# A shop: website, API, workers, database, cache and queue.
+name: online-shop
+x-defaults: &defaults
+  restart: unless-stopped
+  logging: { driver: json-file }
+
+services:
+  proxy:
+    <<: *defaults
+    image: traefik:v3.1
+    ports: ["80:80", "443:443", "127.0.0.1:8080:8080"]
+    networks: [front]
+    depends_on: [web, api]
+  web:
+    <<: *defaults
+    image: ghcr.io/acme/shop-web:${TAG:-latest}
+    environment:
+      - API_URL=http://api:3000
+    networks: [front]
+  api:
+    <<: *defaults
+    build: ./api
+    env_file: .env
+    environment:
+      DATABASE_URL: postgres://shop:<CANARY_PG>@db:5432/shop
+      REDIS_URL: redis://:<CANARY_REDIS>@cache:6379/0
+      AMQP_URL: ${AMQP_URL:-amqp://guest:<CANARY_AMQP>@queue:5672}
+      STRIPE_SECRET_KEY: <CANARY_STRIPE>
+      SMTP_HOST: mail
+    depends_on:
+      db: { condition: service_healthy }
+      migrate: { condition: service_completed_successfully }
+    networks: [front, back]
+  worker:
+    <<: *defaults
+    build: { context: ./api, dockerfile: Dockerfile.worker }
+    command: ["node", "worker.js", "--queue=amqp://guest:<CANARY_CMD>@queue:5672"]
+    environment:
+      DATABASE_URL: postgres://shop:<CANARY_PG>@db:5432/shop
+      SMTP_HOST: mail
+    deploy: { replicas: 3 }
+    networks: [back]
+  migrate:
+    build: ./api
+    command: npm run migrate
+    environment: ["DATABASE_URL=postgres://shop:<CANARY_PG>@db:5432/shop"]
+    networks: [back]
+  db:
+    image: postgres:16-alpine
+    environment: { POSTGRES_PASSWORD: <CANARY_PG>, POSTGRES_USER: shop }
+    volumes: ["db-data:/var/lib/postgresql/data"]
+    networks: [back]
+  cache:
+    image: redis:7
+    command: redis-server --requirepass <CANARY_REDIS>
+    networks: [back]
+  queue:
+    image: rabbitmq:3-management
+    networks: [back]
+  mail:
+    image: axllent/mailpit
+    ports: [{ target: 8025, published: "8025", host_ip: 127.0.0.1 }]
+    networks: [back]
+volumes:
+  db-data:
+networks:
+  front:
+  back:

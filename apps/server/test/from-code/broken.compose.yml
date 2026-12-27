@@ -1,0 +1,7 @@
+services:
+  web:
+    image: nginx
+    environment:
+      PASSWORD: "<CANARY_BROKEN>
+    ports:
+      - "80:80"

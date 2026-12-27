@@ -95,6 +95,23 @@ api --> browser : session cookie
 
 A connection labelled `80%` takes that part of the requests. What happens with these numbers is in [Present](present.md).
 
+## From your files
+
+Open [From code](https://md2magic.cybertechmind.com/view?from=code), and drop or paste Docker Compose, Kubernetes or Terraform files. They become a Markdown page with a first diagram, which you can change, take a tour of and save. The files are read in your browser and uploaded nowhere.
+
+| From | Boxes and frames | Arrows |
+| --- | --- | --- |
+| Docker Compose | Services, networks | `depends_on`, `links`, settings and commands that name another service, published ports |
+| Kubernetes | Ingresses, routes, Services, workloads, namespaces | Ingress to Service, Service to the workload that its selector fits, settings and ConfigMaps that name a Service |
+| Terraform | Resources, modules, networks | References, also through `locals` and task definitions, target groups, event sources, and rights to use something (`may use`) |
+
+- **Values are left out.** A setting such as `postgres://user:password@db` only gives an arrow to `db` with the label PostgreSQL. Secrets, `.env`, `.tfvars` and state files are not read.
+- **Supporting parts are left out**, such as roles, routes and certificates. The page says how many.
+- **Large systems stay readable.** Above 25 boxes, boxes that are alike become one. Then those with the fewest arrows are left out, and the page names them.
+- **Limits:** 100 files, 500 KB for each, 2 MB together. Helm templates have to be filled in first, with `helm template`.
+
+The files don't say everything. Check the diagram before you rely on it.
+
 ## From a repository
 
 **From repo** reads up to 60 files of a repository and draws what it finds: dependencies and Docker Compose services, Prisma models, GitHub workflows, Terraform or Kubernetes manifests.

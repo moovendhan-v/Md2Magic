@@ -14,6 +14,7 @@
 - **Take a tour.** A natural voice reads the page and walks through each diagram, step by step. The voice is made in your browser, so there is no server to pay for.
 - **Ask what they remember.** Put questions into the file, and readers answer them after the tour. [How to write them](https://md2magic.cybertechmind.com/docs/file-format)
 - **Download the tour as a video.** Wide, square or tall for Shorts and Reels, with the voice, subtitles and music that is free to use. It is made in your browser (Chrome or Edge on a computer). Nothing is uploaded.
+- **Diagrams from your code.** Drop a `docker-compose.yml`, Kubernetes manifests or Terraform files, and get a first diagram to change. They are read in your browser and uploaded nowhere. [Try it](https://md2magic.cybertechmind.com/view?from=code)
 - **Live traffic.** Send requests through a diagram, press **Rush**, and see what fills up and what scales.
 - **A preview on every pull request.** A GitHub Action links to the changed pages, with the changed topics marked. [Add it](https://md2magic.cybertechmind.com/docs/github)
 - **Is this still true?** Another Action finds the topics that describe code a pull request changes, and asks about them. [Add it](https://md2magic.cybertechmind.com/docs/docs-check)
