@@ -11,6 +11,8 @@ A long answer in a chat is hard to follow. Write one Markdown file instead. Md2M
 
 If it is clear, start. If not, ask one question: what they know already, or what they need it for. For a codebase, read the code first. Only write what you know or have found, and say what you are not sure about.
 
+To explain a pull request or a branch to its reviewers, or a repository to people who are new to it, also read https://md2magic.cybertechmind.com/skill-explain.md. It says what goes into these pages and where they are saved.
+
 ## 2. Read the format
 
 Read https://md2magic.cybertechmind.com/llms-full.txt. It explains the file, with a complete example. Icon names for diagrams are at https://md2arch.cybertechmind.com/icons.txt: use only names from that list.

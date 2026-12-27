@@ -18,6 +18,7 @@
 - **Live traffic.** Send requests through a diagram, press **Rush**, and see what fills up and what scales.
 - **A preview on every pull request.** A GitHub Action links to the changed pages, with the changed topics marked. [Add it](https://md2magic.cybertechmind.com/docs/github)
 - **Is this still true?** Another Action finds the topics that describe code a pull request changes, and asks about them. [Add it](https://md2magic.cybertechmind.com/docs/docs-check)
+- **Where do I start?** A third Action puts the files of a pull request in a good order to read. With your own AI, a pull request or a whole repository gets a tour. [How it works](https://md2magic.cybertechmind.com/docs/explain)
 - **No lock-in.** It is Markdown in your repository. Without Md2Magic, you can still read it.
 - **Made for AI tools.** They only have to write a text file. There is a skill, an MCP server and an `llms.txt`.
 
@@ -103,11 +104,14 @@ Read https://md2magic.cybertechmind.com/llms-full.txt before you write or change
 
 ## What is in this repository
 
+New here? [Start here](START-HERE.md) shows the parts, and follows one request through the code.
+
 | Folder | What it is |
 | --- | --- |
 | `apps/web` | Landing page, login and dashboard: React, TanStack Router and Query, shadcn/ui |
 | `apps/server` | The Worker: NestJS for the login and the hub's API, and the gateway to the products |
 | `products/*` | The three products as git submodules, unchanged. Each is deployed from its own repository |
+| `preview`, `check`, `explain` | The three GitHub Actions for pull requests |
 | `vscode-extension` | The VS Code extension: the page of a file, made from the same sources as the website. It also installs the extensions of the three products |
 | `wrangler.jsonc` | Addresses, and the connections to the products' Workers |
 

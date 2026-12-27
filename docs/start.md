@@ -78,3 +78,4 @@ More in [AI tools](ai-tools.md).
 - [Present](present.md): steps, reading aloud and live traffic
 - [Badge and pull request preview](github.md): show the page to everyone who finds your repository
 - [Is this still true?](docs-check.md): find the pages that a code change made wrong
+- [Where do I start?](explain.md): a pull request in a good order to read, and a tour for new people

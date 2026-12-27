@@ -4,6 +4,8 @@ Thanks for helping. This repository is the login, the dashboard and the canvas. 
 and changes to them go there: [md2docs](https://github.com/moovendhan-v/md2Docs), [md2slides](https://github.com/moovendhan-v/md2-slides) and
 [md2arch](https://github.com/moovendhan-v/md2arcch).
 
+[Start here](START-HERE.md) shows how the code works, with a tour.
+
 ## Set it up
 
 See [Run it on your computer](README.md#run-it-on-your-computer). The tests need the submodules:

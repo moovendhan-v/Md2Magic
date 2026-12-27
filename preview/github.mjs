@@ -1,4 +1,4 @@
-// What both actions ask of GitHub's API. Nothing from a pull request is checked out or run.
+// What the actions ask of GitHub's API. Nothing from a pull request is checked out or run.
 import { readFileSync } from "node:fs";
 
 const { GITHUB_API_URL: API, GITHUB_REPOSITORY: REPO, GITHUB_EVENT_PATH } = process.env;

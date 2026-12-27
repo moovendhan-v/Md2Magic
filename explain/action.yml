@@ -1,0 +1,22 @@
+name: Md2Magic pull request explainer
+description: Says on a pull request where to start, what can be skimmed and what needs care, and links to the author's tour if there is one.
+author: moovendhan-v
+branding:
+  icon: map
+  color: purple
+inputs:
+  min-files:
+    description: Say nothing about a pull request with fewer files than this. A tour that its author wrote is always linked.
+    default: "6"
+  skim:
+    description: More files that nobody has to read line by line, as patterns, one per line, such as "src/api/client/**". A line that begins with "!" leaves files out.
+    default: ""
+  branch:
+    description: The branch on which tours are kept, as pr-<number>.md.
+    default: md2magic-explain
+  token:
+    description: The token that reads the list of files and writes the comment. The workflow's own is enough.
+    default: ${{ github.token }}
+runs:
+  using: node24
+  main: index.mjs
