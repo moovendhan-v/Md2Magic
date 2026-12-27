@@ -1,15 +1,16 @@
 openapi: 3.2.0
 info:
   title: Parcel API
-  version: 1.0.1
+  version: 1.1.0
   summary: Send parcels, and know where they are.
   description: |
     An invented API, which shows what md2api can do. No server answers here, so **Try it** can answer from the examples.
 
     ## How it works
 
-    1. Send a parcel. You get a number, and a label to print.
-    2. Follow it, or let us tell you when something happens.
+    1. Ask for a price. It is free, and needs no login.
+    2. Send a parcel. You get a number, and a label to print.
+    3. Follow it, or let us tell you when something happens.
 
     | Limit | How much |
     | --- | --- |
@@ -32,6 +33,7 @@ security:
 tags:
   - name: Parcels
     description: Send a parcel, change it, and see where it is.
+  - name: Prices
 paths:
   /parcels:
     get:
@@ -167,8 +169,32 @@ paths:
             encoding: { photo: { contentType: "image/jpeg, image/png" } }
       responses:
         "201": { description: The photo is kept for a year. }
+  /prices:
+    query:
+      tags: [Prices]
+      operationId: askPrice
+      summary: Ask for a price
+      description: Changes nothing, so you can ask as often as you like.
+      security: [{}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [weight_g, to_country]
+              properties:
+                weight_g: { $ref: "#/components/schemas/Weight" }
+                to_country: { $ref: "#/components/schemas/Country" }
+                insured_for: { oneOf: [{ $ref: "#/components/schemas/Money" }, { type: "null" }], description: What it is worth. Leave it out if you want no insurance. }
+      responses:
+        "200":
+          description: What it costs today.
+          content:
+            application/json: { schema: { type: object, required: [price, days], properties: { price: { $ref: "#/components/schemas/Money" }, days: { type: integer, description: How many days it takes., examples: [2] } } } }
   /countries:
     get:
+      tags: [Prices]
       operationId: listCountries
       security: [{}]
       responses:
@@ -202,11 +228,11 @@ components:
       allOf:
         - { $ref: "#/components/schemas/NewParcel" }
         - type: object
-          required: [id, status, price_cents, sent_at]
+          required: [id, status, price, sent_at]
           properties:
             id: { type: string, readOnly: true, description: It is also on the label., examples: [P-204117] }
             status: { $ref: "#/components/schemas/Status" }
-            price_cents: { type: integer, minimum: 0, description: In euro cents., examples: [890] }
+            price: { $ref: "#/components/schemas/Money" }
             sent_at: { type: [string, "null"], format: date-time, description: Null until the driver has it. }
     NewParcel:
       type: object
@@ -243,6 +269,12 @@ components:
         status: { $ref: "#/components/schemas/Status" }
         city: { type: string, examples: [Lyon] }
         at: { type: string, format: date-time }
+    Money:
+      type: object
+      required: [cents, currency]
+      properties:
+        cents: { type: integer, minimum: 0, description: "In cents, because decimals lose money when they are added up.", examples: [890] }
+        currency: { type: string, enum: [EUR, USD], default: EUR }
     Weight: { type: integer, minimum: 1, maximum: 50000, description: In grams., examples: [1200] }
     Reference: { type: string, maxLength: 40, description: "Your own number for it, such as the one of the order.", examples: [S-2041] }
     Country: { type: string, pattern: "^[A-Z]{2}$", description: "Two letters, such as FR.", examples: [FR] }
