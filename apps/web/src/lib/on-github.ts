@@ -1,4 +1,5 @@
 import { linkIn } from "./canvas.ts";
+import { codeOf } from "./languages.ts";
 
 /**
  * Files of public repositories, which a browser gets from GitHub itself: without a login, and without this website's
@@ -11,6 +12,8 @@ export interface OnGitHub {
   ref: string;
   /** What it is compared with, by topic: the file at this commit. */
   base?: string;
+  /** Another language than that of the file. */
+  lang?: string;
 }
 const RAW = "https://raw.githubusercontent.com";
 const SITE = "https://md2magic.cybertechmind.com";
@@ -31,7 +34,8 @@ export function fromAddress(search: string): OnGitHub | null | undefined {
   const repo = q.get("repo");
   if (repo === null) return undefined;
   const [file, ref, base] = [q.get("file") || "README.md", q.get("ref") || "HEAD", q.get("base") || undefined];
-  return REPO.test(repo) && isPath(file) && FILE.test(file) && isRef(ref) && (!base || isRef(base)) ? { repo, file, ref, base } : null;
+  const lang = codeOf(q.get("lang"));
+  return REPO.test(repo) && isPath(file) && FILE.test(file) && isRef(ref) && (!base || isRef(base)) ? { repo, file, ref, base, ...(lang && { lang }) } : null;
 }
 /** What a link to a file or a repository on GitHub points to. A branch with a "/" in its name is not told from a folder. */
 export function fromLink(link: string): OnGitHub | null {
@@ -46,9 +50,9 @@ export function fromLink(link: string): OnGitHub | null {
 }
 
 /** The page for it. `tour` offers the tour first. */
-export function viewUrl({ repo, file, ref, base }: OnGitHub, tour = false) {
+export function viewUrl({ repo, file, ref, base, lang }: OnGitHub, tour = false) {
   const part = (s: string) => encodeURIComponent(s).replaceAll("%2F", "/").replace(/[()]/g, (c) => `%${c.charCodeAt(0).toString(16)}`);
-  return `${SITE}/view?repo=${part(repo)}&file=${part(file)}${ref === "HEAD" ? "" : `&ref=${part(ref)}`}${base ? `&base=${part(base)}` : ""}${tour ? "&tour" : ""}`;
+  return `${SITE}/view?repo=${part(repo)}&file=${part(file)}${ref === "HEAD" ? "" : `&ref=${part(ref)}`}${base ? `&base=${part(base)}` : ""}${lang ? `&lang=${lang}` : ""}${tour ? "&tour" : ""}`;
 }
 export const blobUrl = ({ repo, file, ref }: OnGitHub) => `https://github.com/${repo}/blob/${inUrl(ref)}/${inUrl(file)}`;
 export const BADGE = `${SITE}/_md2magic/badge.svg`;

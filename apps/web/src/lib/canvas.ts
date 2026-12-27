@@ -1,3 +1,4 @@
+import { isEnglish, languagesIn } from "./languages.ts";
 import type { ProductId } from "./products";
 import { type Question, type Quiz, quizOf } from "./quiz.ts";
 
@@ -53,8 +54,10 @@ function pieces(text: string): Piece[] {
 }
 
 const FRONT = /^\uFEFF?---[ \t]*\n([\s\S]*?)\n(?:---|\.\.\.)[ \t]*(?:\n|$)/;
+/** The lines between two `---` at the top. */
+export const frontOf = (text: string) => FRONT.exec(text.replace(/\r\n?/g, "\n"))?.[1] ?? "";
 /** Which app a file is for, by its name and by what it says itself at its beginning, not in an example further down. */
-export const appOf = (text: string, file = "page.md"): ProductId => (/\.arch$/i.test(file) ? "arch" : /^app:[ \t]*["']?md2slides\b/m.test(FRONT.exec(text.replace(/\r\n?/g, "\n"))?.[1] ?? "") ? "slides" : "docs");
+export const appOf = (text: string, file = "page.md"): ProductId => (/\.arch$/i.test(file) ? "arch" : /^app:[ \t]*["']?md2slides\b/m.test(frontOf(text)) ? "slides" : "docs");
 const HEADING = /^ {0,3}(#{1,6})[ \t]+(.+?)(?:[ \t]+#+)?[ \t]*$/;
 /** The same test as in md2arch and md2slides: both have ```arch, in two languages. */
 const OF_SLIDES = /=>|\]\s*\||^(?!\s*(?:group|entity)\s)[^"\n]*\{\s*$/m;
@@ -82,16 +85,18 @@ export function slideTitles(deck: string): string[] {
   });
 }
 
-/** The lines `@note`, `@summary` and `@audio`, which md2arch reads out: shown as quotes, or not at all. Code stays as it is. */
-export const remarks = (text: string) => pieces(text).map((p) => (p.fence ? p.lines.join("\n") : remarked(p.lines.join("\n")))).join("\n");
-const remarked = (text: string) =>
+/** Nobody sees it. It says that a quote is a remark, where no English word does. */
+export const REMARK = "\u2063";
+/** The lines `@note`, `@summary` and `@audio`, which md2arch reads out: shown as quotes, or not at all. Code stays as it is. `bare`: without the English words, for a text in another language. */
+export const remarks = (text: string, bare = false) => pieces(text).map((p) => (p.fence ? p.lines.join("\n") : remarked(p.lines.join("\n"), bare))).join("\n");
+const remarked = (text: string, bare: boolean) =>
   text
     .replace(/<!--[\s\S]*?-->/g, "")
     .replace(/^ {0,3}@audio\b.*$/gim, "")
-    .replace(/^ {0,3}@(note|summary|summari[sz]e)\b(?:[ \t]+(\d{1,3})(?=[ \t]*[:.)]))?[ \t]*[:.)]?[ \t]*(\S.*)$/gim, (_, kind: string, step: string | undefined, said: string) => `\n> **${/^note$/i.test(kind) ? "Note" : "Summary"}${step ? ` · step ${step}` : ""}:** ${said}\n`);
+    .replace(/^ {0,3}@(note|summary|summari[sz]e)\b(?:[ \t]+(\d{1,3})(?=[ \t]*[:.)]))?[ \t]*[:.)]?[ \t]*(\S.*)$/gim, (_, kind: string, step: string | undefined, said: string) => bare ? `\n> ${REMARK}${step ? `**${step}.** ` : ""}${said}\n` : `\n> **${/^note$/i.test(kind) ? "Note" : "Summary"}${step ? ` · step ${step}` : ""}:** ${said}\n`);
 
 const slug = (title: string, taken: Set<string>) => {
-  const base = title.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-+|-+$/g, "") || "topic";
+  const base = title.toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, "-").replace(/^-+|-+$/g, "") || "topic";
   let id = base;
   for (let i = 2; taken.has(id); i++) id = `${base}-${i}`;
   taken.add(id);
@@ -150,9 +155,12 @@ export function canvasOf(file: { text: string; app: ProductId; path: string }): 
     flush();
   }
 
+  // What stands before the first heading has the name of the file, where "Overview" would be the only English word.
+  const { own: language } = languagesIn(text);
+  const opening = topics[0]?.title === "Overview" && title && language && !isEnglish(language) ? title : "";
   return {
     title: title || name.charAt(0).toUpperCase() + name.slice(1).replace(/[-_]+/g, " "),
-    topics: topics.map(({ pieces: ps, ...t }, i) => ({ ...t, raw: ps.map((p) => p.lines.join("\n")).join("\n").trim(), parts: partsOf(ps, i === 0 && t.title === "Overview" && title ? title : t.title) })),
+    topics: topics.map(({ pieces: ps, ...t }, i) => ({ ...t, title: (i === 0 && opening) || t.title, raw: ps.map((p) => p.lines.join("\n")).join("\n").trim(), parts: partsOf(ps, i === 0 && t.title === "Overview" && title ? title : t.title) })),
   };
 }
 

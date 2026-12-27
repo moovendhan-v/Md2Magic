@@ -1,4 +1,6 @@
 import { useSyncExternalStore } from "react";
+import { bestVoice, sayWithDevice, silence, silentFor, voicesHere } from "./device-voice.ts";
+import { isEnglish } from "./languages.ts";
 import { pack, small, TYPE, unpack } from "./voice-file.ts";
 
 /** The voices of md2arch and md2slides, by the same names. */
@@ -8,6 +10,8 @@ export const VOICES = [
 ] as const;
 const DEVICE = "device";
 const HEART = "af_heart";
+/** What a frame is told in another language than English. One that does not know `lang` yet then asks here for it and gets a silence, rather than reading with an English voice. */
+export const SILENT = "silent";
 const KEY = "md2magic-voice";
 /** What reads meanwhile, where the chosen voice would take too long. */
 const QUICK = "eleanor";
@@ -74,7 +78,10 @@ class Voices {
   private listeners = new Set<() => void>();
   private sent: { keys: string[]; later: boolean } = { keys: [], later: false };
   /** What a component shows: a new object whenever something changed. */
-  state: { voice: string; loading: number | null; broken: boolean; speed: number | null; /** The voice that the present one stands in for, and how long that would have taken. */ instead: { voice: string; wait: number } | null };
+  state: { voice: string; loading: number | null; broken: boolean; speed: number | null; /** The voice that the present one stands in for, and how long that would have taken. */ instead: { voice: string; wait: number } | null; /** Another language than English, which only the device can read. */ lang: string | null; /** It has no voice for that. */ mute: boolean };
+  /** The voice for English, while the page is in another language. */
+  private usual: string;
+  private listening = false;
   private pace: number | null = null;
   /** Someone rather waits for the full voice. */
   private patient = false;
@@ -90,8 +97,32 @@ class Voices {
     } catch {} // Private windows may refuse.
     this.chosen = known(voice);
     const first = known(voice) ? voice : HEART;
-    this.state = { voice: first, loading: null, broken: false, speed: this.speedOf(first), instead: null };
+    this.state = { voice: first, loading: null, broken: false, speed: this.speedOf(first), instead: null, lang: null, mute: false };
+    this.usual = first;
   }
+
+  /** The language of what is shown. The natural voices only speak English. */
+  speakIn(lang?: string) {
+    const other = lang && !isEnglish(lang) ? lang : null;
+    if (other === this.state.lang) return;
+    if (other) {
+      this.back();
+      if (!this.state.lang) this.usual = this.state.voice;
+    }
+    const voice = other ? DEVICE : this.usual;
+    this.set({ lang: other, mute: false, voice, broken: false, loading: null, speed: this.speedOf(voice) });
+    if (other) this.look();
+    this.answer();
+  }
+  /** Whether the device has a voice for the language. It may find more of them later. */
+  private look = () => {
+    void voicesHere().then((all) => {
+      const mute = !!this.state.lang && !bestVoice(all, this.state.lang);
+      if (mute !== this.state.mute) this.set({ mute });
+    });
+    if (!this.listening && typeof speechSynthesis !== "undefined") speechSynthesis.addEventListener?.("voiceschanged", this.look);
+    this.listening = true;
+  };
 
   watch = (tell: () => void) => {
     this.listeners.add(tell);
@@ -130,7 +161,8 @@ class Voices {
     } catch {}
     this.own = [];
     this.chosen = true;
-    this.set({ voice, broken: false, loading: null, speed: this.speedOf(voice), instead: null });
+    this.usual = voice;
+    if (!this.state.lang) this.set({ voice, broken: false, loading: null, speed: this.speedOf(voice), instead: null });
   }
 
   sound = (text: string) => this.sounds.get(keyOf(text, this.state.voice))?.url;
@@ -151,7 +183,8 @@ class Voices {
         for (const text of file.lines.keys()) this.saved.add(keyOf(text, file.voice));
       }
       const voice = file && known(file.voice) ? file.voice : HEART;
-      if (!this.chosen && voice !== this.state.voice) this.set({ voice, speed: this.speedOf(voice) });
+      if (!this.chosen && this.state.lang) this.usual = voice;
+      else if (!this.chosen && voice !== this.state.voice) this.set({ voice, speed: this.speedOf(voice) });
     } catch {
       // Then it is made here.
     } finally {
@@ -291,6 +324,10 @@ class Voices {
   }
   private answer() {
     this.asks = this.asks.filter((a) => {
+      if (this.state.lang) {
+        a.win.postMessage({ type: "md2magic:said", id: a.id, ...(a.voice === SILENT ? { audio: silence(silentFor(a.text)) } : { error: "Only in English" }) }, a.origin);
+        return false;
+      }
       const key = keyOf(a.text, a.voice);
       const audio = this.sounds.get(key)?.audio;
       if (!audio && this.state.broken && !this.coming) {
@@ -307,21 +344,6 @@ class Voices {
 export const voices = new Voices();
 export const useVoices = () => useSyncExternalStore(voices.watch, () => voices.state);
 
-function sayWithDevice(text: string, done: () => void) {
-  if (typeof speechSynthesis === "undefined") {
-    const wait = setTimeout(done, 1500 + text.length * 60);
-    return () => clearTimeout(wait);
-  }
-  const words = new SpeechSynthesisUtterance(text);
-  words.onend = words.onerror = done;
-  const wait = setTimeout(() => speechSynthesis.speak(words), 80);
-  return () => {
-    clearTimeout(wait);
-    words.onend = words.onerror = null;
-    speechSynthesis.cancel();
-  };
-}
-
 /** One for all, since some browsers only let one play that was started by a click. */
 let player: HTMLAudioElement | undefined;
 export function unlock() {
@@ -329,6 +351,8 @@ export function unlock() {
   const head = new Uint8Array([82, 73, 70, 70, 38, 0, 0, 0, 87, 65, 86, 69, 102, 109, 116, 32, 16, 0, 0, 0, 1, 0, 1, 0, 128, 62, 0, 0, 0, 125, 0, 0, 2, 0, 16, 0, 100, 97, 116, 97, 2, 0, 0, 0, 0, 0]);
   player.src = URL.createObjectURL(new Blob([head], { type: "audio/wav" }));
   void player.play().catch(() => {});
+  // The same for the voices of the device.
+  if (voices.state.lang && typeof speechSynthesis !== "undefined") speechSynthesis.speak(new SpeechSynthesisUtterance(""));
 }
 
 /** Says it as soon as it is made. `onWait` hears whether that takes long. Returns how to stop. */
@@ -343,7 +367,7 @@ export function say(text: string, onDone: () => void, onWait: (waiting: boolean)
     begun = true;
     clearTimeout(slow);
     onWait(false);
-    if (!url) return void (stop = sayWithDevice(text, onDone));
+    if (!url) return void (stop = sayWithDevice(text, onDone, voices.state.lang));
     const audio = (player ??= new Audio());
     audio.onended = onDone;
     audio.src = url;

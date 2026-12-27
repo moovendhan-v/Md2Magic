@@ -8,6 +8,7 @@ import { FileView } from "@/components/file-view";
 import { SmoothToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
 import { answerWith, fileQuery } from "@/lib/api";
+import { translationOf } from "@/lib/languages";
 import type { FromPage, Start, ToPage } from "./protocol";
 import "../index.css";
 
@@ -93,6 +94,8 @@ function Page() {
     </header>
   );
   return <FileView local busy={busy} repo={start.repo} file={start.file} version={version} onVersion={setVersion} header={header}
+    // Each translation has a tab of its own.
+    onLanguage={(file, lang) => vscode.postMessage({ type: "open", file: (lang && translationOf(file, lang)) || file })}
     actions={() => start.web && <Button variant="outline" asChild><a href={start.web} title="Open it on the Md2Magic website, where it can be shared with a link"><ExternalLink /> Open on the web</a></Button>} />;
 }
 

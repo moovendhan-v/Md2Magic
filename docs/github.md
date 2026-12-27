@@ -26,6 +26,7 @@ To get it ready to paste, open [View a file](https://md2magic.cybertechmind.com/
 | `file` | The path of the file. Without it, `README.md` |
 | `ref` | A branch, a tag or a commit. Without it, the main branch |
 | `base` | A commit to compare with. Changed topics are marked, with what they were before |
+| `lang` | The language, such as `de`, if the file has [translations](file-format.md) |
 | `tour` | Offers the tour first |
 
 ## A preview on every pull request

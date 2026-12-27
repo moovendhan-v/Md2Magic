@@ -33,6 +33,8 @@ Leave out what the subject does not need. Use plain words, short sentences, and 
 
 For documentation or a design, use the topics of the subject itself. Where a topic describes code of the repository, write `<!-- covers: src/orders, deploy/*.yml -->` below its heading, with the real paths. Readers don't see it, and the [docs check](https://md2magic.cybertechmind.com/docs/docs-check.md) asks about the topic when that code changes.
 
+If they write to you in another language, write the page in it, and put `language: ta` (its code) in the front matter, so that it is not read by an English voice. If they want a file of a repository in more languages, follow "Other languages" in the format.
+
 ## 4. Open the page
 
 Save the file as `page.md`. If you can run commands on the user's own computer, open the page there:

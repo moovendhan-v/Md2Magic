@@ -13,7 +13,7 @@ import { meQuery } from "@/lib/api";
 /** A file of a repository. */
 export function FilePage() {
   const { user } = useSuspenseQuery(meQuery).data;
-  const { repo, file, version } = useSearch({ from: "/file" });
+  const { repo, file, version, lang } = useSearch({ from: "/file" });
   const navigate = useNavigate();
   if (!user) return null;
   const header = (
@@ -27,5 +27,8 @@ export function FilePage() {
       <UserMenu user={user} />
     </header>
   );
-  return <FileView repo={repo} file={file} version={version} header={header} onVersion={(id) => void navigate({ to: "/file", search: { repo, file, version: id }, resetScroll: false })} actions={(about) => <ShareButton repo={repo} file={file} {...about} />} />;
+  return <FileView repo={repo} file={file} version={version} lang={lang} header={header}
+    onVersion={(id) => void navigate({ to: "/file", search: { repo, file, version: id, lang }, resetScroll: false })}
+    onLanguage={(to, other) => void navigate({ to: "/file", search: { repo, file: to, lang: other }, resetScroll: false })}
+    actions={(about) => <ShareButton repo={repo} {...about} />} />;
 }

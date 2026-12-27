@@ -19,6 +19,7 @@
 - **A preview on every pull request.** A GitHub Action links to the changed pages, with the changed topics marked. [Add it](https://md2magic.cybertechmind.com/docs/github)
 - **Is this still true?** Another Action finds the topics that describe code a pull request changes, and asks about them. [Add it](https://md2magic.cybertechmind.com/docs/docs-check)
 - **Where do I start?** A third Action puts the files of a pull request in a good order to read. With your own AI, a pull request or a whole repository gets a tour. [How it works](https://md2magic.cybertechmind.com/docs/explain)
+- **In more than one language.** Put `page.de.md` beside `page.md`, and readers can change the language and stay at the same topic. The tour uses a voice of their device. [How](https://md2magic.cybertechmind.com/docs/file-format)
 - **No lock-in.** It is Markdown in your repository. Without Md2Magic, you can still read it.
 - **Made for AI tools.** They only have to write a text file. There is a skill, an MCP server and an `llms.txt`.
 

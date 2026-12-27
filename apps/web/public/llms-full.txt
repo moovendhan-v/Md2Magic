@@ -125,6 +125,18 @@ Which of these are sent?
 
 A blank line separates questions. Each has 2 to 6 answers, and `[x]` marks the right ones: one or more. The `>` line says why, and can be left out. Text can have `code`, **bold** and *italics*. Ask what someone understood, not what they memorised, and let wrong answers be believable. Only ask what the file explains.
 
+## Other languages
+
+A file that is not in English says so in its front matter: `language: ta`. Then a voice of that language reads it.
+
+A translation is a full file beside the main one: `page.md` says `languages: de, ta`, and `page.de.md` says `language: de`. Only do this for files in a repository; a page made from one file has one language.
+
+- Translate the title, headings, text, tables, names and labels in diagrams, slides, and the text after `@summary:`, `@note 1:`, `@audio 1:` and `Note:`.
+- Translate the questions in `quiz` blocks too, and keep `[x]` at the same answers.
+- Keep the order and the number of topics and slides. Keep code, links, node ids, icon names, step numbers, `:::` lines and the words `@summary`, `@note`, `@audio` and `Note:` as they are.
+- Write what people would say in that language, not word for word. Keep names of products, and terms that people use in English anyway.
+- List a language in `languages` only when its file is there. When you change the main file, change its translations too.
+
 ## Tell the user where to see it
 
 **A page with a link, without a repository or login.** Send the file as it is:
