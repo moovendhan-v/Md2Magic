@@ -6,7 +6,7 @@
 
 1. The file begins with front matter that says `app: md2docs`, then one `# Title`.
 2. Every `## Heading` is a topic. Topics are what people search and jump to, so name them after what they explain: "ECS architecture", "SMS notifications", "Bulk processing".
-3. A diagram is a code block marked `md2arch`. Slides are a code block marked `md2slides`. Questions for the reader are a code block marked `quiz`. A decision and its reason are a code block marked `decision`. Everything else is the document.
+3. A diagram is a code block marked `md2arch`. Slides are a code block marked `md2slides`. The tables of a database are a code block marked `dbml`, with a `Note` in each table that says why it is there. Questions for the reader are a code block marked `quiz`. A decision and its reason are a code block marked `decision`. Everything else is the document.
 4. Put a diagram and slides in the topic they belong to. A topic needs neither.
 5. If a block contains lines that begin with three backticks, such as slides with code, open and close it with four.
 6. Keep the headings of topics when you edit a file. Versions are compared by heading, so a renamed topic shows as a new one.

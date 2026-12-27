@@ -13,6 +13,7 @@
 - [Diagrams](https://md2arch.cybertechmind.com/llms-full.txt): the language of `md2arch` blocks, steps, notes read aloud and live traffic
 - [Icon names](https://md2arch.cybertechmind.com/icons.txt): one name per line, for `[icon: name]` in diagrams
 - [Documents](https://md2docs.cybertechmind.com/llms-full.txt): what the text can hold when it becomes a Word or PDF file
+- [Databases](https://md2db.cybertechmind.com/llms.txt): `dbml` blocks and `.dbml` files, with the reason for each table, and a command that writes them from a database
 - [Slides](https://md2slides.cybertechmind.com/llms-full.txt): the language of `md2slides` blocks: cards, charts, timelines, code and more
 
 ## Guides
