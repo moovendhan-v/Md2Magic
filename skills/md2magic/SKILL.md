@@ -1,11 +1,11 @@
 ---
 name: md2magic
-description: Explains anything as a web page instead of a long chat answer, with text, diagrams that play step by step, slides and a spoken tour, and gives the user a link. Use when someone wants to learn or understand a topic, a codebase, a pull request or an incident ("teach me", "explain", "how does ... work", "I don't get it"), or asks for documentation, an architecture diagram, a design document or a talk.
+description: Explains anything as a web page instead of a long chat answer, with text, diagrams that play step by step, slides and a spoken tour. Use when someone wants to learn or understand a topic, a codebase, a pull request or an incident ("teach me", "explain", "how does ... work", "I don't get it"), or asks for documentation, an architecture diagram, a design document or a talk.
 ---
 
 # Md2Magic
 
-A long answer in a chat is hard to follow. Write one Markdown file instead. Md2Magic shows it as a page with topics, diagrams and slides, and reads it aloud. The user gets a link, and a short answer.
+A long answer in a chat is hard to follow. Write one Markdown file instead. Md2Magic shows it as a page with topics, diagrams and slides, and reads it aloud. It opens in their browser, and the chat gets a short answer.
 
 ## 1. Know what they want to learn
 
@@ -31,22 +31,29 @@ Leave out what the subject does not need. Use plain words, short sentences, and 
 
 For documentation or a design, use the topics of the subject itself.
 
-## 4. Make the link
+## 4. Open the page
 
-The page can be read by everyone who has the link, and is deleted after 30 days. Before you send anything that is private, such as code, names or numbers from the user's work, say so and ask. Never send passwords or keys.
+Save the file as `page.md`. If you can run commands on the user's own computer, open the page there:
 
-Save the file, then:
+```bash
+printf '<!doctype html><meta charset="utf-8"><title>Md2Magic</title><meta http-equiv="refresh" content="0;url=https://md2magic.cybertechmind.com/view#md=%s">' "$(gzip -9c < page.md | base64 | tr '+/' '-_' | tr -d '=\r\n')" > page.html
+case "$(uname)" in Darwin) open page.html ;; Linux) xdg-open page.html ;; *) start page.html ;; esac
+```
+
+The whole page is inside the address, after the `#`. Browsers send that part to no server, so nothing is uploaded or stored, and it does not end. Never write this address in the chat: it is thousands of characters long. `page.html` opens the page again, and can be sent to someone as a file.
+
+**A short link** is for a page that the user wants to send to others, or when you cannot open a browser on their computer, as in a chat on the web, a cloud session or over SSH:
 
 ```bash
 curl -sS https://md2magic.cybertechmind.com/api/pages -H "content-type: text/markdown" --data-binary @page.md
 ```
 
-The answer is JSON: `url` is the link, `expires` the day it ends, and `remove` an address that deletes the page at once with `curl -X DELETE`.
+The answer is JSON: `url` is the link, `expires` the day it ends, and `remove` an address that deletes the page at once with `curl -X DELETE`. This page is stored for 30 days, and everyone who has the link can read it. Before you send anything that is private, such as code, names or numbers from the user's work, say so and ask. Never send passwords or keys. The user can also press **Get a short link** on the open page.
 
 - With the MCP server `https://md2magic.cybertechmind.com/api/mcp`, call `make_page` instead.
-- If you cannot reach the web, give the user the file, and tell them to paste it at https://md2magic.cybertechmind.com/view. There it stays on their computer.
+- If you can do neither, give the user the file, and tell them to paste it at https://md2magic.cybertechmind.com/view. There it stays on their computer.
 - If the file is in a GitHub repository, no page is needed. Push it, and link to `https://md2magic.cybertechmind.com/file?repo=OWNER/NAME&file=PATH`.
 
 ## 5. Answer
 
-Give the link, one or two sentences with the main idea, and say that **Take a tour** reads the page aloud. Do not repeat the page in the chat. When the user asks for a change, change the file, make a new link, and offer to delete the old page.
+Say that the page is open in the browser, or give the short link. Add one or two sentences with the main idea, and say that **Take a tour** reads the page aloud. Do not repeat the page in the chat. When the user asks for a change, change the file and open it again. If there is a short link, make a new one and offer to delete the old page.

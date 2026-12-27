@@ -9,6 +9,7 @@ import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
 import { makePage } from "@/lib/api";
 import { canvasOf } from "@/lib/canvas";
+import { textIn } from "@/lib/in-link";
 import { PRODUCTS, type ProductId } from "@/lib/products";
 import { Maker } from "./maker";
 import "../index.css";
@@ -67,6 +68,20 @@ function Paste() {
   const [open, setOpen] = useState(false);
   const [link, setLink] = useState<{ state: "" | "busy" | "copied"; url?: string; until?: string; wrong?: string }>({ state: "" });
   const example = new URLSearchParams(location.search).get("example");
+  /** The page came inside its link. */
+  const [carried, setCarried] = useState<"" | "reading" | "yes" | "broken">(() => (location.hash.startsWith("#md=") ? "reading" : ""));
+  useEffect(() => {
+    const read = () => void textIn(location.hash).then((found) => {
+      if (found === null) return;
+      setText(found);
+      setLink({ state: "" });
+      setCarried("yes");
+      setOpen(true);
+    }).catch(() => setCarried("broken"));
+    read();
+    addEventListener("hashchange", read);
+    return () => removeEventListener("hashchange", read);
+  }, []);
   // What was drawn on the start page.
   useEffect(() => {
     if (!new URLSearchParams(location.search).has("draft")) return;
@@ -100,12 +115,13 @@ function Paste() {
       setLink({ state: "", wrong: err instanceof Error ? err.message : "That did not work" });
     }
   };
+  if (carried === "reading") return <><Header /><div role="status" aria-label="Loading" className="m-6 h-56 animate-pulse rounded-2xl bg-muted motion-reduce:animate-none" /></>;
   if (open) {
     const { title } = canvasOf({ text, app: "docs", path: "page.md" });
     return (
       <Reader titled file={{ text, app: /^---\n[\s\S]*?^app:\s*["']?md2slides/m.test(text) ? "slides" : "docs", file: "page.md" }} header={<Header back={() => setOpen(false)} />}
-        note={<span aria-live="polite">{link.wrong ?? (link.url ? <><a href={link.url} className="underline underline-offset-4">{link.url}</a> works until {new Date(link.until!).toLocaleDateString(undefined, { dateStyle: "medium" })}</> : "Only on this computer, until you make a link.")}</span>}
-        actions={<><Button size="lg" variant="outline" className="px-4" disabled={link.state === "busy"} title="Puts it on the web for 30 days, for everyone who has the link" onClick={() => void share()}>{link.state === "copied" ? <Check /> : <Link2 />} {link.state === "copied" ? "Link copied" : link.state === "busy" ? "Making a link" : link.url ? "Copy the link" : "Make a link"}</Button><SaveFile text={text} title={title} /></>} />
+        note={<span aria-live="polite">{link.wrong ?? (link.url ? <><a href={link.url} className="underline underline-offset-4">{link.url}</a> works until {new Date(link.until!).toLocaleDateString(undefined, { dateStyle: "medium" })}</> : carried === "yes" ? "This page is inside its link, and stored on no server." : "Only on this computer, until you make a link.")}</span>}
+        actions={<><Button size="lg" variant="outline" className="px-4" disabled={link.state === "busy"} title="Puts it on the web for 30 days, for everyone who has the link" onClick={() => void share()}>{link.state === "copied" ? <Check /> : <Link2 />} {link.state === "copied" ? "Link copied" : link.state === "busy" ? "Making a link" : link.url ? "Copy the link" : "Get a short link"}</Button><SaveFile text={text} title={title} /></>} />
     );
   }
   return (
@@ -114,6 +130,7 @@ function Paste() {
       <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-5 px-4 py-8 sm:py-14">
         <div>
           <h1 className="font-display text-3xl font-extrabold tracking-tight text-balance sm:text-4xl">Paste what your AI wrote</h1>
+          {carried === "broken" && <p role="alert" className="mt-3 rounded-xl border border-destructive/40 bg-destructive/10 px-4 py-3">This link is not complete, so its page cannot be shown. Some apps cut long links. Ask for a short one, or paste the text here.</p>}
           <p className="mt-2 text-lg text-muted-foreground">It becomes a page with its diagrams and slides, and it can be read to you. It stays on this computer.</p>
         </div>
         <textarea autoFocus aria-label="Markdown" value={text} maxLength={200_000} onChange={(e) => change(e.target.value)} spellCheck={false} placeholder={"# How DNS works\n\n## From a name to a number\n…"} className="min-h-72 flex-1 resize-none rounded-xl border bg-card p-4 font-mono text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 sm:text-sm" />

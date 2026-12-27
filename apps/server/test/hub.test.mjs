@@ -14,6 +14,7 @@ const root = path.resolve(import.meta.dirname, "../../..");
 const SECRET = "x".repeat(40);
 const settings = { PUBLIC_URL: "http://hub.localhost", SESSION_SECRET: SECRET, GITHUB_CLIENT_ID: "id", GITHUB_CLIENT_SECRET: "secret" };
 const config = new Config(settings);
+const deployed = JSON.parse(readFileSync(path.join(root, "wrangler.jsonc"), "utf8").replace(/^ *\/\/.*$/gm, "")).assets;
 const STORE = mkdtempSync(path.join(os.tmpdir(), "md2magic-"));
 
 let mf, revoked = false;
@@ -178,7 +179,7 @@ before(async () => {
         durableObjects: { SESSIONS: { className: "UserSession", useSQLite: true }, SHARED: { className: "SharedFile", useSQLite: true }, SHARE_LISTS: { className: "ShareList", useSQLite: true } },
         ratelimits: { PAGES_LIMIT: { namespace_id: "2101", simple: { limit: 20, period: 60 } } },
         serviceBindings: { DOCS: "refusing", SLIDES: "echo", ARCH: "broken" },
-        assets: { directory: path.join(root, "apps/web/dist"), binding: "ASSETS", assetConfig: { not_found_handling: "single-page-application" }, routerConfig: { invoke_user_worker_ahead_of_assets: true, has_user_worker: true } },
+        assets: { directory: path.join(root, "apps/web/dist"), binding: "ASSETS", run_worker_first: deployed.run_worker_first, headers: readFileSync(path.join(root, "apps/web/dist/_headers"), "utf8"), assetConfig: { not_found_handling: deployed.not_found_handling }, routerConfig: { has_user_worker: true } },
         outboundService: github,
       },
       { name: "echo", modules: true, script: ECHO, compatibilityDate },
@@ -598,9 +599,22 @@ test("the website is served with its security headers, and a missing script is n
     assert.match(res.headers["content-security-policy"], /script-src 'self'/);
     assert.match(res.headers["content-security-policy"], /frame-src http:\/\/docs\.hub\.localhost\/embed http:\/\/slides\.hub\.localhost\/embed http:\/\/arch\.hub\.localhost\/embed;/);
   }
-  assert.equal((await ask("hub.localhost", "/assets/gone.js")).status, 404);
-  const script = (await ask("hub.localhost", "/")).text.match(/\/assets\/[^"]+\.js/)[0];
-  assert.match((await ask("hub.localhost", script)).headers["cache-control"], /immutable/);
+  assert.equal((await ask("hub.localhost", "/_md2magic/assets/gone.js")).status, 404);
+  assert.equal((await ask("hub.localhost", "/some/page")).status, 200);
+  const script = (await ask("hub.localhost", "/")).text.match(/\/_md2magic\/assets\/[^"]+\.js/)[0];
+  // Served without the Worker, at the products' addresses too. Everything else starts it: that costs a request each time.
+  for (const host of ["hub.localhost", "slides.hub.localhost"]) {
+    const res = await ask(host, script);
+    assert.equal(res.status, 200);
+    assert.equal(res.headers["content-security-policy"], undefined);
+    assert.match(res.headers["cache-control"], /max-age=300, stale-while-revalidate/);
+    assert.equal(res.headers["x-content-type-options"], "nosniff");
+  }
+});
+
+test("diagrams and slides can come from another address than the apps", () => {
+  const other = new Config({ ...settings, ARCH_FRAMES: "http://arch.example" });
+  assert.deepEqual(other.products.map((p) => p.frames), ["http://docs.hub.localhost", "http://slides.hub.localhost", "http://arch.example"]);
 });
 
 /** What a product is handed for a session. */

@@ -23,8 +23,8 @@ const STEPS = [
 ];
 
 const SHOWS = [
-  { src: "/shots/steps.webp", alt: "A diagram of a notification system. The camera is close to one step, and a list beside it shows what is said in each.", title: "A diagram that walks you through", text: "Auto zoom goes to where each step happens. The list beside it shows every word that is said, and a click plays a step again." },
-  { src: "/shots/file.webp", alt: "A file with its topics on the left, and text and a diagram on the canvas.", title: "Text, slides and diagrams on one page", text: "Topics on the left, the whole story on the right. Press Take a tour, and it is read aloud from top to end." },
+  { src: "/_md2magic/shots/steps.webp", alt: "A diagram of a notification system. The camera is close to one step, and a list beside it shows what is said in each.", title: "A diagram that walks you through", text: "Auto zoom goes to where each step happens. The list beside it shows every word that is said, and a click plays a step again." },
+  { src: "/_md2magic/shots/file.webp", alt: "A file with its topics on the left, and text and a diagram on the canvas.", title: "Text, slides and diagrams on one page", text: "Topics on the left, the whole story on the right. Press Take a tour, and it is read aloud from top to end." },
 ];
 
 const PROMISES = [

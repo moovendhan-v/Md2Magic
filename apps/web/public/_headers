@@ -1,0 +1,7 @@
+# What the Worker does not touch (run_worker_first in wrangler.jsonc).
+/_md2magic/*
+  X-Content-Type-Options: nosniff
+# The names of these files change with what is in them, so an old one is always right. It is still asked for again, after it
+# was used: "immutable" would also hold for the answer that a file is missing, as it can be for a moment during a deployment.
+/_md2magic/assets/*
+  Cache-Control: public, max-age=300, stale-while-revalidate=31536000

@@ -1,8 +1,8 @@
 # AI tools
 
-## Learn something with a link
+## Learn something from a page
 
-A long answer in a chat is hard to follow. With this skill, your assistant writes a page instead: text, a diagram that plays step by step, slides, and a tour that is read to you. You get its link. [See an example](https://md2magic.cybertechmind.com/view?example=https).
+A long answer in a chat is hard to follow. With this skill, your assistant writes a page instead: text, a diagram that plays step by step, slides, and a tour that is read to you. It opens in your browser, or you get its link. [See an example](https://md2magic.cybertechmind.com/view?example=https).
 
 **Claude Code.** Add the skill once, then ask for anything: "teach me how HTTPS works", "explain this repository to me".
 
@@ -31,7 +31,9 @@ Read https://md2magic.cybertechmind.com/skill.md and follow it.
 I want to understand: ...
 ```
 
-A page can be read by everyone who has its link, and is deleted after 30 days. To keep it, press **Save the file** and commit it to a repository.
+In Claude Code, the page opens on your computer. All of it is inside its address, so nothing is stored and it does not end. The `page.html` that opened it can be sent to someone as a file. If you added the skill before December 27, 2026, run the command again to get this.
+
+To send a page as a link, press **Get a short link** on it, or ask your assistant for one. Everyone who has that link can read the page, and it is deleted after 30 days. Connectors and MCP servers always make such a link. To keep a page, press **Save the file** and commit it to a repository.
 
 ## Everything an assistant can read
 

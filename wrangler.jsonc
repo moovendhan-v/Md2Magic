@@ -15,8 +15,10 @@
   "assets": {
     "directory": "apps/web/dist",
     "binding": "ASSETS",
-    "not_found_handling": "single-page-application",
-    "run_worker_first": true
+    // An unknown address gets the website from the Worker (gateway.ts). A script that is gone must not.
+    "not_found_handling": "none",
+    // Scripts, fonts and pictures of the website do not start the Worker, so they do not count as its requests.
+    "run_worker_first": ["/*", "!/_md2magic/*"]
   },
   "routes": [
     { "pattern": "md2magic.cybertechmind.com", "custom_domain": true },
@@ -35,7 +37,12 @@
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["UserSession"] }, { "tag": "v2", "new_sqlite_classes": ["SharedFile", "ShareList"] }],
   // Pages that AI tools make without a login: this many a minute from one address.
   "ratelimits": [{ "name": "PAGES_LIMIT", "namespace_id": "2101", "simple": { "limit": 20, "period": 60 } }],
-  "vars": { "PUBLIC_URL": "https://md2magic.cybertechmind.com" },
+  "vars": {
+    "PUBLIC_URL": "https://md2magic.cybertechmind.com",
+    // Diagrams and slides in a page come from the products' own addresses: through this Worker, each of their files would count.
+    "SLIDES_FRAMES": "https://md2slides.cybertechmind.com",
+    "ARCH_FRAMES": "https://md2arch.cybertechmind.com"
+  },
   // GITHUB_CLIENT_ID is set in the dashboard. Secrets: GITHUB_CLIENT_SECRET and SESSION_SECRET.
   "keep_vars": true,
   // Cloudflare's preview of a branch: the website only, without sign-in and products.
