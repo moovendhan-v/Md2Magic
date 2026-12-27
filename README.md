@@ -12,7 +12,7 @@
 
 - **A page from plain text.** The text, the diagrams and the slides of a subject are in one file, by topic, with every version from Git.
 - **Take a tour.** A natural voice reads the page and walks through each diagram, step by step. The voice is made in your browser, so there is no server to pay for.
-- **Download the tour as a video.** With the voice, made in your browser (Chrome or Edge on a computer). Nothing is uploaded.
+- **Download the tour as a video.** Wide, square or tall for Shorts and Reels, with the voice, subtitles and music that is free to use. It is made in your browser (Chrome or Edge on a computer). Nothing is uploaded.
 - **Live traffic.** Send requests through a diagram, press **Rush**, and see what fills up and what scales.
 - **A preview on every pull request.** A GitHub Action links to the changed pages, with the changed topics marked. [Add it](https://md2magic.cybertechmind.com/docs/github)
 - **No lock-in.** It is Markdown in your repository. Without Md2Magic, you can still read it.

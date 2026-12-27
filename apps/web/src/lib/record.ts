@@ -28,22 +28,28 @@ export interface Recording {
   end(): Promise<Blob | null>;
 }
 
-/** Asks for this tab. It has to be called during a click. `onEnd`: the browser ended it, such as by its own Stop button. */
-export async function recordTab(part: Element, onEnd: () => void): Promise<Recording> {
+/** Asks for this tab. It has to be called during a click. `compose` makes the picture from what the part of the page shows. `onEnd`: the browser ended it, such as by its own Stop button. */
+export async function recordTab(part: Element, onEnd: () => void, compose?: (page: MediaStreamTrack) => Promise<{ track: MediaStreamTrack; stop(): void }>): Promise<Recording> {
   const handle = crypto.randomUUID();
   navigator.mediaDevices.setCaptureHandleConfig?.({ handle, permittedOrigins: [location.origin] });
   const stream = await navigator.mediaDevices.getDisplayMedia({
-    video: { frameRate: 30, width: { max: 1920 }, height: { max: 1200 }, cursor: "never" },
+    video: { frameRate: 30, width: { max: compose ? 3840 : 1920 }, height: { max: compose ? 2400 : 1200 }, cursor: "never" },
     audio: { suppressLocalAudioPlayback: false, echoCancellation: false, noiseSuppression: false, autoGainControl: false },
     preferCurrentTab: true, selfBrowserSurface: "include", surfaceSwitching: "exclude", systemAudio: "exclude",
   } as DisplayMediaStreamOptions);
-  const stop = () => stream.getTracks().forEach((t) => t.stop());
+  let composed: { track: MediaStreamTrack; stop(): void } | undefined;
+  const stop = () => {
+    stream.getTracks().forEach((t) => t.stop());
+    composed?.track.stop();
+    composed?.stop();
+  };
   try {
     const [video] = stream.getVideoTracks();
     if (video.getSettings().displaySurface !== "browser" || video.getCaptureHandle?.()?.handle !== handle) throw new NotThisTab();
     if (!stream.getAudioTracks().length) throw new NoSound();
     await video.cropTo!(await CropTarget!.fromElement(part));
-    const recorder = new MediaRecorder(stream, { mimeType: TYPES.find((t) => MediaRecorder.isTypeSupported(t)), videoBitsPerSecond: BITS, audioBitsPerSecond: 128_000 });
+    composed = await compose?.(video);
+    const recorder = new MediaRecorder(composed ? new MediaStream([composed.track, ...stream.getAudioTracks()]) : stream, { mimeType: TYPES.find((t) => MediaRecorder.isTypeSupported(t)), videoBitsPerSecond: BITS, audioBitsPerSecond: 128_000 });
     const parts: Blob[] = [];
     recorder.ondataavailable = (e) => void (e.data.size && parts.push(e.data));
     const stopped = new Promise<void>((done) => (recorder.onstop = () => done()));

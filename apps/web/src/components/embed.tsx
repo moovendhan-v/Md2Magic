@@ -23,6 +23,8 @@ type Heard = { type: "md2magic:touched" } | { type: "md2magic:edited"; source: s
 export interface Touring {
   play: boolean;
   brief: boolean;
+  /** It is recorded, so its buttons are left out: "plain" also without its words, which are shown beside it. */
+  film?: "plain" | "captioned";
 }
 
 /** How long the app may take to say that it is there. */
@@ -54,10 +56,10 @@ function Frame({ show, tour, onHeard, onLost, className, height }: { show: Showi
   }, []);
   const { name, md, mode, index, turn } = show;
   const { voice } = useVoices();
-  const [play, brief] = [tour?.play, tour?.brief];
+  const [play, brief, film] = [tour?.play, tour?.brief, tour?.film];
   useEffect(() => {
-    if (ready && origin) frame.current?.contentWindow?.postMessage({ type: "md2magic:voice", voice, play, brief }, origin);
-  }, [ready, origin, voice, play, brief]);
+    if (ready && origin) frame.current?.contentWindow?.postMessage({ type: "md2magic:voice", voice, play, brief, film }, origin);
+  }, [ready, origin, voice, play, brief, film]);
   useEffect(() => {
     const win = frame.current?.contentWindow;
     return () => void (win && voices.forget(win));
@@ -150,7 +152,7 @@ export function PresentFrame({ show, onClose, tour, ahead = false, onPlayed, onS
     };
   }, [ahead]);
   return (
-    <div ref={box} role="dialog" aria-modal={!touring} aria-hidden={ahead || undefined} inert={ahead} aria-label={`Presenting ${show.name}`} tabIndex={-1} className={`fixed inset-x-0 top-0 z-50 bg-background outline-none transition-opacity duration-300 motion-reduce:transition-none ${touring ? "bottom-(--tour)" : "bottom-0"} ${ahead ? "pointer-events-none opacity-0" : ""}`}>
+    <div ref={box} data-present role="dialog" aria-modal={!touring} aria-hidden={ahead || undefined} inert={ahead} aria-label={`Presenting ${show.name}`} tabIndex={-1} className={`fixed inset-x-0 top-0 z-50 bg-background outline-none transition-opacity duration-300 motion-reduce:transition-none ${touring ? "bottom-(--tour)" : "bottom-0"} ${ahead ? "pointer-events-none opacity-0" : ""}`}>
       <Frame show={show} tour={tour} className="size-full" onLost={() => setLost(true)} onHeard={(m) => {
         if (m.type === "md2magic:ready") setStarted(true);
         else if (m.type === "md2magic:shown") setShown(true);
