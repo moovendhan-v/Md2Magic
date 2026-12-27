@@ -93,6 +93,19 @@ Table product_variants [headercolor: #059669] {
   }
 }
 
+Table reviews [headercolor: #059669] {
+  id bigint [pk, increment]
+  product_id bigint [not null, ref: > products.id]
+  user_id bigint [ref: > users.id, note: 'Empty after the person deleted their account. The review stays, without a name.']
+  stars int [not null, check: `stars between 1 and 5`]
+  body text
+  approved_at timestamptz [note: 'Empty until support has read it. Only approved reviews are shown.']
+  Note: 'What people say about a product after they bought it. It is about the product and not one variant, so that all sizes share their stars.'
+  indexes {
+    (product_id, user_id) [unique, note: 'One review for each person and product.']
+  }
+}
+
 Table tags [headercolor: #059669] {
   id bigint [pk, increment]
   label varchar(40) [not null, unique]
@@ -196,6 +209,7 @@ TableGroup Catalog [color: #059669, note: 'What the shop sells.'] {
   categories
   products
   product_variants
+  reviews
   tags
   product_tags
 }
