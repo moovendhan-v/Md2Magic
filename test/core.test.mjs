@@ -15,7 +15,7 @@ const table = (s, id) => s.tables.find((t) => t.id === id);
 
 test("the example is read as it is written", () => {
   const s = get(shop);
-  assert.equal(s.tables.length, 15);
+  assert.equal(s.tables.length, 16);
   assert.equal(s.name, "Online shop");
   assert.equal(table(s, "users").group, "People");
   assert.equal(table(s, "users").meta.owner, "Accounts team");
@@ -57,7 +57,7 @@ test("relations are said in words", () => {
 test("what nobody has explained is counted, and what is clear is not", () => {
   const s = get(shop);
   const c = coverage(s);
-  assert.deepEqual([c.tables, c.explained, c.missing.map((t) => t.id)], [15, 13, ["tags", "product_tags"]]);
+  assert.deepEqual([c.tables, c.explained, c.missing.map((t) => t.id)], [16, 14, ["tags", "product_tags"]]);
   assert.ok(c.columnsExplained > 40 && c.columnsExplained < c.columns);
   const ask = askAi(s, c.missing, "db/shop.dbml");
   assert.match(ask, /- tags \(columns without a note: label\)\n- product_tags\n/);

@@ -143,6 +143,8 @@ Table orders [headercolor: #EA580C, owner: 'Checkout team'] {
   email varchar(255) [not null, note: 'Where the receipt goes. A copy, because people change their email.', classification: 'personal']
   status order_status [not null, default: 'open']
   ship_to jsonb [not null, note: 'A copy of the address at that time.', classification: 'personal']
+  voucher_id bigint [ref: > vouchers.id]
+  discount_cents int [not null, default: 0, note: 'What the voucher took off. Saved, because the voucher can change later.']
   total_cents int [not null, note: 'With tax and shipping. Saved, so that an invoice never changes.']
   created_at timestamptz [not null, default: `now()`]
   Note: 'One purchase. After it is paid, only its status changes. Everything else is a copy of what was true at that time.'
@@ -160,6 +162,15 @@ Table order_items [headercolor: #EA580C] {
   quantity int [not null, check: `quantity > 0`]
   price_cents int [not null, note: 'The price on that day. The one in the shop may change tomorrow.']
   Note: 'What was bought in an order, with name and price as they were on that day.'
+}
+
+Table vouchers [headercolor: #EA580C, owner: 'Checkout team'] {
+  id bigint [pk, increment]
+  code varchar(30) [not null, unique, note: 'What people type at checkout, such as SUMMER10.']
+  percent int [not null, check: `percent between 1 and 100`]
+  uses_left int [note: 'Empty when everybody may use it.']
+  ends_at timestamptz
+  Note: 'Codes that make an order cheaper. A voucher that ended stays here, because old orders point to it.'
 }
 
 Table payments [headercolor: #EA580C] {
@@ -219,6 +230,7 @@ TableGroup Buying [color: #EA580C, note: 'From the cart to the parcel.'] {
   cart_items
   orders
   order_items
+  vouchers
   payments
   shipments
 }
