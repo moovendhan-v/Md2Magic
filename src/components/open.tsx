@@ -14,8 +14,11 @@ export async function openFile(file: File): Promise<string | undefined> {
   go({ place: { from: "draft" }, view: "wiki" });
 }
 
+/** There from the start, so that Open shows something at once. A click selects it, to paste over it. */
+const FIRST = "https://github.com/moovendhan-v/md2db/blob/main/examples/shop.md";
+
 export function OpenGitHub() {
-  const [link, setLink] = useState("");
+  const [link, setLink] = useState(FIRST);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string>();
   const [choose, setChoose] = useState<{ repo: string; ref: string; files: string[] }>();
@@ -38,7 +41,7 @@ export function OpenGitHub() {
   return (
     <div>
       <form onSubmit={(e) => void submit(e)} className="flex gap-2">
-        <Input value={link} onChange={(e) => setLink(e.target.value)} aria-label="A file or a repository on GitHub" placeholder="github.com/you/project" className="h-11 px-3.5" aria-invalid={!!error} />
+        <Input value={link} onChange={(e) => setLink(e.target.value)} onFocus={(e) => e.target.select()} aria-label="A file or a repository on GitHub" placeholder="github.com/you/project" className="h-11 px-3.5" aria-invalid={!!error} />
         <Button type="submit" disabled={busy || !link.trim()} className="h-11 px-4">{busy ? "Looking…" : "Open"} <ArrowRight /></Button>
       </form>
       {error && <p role="alert" className="mt-2 text-sm text-destructive">{error}</p>}
