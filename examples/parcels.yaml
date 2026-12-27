@@ -1,0 +1,214 @@
+openapi: 3.1.0
+info:
+  title: Parcel API
+  version: 1.0.0
+  summary: Send parcels, and know where they are.
+  description: |
+    An invented API, which shows what md2api can do. No server answers here, so **Try it** can answer from the examples.
+
+    ## How it works
+
+    1. Send a parcel. You get a number, and a label to print.
+    2. Follow it.
+
+    | Limit | How much |
+    | --- | --- |
+    | Requests | 100 in a minute for each key |
+    | Weight | 50 kg |
+  contact: { name: Parcel support, email: support@example.com }
+  license: { name: MIT, url: https://opensource.org/license/mit }
+servers:
+  - url: https://api.parcels.example/v1
+    description: Parcels are really sent, and cost money.
+  - url: https://{place}.parcels.example/v1
+    description: Nothing is sent. Use it while you build.
+    variables:
+      place: { default: test, enum: [test, test-us], description: Where the practice server is. }
+security:
+  - token: []
+  - key: []
+tags:
+  - name: Parcels
+    description: Send a parcel, change it, and see where it is.
+paths:
+  /parcels:
+    get:
+      tags: [Parcels]
+      operationId: listParcels
+      summary: List your parcels
+      description: The newest first. Use the filter instead of loading all of them.
+      parameters:
+        - name: filter
+          in: query
+          style: deepObject
+          explode: true
+          description: Only parcels that fit all of these.
+          schema:
+            type: object
+            properties:
+              status: { $ref: "#/components/schemas/Status" }
+              city: { type: string, description: The city it goes to., examples: [Lyon] }
+              sent_after: { type: string, format: date }
+          example: { status: on_the_way, city: Lyon }
+        - name: fields
+          in: query
+          explode: false
+          description: Only these fields, so that the answer is smaller.
+          schema: { type: array, items: { type: string, enum: [id, status, reference, to, weight_g] }, uniqueItems: true }
+        - { $ref: "#/components/parameters/Limit" }
+        - { $ref: "#/components/parameters/After" }
+      responses:
+        "200":
+          description: One page of parcels.
+          headers:
+            RateLimit-Remaining: { description: How many requests are left in this minute., schema: { type: integer } }
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data, next]
+                properties:
+                  data: { type: array, items: { $ref: "#/components/schemas/Parcel" } }
+                  next: { type: [string, "null"], description: Send it as `after` to get the next page. Null on the last one. }
+        "401": { $ref: "#/components/responses/NoLogin" }
+    post:
+      tags: [Parcels]
+      operationId: sendParcel
+      summary: Send a parcel
+      description: |
+        Makes the label and tells the driver. You pay when the driver picks it up, and not before.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/NewParcel" }
+            examples:
+              door:
+                summary: To a door
+                value: { reference: "S-2041", weight_g: 1200, to: { kind: door, name: Ada Example, street: 12 Rue Example, postcode: "69001", city: Lyon, country: FR } }
+      responses:
+        "201":
+          description: The parcel is known, and the label is ready.
+          headers:
+            Location: { description: The address of the new parcel., schema: { type: string, format: uri } }
+          content:
+            application/json: { schema: { $ref: "#/components/schemas/Parcel" } }
+        "401": { $ref: "#/components/responses/NoLogin" }
+        "422": { description: A value is not right. `errors` says which one., content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
+  /parcels/{parcel_id}:
+    parameters:
+      - { $ref: "#/components/parameters/ParcelId" }
+    get:
+      tags: [Parcels]
+      operationId: getParcel
+      summary: See one parcel
+      responses:
+        "200": { description: The parcel., content: { application/json: { schema: { $ref: "#/components/schemas/Parcel" } } } }
+        "404": { $ref: "#/components/responses/NotFound" }
+    patch:
+      tags: [Parcels]
+      operationId: changeParcel
+      summary: Change where it goes
+      description: Only until the driver has it.
+      requestBody:
+        required: true
+        content:
+          application/merge-patch+json:
+            schema:
+              type: object
+              minProperties: 1
+              properties:
+                to: { $ref: "#/components/schemas/Destination" }
+                reference: { $ref: "#/components/schemas/Reference" }
+      responses:
+        "200": { description: The parcel as it is now., content: { application/json: { schema: { $ref: "#/components/schemas/Parcel" } } } }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { description: The driver already has it., content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
+    delete:
+      tags: [Parcels]
+      operationId: cancelParcel
+      summary: Cancel a parcel
+      description: Costs nothing until the driver has it.
+      responses:
+        "204": { description: It is cancelled. }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /parcels/{parcel_id}/label:
+    parameters:
+      - { $ref: "#/components/parameters/ParcelId" }
+    get:
+      tags: [Parcels]
+      operationId: getLabel
+      summary: Get the label to print
+      parameters:
+        - { name: size, in: query, schema: { type: string, enum: [a4, a6], default: a6 }, description: The paper in your printer. }
+      responses:
+        "200": { description: The label., content: { application/pdf: { schema: { type: string, format: binary } }, image/png: { schema: { type: string, format: binary } } } }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /countries:
+    get:
+      operationId: listCountries
+      security: [{}]
+      responses:
+        "200": { description: Where we go., content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Country" } } } } }
+components:
+  securitySchemes:
+    token: { type: http, scheme: bearer, description: From the settings of your account. It ends after an hour. }
+    key: { type: apiKey, in: header, name: X-Api-Key, description: For programs on your own server. Never put it into an app. }
+  parameters:
+    ParcelId: { name: parcel_id, in: path, required: true, description: The number that you got when you sent it., schema: { type: string, pattern: "^P-[0-9]{6}$" }, example: P-204117 }
+    Limit: { name: limit, in: query, description: How many on one page., schema: { type: integer, minimum: 1, maximum: 100, default: 20 } }
+    After: { name: after, in: query, description: "`next` from the page before.", schema: { type: string } }
+  responses:
+    NoLogin: { description: The token or the key is missing or wrong., content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" }, example: { type: "https://parcels.example/problems/no-login", title: Please log in, status: 401 } } } }
+    NotFound: { description: There is no such parcel in your account., content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" }, example: { type: "https://parcels.example/problems/not-found", title: There is no such parcel, status: 404 } } } }
+  schemas:
+    Parcel:
+      description: Something that is sent from you to somebody.
+      allOf:
+        - { $ref: "#/components/schemas/NewParcel" }
+        - type: object
+          required: [id, status, price_cents, sent_at]
+          properties:
+            id: { type: string, readOnly: true, description: It is also on the label., examples: [P-204117] }
+            status: { $ref: "#/components/schemas/Status" }
+            price_cents: { type: integer, minimum: 0, description: In euro cents., examples: [890] }
+            sent_at: { type: [string, "null"], format: date-time, description: Null until the driver has it. }
+    NewParcel:
+      type: object
+      required: [weight_g, to]
+      properties:
+        reference: { $ref: "#/components/schemas/Reference" }
+        weight_g: { $ref: "#/components/schemas/Weight" }
+        to: { $ref: "#/components/schemas/Destination" }
+        labels: { type: object, description: Your own notes. We only keep them for you., additionalProperties: { type: string, maxLength: 100 }, maxProperties: 10, examples: [{ team: spare parts }] }
+    Destination:
+      description: Where it goes.
+      allOf: [{ $ref: "#/components/schemas/Door" }]
+    Door:
+      type: object
+      required: [kind, name, street, postcode, city, country]
+      properties:
+        kind: { const: door }
+        name: { type: string, maxLength: 80, description: The name on the bell., examples: [Ada Example] }
+        street: { type: string, examples: [12 Rue Example] }
+        postcode: { type: string, description: "Text, because some begin with 0.", examples: ["69001"] }
+        city: { type: string, examples: [Lyon] }
+        country: { $ref: "#/components/schemas/Country" }
+    Status:
+      type: string
+      description: Where it is now.
+      enum: [waiting, on_the_way, delivered, returned]
+      x-enum-descriptions: { waiting: The driver does not have it yet., returned: Nobody was there three times. }
+      examples: [on_the_way]
+    Weight: { type: integer, minimum: 1, maximum: 50000, description: In grams., examples: [1200] }
+    Reference: { type: string, maxLength: 40, description: "Your own number for it, such as the one of the order.", examples: [S-2041] }
+    Country: { type: string, pattern: "^[A-Z]{2}$", description: "Two letters, such as FR.", examples: [FR] }
+    Problem:
+      type: object
+      description: What went wrong. The same form for every mistake.
+      required: [type, title, status]
+      properties:
+        type: { type: string, format: uri, description: "A page that explains it.", examples: ["https://parcels.example/problems/weight"] }
+        title: { type: string, examples: [The parcel is too heavy] }
+        status: { type: integer, examples: [422] }
+        errors: { type: array, items: { type: object, properties: { field: { type: string, examples: [weight_g] }, message: { type: string, examples: [At most 30000] } } } }
