@@ -1,17 +1,44 @@
 # Md2Magic
 
-One place and one GitHub login for [md2docs](https://github.com/moovendhan-v/md2Docs),
-[md2slides](https://github.com/moovendhan-v/md2-slides) and [md2arch](https://github.com/moovendhan-v/md2arcch). Runs on Cloudflare Workers.
+**One Markdown file becomes a document, slides and architecture diagrams, and explains itself aloud.** Free and open source. The file stays in your own GitHub repository.
 
-| Folder | What it is |
+[![One page with text, diagrams and slides. A tour explains a diagram step by step, and live traffic runs through another.](.github/media/demo.gif)](https://md2magic.cybertechmind.com/view?example=https)
+
+[**Open this example**](https://md2magic.cybertechmind.com/view?example=https) (no login) · [Website](https://md2magic.cybertechmind.com) · [Documentation](https://md2magic.cybertechmind.com/docs) · [VS Code extension](https://marketplace.visualstudio.com/items?itemName=moovendhan-the-cybertechmind.md2magic)
+
+## What you get
+
+- **A page from plain text.** The text, the diagrams and the slides of a subject are in one file, by topic, with every version from Git.
+- **Take a tour.** A natural voice reads the page and walks through each diagram, step by step. The voice is made in your browser, so there is no server to pay for.
+- **Live traffic.** Send requests through a diagram, press **Rush**, and see what fills up and what scales.
+- **No lock-in.** It is Markdown in your repository. Without Md2Magic, you can still read it.
+- **Made for AI tools.** They only have to write a text file. There is a skill, an MCP server and an `llms.txt`.
+
+## Try it
+
+**In the browser:** [paste any Markdown](https://md2magic.cybertechmind.com/view). It stays on your computer. Or [sign in with GitHub](https://md2magic.cybertechmind.com) to open the files of your repositories.
+
+**In Claude Code:** run this once, then ask "Teach me how Kafka works". The answer opens as a page with a tour.
+
+```bash
+mkdir -p ~/.claude/skills/md2magic && curl -sS https://md2magic.cybertechmind.com/skill.md -o ~/.claude/skills/md2magic/SKILL.md
+```
+
+**In VS Code:** see your file as a page while you type.
+
+```bash
+code --install-extension moovendhan-the-cybertechmind.md2magic
+```
+
+## The apps
+
+Each part has an editor of its own, which also works alone. Md2Magic is one place and one GitHub login for all of them, and runs on Cloudflare Workers.
+
+| App | Makes |
 | --- | --- |
-| `apps/web` | Landing page, login and dashboard: React, TanStack Router and Query, shadcn/ui |
-| `apps/server` | The Worker: NestJS for the login and the hub's API, and the gateway to the products |
-| `products/*` | The three products as git submodules, unchanged. Each is deployed from its own repository |
-| `vscode-extension` | The VS Code extension: the page of a file, made from the same sources as the website. It also installs the extensions of the three products |
-| `wrangler.jsonc` | Addresses, and the connections to the products' Workers |
-
-[**Documentation**](https://md2magic.cybertechmind.com/docs). Its pages are the Markdown files in [`docs`](docs/start.md).
+| [md2docs](https://github.com/moovendhan-v/md2Docs) | Word, PDF and HTML documents |
+| [md2slides](https://github.com/moovendhan-v/md2-slides) | Slides, with a presenter view |
+| [md2arch](https://github.com/moovendhan-v/md2arcch) | Architecture diagrams, flowcharts, data models and sequences |
 
 ## One file, one canvas
 
@@ -66,6 +93,16 @@ this into the `AGENTS.md` (Codex, Cursor and others) or `CLAUDE.md` (Claude Code
 Documentation is written as Md2Magic files: one Markdown file holds the text, the architecture diagrams and the slides of a subject.
 Read https://md2magic.cybertechmind.com/llms-full.txt before you write or change one.
 ```
+
+## What is in this repository
+
+| Folder | What it is |
+| --- | --- |
+| `apps/web` | Landing page, login and dashboard: React, TanStack Router and Query, shadcn/ui |
+| `apps/server` | The Worker: NestJS for the login and the hub's API, and the gateway to the products |
+| `products/*` | The three products as git submodules, unchanged. Each is deployed from its own repository |
+| `vscode-extension` | The VS Code extension: the page of a file, made from the same sources as the website. It also installs the extensions of the three products |
+| `wrangler.jsonc` | Addresses, and the connections to the products' Workers |
 
 ## Put it online
 
