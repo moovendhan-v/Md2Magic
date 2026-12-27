@@ -20,8 +20,8 @@ It reads Swagger 2.0 and OpenAPI 3.0, 3.1 and 3.2, in YAML or JSON, in one file 
 
 ## Try it
 
-- Open the example: `/?example`
-- Paste the address of a file or of a public repository on the start page
+- [**Open the example**](https://md2api.cybertechmind.com/?example)
+- Paste the address of a file or of a public repository on the [start page](https://md2api.cybertechmind.com)
 - In a terminal:
 
 ```bash
@@ -33,7 +33,7 @@ claude mcp add md2api -- npx -y md2api mcp
 
 The command is not on npm yet. Until then, run it from this repository: `npm ci && npm run build:cli && node packages/md2api/dist/index.js`.
 
-All of it is explained in [the documentation](docs/guide.md), which is also at `/docs` on the website.
+All of it is explained in [the documentation](docs/guide.md), which is also [on the website](https://md2api.cybertechmind.com/docs).
 
 ## Work on it
 
@@ -56,8 +56,10 @@ It is a Cloudflare Worker with files only, which costs nothing. In the Cloudflar
 
 ## Part of Md2Magic
 
-[Md2Magic](https://md2magic.cybertechmind.com) keeps documents, slides, diagrams, databases and APIs as text in your own repository.
+[Md2Magic](https://md2magic.cybertechmind.com) shows documents, slides, diagrams and databases of one Markdown file on one page, and reads it aloud. Its apps also work alone: [md2docs](https://github.com/moovendhan-v/md2Docs), [md2slides](https://github.com/moovendhan-v/md2-slides), [md2arch](https://github.com/moovendhan-v/md2arcch), [md2db](https://github.com/moovendhan-v/md2db).
 
 ## Licence
 
 MIT. md2api is an independent project and not connected with the OpenAPI Initiative or SmartBear.
+
+[How to contribute](CONTRIBUTING.md) and [how to report a security problem](SECURITY.md).
