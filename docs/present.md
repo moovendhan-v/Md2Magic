@@ -14,9 +14,12 @@ The tour reads a summary: the beginning of each topic, its first points, and wha
 
 ### Download it as a video
 
-Press the button with the camera beside **Take a tour**, or **Video** in the bar of the tour. When the voice is ready, press **Start recording** and allow your browser to share this tab, with its sound. The tour plays once and is recorded, without menus and buttons. Then the video is in your downloads.
+Press the button with the camera beside **Take a tour**, or **Video** in the bar of the tour. Choose how it should be, and when the voice is ready, press **Start recording** and allow your browser to share this tab, with its sound. The tour plays once and is recorded, without menus and buttons. Then the video is in your downloads.
 
-- Recording takes as long as the tour. Keep the tab in front, and don't change the size of the window: a large window gives a sharper video.
+- **Format.** Wide for YouTube or a talk, square for a feed, tall for Shorts and Reels. Square and tall videos have what is said as large subtitles, and draw a wide diagram downwards if that makes it larger. You see the video beside the page while it is made.
+- **Show.** All of the file, or one topic. One topic with a diagram is often about a minute, which suits a short video. YouTube takes Shorts of up to 3 minutes.
+- **Music.** None, one of three tracks, or a file of yours. It gets quieter while the voice speaks. Calm, Focus and Bright were made for Md2Magic: use them in your videos for free, without naming anyone. Your own file stays on your computer; only use music that you are allowed to publish.
+- Recording takes as long as the video. Keep the tab in front, and don't change the size of the window: a large window gives a sharper video.
 - **Stop and save** ends it early and keeps what was recorded so far.
 - The video begins with the title of the file. The line “Made with Md2Magic” at the end can be left out.
 - The voice has to be a natural one. The voices of your device can't be recorded.

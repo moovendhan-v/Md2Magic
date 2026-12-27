@@ -197,6 +197,17 @@ class Voices {
     return { made: lines.filter((l) => l.made).length, of: lines.length, wait: waitFor(lines, this.state.speed) };
   }
 
+  /** How many milliseconds the voice takes for this line, or about how many where it is not made. */
+  lengthOf(text: string): Promise<number> {
+    const url = this.sound(text);
+    if (!url) return Promise.resolve(text.length * LETTER);
+    return new Promise((done) => {
+      const audio = new Audio();
+      audio.onloadedmetadata = () => done(Number.isFinite(audio.duration) ? audio.duration * 1000 : text.length * LETTER);
+      audio.onerror = () => done(text.length * LETTER);
+      audio.src = url;
+    });
+  }
   /** About how many milliseconds it takes to say all of this. */
   length = (texts: string[]) => texts.reduce((sum, text) => sum + text.length * LETTER + PAUSE, 0);
 

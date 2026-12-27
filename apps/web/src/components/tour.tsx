@@ -7,6 +7,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuLabel, DropdownMenuRadio
 import type { Canvas, Part } from "@/lib/canvas";
 import { showOf, type Step, stepsIn } from "@/lib/tour";
 import { FilmTour, type Phase } from "@/components/film-tour";
+import type { Format } from "@/lib/short";
 import { SaveVoice } from "@/components/save-voice";
 import { saveVoice, voiceHomeQuery, type VoicePlace } from "@/lib/api";
 import { hashOf } from "@/lib/voice-file";
@@ -79,7 +80,9 @@ const NONE: Lines = new Map();
 
 /** Reads the file aloud from top to end. Diagrams and slides open, play, and close again. */
 function Tour({ film, canvas, root, lines, full, setFull, saving, onTopic, onClose }: { film?: boolean; canvas: Canvas; root: HTMLElement; /** What the diagrams and slides say; null while that is asked. */ lines: Lines | null; full: boolean; setFull(full: boolean): void; saving?: Saving; onTopic(id: string): void; onClose(): void }) {
-  const steps = useMemo(() => stepsIn(root, canvas, !full), [root, canvas, full]);
+  /** A video can be about one topic. */
+  const [only, setOnly] = useState("");
+  const steps = useMemo(() => stepsIn(root, canvas, !full).filter((s) => !only || s.topic === only), [root, canvas, full, only]);
   const [at, setAt] = useState(0);
   const [playing, setPlaying] = useState(true);
   const [waiting, setWaiting] = useState(false);
@@ -94,6 +97,8 @@ function Tour({ film, canvas, root, lines, full, setFull, saving, onTopic, onClo
   const [quiet, setQuiet] = useState(() => kept(QUIET, "yes"));
   /** It is recorded, or about to be. */
   const [filming, setFilming] = useState<Phase | null>(film ? "ask" : null);
+  const [format, setFormat] = useState<Format>("wide");
+  const live = filming === "title" || filming === "tour" || filming === "end";
   const step = steps[at] as Step | undefined;
   const words = step && "say" in step ? step.say : "";
   const over = !step;
@@ -257,6 +262,12 @@ function Tour({ film, canvas, root, lines, full, setFull, saving, onTopic, onClo
   const showAt = steps.findIndex((s, i) => i >= at && i <= at + NEAR && "show" in s);
   const show = steps[showAt] as Step | undefined;
   const title = canvas.topics.find((t) => t.id === (step ?? steps.at(-1))?.topic)?.title;
+  /** How much of it was said, for a video. Several lines may be the same, so it looks for one that comes now. */
+  const progress = useMemo(() => {
+    const before = steps.slice(0, at).flatMap((s) => saidIn(s, lines)).length;
+    const now = all.indexOf(heard.at === at ? heard.text : words, before);
+    return (now < 0 ? before : now) / Math.max(1, all.length);
+  }, [steps, at, lines, heard, words, all]);
   const text = over ? "That was the whole file." : words || (heard.at === at ? heard.text : "");
   const status = keeping.wrong ?? (broken && !natural && voice !== "device"
     ? "The natural voice did not load, so this is your device's."
@@ -277,7 +288,7 @@ function Tour({ film, canvas, root, lines, full, setFull, saving, onTopic, onClo
   return (
     <>
       {show && "show" in show && (
-        <PresentFrame key={showAt} show={show.show} ahead={showAt !== at} tour={{ play: showAt === at && running, brief: !full }}
+        <PresentFrame key={showAt} show={show.show} ahead={showAt !== at} tour={{ play: showAt === at && running, brief: !full, film: !live ? undefined : format === "wide" ? "captioned" : "plain" }}
           onSaying={(said) => setHeard({ at: showAt, text: said })} onPlayed={() => setTimeout(() => next(showAt), 600)} onClose={() => next(showAt)} />
       )}
       {asking && saving && <SaveVoice repo={saving.repo} file={saving.file} voice={voice} lines={new Set(all).size} fresh={asking === "update" ? voices.unsaved(all) : undefined} bytes={voices.weigh(all)} onSave={answered} onClose={() => answered()} />}
@@ -308,10 +319,12 @@ function Tour({ film, canvas, root, lines, full, setFull, saving, onTopic, onClo
         </div>
       )}
       {filming && (
-        <FilmTour title={canvas.title} voice={natural ? nameOf(voice) : null}
+        <FilmTour title={canvas.title} topics={canvas.topics} only={only} setOnly={(id) => restart(() => setOnly(id))} format={format} setFormat={setFormat}
+          topic={title ?? canvas.title} saying={filming === "tour" && !over ? words || (heard.at === at ? heard.text : "") : ""} progress={progress}
+          voice={natural ? nameOf(voice) : null}
           other={instead ? { name: nameOf(instead.voice), about: isBack ? `${nameOf(instead.voice)} is ready too.` : `${nameOf(instead.voice)} takes longer to get ready.`, use: wantBack } : natural ? null : { name: "Heart", about: "Heart is a natural voice, made in your browser.", use: () => { voices.choose("af_heart"); setPreparing(true); } }}
           made={made} of={lines ? of : 0} length={voices.length(all)} over={over} phase={filming} setPhase={setFilming}
-          rewind={() => { setAt(0); setPlaying(true); }} onClose={() => (film || filming !== "ask" ? onClose() : setFilming(null))} />
+          rewind={() => { setAt(0); setPlaying(true); }} onClose={() => (film || filming !== "ask" ? onClose() : restart(() => { setOnly(""); setFilming(null); }))} />
       )}
       <div id="tour" role="group" aria-label="Tour" className="fixed inset-x-0 bottom-0 z-[60] h-(--tour) border-t bg-card shadow-[0_-8px_30px_rgb(0_0_0/0.18)]">
         <div aria-hidden className="relative h-1 bg-muted *:absolute *:inset-y-0 *:left-0 *:transition-[width] *:duration-500"><div className="bg-foreground/25" style={{ width: percent(until < 0 ? steps.length : until) }} /><div className="bg-blue-500" style={{ width: percent(at) }} /></div>

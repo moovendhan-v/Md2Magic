@@ -183,8 +183,14 @@
 /* While a tour is recorded, only the file itself is in the picture, and it is larger. */
 :root[data-filming] [data-unfilmed] { display: none; }
 :root[data-filming] figcaption :is(button, a) { visibility: hidden; }
+/* For phones and feeds it is recorded on the left, in the shape it has in that video. Beside it is the video itself. */
+/* As wide as it can be in the height above the bar. film-tour.tsx sets the ratio. */
+:root { --ratio: 1.08; --stage: min(100vw, calc((100dvh - var(--tour)) * var(--ratio))); }
+:root[data-filming="short"] :is(main, [data-present]), [data-stage="short"] { position: fixed; inset: 0 auto auto 0; width: var(--stage); height: calc(var(--stage) / var(--ratio)); }
+:root[data-filming="short"] main { z-index: 45; overflow-y: auto; padding-bottom: 0; background: var(--background); }
+:root[data-filming="short"] main > div { zoom: 1.45; }
 :root[data-filming] main { grid-column: 1 / -1; scrollbar-width: none; }
-@media (width >= 64rem) { :root[data-filming] main > div { zoom: 1.2; } }
+@media (width >= 64rem) { :root[data-filming="wide"] main > div { zoom: 1.2; } }
 /* What the tour is reading. */
 [data-tour] { border-radius: 0.35rem; outline: 2px solid var(--color-blue-500, #3b82f6); outline-offset: 0.35rem; background: color-mix(in oklab, #3b82f6 12%, transparent); }
 tr[data-tour] { outline-offset: -2px; }
