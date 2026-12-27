@@ -1,10 +1,35 @@
-import { bestVoice, canGoOn, inOrder } from "@/domain/present/voice";
+import { bestVoice, canGoOn, inOrder, lettersIn } from "@/domain/present/voice";
+import { foreign, hearHost, useHost } from "@/features/embed/host";
 import { describe, expect, it } from "vitest";
 import { TEMPLATES } from "@/data/templates";
 import { parse } from "@/domain/dsl/parse";
 import { introOf, linesOf, momentsOf, tourLinesOf, numbered, remarksIn } from "@/domain/present/moments";
 
 const HEAD = 'diagram architecture\nweb "Web app | small"\napi "API"\ndb "Database"\nqueue "Queue"\n';
+
+describe("a diagram in another language", () => {
+  const text = `${HEAD}1. web -> api : Hallo\n2. web <-> api`;
+  it("has no English word in what is said", () => {
+    expect(linesOf("Bestellung", text, "", "de")).toEqual(["Bestellung.", "Web app, API: Hallo", "Web app, API"]);
+    expect(tourLinesOf("Bestellung", text, "", false, "de")).toEqual(["", "Web app, API: Hallo", "Web app, API"]);
+    expect(tourLinesOf("Bestellung", text, "@summary: Kurz gesagt.\n@note 2: Fertig.", true, "de")).toEqual(["Kurz gesagt.", "", "Fertig."]);
+    expect(tourLinesOf("Order", text, "", false)[0]).toBe("2 steps.");
+  });
+  it("is told by the page around the frame, which may not know this yet", () => {
+    hearHost({ type: "md2magic:voice", voice: "silent", play: true, lang: "ta" });
+    expect(useHost.getState()).toMatchObject({ on: true, lang: "ta" });
+    hearHost({ type: "md2magic:voice", voice: "af_heart", play: true });
+    expect(useHost.getState()).toMatchObject({ voice: "af_heart", lang: undefined });
+    for (const none of ["en", "en-GB", "", "<b>", 3, null]) expect(foreign(none)).toBeUndefined();
+  });
+  it("is read by a voice of that language, or by none", () => {
+    const v = (name: string, lang: string) => ({ name, lang, default: false });
+    expect(bestVoice([v("Google US English", "en-US"), v("Valluvar", "ta_IN")], "ta")?.name).toBe("Valluvar");
+    expect(bestVoice([v("Google US English", "en-US")], "ta")).toBeNull();
+    expect(bestVoice([v("Carmit", "iw-IL")], "he")?.name).toBe("Carmit");
+    expect(lettersIn("abc中文")).toBe(9);
+  });
+});
 
 describe("presenting", () => {
   it("goes by the numbers on the connections", () => {
