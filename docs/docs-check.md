@@ -60,6 +60,7 @@ For a whole file, write `covers: src/orders` in its front matter. Then any chang
 It compares names and changes. It can't tell whether a sentence is true: that is for you or your AI.
 
 ## Settings
+<!-- covers: check -->
 
 ```yaml
       - uses: moovendhan-v/Md2Magic/check@main

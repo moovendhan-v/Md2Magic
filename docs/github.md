@@ -3,6 +3,7 @@
 People meet your file where it already is: on GitHub. Both of these are free, and need no account with Md2Magic.
 
 ## A badge for your README
+<!-- covers: apps/web/src/lib/on-github.ts -->
 
 [![Take a tour](https://md2magic.cybertechmind.com/_md2magic/badge.svg)](https://md2magic.cybertechmind.com/view?repo=moovendhan-v/Md2Magic&file=examples/notification-system.md&tour)
 
@@ -28,6 +29,7 @@ To get it ready to paste, open [View a file](https://md2magic.cybertechmind.com/
 | `tour` | Offers the tour first |
 
 ## A preview on every pull request
+<!-- covers: preview -->
 
 When a pull request changes a Markdown file, a comment links to the page as readers will see it. Changed topics are marked, and **Before** shows what they were. The comment is updated with each push.
 
