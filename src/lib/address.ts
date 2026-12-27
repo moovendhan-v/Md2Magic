@@ -1,0 +1,59 @@
+import { useSyncExternalStore } from "react";
+import { type OnGitHub, valid } from "./github.ts";
+
+/* What is shown is in the address, so that every endpoint and every comparison has a link. */
+
+export type View = "docs" | "changes" | "edit";
+export type Place = { from: "github"; at: OnGitHub } | { from: "url"; url: string } | { from: "link"; packed: string } | { from: "draft" };
+export interface Address { place?: Place; wrong?: boolean; view: View; op?: string; model?: string; part?: string; version?: string; was?: string }
+
+export const EXAMPLE: Place = { from: "github", at: { repo: "moovendhan-v/md2api", file: "examples/parcels.yaml", ref: "main" } };
+const VIEWS: View[] = ["docs", "changes", "edit"];
+/** Only from the web, or from a server on this computer. */
+export const isOpen = (url: string) => { try { const u = new URL(url); return u.protocol === "https:" || (u.protocol === "http:" && /^(localhost|127\.0\.0\.1|\[::1\])$/.test(u.hostname)); } catch { return false; } };
+export function addressOf(search: string, hash: string): Address {
+  const q = new URLSearchParams(search);
+  const view = VIEWS.find((v) => v === q.get("view")) ?? "docs";
+  const more = { view, op: q.get("op") ?? undefined, model: q.get("model") ?? undefined, version: q.get("version") ?? undefined, was: q.get("was") ?? undefined };
+  if (q.has("repo")) {
+    const at = { repo: q.get("repo")!, file: q.get("file") || "openapi.yaml", ref: q.get("ref") || "HEAD" };
+    return valid(at) ? { place: { from: "github", at }, ...more } : { wrong: true, ...more };
+  }
+  if (q.has("url")) return isOpen(q.get("url")!) ? { place: { from: "url", url: q.get("url")! }, ...more } : { wrong: true, ...more };
+  const packed = /^#api=([\w-]+)/.exec(hash)?.[1];
+  if (packed) return { place: { from: "link", packed }, ...more };
+  if (q.has("example")) return { place: EXAMPLE, ...more };
+  if (q.has("draft")) return { place: { from: "draft" }, ...more };
+  return more;
+}
+const part = (s: string) => encodeURIComponent(s).replace(/%2F/g, "/").replace(/%20/g, "+");
+export function urlOf(a: Address): string {
+  const q: string[] = [];
+  const add = (k: string, v?: string) => v && q.push(`${k}=${part(v)}`);
+  if (a.place?.from === "github") {
+    add("repo", a.place.at.repo);
+    add("file", a.place.at.file);
+    if (a.place.at.ref !== "HEAD") add("ref", a.place.at.ref);
+  } else if (a.place?.from === "url") add("url", a.place.url);
+  else if (a.place?.from === "draft") q.push("draft");
+  if (a.view !== "docs") add("view", a.view);
+  add("op", a.op);
+  add("model", a.model);
+  add("version", a.version);
+  add("was", a.was);
+  return `/${q.length ? `?${q.join("&")}` : ""}${a.place?.from === "link" ? `#api=${a.place.packed}` : ""}`;
+}
+
+const listeners = new Set<() => void>();
+const changed = () => listeners.forEach((l) => l());
+const subscribe = (l: () => void) => {
+  if (!listeners.size) addEventListener("popstate", changed);
+  if (!listeners.size) addEventListener("hashchange", changed);
+  listeners.add(l);
+  return () => void listeners.delete(l);
+};
+export const useHref = () => useSyncExternalStore(subscribe, () => location.pathname + location.search + location.hash);
+export function go(a: Address, replace = false) {
+  history[replace ? "replaceState" : "pushState"](null, "", urlOf(a));
+  changed();
+}

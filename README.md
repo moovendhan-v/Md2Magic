@@ -1,1 +1,59 @@
+<img src="public/logo.svg" width="56" alt="">
+
 # md2api
+
+**API docs from the file you have.** Open an OpenAPI or Swagger file and get a page for each endpoint, code in nine languages, a way to try it, and what changed in every commit, with a warning when a change can break programs.
+
+It reads Swagger 2.0 and OpenAPI 3.0, 3.1 and 3.2, in YAML or JSON, in one file or in many. The versions are your commits. There is no account and no server that keeps anything.
+
+## What it does
+
+- **Every kind of parameter**: path, query, header and cookie in every style, “one of” with its choices, forms, files, event streams, webhooks and callbacks
+- **Try it** from the browser. Your key stays in the tab and only goes to the server you typed it for. The answer is compared with the file
+- **Changes**: compare two commits, and see first what can break
+- **A mock server** that answers from the examples and refuses what does not fit
+- **For AI**: copy any page as Markdown, or let your assistant ask the file through MCP
+
+## Try it
+
+- Open the example: `/?example`
+- Paste the address of a file or of a public repository on the start page
+- In a terminal:
+
+```bash
+npx md2api check                  # Is the file right?
+npx md2api changes main --fail    # Does it break programs?
+npx md2api mock                   # A server from the examples
+claude mcp add md2api -- npx -y md2api mcp
+```
+
+The command is not on npm yet. Until then, run it from this repository: `npm ci && npm run build:cli && node packages/md2api/dist/index.js`.
+
+All of it is explained in [the documentation](docs/guide.md), which is also at `/docs` on the website.
+
+## Work on it
+
+```bash
+npm ci
+npm run dev
+npm test
+```
+
+| Folder | What is in it |
+| --- | --- |
+| `src` | The website. Files only, no code on a server |
+| `src/lib` | Reading, comparing and explaining an API. The website and the command use the same |
+| `cli` | The command `md2api`, which is published from `packages/md2api` |
+| `examples` | The example of the website. The API in it is invented |
+
+## Put it online
+
+It is a Cloudflare Worker with files only, which costs nothing. In the Cloudflare dashboard, connect the repository with the build command `npm run build` and the deploy command `npx wrangler deploy`.
+
+## Part of Md2Magic
+
+[Md2Magic](https://md2magic.cybertechmind.com) keeps documents, slides, diagrams, databases and APIs as text in your own repository.
+
+## Licence
+
+MIT. md2api is an independent project and not connected with the OpenAPI Initiative or SmartBear.
