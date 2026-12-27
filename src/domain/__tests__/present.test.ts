@@ -70,6 +70,13 @@ describe("presenting", () => {
     expect(rest).not.toContain("shopper");
     expect(remarksIn("@note 3 services take part").remarks).toEqual([{ kind: "note", text: "3 services take part" }]);
   });
+  it("keeps what is said about a box that is down out of the steps", () => {
+    const around = "@down the cache: slower. It **reads** the database.\n<!-- @down api: stops -->\n@down nothing said";
+    const { remarks, rest } = remarksIn(around);
+    expect(remarks).toEqual([{ kind: "down", about: "the cache", text: "slower. It reads the database." }, { kind: "down", about: "api", text: "stops" }]);
+    expect(rest.trim()).toBe("> **Down · the cache:** slower. It **reads** the database.\n\n@down nothing said");
+    expect(introOf("Orders", 1, around)).toEqual({ text: "", say: "Orders. 1 step." });
+  });
   it("picks the most natural voice of the right language", () => {
     const v = (name: string, lang: string, more = {}) => ({ name, lang, default: false, localService: true, voiceURI: name, ...more });
     const voices = [v("Albert", "en-US", { default: true }), v("Thomas Premium", "fr-FR"), v("Google UK English", "en-GB", { localService: false }), v("Aria Online (Natural)", "en-US"), v("eSpeak", "en_US")];

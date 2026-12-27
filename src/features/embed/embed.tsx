@@ -17,7 +17,7 @@ import { makeFor } from "./voices";
 
 /**
  * Diagrams inside another page, such as Md2Magic's. That page sends the Markdown with
- * `{ type: "md2magic:show", md, mode: "view" | "present" | "live" | "edit", dark }` once it has heard `md2magic:ready`, and hears
+ * `{ type: "md2magic:show", md, mode: "view" | "present" | "live" | "failure" | "edit", dark }` once it has heard `md2magic:ready`, and hears
  * `{ type: "md2magic:size", height }`, `md2magic:shown` when the presenter is on the screen,
  * and `md2magic:close`.
  *
@@ -32,7 +32,7 @@ import { makeFor } from "./voices";
  */
 interface Show {
   md: string;
-  mode: "view" | "present" | "live" | "edit";
+  mode: "view" | "present" | "live" | "failure" | "edit";
   dark: boolean;
   turn: number;
 }
@@ -53,7 +53,7 @@ export function Embed() {
       const { md, mode, dark, turn } = e.data;
       // Only here: it is not the theme someone chose for md2arch.
       document.documentElement.classList.toggle("dark", !!dark);
-      setShow({ md, mode: mode === "present" || mode === "live" || mode === "edit" ? mode : "view", dark: !!dark, turn: Number(turn) || 0 });
+      setShow({ md, mode: mode === "present" || mode === "live" || mode === "failure" || mode === "edit" ? mode : "view", dark: !!dark, turn: Number(turn) || 0 });
     };
     // The voice is chosen in the presenter, which Md2Magic opens in a frame of its own.
     const changed = (e: StorageEvent) => e.key === useUi.persist.getOptions().name && void useUi.persist.rehydrate();
@@ -108,7 +108,7 @@ export function Embed() {
           <Button variant="ghost" size="sm" className="ml-auto" onClick={() => tell("close")}><X /> Close</Button>
         </header>}
         {!film && <PageRow pages={pages} at={at} onPick={setAt} />}
-        <Stage key={at} name={page.name} source={page.source} notes={`${page.before}\n${page.after}`} palette={palette} startLive={show.mode === "live"} onNext={at + 1 < pages.length ? () => setAt(at + 1) : undefined} onPrevious={at > 0 ? () => setAt(at - 1) : undefined} />
+        <Stage key={at} name={page.name} source={page.source} notes={`${page.before}\n${page.after}`} palette={palette} start={show.mode === "live" || show.mode === "failure" ? show.mode : "steps"} onNext={at + 1 < pages.length ? () => setAt(at + 1) : undefined} onPrevious={at > 0 ? () => setAt(at - 1) : undefined} />
       </div>
     );
   }

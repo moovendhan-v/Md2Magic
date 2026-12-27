@@ -43,20 +43,25 @@ export function numbered(text: string): string[] {
 }
 
 interface Remark {
-  kind: "audio" | "note" | "summary";
+  kind: "audio" | "note" | "summary" | "down";
+  /** What `@down` is about: the id or the name of a box. */
+  about?: string;
   /** The step it belongs to; without one it belongs to the whole diagram. */
   step?: number;
   text: string;
 }
 const REMARK = /^\s*@(audio|note|summary|summari[sz]e)\b(?:[ \t]+(\d{1,3})(?=[ \t]*[:.)\n]))?[ \t]*[:.)]?\s*([\s\S]*)$/i;
+const DOWN = /^\s*@down[ \t]+"?([^:"\n]{1,80}?)"?[ \t]*:\s*(\S[\s\S]*)$/i;
 const read = (text: string): Remark | null => {
+  const down = DOWN.exec(text);
+  if (down) return { kind: "down", about: down[1], text: plain(down[2]) };
   const m = REMARK.exec(text);
   const kind = m?.[1].toLowerCase();
   return m && m[3].trim() ? { kind: kind === "audio" || kind === "note" ? kind : "summary", ...(m[2] && { step: Number(m[2]) }), text: plain(m[3]) } : null;
 };
 
 /**
- * `@audio`, `@note` and `@summary`, each on a line of its own or in a comment, which GitHub hides.
+ * `@audio`, `@note`, `@summary` and `@down`, each on a line of its own or in a comment, which GitHub hides.
  * Returns them, and the text without them: notes and summaries become quotes, what is only heard goes.
  */
 export function remarksIn(text: string): { remarks: Remark[]; rest: string } {
@@ -87,7 +92,8 @@ export function remarksIn(text: string): { remarks: Remark[]; rest: string } {
       continue;
     }
     remarks.push(own);
-    if (own.kind !== "audio") rest.push("", `> **${own.kind === "note" ? "Note" : "Summary"}${own.step ? ` · step ${own.step}` : ""}:** ${lines[i].replace(/^\s*@\w+(?:[ \t]+\d{1,3}(?=[ \t]*[:.)]))?[ \t]*[:.)]?\s*/, "")}`, "");
+    if (own.kind === "down") rest.push("", `> **Down · ${own.about}:** ${lines[i].slice(lines[i].indexOf(":") + 1).trim()}`, "");
+    else if (own.kind !== "audio") rest.push("", `> **${own.kind === "note" ? "Note" : "Summary"}${own.step ? ` · step ${own.step}` : ""}:** ${lines[i].replace(/^\s*@\w+(?:[ \t]+\d{1,3}(?=[ \t]*[:.)]))?[ \t]*[:.)]?\s*/, "")}`, "");
   }
   return { remarks, rest: rest.join("\n") };
 }
@@ -95,7 +101,7 @@ export function remarksIn(text: string): { remarks: Remark[]; rest: string } {
 /** What is shown and said before the first step. `lang`: another language than English, into which no English word may come. */
 export function introOf(name: string, steps: number, around = "", lang?: string): { text: string; say: string } {
   const own = remarksIn(around).remarks.filter((r) => !r.step);
-  const shown = own.filter((r) => r.kind !== "audio").map((r) => r.text).join(" ");
+  const shown = own.filter((r) => r.kind === "note" || r.kind === "summary").map((r) => r.text).join(" ");
   const heard = own.filter((r) => r.kind === "audio").map((r) => r.text).join(" ") || shown;
   if (lang) return { text: shown, say: heard ? `${name}. ${heard}` : `${name}.` };
   return { text: shown, say: `${name}. ${heard || `${steps} ${steps === 1 ? "step" : "steps"}.`}` };

@@ -16,7 +16,7 @@ export const LLMS = `# md2arch
 ## Guides
 
 - [Diagrams with md2arch](https://md2magic.cybertechmind.com/docs/diagrams.md): the app, saving, sharing, and diagrams made from a repository
-- [Present, read aloud and live traffic](https://md2magic.cybertechmind.com/docs/present.md): what steps, notes and the numbers in a diagram do
+- [Present, read aloud, live traffic and what breaks](https://md2magic.cybertechmind.com/docs/present.md): what steps, notes and the numbers in a diagram do
 
 ## Tools
 
@@ -48,6 +48,7 @@ api --> queue -> workers
 
 - New files go to \`docs/architecture/\`, unless the repository keeps its documentation elsewhere.
 - Present goes through the connections in order. Text beside the diagram is read aloud then: \`@summary: ...\` at the beginning, \`@note 2: ...\` in step 2, and \`@audio 2: ...\` is spoken without being shown.
+- \`@down cache: slower. The API reads from the database.\` says what happens while the box \`cache\` is off, for "What breaks" in Present. Begin with \`stops.\`, \`slower.\` or \`works.\` only where the arrows give the wrong answer for what calls it. Write it only if you know it.
 - Keep lines such as \`![Checkout](orders.checkout.svg "md2arch")\` as they are. md2arch writes these pictures, for GitHub.
 - Changing a diagram means changing its text. Leave the rest of the file as it is.
 `;

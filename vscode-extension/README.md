@@ -22,6 +22,7 @@ api -> db : SQL
 - **Open diagram**: the button at the top of the editor, or above the block. The panel follows your typing and your cursor. Click a shape to go to its line.
 - **Present**: goes through the connections one by one, and shows or reads aloud what you wrote as `@note 2: ...`.
 - **Live traffic**: requests move through the diagram, and services scale up when there are too many. Add `handles`, `scale` and `sends` to say how much each part takes.
+- **What breaks**, in Present: click a box to switch it off, and see what stops, what waits and what still works.
 - **Markdown preview**: the preview that comes with VS Code shows the diagrams too.
 - **While you write**: suggestions for names, nearly 200 AWS, Azure, Google Cloud, Kubernetes and technology icons, and a line under what cannot be read. Type `md2arch` for a first diagram.
 - **AI instructions**: *md2arch: Add AI Instructions to This Repository* tells coding agents, in `AGENTS.md` or `CLAUDE.md`, how to write diagrams.

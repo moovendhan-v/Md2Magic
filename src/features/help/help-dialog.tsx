@@ -38,6 +38,7 @@ const KEYS: [keys: string, does: string][] = [
   ["Enter, Delete", "Rename or remove what is selected"],
   ["Present: ← →, P, V, F", "Go through the steps, play, read aloud, full screen"],
   ["Live traffic: ↑ ↓, P", "More or fewer requests, pause"],
+  ["What breaks: Tab, Enter", "Go to a box, switch it off or on"],
   ["Ctrl / ⌘ Z", "Undo, in the code and on the canvas"],
 ];
 

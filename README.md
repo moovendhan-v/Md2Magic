@@ -96,6 +96,11 @@ URL to `<worker URL>/api/auth/github/callback`.
   enough workers run, and limits turn requests away. It is a model with a few plain rules (`src/domain/present/traffic.ts`), not a
   load test: 100 requests a second need two copies of what takes 50, and CPU is how much of what the copies can take is used.
   Without numbers in the diagram, one copy takes 50 a second and there are at most 10. See [the language](#the-language) for the numbers.
+- **What breaks,** in Present: click a box to switch it off, and see what stops, what waits, what is only slower and what still works,
+  each with its reason. Several can be off at once, and the name of a group switches all of it. It follows from the arrows by a few rules
+  (`src/domain/present/failure.ts`), and is not a measurement: what calls something that is off stops too, messages wait in a queue,
+  a missing cache or replica makes things slower, a load balancer goes on with the copies that are left, and dashed arrows are optional.
+  Where the arrows cannot say it, write a line beside the diagram: `@down cache: slower. The API reads from the database.`
 - **Share a link:** the whole workspace, or one page, packed into the link after the `#`, so it never reaches a server.
   Whoever opens it can present it, read it as a document, or edit a copy, without an account. Optional password and expiry date.
 - **Undo and redo:** Ctrl/⌘ Z and Ctrl/⌘ Shift Z cover the code and the diagram in one history.
