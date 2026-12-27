@@ -23,13 +23,23 @@ export class NotThisTab extends Error {}
 export class NoSound extends Error {}
 
 export interface Recording {
+  /** Throws if the tab is not shared any more. */
   begin(): void;
-  /** Ends it, and gives what was recorded. Null if nothing was. */
+  /** Ends it, and gives what was recorded. Null if nothing was. The tab stays shared. */
   end(): Promise<Blob | null>;
+}
+/** This tab, shared once for one or more recordings, one after the other. */
+export interface SharedTab {
+  /** `onError`: it broke off. What there is so far can still be had from `end`. */
+  record(onError: () => void): Recording;
+  /** The browser ended the sharing, or it was released. */
+  readonly over: boolean;
+  /** Gives back the tab, its sound and what draws the picture. */
+  release(): void;
 }
 
 /** Asks for this tab. It has to be called during a click. `compose` makes the picture from what the part of the page shows. `onEnd`: the browser ended it, such as by its own Stop button. */
-export async function recordTab(part: Element, onEnd: () => void, compose?: (page: MediaStreamTrack) => Promise<{ track: MediaStreamTrack; stop(): void }>): Promise<Recording> {
+export async function shareTab(part: Element, onEnd: () => void, compose?: (page: MediaStreamTrack) => Promise<{ track: MediaStreamTrack; stop(): void }>): Promise<SharedTab> {
   const handle = crypto.randomUUID();
   navigator.mediaDevices.setCaptureHandleConfig?.({ handle, permittedOrigins: [location.origin] });
   const stream = await navigator.mediaDevices.getDisplayMedia({
@@ -38,7 +48,9 @@ export async function recordTab(part: Element, onEnd: () => void, compose?: (pag
     preferCurrentTab: true, selfBrowserSurface: "include", surfaceSwitching: "exclude", systemAudio: "exclude",
   } as DisplayMediaStreamOptions);
   let composed: { track: MediaStreamTrack; stop(): void } | undefined;
-  const stop = () => {
+  let over = false;
+  const release = () => {
+    over = true;
     stream.getTracks().forEach((t) => t.stop());
     composed?.track.stop();
     composed?.stop();
@@ -49,31 +61,43 @@ export async function recordTab(part: Element, onEnd: () => void, compose?: (pag
     if (!stream.getAudioTracks().length) throw new NoSound();
     await video.cropTo!(await CropTarget!.fromElement(part));
     composed = await compose?.(video);
-    const recorder = new MediaRecorder(composed ? new MediaStream([composed.track, ...stream.getAudioTracks()]) : stream, { mimeType: TYPES.find((t) => MediaRecorder.isTypeSupported(t)), videoBitsPerSecond: BITS, audioBitsPerSecond: 128_000 });
-    const parts: Blob[] = [];
-    recorder.ondataavailable = (e) => void (e.data.size && parts.push(e.data));
-    const stopped = new Promise<void>((done) => (recorder.onstop = () => done()));
-    recorder.onerror = onEnd;
-    video.onended = onEnd;
-    let began = false;
+    const picture = composed ? new MediaStream([composed.track, ...stream.getAudioTracks()]) : stream;
+    video.onended = () => {
+      if (over) return;
+      over = true;
+      onEnd();
+    };
     return {
-      // Each second is kept, so that little is lost if it breaks.
-      begin: () => {
-        began = true;
-        recorder.start(1000);
-      },
-      end: async () => {
-        video.onended = null;
-        if (recorder.state !== "inactive") recorder.stop();
-        if (began) await stopped;
-        stop();
-        return parts.length ? new Blob(parts, { type: recorder.mimeType.split(";")[0] }) : null;
-      },
+      record: (onError) => recordOf(picture, onError),
+      get over() { return over || video.readyState === "ended"; },
+      release,
     };
   } catch (err) {
-    stop();
+    release();
     throw err;
   }
+}
+
+function recordOf(picture: MediaStream, onError: () => void): Recording {
+  const recorder = new MediaRecorder(picture, { mimeType: TYPES.find((t) => MediaRecorder.isTypeSupported(t)), videoBitsPerSecond: BITS, audioBitsPerSecond: 128_000 });
+  const parts: Blob[] = [];
+  recorder.ondataavailable = (e) => void (e.data.size && parts.push(e.data));
+  const stopped = new Promise<void>((done) => (recorder.onstop = () => done()));
+  recorder.onerror = onError;
+  let began = false;
+  return {
+    // Each second is kept, so that little is lost if it breaks.
+    begin: () => {
+      recorder.start(1000);
+      began = true;
+    },
+    end: async () => {
+      recorder.onerror = null;
+      if (recorder.state !== "inactive") recorder.stop();
+      if (began) await stopped;
+      return parts.length ? new Blob(parts, { type: recorder.mimeType.split(";")[0] }) : null;
+    },
+  };
 }
 
 /** Hands a file over to the browser's downloads. */

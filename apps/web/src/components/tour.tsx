@@ -79,11 +79,19 @@ export function TourOf({ canvas, main, touring, film, early, saving, onTopic, on
 }
 const NONE: Lines = new Map();
 
+/** What is said in each topic, for a video of its own. Those with nothing below their heading are left out. */
+const talksIn = (canvas: Canvas, steps: Step[], lines: Lines | null) => canvas.topics.flatMap(({ id, title }, n) => {
+  const own = steps.filter((s) => s.topic === id);
+  // The text before the first heading is about the file itself, as in the tour.
+  return own.some((s) => "show" in s || s.el.tagName !== "H2") ? [{ id, title: n === 0 && title === "Overview" ? canvas.title : title, said: own.flatMap((s) => saidIn(s, lines)) }] : [];
+});
+
 /** Reads the file aloud from top to end. Diagrams and slides open, play, and close again. */
 function Tour({ film, canvas, root, lines, full, setFull, saving, onTopic, onClose }: { film?: boolean; canvas: Canvas; root: HTMLElement; /** What the diagrams and slides say; null while that is asked. */ lines: Lines | null; full: boolean; setFull(full: boolean): void; saving?: Saving; onTopic(id: string): void; onClose(): void }) {
   /** A video can be about one topic. */
   const [only, setOnly] = useState("");
-  const steps = useMemo(() => stepsIn(root, canvas, !full).filter((s) => !only || s.topic === only), [root, canvas, full, only]);
+  const every = useMemo(() => stepsIn(root, canvas, !full), [root, canvas, full]);
+  const steps = useMemo(() => every.filter((s) => !only || s.topic === only), [every, only]);
   const [at, setAt] = useState(0);
   const [playing, setPlaying] = useState(true);
   const [waiting, setWaiting] = useState(false);
@@ -285,11 +293,12 @@ function Tour({ film, canvas, root, lines, full, setFull, saving, onTopic, onClo
     // The same topic, in the new steps.
     more();
     setAt(0);
+    setHeard({ at: -1, text: "" });
   };
   return (
     <>
       {show && "show" in show && (
-        <PresentFrame key={showAt} show={show.show} ahead={showAt !== at} tour={{ play: showAt === at && running, brief: !full, film: !live ? undefined : format === "wide" ? "captioned" : "plain" }}
+        <PresentFrame key={`${only} ${showAt}`} show={show.show} ahead={showAt !== at} tour={{ play: showAt === at && running, brief: !full, film: !live ? undefined : format === "wide" ? "captioned" : "plain" }}
           onSaying={(said) => setHeard({ at: showAt, text: said })} onPlayed={() => setTimeout(() => next(showAt), 600)} onClose={() => next(showAt)} />
       )}
       {asking && saving && <SaveVoice repo={saving.repo} file={saving.file} voice={voice} lines={new Set(all).size} fresh={asking === "update" ? voices.unsaved(all) : undefined} bytes={voices.weigh(all)} onSave={answered} onClose={() => answered()} />}
@@ -321,7 +330,7 @@ function Tour({ film, canvas, root, lines, full, setFull, saving, onTopic, onClo
       )}
       {over && !filming && <AfterTour canvas={canvas} wait={!!note} onTopic={onTopic} />}
       {filming && (
-        <FilmTour title={canvas.title} topics={canvas.topics.filter((t) => !onlyAsks(t))} only={only} setOnly={(id) => restart(() => setOnly(id))} format={format} setFormat={setFormat}
+        <FilmTour title={canvas.title} topics={canvas.topics.filter((t) => !onlyAsks(t))} talks={talksIn(canvas, every, lines)} only={only} setOnly={(id) => restart(() => setOnly(id))} format={format} setFormat={setFormat}
           topic={title ?? canvas.title} saying={filming === "tour" && !over ? words || (heard.at === at ? heard.text : "") : ""} progress={progress}
           voice={natural ? nameOf(voice) : null}
           other={instead ? { name: nameOf(instead.voice), about: isBack ? `${nameOf(instead.voice)} is ready too.` : `${nameOf(instead.voice)} takes longer to get ready.`, use: wantBack } : natural ? null : { name: "Heart", about: "Heart is a natural voice, made in your browser.", use: () => { voices.choose("af_heart"); setPreparing(true); } }}

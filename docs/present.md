@@ -20,13 +20,23 @@ If the file has [questions for the reader](file-format.md), the tour does not re
 Press the button with the camera beside **Take a tour**, or **Video** in the bar of the tour. Choose how it should be, and when the voice is ready, press **Start recording** and allow your browser to share this tab, with its sound. The tour plays once and is recorded, without menus and buttons. Then the video is in your downloads.
 
 - **Format.** Wide for YouTube or a talk, square for a feed, tall for Shorts and Reels. Square and tall videos have what is said as large subtitles, and draw a wide diagram downwards if that makes it larger. You see the video beside the page while it is made.
-- **Show.** All of the file, or one topic. One topic with a diagram is often about a minute, which suits a short video. YouTube takes Shorts of up to 3 minutes.
+- **Show.** All of the file, one topic, or one video for each topic. One topic with a diagram is often about a minute, which suits a short video. YouTube takes Shorts of up to 3 minutes.
 - **Music.** None, one of three tracks, or a file of yours. It gets quieter while the voice speaks. Calm, Focus and Bright were made for Md2Magic: use them in your videos for free, without naming anyone. Your own file stays on your computer; only use music that you are allowed to publish.
 - Recording takes as long as the video. Keep the tab in front, and don't change the size of the window: a large window gives a sharper video.
 - **Stop and save** ends it early and keeps what was recorded so far.
 - The video begins with the title of the file. The line “Made with Md2Magic” at the end can be left out.
 - The voice has to be a natural one. The voices of your device can't be recorded.
 - It works in Chrome and Edge on a computer. Your browser makes the video itself, and nothing is uploaded.
+
+#### One video for each topic
+
+Choose **One video for each topic** under **Show** to get all of them in one go. Tick the topics you want. You allow the sharing once, and then the topics are recorded one after the other. Each video has its own title, subtitles, music from the beginning, and end.
+
+- It takes as long as all the videos together, and the dialog says about how long that is. The tab has to stay in front all that time.
+- **Skip this one** leaves a video out and goes on with the next. **Stop and save** ends it, and keeps the finished videos and the present one as far as it is. **Cancel** drops the present one, but the finished videos can still be downloaded.
+- If one topic can't be recorded, the others still are.
+- At the end you see a list. The first video is downloaded by itself; press **Download all** for the others, or take them one by one. Your browser may ask whether the page may download several files. Download them before you close the list, since they are kept nowhere else.
+- The files are numbered in the order of the topics, such as `01-the-big-picture-tall.mp4`.
 
 ## Present slides
 
