@@ -1,9 +1,9 @@
-import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
+import { useInfiniteQuery, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Check, Code, GitCompareArrows, History, ListTree, Pencil, RefreshCw, Route, Sparkles, Video } from "lucide-react";
 import { type ReactNode, useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
 import { GitHubIcon } from "@/components/brand";
 import { FileAt, TextLanguage } from "@/components/document-text";
-import { PresentFrame, type Showing } from "@/components/embed";
+import { type Answer, PresentFrame, type Showing } from "@/components/embed";
 import { EditAt } from "@/components/file-part";
 import { type InLanguages, LanguageNotes, LanguageSwitch, type Read, useLanguages, useSamePlace } from "@/components/languages";
 import { RunFile, RunTopic, useRunbook } from "@/components/runbook";
@@ -21,7 +21,7 @@ import { hashOf } from "@/lib/voice-file";
 import { unlock, voices } from "@/lib/voices";
 
 const SITE = "https://md2magic.cybertechmind.com";
-const EDIT: Record<ProductId, string> = { docs: "Document", slides: "Slides", arch: "Diagram" };
+const EDIT: Record<ProductId, string> = { docs: "Document", slides: "Slides", arch: "Diagram", db: "Database" };
 const day = (iso: string) => new Date(iso).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
 
 interface Props {
@@ -65,6 +65,12 @@ function OneFile({ repo, file, version, onVersion, header, actions, local, busy,
   const [comparing, setComparing] = useState(false);
   const old = useQuery({ ...fileQuery(repo, file, before?.id), enabled: !!before });
   const [query, setQuery] = useState("");
+  const client = useQueryClient();
+  /** What md2db asks to show the versions of a database. The login stays here. */
+  const answer: Answer = async (what, id) => {
+    if (what === "versions") return (await client.fetchInfiniteQuery(versionsQuery(repo, file))).pages.flatMap((p) => p.versions).map((v) => ({ id: v.id, title: v.message, author: v.author, date: v.date }));
+    return (await client.fetchQuery(fileQuery(repo, file, id ?? version))).text;
+  };
   const [showing, setShowing] = useState<Showing | null>(null);
   const [touring, setTouring] = useState<false | "tour" | "film">(false);
   const tour = (as: "tour" | "film") => { unlock(); setShowing(null); setTouring(as); };
@@ -175,7 +181,7 @@ function OneFile({ repo, file, version, onVersion, header, actions, local, busy,
         </main>
       </div>
       {canvas && <TourOf key={file + (version ?? "")} canvas={canvas} main={main} touring={!!touring} film={touring === "film"} early={!busy} saving={local || version || !text.data ? undefined : { text: text.data.text, repo, file }} onTopic={mark} onClose={() => { setTouring(false); free(); }} />}
-      {showing && <PresentFrame show={showing} onClose={() => setShowing(null)} />}
+      {showing && <PresentFrame show={showing} from={{ name: file, answer }} onClose={() => setShowing(null)} />}
     </div>
     </Decisions>
     </EditAt>

@@ -5,7 +5,7 @@ import { DocumentText } from "@/components/document-text";
 import { EditFrame, Embed, PresentFrame, type Showing } from "@/components/embed";
 import { Button } from "@/components/ui/button";
 import { productsQuery } from "@/lib/api";
-import { PRODUCTS, type ProductId } from "@/lib/products";
+import { PRODUCTS, type AppId } from "@/lib/products";
 
 const START = (direction: string) => `direction ${direction}
 shop "Shop" [icon: users]
@@ -62,7 +62,7 @@ const pictureOf = (svg: string) => {
 const deckOf = (source: string, svg: string, dark: boolean) => `---\naccent: "#8b5cf6"\nmode: ${dark ? "dark" : "light"}\n---\n${slidesOf(source, svg && pictureOf(svg))}`;
 const fileOf = (source: string) => `---\napp: md2docs\n---\n# My system\n\n## How it works\n\n${block(source)}\n\n## Talk\n\n\`\`\`\`md2slides\n${slidesOf(source)}\n\`\`\`\`\n`;
 
-const LOOKS: [ProductId, string][] = [["arch", "Diagram"], ["slides", "Slides"], ["docs", "Document"]];
+const LOOKS: [AppId, string][] = [["arch", "Diagram"], ["slides", "Slides"], ["docs", "Document"]];
 
 /** How long each is shown while they follow each other. */
 const SHOWN = 2000;
@@ -73,7 +73,7 @@ export function Board() {
   const [start] = useState(() => START(matchMedia("(max-width: 639px)").matches ? "down" : "right"));
   const [{ source, svg, dark }, setDrawn] = useState({ source: start, svg: "", dark: true });
   const [turn, setTurn] = useState(0);
-  const [look, setLook] = useState<ProductId>("arch");
+  const [look, setLook] = useState<AppId>("arch");
   const [playing, setPlaying] = useState<Showing | null>(null);
   const [copied, setCopied] = useState(false);
   const [near, setNear] = useState(false);
@@ -83,8 +83,8 @@ export function Board() {
   const [inSight, setInSight] = useState(false);
   const [held, setHeld] = useState(false);
   /** Which have been drawn, so that none of them is shown while it loads. */
-  const [drawn, setSeen] = useState<ProductId[]>([]);
-  const ready = (id: ProductId) => setSeen((all) => (all.includes(id) ? all : [...all, id]));
+  const [drawn, setSeen] = useState<AppId[]>([]);
+  const ready = (id: AppId) => setSeen((all) => (all.includes(id) ? all : [...all, id]));
   const box = useRef<HTMLDivElement>(null);
   /** The drawing as md2arch writes it, before anyone changed it. */
   const first = useRef("");
@@ -133,8 +133,8 @@ export function Board() {
   const app = PRODUCTS.find((p) => p.id === look)!;
   const gone = lost || (!!status && !status.online);
   /** While they follow each other, all are there. Later only what is looked at, so that drawing stays quick. */
-  const has = (id: ProductId) => look === id || (auto && near && !!svg);
-  const layer = (id: ProductId) => `absolute inset-0 transition-[opacity,visibility] duration-500 motion-reduce:transition-none ${look === id ? "" : "pointer-events-none invisible opacity-0"}`;
+  const has = (id: AppId) => look === id || (auto && near && !!svg);
+  const layer = (id: AppId) => `absolute inset-0 transition-[opacity,visibility] duration-500 motion-reduce:transition-none ${look === id ? "" : "pointer-events-none invisible opacity-0"}`;
   return (
     <div ref={box} onPointerEnter={(e) => e.pointerType === "mouse" && setHeld(true)} onPointerLeave={() => setHeld(false)} className={`overflow-hidden rounded-2xl p-3 transition-colors duration-500 sm:p-6 ${app.field}`}>
       <div className="flex items-center justify-between gap-2">

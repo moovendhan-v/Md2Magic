@@ -15,7 +15,7 @@ function repoOf(owner: string, name: string) {
 
 /** A path inside a repository, as Git writes it. */
 export function pathOf(path: unknown) {
-  if (typeof path !== "string" || path.length > 1000 || !/\.(md|markdown|arch)$/i.test(path) || path.split("/").some((p) => !p || p === "." || p === "..")) throw new BadRequestException("That is not a file to open");
+  if (typeof path !== "string" || path.length > 1000 || !/\.(md|markdown|arch|dbml)$/i.test(path) || path.split("/").some((p) => !p || p === "." || p === "..")) throw new BadRequestException("That is not a file to open");
   return path;
 }
 
@@ -40,7 +40,9 @@ export class HubController {
   async products(@Req() req: Request, @Res({ passthrough: true }) res: Response) {
     res.setHeader("cache-control", "no-store");
     const session = await this.sessions.find(req.headers.cookie);
-    return Promise.all(this.config.products.map(async (p) => ({ id: p.id, url: p.origin, frames: p.frames, startUrl: p.origin + p.start, ...(await check(p, session, this.config)) })));
+    const products = await Promise.all(this.config.products.map(async (p) => ({ id: p.id, url: p.origin, frames: p.frames, startUrl: p.origin + p.start, ...(await check(p, session, this.config)) })));
+    const { databases: url } = this.config;
+    return url ? [...products, { id: "db", url, startUrl: `${url}/`, online: true, accepts: null }] : products;
   }
 
   @Get("api/repos")

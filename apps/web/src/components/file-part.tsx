@@ -1,10 +1,12 @@
-import { Activity, Pencil, Play, Unplug } from "lucide-react";
+import { Activity, BookOpen, Pencil, Play, Unplug } from "lucide-react";
 import { createContext, type ReactNode, useCallback, useContext, useMemo } from "react";
 import { DecisionCard, Decisions, useDecisions } from "@/components/decisions";
 import { DocumentText } from "@/components/document-text";
 import { Embed, type Showing } from "@/components/embed";
 import { QuizPart } from "@/components/quiz";
+import { useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
+import { productsQuery } from "@/lib/api";
 import { canvasOf, type Part } from "@/lib/canvas";
 import { type ProductId, productInfo } from "@/lib/products";
 
@@ -37,6 +39,7 @@ export function PartView({ part: p, place, present }: { part: Part; /** Which pa
   if (p.kind === "text") return <DocumentText md={p.md} preview={preview} />;
   if (p.kind === "quiz") return <QuizPart quiz={p} />;
   if (p.kind === "decision") return <DecisionCard block={p} place={place} />;
+  if (p.kind === "database") return <DatabasePart part={p} place={place} present={present} />;
   const app = p.kind === "slides" ? "slides" : p.app;
   const info = productInfo(app)!;
   const base = { app, name: p.name, md: p.md } as const;
@@ -51,6 +54,25 @@ export function PartView({ part: p, place, present }: { part: Part; /** Which pa
         {edit(app, p) && <Button variant="ghost" size="sm" asChild><a href={edit(app, p)} title={`Edit in ${info.name}`}><Pencil /> Edit</a></Button>}
       </figcaption>
       <Embed show={{ ...base, mode: "view" }} marks={marks} onPick={pick} onOpen={(index) => present({ ...base, mode: "present", index })} />
+    </figure>
+  );
+}
+
+/** A database is drawn by md2db. Where that is not there, its text is shown. */
+function DatabasePart({ part: { name, md }, place, present }: { part: Extract<Part, { kind: "database" }>; place?: number; present(s: Showing): void }) {
+  const products = useQuery(productsQuery);
+  const info = productInfo("db")!;
+  const there = products.data?.some((p) => p.id === "db");
+  if (!there && !products.isPending) return <div data-part={place}><DocumentText md={`\`\`\`\`dbml\n${md}\n\`\`\`\``} /></div>;
+  const show = { app: "db", name, md } as const;
+  return (
+    <figure data-part={place} className="overflow-hidden rounded-xl border">
+      <figcaption className="flex items-center gap-2 border-b bg-muted/40 py-1.5 pr-1.5 pl-3 text-xs text-muted-foreground">
+        <info.icon className={`size-3.5 shrink-0 ${info.color}`} aria-hidden />
+        <span className="min-w-0 flex-1 truncate"><span className="max-sm:sr-only">Database</span></span>
+        <Button variant="ghost" size="sm" onClick={() => present({ ...show, mode: "present" })}><BookOpen /> Tables and changes</Button>
+      </figcaption>
+      <Embed show={{ ...show, mode: "view" }} />
     </figure>
   );
 }

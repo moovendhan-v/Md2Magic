@@ -130,7 +130,7 @@ export function FileList({ user, repo, show, children }: { user: string; repo: s
   const starts = Object.fromEntries((products.data ?? []).filter((p) => p.online).map((p) => [p.id, p.startUrl]));
   const all = list.data?.files ?? [];
   const found = all.filter((f) => (!show || f.app === show) && `${f.title} ${f.path}`.toLowerCase().includes(query.trim().toLowerCase()));
-  const tabs = [{ id: undefined, name: "All", count: all.length }, ...PRODUCTS.map((p) => ({ id: p.id, name: `${p.makes}s`, count: all.filter((f) => f.app === p.id).length }))];
+  const tabs = [{ id: undefined, name: "All", count: all.length }, ...PRODUCTS.map((p) => ({ id: p.id, name: `${p.makes}s`, count: all.filter((f) => f.app === p.id).length })), ...(all.some((f) => f.app === "db") ? [{ id: "db" as const, name: "Databases", count: all.filter((f) => f.app === "db").length }] : [])];
   const shown = found.slice(0, limit);
   const [owner, name] = repo.split("/");
 

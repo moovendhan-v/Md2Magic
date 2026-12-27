@@ -23,6 +23,8 @@ export interface Env {
   DOCS_FRAMES?: string;
   SLIDES_FRAMES?: string;
   ARCH_FRAMES?: string;
+  /** Where md2db is, which draws databases. Empty: it is not used. */
+  DB_FRAMES?: string;
   COOKIE_DOMAIN?: string;
   GITHUB_CLIENT_ID?: string;
   GITHUB_CLIENT_SECRET?: string;

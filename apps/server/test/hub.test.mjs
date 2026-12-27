@@ -482,6 +482,15 @@ test("other apps can show files in /view, and no other page of the hub", async (
   for (const path of ["/skill.md", "/skill-explain.md", "/examples/https.md", "/examples/runbook-postgres-connections.md"]) assert.match((await ask("hub.localhost", path)).headers["content-type"], /^text\/markdown/, path);
 });
 
+test("databases are drawn by md2db only where its address is set", async () => {
+  const off = new Config(settings), on = new Config({ ...settings, DB_FRAMES: "https://db.example/x" });
+  const csp = async (c) => (await new Gateway(c, {}, { fetch: async () => new Response("") }).handle(new Request("http://hub.localhost/dashboard"))).headers.get("content-security-policy");
+  assert.equal(off.databases, null);
+  assert.doesNotMatch(await csp(off), /db\.example/);
+  assert.match(await csp(on), /frame-src [^;]*https:\/\/db\.example\/embed[ ;]/);
+  assert.deepEqual((await import("../dist/files.js")).describe("db/shop_main.dbml", "Table a { id int }"), { path: "db/shop_main.dbml", title: "Shop main", app: "db", tagged: false });
+});
+
 test("signing in for a product ends there, and never on another site", async () => {
   assert.equal((await signIn("slides")).back.headers.location, `http://slides.hub.localhost/app`);
   assert.equal((await signIn("https://evil.example")).back.headers.location, "/dashboard");

@@ -4,9 +4,9 @@ import { type CSSProperties, useEffect, useRef, useState } from "react";
 import { DiagramPreview } from "@/components/preview-diagram";
 import { DocumentPreview } from "@/components/preview-document";
 import { SlidePreview, slidesOf } from "@/components/preview-slide";
-import { PRODUCTS, type ProductId } from "@/lib/products";
+import { PRODUCTS, type AppId } from "@/lib/products";
 
-const SAMPLES: Record<ProductId, { file: string; source: string }> = {
+const SAMPLES: Record<AppId, { file: string; source: string }> = {
   docs: {
     file: "checkout.md",
     source: `# Checkout service
@@ -69,14 +69,14 @@ const SHOWN = 1000;
 const BUILT = 900;
 
 /** Text on the left, what it becomes on the right. The previews are small stand-ins for the real apps. */
-export function Playground({ linkTo }: { linkTo: (id: ProductId) => string | undefined }) {
-  const [{ active, before }, setPlace] = useState<{ active: ProductId; /** Stays below while the next one covers it. */ before?: ProductId }>({ active: "docs" });
+export function Playground({ linkTo }: { linkTo: (id: AppId) => string | undefined }) {
+  const [{ active, before }, setPlace] = useState<{ active: AppId; /** Stays below while the next one covers it. */ before?: AppId }>({ active: "docs" });
   /** They follow each other until someone chooses or writes something. */
   const [auto, setAuto] = useState(() => !matchMedia("(prefers-reduced-motion: reduce)").matches);
   const [inSight, setInSight] = useState(false);
   const [held, setHeld] = useState(false);
   const box = useRef<HTMLDivElement>(null);
-  const go = (id: ProductId) => setPlace((p) => (p.active === id ? p : { active: id, before: p.active }));
+  const go = (id: AppId) => setPlace((p) => (p.active === id ? p : { active: id, before: p.active }));
   const running = auto && inSight && !held;
   useEffect(() => {
     const watch = new IntersectionObserver((seen) => setInSight(seen.at(-1)!.isIntersecting), { rootMargin: "-25% 0px" });
@@ -94,9 +94,9 @@ export function Playground({ linkTo }: { linkTo: (id: ProductId) => string | und
     const timer = setTimeout(() => setPlace((p) => ({ active: p.active })), BUILT + 500);
     return () => clearTimeout(timer);
   }, [active, before]);
-  const [texts, setTexts] = useState<Partial<Record<ProductId, string>>>({});
+  const [texts, setTexts] = useState<Partial<Record<AppId, string>>>({});
   return (
-    <Tabs.Root ref={box} value={active} onValueChange={(v) => { setAuto(false); go(v as ProductId); }}>
+    <Tabs.Root ref={box} value={active} onValueChange={(v) => { setAuto(false); go(v as AppId); }}>
       <div className="mx-auto flex max-w-7xl items-center gap-2 px-4 sm:px-8">
         <Tabs.List aria-label="What to make" className="flex flex-1 gap-1 sm:gap-2">
           {PRODUCTS.map((p) => (
