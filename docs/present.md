@@ -12,6 +12,16 @@ Open a file in Md2Magic and press **Take a tour**. It goes through the file from
 
 The tour reads a summary: the beginning of each topic, its first points, and what you wrote for the steps of a diagram with `@note` and `@audio`. Choose **Everything** beside the voice to hear all of it. Code is never read.
 
+### Download it as a video
+
+Press the button with the camera beside **Take a tour**, or **Video** in the bar of the tour. When the voice is ready, press **Start recording** and allow your browser to share this tab, with its sound. The tour plays once and is recorded, without menus and buttons. Then the video is in your downloads.
+
+- Recording takes as long as the tour. Keep the tab in front, and don't change the size of the window: a large window gives a sharper video.
+- **Stop and save** ends it early and keeps what was recorded so far.
+- The video begins with the title of the file. The line “Made with Md2Magic” at the end can be left out.
+- The voice has to be a natural one. The voices of your device can't be recorded.
+- It works in Chrome and Edge on a computer. Your browser makes the video itself, and nothing is uploaded.
+
 ## Present slides
 
 | Key | Does |

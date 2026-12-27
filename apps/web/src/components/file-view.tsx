@@ -1,5 +1,5 @@
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
-import { Check, Code, GitCompareArrows, History, ListTree, Pencil, RefreshCw, Route, Sparkles } from "lucide-react";
+import { Check, Code, GitCompareArrows, History, ListTree, Pencil, RefreshCw, Route, Sparkles, Video } from "lucide-react";
 import { type ReactNode, useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
 import { GitHubIcon } from "@/components/brand";
 import { FileAt } from "@/components/document-text";
@@ -47,7 +47,8 @@ export function FileView({ repo, file, version, onVersion, header, actions, loca
   const old = useQuery({ ...fileQuery(repo, file, before?.id), enabled: !!before });
   const [query, setQuery] = useState("");
   const [showing, setShowing] = useState<Showing | null>(null);
-  const [touring, setTouring] = useState(false);
+  const [touring, setTouring] = useState<false | "tour" | "film">(false);
+  const tour = (as: "tour" | "film") => { unlock(); setShowing(null); setTouring(as); };
   const main = useRef<HTMLElement>(null);
 
   // Without the list of files, what the file says itself is enough to go by.
@@ -80,7 +81,7 @@ export function FileView({ repo, file, version, onVersion, header, actions, loca
     <FileAt value={fileAt}>
     <EditAt value={editAt}>
     <div className="flex min-h-dvh flex-col lg:h-dvh">
-      {header}
+      <div data-unfilmed className="contents">{header}</div>
       <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)] content-start lg:grid-cols-[auto_minmax(0,1fr)] lg:content-stretch">
         <Side tabs={[
           { id: "topics", name: "Topics", icon: ListTree, body: <Topics canvas={canvas} query={query} setQuery={setQuery} active={active} changes={compared?.changes} go={go} present={setShowing} /> },
@@ -91,13 +92,13 @@ export function FileView({ repo, file, version, onVersion, header, actions, loca
             <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
               <div className="min-w-0">
                 <h1 className="font-display text-2xl font-extrabold tracking-tight text-balance sm:text-3xl">{canvas?.title ?? known?.title ?? file.split("/").pop()}</h1>
-                <p className="mt-1 flex flex-wrap items-center gap-x-2 text-sm text-muted-foreground">
+                <p data-unfilmed className="mt-1 flex flex-wrap items-center gap-x-2 text-sm text-muted-foreground">
                   {local ? <span className="truncate">{file}</span> : <a href={`https://github.com/${repo}/blob/${version ?? "HEAD"}/${file.split("/").map(encodeURIComponent).join("/")}`} target="_blank" rel="noreferrer" className="inline-flex min-w-0 items-center gap-1.5 hover:text-foreground"><span className="shrink-0 [&_svg]:size-3.5"><GitHubIcon /></span><span className="truncate">{file}</span></a>}
                   {current && <span>· changed {ago(current.date)} by {current.author}</span>}
                 </p>
                 {counts && <ul aria-label="In this file" className="mt-3 flex flex-wrap gap-2">{KINDS.map((k) => counts[k.id] > 0 && <Chip key={k.id} kind={k} count={counts[k.id]} />)}</ul>}
               </div>
-              <div className="flex flex-wrap items-center gap-2">
+              <div data-unfilmed className="flex flex-wrap items-center gap-2">
                 {apps.some((p) => starts[p.id]) && (
                   <div role="group" aria-label="Edit this file as" className="flex items-center rounded-lg border bg-background p-0.5 dark:bg-input/30">
                     <span className="flex items-center gap-1.5 px-2.5 text-sm text-muted-foreground"><Pencil className="size-3.5" aria-hidden /> Edit as</span>
@@ -105,7 +106,8 @@ export function FileView({ repo, file, version, onVersion, header, actions, loca
                     {apps.map((p) => starts[p.id] && <Button key={p.id} variant="ghost" size="sm" asChild><a href={openUrl(starts[p.id]!, repo, file)} title={`Edit in ${p.name}`}><p.icon className={p.color} /> {EDIT[p.id]}</a></Button>)}
                   </div>
                 )}
-                {!!canvas?.topics.length && <Button title="Reads the file aloud from top to end, and plays its diagrams and slides" onClick={() => { unlock(); setShowing(null); setTouring(true); }}><Route /> Take a tour</Button>}
+                {!!canvas?.topics.length && <Button title="Reads the file aloud from top to end, and plays its diagrams and slides" onClick={() => tour("tour")}><Route /> Take a tour</Button>}
+                {!!canvas?.topics.length && !local && <Button variant="outline" size="icon" className="max-md:hidden" aria-label="Download as a video" title="Download the tour as a video, with its voice" onClick={() => tour("film")}><Video /></Button>}
                 {!!canvas?.topics.length && !version && actions?.({ title: canvas.title, app })}
                 <CopyForAi repo={local ? undefined : repo} file={file} />
               </div>
@@ -118,7 +120,7 @@ export function FileView({ repo, file, version, onVersion, header, actions, loca
               </div>
             )}
             {compared && (compared.changes.size > 0 || compared.removed.length > 0) && (
-              <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-card px-4 py-2.5 text-sm">
+              <div data-unfilmed className="flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-card px-4 py-2.5 text-sm">
                 <p className="min-w-0 text-muted-foreground"><GitCompareArrows className="mr-2 inline size-4" aria-hidden />{current?.message ? <>“{current.message}”</> : "This version"} changed {[...compared.changes.keys()].map((id) => canvas!.topics.find((t) => t.id === id)!.title).concat(compared.removed.map((t) => `${t.title} (removed)`)).slice(0, 4).join(", ")}{compared.changes.size + compared.removed.length > 4 ? " and more" : ""}</p>
                 <Button size="sm" variant={comparing ? "default" : "outline"} aria-pressed={comparing} onClick={() => setComparing(!comparing)}>{comparing ? "Hide what it was" : "Show what it was"}</Button>
               </div>
@@ -137,7 +139,7 @@ export function FileView({ repo, file, version, onVersion, header, actions, loca
           </div>
         </main>
       </div>
-      {canvas && <TourOf key={file + (version ?? "")} canvas={canvas} main={main} touring={touring} early={!busy} saving={local || version || !text.data ? undefined : { text: text.data.text, repo, file }} onTopic={mark} onClose={() => { setTouring(false); free(); }} />}
+      {canvas && <TourOf key={file + (version ?? "")} canvas={canvas} main={main} touring={!!touring} film={touring === "film"} early={!busy} saving={local || version || !text.data ? undefined : { text: text.data.text, repo, file }} onTopic={mark} onClose={() => { setTouring(false); free(); }} />}
       {showing && <PresentFrame show={showing} onClose={() => setShowing(null)} />}
     </div>
     </EditAt>
