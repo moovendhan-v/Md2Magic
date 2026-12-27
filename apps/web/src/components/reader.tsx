@@ -4,6 +4,7 @@ import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { PresentFrame, type Showing } from "@/components/embed";
 import { TextLanguage } from "@/components/document-text";
 import { type InLanguages, LanguageNotes, LanguageSwitch, useSamePlace } from "@/components/languages";
+import { RunFile, RunTopic, useRunbook } from "@/components/runbook";
 import { Side } from "@/components/side";
 import { Chip, KINDS, QuizChip, TopicCard, Topics, useReading } from "@/components/topics";
 import { TourOf } from "@/components/tour";
@@ -62,6 +63,7 @@ export function Reader({ file, header, note, actions, voice, titled, invite, was
   };
   const { active, go, mark, free } = useReading(main, canvas);
   useSamePlace(canvas, lang, active, go);
+  const runbook = useRunbook(canvas);
   const counts = countOf(canvas.topics);
   useEffect(() => {
     if (!titled) return;
@@ -83,7 +85,8 @@ export function Reader({ file, header, note, actions, voice, titled, invite, was
                 <ul aria-label="In this file" className="mt-3 flex flex-wrap gap-2">{KINDS.map((k) => counts[k.id] > 0 && <Chip key={k.id} kind={k} count={counts[k.id]} />)}<QuizChip topics={canvas.topics} /></ul>
               </div>
               <div data-unfilmed className="flex flex-wrap items-center gap-2">
-                {canvas.topics.length > 0 && <Button size="lg" className="px-4" title="Reads the file aloud from top to end, and plays its diagrams and slides" onClick={() => start("tour")}><Route /> Take a tour</Button>}
+                {runbook && <RunFile book={runbook} canvas={canvas} />}
+                {canvas.topics.length > 0 && <Button size="lg" variant={runbook ? "outline" : "default"} className="px-4" title="Reads the file aloud from top to end, and plays its diagrams and slides" onClick={() => start("tour")}><Route /> Take a tour</Button>}
                 {canvas.topics.length > 0 && <Button variant="outline" size="icon-lg" className="max-md:hidden" aria-label="Download as a video" title="Download the tour as a video, with its voice" onClick={() => start("film")}><Video /></Button>}
                 {languages && <LanguageSwitch languages={languages} size="lg" />}
                 {actions}
@@ -92,7 +95,7 @@ export function Reader({ file, header, note, actions, voice, titled, invite, was
             {languages && <LanguageNotes languages={languages} />}
             {!canvas.topics.length && <p className="rounded-2xl border border-dashed bg-card px-4 py-14 text-center text-sm text-muted-foreground">There is no text yet.</p>}
             {changed && was !== "" && <p data-unfilmed className="rounded-xl border bg-card px-4 py-2.5 text-sm text-muted-foreground"><GitCompareArrows className="mr-2 inline size-4" aria-hidden />{changed.length ? `Changed: ${changed.slice(0, 4).join(", ")}${changed.length > 4 ? ` and ${changed.length - 4} more` : ""}` : "No topic of this file has changed."}</p>}
-            {canvas.topics.map((t) => <TopicCard key={t.id} topic={t} change={compared?.changes.get(t.id)} was={old?.topics.find((o) => o.id === t.id)} present={setShowing} />)}
+            {canvas.topics.map((t) => <TopicCard key={t.id} topic={t} change={compared?.changes.get(t.id)} was={old?.topics.find((o) => o.id === t.id)} present={setShowing} run={!runbook && <RunTopic canvas={canvas} topic={t} />} />)}
             {compared?.removed.map((t) => <TopicCard key={`gone-${t.id}`} topic={t} change="removed" present={setShowing} />)}
           </div>
         </main>

@@ -10,6 +10,7 @@ A Md2Magic file is ordinary Markdown. GitHub shows it, `git diff` compares it, a
 | A code block marked `md2arch` | A diagram |
 | A code block marked `md2slides` | Slides |
 | A code block marked `quiz` | Questions for the reader |
+| `runbook: true` between the `---` lines at the top | The file is a [runbook](runbooks.md), which can be run step by step |
 | Everything else | The document |
 
 ## Topics

@@ -76,12 +76,12 @@ export function DocumentText({ md, preview, parts }: { md: string; preview?(sour
   const text = remarks(md, !!lang && !isEnglish(lang));
   const components = useMemo<Components>(() => ({
     ...PARTS,
-    ...parts,
     pre: ({ children }) => {
       const code = isValidElement<{ className?: string; children?: ReactNode }>(children) ? children.props : {};
       const source = String(code.children ?? "");
       return preview && isSample(/language-(\S+)/.exec(code.className ?? "")?.[1] ?? "", source) ? <Sample source={source} preview={preview}>{children}</Sample> : <Code source={source}>{children}</Code>;
     },
+    ...parts,
   }), [preview, parts]);
   return text.trim() ? <div className="document" {...inLanguage(lang)}><Markdown remarkPlugins={[remarkGfm]} components={components} skipHtml>{text}</Markdown></div> : null;
 }

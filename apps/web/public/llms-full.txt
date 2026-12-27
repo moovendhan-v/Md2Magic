@@ -137,6 +137,50 @@ A translation is a full file beside the main one: `page.md` says `languages: de,
 - Write what people would say in that language, not word for word. Keep names of products, and terms that people use in English anyway.
 - List a language in `languages` only when its file is there. When you change the main file, change its translations too.
 
+## Runbooks
+
+A file for the moment when something is broken. **Run it** on the page shows one step at a time, in large text.
+
+````md
+---
+runbook: true
+---
+# The queue is full
+
+Messages wait for more than ten minutes.
+
+## Fix it
+
+1. **See how many wait.** Nothing changes here.
+
+   ```bash
+   rabbitmqctl -p <VHOST> list_queues name messages consumers
+   ```
+
+   - Expect: a queue with many messages
+   - If not: read [Who to call](#who-to-call)
+
+2. **Restart the workers.**
+
+   ```bash
+   kubectl -n $NAMESPACE rollout restart deployment/<DEPLOYMENT>
+   ```
+
+   - Expect: `consumers` is no longer 0
+   - If not: go to step 1
+
+## Who to call
+
+The person on call for the platform.
+````
+
+- `runbook: true` in the front matter, or a title such as `# Runbook: The queue is full`, makes the whole file one runbook. For one topic of a longer file, write `<!-- runbook -->` on a line of its own below its heading, or name it `## Runbook: ...`.
+- The steps of a topic are the first of these that it has: headings with a number (`### 1. Look`), tasks (`- [ ]`), a list with numbers. Use one of them, and number the steps through the whole file. Topics without steps are there to read.
+- One thing to do in each step. Begin with it in bold, and put the command in a block of its own, indented so that it belongs to the step.
+- `- Expect: ...` says how someone sees that it worked. `- If not: go to step 5`, or a link to a topic, says what to do otherwise.
+- `<DB_HOST>` or `$HOST` in a command is asked once and filled in everywhere. Never write a real password or key. A name with TOKEN, PASSWORD, SECRET or KEY is hidden and not kept.
+- Look first, change later. Say what a command changes before someone copies it.
+
 ## Tell the user where to see it
 
 **A page with a link, without a repository or login.** Send the file as it is:

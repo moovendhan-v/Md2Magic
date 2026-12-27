@@ -23,7 +23,7 @@ function plainDocs(): Plugin {
       const text = (file: string) => readFileSync(path.resolve(import.meta.dirname, "../..", file), "utf8");
       this.emitFile({ type: "asset", fileName: "skill.md", source: text("skills/md2magic/SKILL.md") });
       this.emitFile({ type: "asset", fileName: "skill-explain.md", source: text("skills/md2magic/explain.md") });
-      this.emitFile({ type: "asset", fileName: "examples/https.md", source: text("examples/https.md") });
+      for (const name of ["https", "runbook-postgres-connections"]) this.emitFile({ type: "asset", fileName: `examples/${name}.md`, source: text(`examples/${name}.md`) });
       this.emitFile({ type: "asset", fileName: "llms-docs.txt", source: all() });
     },
   };

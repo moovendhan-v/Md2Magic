@@ -24,6 +24,7 @@
 - [Badge and pull request preview](https://md2magic.cybertechmind.com/docs/github.md): open any Markdown file of a public repository as a page, with a badge for the README, and links to the changed pages on each pull request
 - [Is this still true?](https://md2magic.cybertechmind.com/docs/docs-check.md): a GitHub Action that asks about topics when the code they describe changes, and `<!-- covers: src/orders -->`, which says what a topic describes
 - [Where do I start?](https://md2magic.cybertechmind.com/docs/explain.md): a GitHub Action that puts the files of a pull request in order, and [how to write](https://md2magic.cybertechmind.com/skill-explain.md) a page about a pull request or for people who are new to a repository
+- [Runbooks](https://md2magic.cybertechmind.com/docs/runbooks.md): `runbook: true`, numbered steps, `Expect:`, `If not:` and `<VALUES>`, to be run one step at a time, with a timeline at the end
 - [AI tools](https://md2magic.cybertechmind.com/docs/ai-tools.md): MCP, UTCP and `AGENTS.md`
 - [Command line, CI and React](https://md2magic.cybertechmind.com/docs/command-line.md)
 - [VS Code](https://md2magic.cybertechmind.com/docs/vscode.md)
