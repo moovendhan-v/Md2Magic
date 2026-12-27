@@ -1,7 +1,7 @@
 openapi: 3.2.0
 info:
   title: Parcel API
-  version: 1.2.0
+  version: 1.3.0
   summary: Send parcels, and know where they are.
   description: |
     An invented API, which shows what md2api can do. No server answers here, so **Try it** can answer from the examples.
@@ -33,6 +33,8 @@ security:
 tags:
   - name: Parcels
     description: Send a parcel, change it, and see where it is.
+  - name: Places
+    description: Where people can pick up a parcel.
   - name: Prices
 paths:
   /parcels:
@@ -98,6 +100,9 @@ paths:
               door:
                 summary: To a door
                 value: { reference: "S-2041", weight_g: 1200, to: { kind: door, name: Ada Example, street: 12 Rue Example, postcode: "69001", city: Lyon, country: FR } }
+              locker:
+                summary: To a locker
+                value: { reference: "S-2042", weight_g: 400, to: { kind: locker, name: Ada Example, locker_id: "L-77", phone: "+33 1 99 00 00 00" } }
       responses:
         "201":
           description: The parcel is known, and the label is ready.
@@ -178,6 +183,21 @@ paths:
             encoding: { photo: { contentType: "image/jpeg, image/png" } }
       responses:
         "201": { description: The photo is kept for a year. }
+  /lockers:
+    get:
+      tags: [Places]
+      operationId: findLockers
+      summary: Find lockers nearby
+      security: [{}]
+      parameters:
+        - { name: near, in: query, required: true, explode: false, description: "Latitude and longitude.", schema: { type: array, prefixItems: [{ type: number, minimum: -90, maximum: 90 }, { type: number, minimum: -180, maximum: 180 }], minItems: 2, maxItems: 2 }, example: [45.76, 4.83] }
+        - { name: open_now, in: query, schema: { type: boolean, default: false } }
+        - { $ref: "#/components/parameters/Limit" }
+      responses:
+        "200":
+          description: The nearest first.
+          content:
+            application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Locker" } } }
   /prices:
     query:
       tags: [Prices]
@@ -253,7 +273,8 @@ components:
         labels: { type: object, description: Your own notes. We only keep them for you., additionalProperties: { type: string, maxLength: 100 }, maxProperties: 10, examples: [{ team: spare parts }] }
     Destination:
       description: Where it goes.
-      allOf: [{ $ref: "#/components/schemas/Door" }]
+      oneOf: [{ $ref: "#/components/schemas/Door" }, { $ref: "#/components/schemas/InLocker" }]
+      discriminator: { propertyName: kind, mapping: { door: "#/components/schemas/Door", locker: "#/components/schemas/InLocker" } }
     Door:
       type: object
       required: [kind, name, street, postcode, city, country]
@@ -264,6 +285,22 @@ components:
         postcode: { type: string, description: "Text, because some begin with 0.", examples: ["69001"] }
         city: { type: string, examples: [Lyon] }
         country: { $ref: "#/components/schemas/Country" }
+    InLocker:
+      type: object
+      required: [kind, name, locker_id, phone]
+      properties:
+        kind: { const: locker }
+        name: { type: string, maxLength: 80, examples: [Ada Example] }
+        locker_id: { type: string, description: From “Find lockers nearby”., examples: [L-77] }
+        phone: { type: string, description: The code to open it is sent there., examples: ["+33 1 99 00 00 00"] }
+    Locker:
+      type: object
+      required: [id, name, at]
+      properties:
+        id: { type: string, examples: [L-77] }
+        name: { type: string, examples: [Central station] }
+        at: { type: array, prefixItems: [{ type: number }, { type: number }], examples: [[45.76, 4.86]] }
+        open: { type: string, description: In words., examples: [every day from 5 to 24] }
     Status:
       type: string
       description: Where it is now.
