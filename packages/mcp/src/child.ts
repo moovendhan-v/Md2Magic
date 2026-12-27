@@ -26,7 +26,7 @@ export class Child {
   private last = 0;
   private readonly open = new Map<Message["id"], { ok(v: unknown): void; no(e: Error): void }>();
 
-  constructor(private readonly run: string, private readonly abilities: object, /** Passes on what the server asks the AI tool, such as which folder is open. */ private readonly up?: (method: string, params: unknown) => Promise<unknown>) {}
+  constructor(private readonly run: string[], private readonly abilities: object, /** Passes on what the server asks the AI tool, such as which folder is open. */ private readonly up?: (method: string, params: unknown) => Promise<unknown>) {}
 
   async ask(method: string, params: unknown): Promise<unknown> {
     await (this.started ??= this.start());
@@ -36,7 +36,7 @@ export class Child {
 
   private start() {
     const windows = process.platform === "win32";
-    const child = spawn(windows ? "npx.cmd" : "npx", ["-y", this.run], { stdio: ["pipe", "pipe", "inherit"], shell: windows });
+    const child = spawn(windows ? "npx.cmd" : "npx", ["-y", ...this.run], { stdio: ["pipe", "pipe", "inherit"], shell: windows });
     this.process = child;
     const end = (why: string) => {
       if (this.process !== child) return;
@@ -44,8 +44,8 @@ export class Child {
       for (const o of this.open.values()) o.no(new Error(why));
       this.open.clear();
     };
-    child.on("error", (e) => end(`${this.run} could not be started: ${e.message}`));
-    child.on("exit", () => end(`${this.run} ended. Is there a connection to npm?`));
+    child.on("error", (e) => end(`${this.run[0]} could not be started: ${e.message}`));
+    child.on("exit", () => end(`${this.run[0]} ended. Is there a connection to npm?`));
     child.stdin!.on("error", () => {});
     child.stdout!.setEncoding("utf8").on("data", lines((m) => this.hear(m)));
     return this.request("initialize", { protocolVersion: "2025-06-18", capabilities: this.abilities, clientInfo: { name: "md2magic", version: "1" } }).then(() => this.send({ method: "notifications/initialized" })).catch((e) => { child.kill(); end(String(e)); throw e; });
@@ -54,7 +54,7 @@ export class Child {
   private request(method: string, params: unknown) {
     return new Promise<unknown>((ok, no) => {
       const id = ++this.last;
-      const timer = setTimeout(() => { this.open.delete(id); no(new Error(`${this.run} did not answer`)); }, PATIENCE);
+      const timer = setTimeout(() => { this.open.delete(id); no(new Error(`${this.run[0]} did not answer`)); }, PATIENCE);
       this.open.set(id, { ok: (v) => { clearTimeout(timer); ok(v); }, no: (e) => { clearTimeout(timer); no(e); } });
       this.send({ id, method, params });
     });

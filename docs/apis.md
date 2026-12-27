@@ -26,6 +26,12 @@ A request goes from your browser straight to your API. Your key stays in the tab
 
 Each commit is a version. **Changes** shows first what can break an app that uses the API, such as a field that is gone or one that is needed now.
 
+## See only what is new
+
+Switch on **Only new and changed**, and choose since which version. You see what to update in your app, what it can use now, and what is gone.
+
+**Copy the plan for AI** gives the same as a task for your assistant. It can also get the plan itself, through MCP or UTCP: ask it *What is new in the API? Update our code, and tell me what we could use.* [How to connect it](ai-tools.md)
+
 ## Show the calls in order
 
 An OpenAPI file lists the calls, but not in which order to make them. [From code](https://md2magic.cybertechmind.com/view?from=code) in Md2Magic draws the main flows of the same file as a sequence diagram. [How it finds them](diagrams.md)

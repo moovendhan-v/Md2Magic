@@ -51,12 +51,15 @@ test("two tools reach all the others", { timeout: 20_000 }, async () => {
   assert.equal(found[0].name, "slides.create_deck");
   assert.ok(found[0].inputs.properties.markdown);
   assert.match((await use("find_tool", { query: "change a diagram" })).content[0].text, /arch\.patch_diagram/);
+  assert.match((await use("find_tool", { query: "what is new in the api, what to integrate" })).content[0].text, /api\.integration_plan/);
+  assert.match((await use("find_tool", { query: "join two database tables" })).content[0].text, /db\.join_path/);
   assert.match((await use("find_tool", {})).content[0].text, /md2magic\.make_page[\s\S]*docs\.get_syntax[\s\S]*slides\.read_deck/);
 
   const first = JSON.parse((await use("use_tool", { name: "slides.create_deck", arguments: { markdown: "# A" } })).content[0].text);
   assert.match(first.run.join(" "), /^-y md2slides-mcp@\d+\.\d+\.\d+$/);
   assert.deepEqual([first.name, first.arguments, first.folder.roots[0].uri], ["create_deck", { markdown: "# A" }, "file:///shop"]);
   assert.equal(JSON.parse((await use("use_tool", { name: "slides.read_deck" })).content[0].text).pid, first.pid, "it stays started");
+  assert.deepEqual(JSON.parse((await use("use_tool", { name: "api.integration_plan" })).content[0].text).run, ["-y", "https://md2api.cybertechmind.com/md2api.tgz", "mcp"]);
   // One that ends says so, and the next time it is started again.
   const ended = await use("use_tool", { name: "slides.get_example" });
   assert.equal(ended.isError, true);
@@ -78,7 +81,7 @@ test("the UTCP config keeps what is in the file", () => {
   writeFileSync(file, JSON.stringify({ variables: { A: "1" }, manual_call_templates: [{ name: "mine" }, { name: "md2magic" }] }));
   execFileSync(process.execPath, [cli, "utcp", "init"], { cwd: dir });
   const now = JSON.parse(readFileSync(file, "utf8"));
-  assert.deepEqual([now.variables.A, now.manual_call_templates.map((t) => t.name)], ["1", ["mine", "md2magic", "md2magic_slides", "md2magic_arch"]]);
+  assert.deepEqual([now.variables.A, now.manual_call_templates.map((t) => t.name)], ["1", ["mine", "md2magic", "md2magic_slides", "md2magic_arch", "md2magic_db", "md2magic_api"]]);
   writeFileSync(file, "{");
   assert.throws(() => execFileSync(process.execPath, [cli, "utcp", "init"], { cwd: dir, stdio: "pipe" }), /is not JSON/);
   assert.equal(readFileSync(file, "utf8"), "{");

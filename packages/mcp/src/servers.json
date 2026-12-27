@@ -1,4 +1,6 @@
 {
-  "slides": { "run": "md2slides-mcp@0.2.32", "tags": ["md2slides", "slides", "deck", "presentation", "talk"] },
-  "arch": { "run": "md2arch-mcp@0.1.1", "tags": ["md2arch", "diagram", "architecture", "flowchart", "sequence", "erd"] }
+  "slides": { "run": ["md2slides-mcp@0.2.32"], "tags": ["md2slides", "slides", "deck", "presentation", "talk"] },
+  "arch": { "run": ["md2arch-mcp@0.1.1"], "tags": ["md2arch", "diagram", "architecture", "flowchart", "sequence", "erd"] },
+  "db": { "run": ["https://md2db.cybertechmind.com/md2db.tgz", "mcp"], "tags": ["md2db", "database", "table", "column", "sql", "schema"] },
+  "api": { "run": ["https://md2api.cybertechmind.com/md2api.tgz", "mcp"], "tags": ["md2api", "api", "endpoint", "openapi", "swagger", "integrate", "update", "new"] }
 }

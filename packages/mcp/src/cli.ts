@@ -17,7 +17,7 @@ const local = (own as Tool[]).filter((t) => !online.some((o) => o.name === t.nam
 const TOOLS: Tool[] = [...online, ...local];
 
 const LISTED = [
-  { ...FIND, description: "Finds a tool of Md2Magic and says what it needs: write and check slides, read and change architecture diagrams, write documents, and put a page with a link on the web. Then call it with use_tool." },
+  { ...FIND, description: "Finds a tool of Md2Magic and says what it needs: write and check slides, read and change architecture diagrams, write documents, read what a database and an API of the project are for, plan what to update and to integrate when an API has a new version, and put a page with a link on the web. Then call it with use_tool." },
   { ...USE, description: "Uses a tool that find_tool named. Some of them write files into the project, or change the diagram that is open in the browser: find_tool says so.", annotations: { readOnlyHint: false, destructiveHint: true, openWorldHint: true } },
 ];
 
@@ -64,7 +64,7 @@ function serve() {
     if (method === "tools/list") return send({ id, result: { tools: LISTED } });
     if (method === "initialize") {
       abilities = (params.capabilities ?? {}) as typeof abilities;
-      return send({ id, result: { protocolVersion: VERSIONS.includes(params.protocolVersion as string) ? params.protocolVersion : VERSIONS[0], capabilities: { tools: {} }, serverInfo: { name: "md2magic", title: "Md2Magic", version: __VERSION__ }, instructions: "Documents, slides and architecture diagrams from Markdown. Ask find_tool for what you want to do, then call use_tool. Read the syntax before you write: md2magic.get_file_format for a file that holds all three, slides.get_syntax, arch.get_syntax or docs.get_syntax for one. In md2arch, changes are usually proposals that the user has to accept there." } });
+      return send({ id, result: { protocolVersion: VERSIONS.includes(params.protocolVersion as string) ? params.protocolVersion : VERSIONS[0], capabilities: { tools: {} }, serverInfo: { name: "md2magic", title: "Md2Magic", version: __VERSION__ }, instructions: "Documents, slides and architecture diagrams from Markdown, and what the database and the APIs of a project are for. Ask find_tool for what you want to do, then call use_tool. Read the syntax before you write: md2magic.get_file_format for a file that holds all three, slides.get_syntax, arch.get_syntax or docs.get_syntax for one. In md2arch, changes are usually proposals that the user has to accept there." } });
     }
     if (method !== "tools/call") return send({ id, error: { code: -32601, message: "There is no such method" } });
     const given = (params.arguments ?? {}) as Record<string, unknown>;
@@ -83,7 +83,7 @@ function serve() {
 /** What a UTCP client needs to find all tools by itself. */
 const TEMPLATES = [
   { name: "md2magic", call_template_type: "http", http_method: "GET", url: "https://md2magic.cybertechmind.com/utcp.json" },
-  ...Object.entries(servers).map(([id, { run }]) => ({ name: `md2magic_${id}`, call_template_type: "mcp", config: { mcpServers: { local: { transport: "stdio", command: "npx", args: ["-y", run] } } } })),
+  ...Object.entries(servers).map(([id, { run }]) => ({ name: `md2magic_${id}`, call_template_type: "mcp", config: { mcpServers: { local: { transport: "stdio", command: "npx", args: ["-y", ...run] } } } })),
 ];
 function addTo(file: string) {
   let now: { manual_call_templates?: { name?: string }[] } = {};
