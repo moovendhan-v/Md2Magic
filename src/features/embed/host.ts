@@ -9,15 +9,17 @@ interface Host {
   voice: string;
   /** Only the most important is said. */
   brief: boolean;
+  /** It is recorded: without buttons, and "plain" also without the words, which that page shows itself. */
+  film?: "plain" | "captioned";
 }
 export const useHost = create<Host>(() => ({ on: false, voice: "", brief: false }));
 
 export const tell = (type: string, more = {}) => window.parent.postMessage({ type: `md2magic:${type}`, ...more }, "*");
 
 /** Takes such a message, and says whether it was one. */
-export function hearHost(data: { type?: unknown; play?: unknown; voice?: unknown; brief?: unknown }) {
+export function hearHost(data: { type?: unknown; play?: unknown; voice?: unknown; brief?: unknown; film?: unknown }) {
   if (data?.type !== "md2magic:voice") return false;
-  useHost.setState({ on: true, play: typeof data.play === "boolean" ? data.play : undefined, voice: typeof data.voice === "string" ? data.voice : "", brief: data.brief === true });
+  useHost.setState({ on: true, play: typeof data.play === "boolean" ? data.play : undefined, voice: typeof data.voice === "string" ? data.voice : "", brief: data.brief === true, film: data.film === "plain" || data.film === "captioned" ? data.film : undefined });
   return true;
 }
 

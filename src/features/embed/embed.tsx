@@ -21,9 +21,9 @@ import { makeFor } from "./voices";
  * `{ type: "md2magic:size", height }`, `md2magic:shown` when the presenter is on the screen,
  * and `md2magic:close`.
  *
- * With `{ type: "md2magic:voice", voice, play?, brief? }` that page makes the voices: it hears `md2magic:say` with
+ * With `{ type: "md2magic:voice", voice, play?, brief?, film? }` that page makes the voices: it hears `md2magic:say` with
  * `{ id, text, voice }`, and answers `{ type: "md2magic:said", id, audio }`. With `play`, the diagram is part of a tour:
- * it plays by itself, and says `md2magic:played` at the end. An empty frame makes voices for the page (voices.ts).
+ * it plays by itself, and says `md2magic:played` at the end. `film`, "plain" or "captioned", leaves the buttons out for a video. An empty frame makes voices for the page (voices.ts).
  * `{ type: "md2magic:lines", id, md, brief }` asks what a tour would say, and is answered with `{ type: "md2magic:lines", id, lines }`.
  * With the mode `edit` its first diagram can be changed, and each change is told with `{ type: "md2magic:edited", source, svg }`.
  * Another `md` or `turn` starts again from what was sent. The page around it keeps its own copy: nothing is saved here.
@@ -90,7 +90,7 @@ export function Embed() {
   const pages = useMemo(() => (show ? parseBook(show.md).pages : []), [show]);
   const own = useUi((s) => s.speaker);
   const tour = useHost((s) => s.play !== undefined);
-  const { voice: given, brief } = useHost();
+  const { voice: given, brief, film } = useHost();
   const voice = tour ? (given as Voice) : own;
   useAhead(pages, voice, tour ? (brief ? "brief" : "full") : undefined);
   useEarlyVoice(show?.mode !== "edit" && pages.length > 0 && voice === "off");
@@ -102,11 +102,11 @@ export function Embed() {
   if (full) {
     return (
       <div data-full="" className="flex h-dvh flex-col bg-background">
-        <header className="flex h-12 shrink-0 items-center gap-3 border-b px-3 sm:px-5">
+        {!film && <header className="flex h-12 shrink-0 items-center gap-3 border-b px-3 sm:px-5">
           <h1 className="min-w-0 truncate text-sm font-semibold">{page.name}</h1>
           <Button variant="ghost" size="sm" className="ml-auto" onClick={() => tell("close")}><X /> Close</Button>
-        </header>
-        <PageRow pages={pages} at={at} onPick={setAt} />
+        </header>}
+        {!film && <PageRow pages={pages} at={at} onPick={setAt} />}
         <Stage key={at} name={page.name} source={page.source} notes={`${page.before}\n${page.after}`} palette={palette} startLive={show.mode === "live"} onNext={at + 1 < pages.length ? () => setAt(at + 1) : undefined} onPrevious={at > 0 ? () => setAt(at - 1) : undefined} />
       </div>
     );
