@@ -81,7 +81,7 @@ export const API: ProductInfo<"api"> = {
   make: "API",
   icon: Braces,
   text: "Open a Swagger file and get docs to read, to try, and to check for changes that break apps.",
-  points: ["Swagger 2 and OpenAPI 3.0 to 3.2", "Try it, with code in nine languages", "What each commit can break"],
+  points: ["Swagger 2 and OpenAPI 3.0 to 3.2", "Try it, with code in nine languages", "What is new, as a plan for your AI"],
   color: "text-api",
   field: "bg-api-field text-white",
   accent: "text-cyan-400",

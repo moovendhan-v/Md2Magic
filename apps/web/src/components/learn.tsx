@@ -60,7 +60,7 @@ function Asking() {
   );
 }
 
-function CopyIt({ text }: { text: string }) {
+export function CopyIt({ text }: { text: string }) {
   const [state, setState] = useState<"" | "Copied" | "Could not copy">("");
   const copy = async () => {
     setState(await navigator.clipboard.writeText(text).then(() => "Copied" as const, () => "Could not copy" as const));
