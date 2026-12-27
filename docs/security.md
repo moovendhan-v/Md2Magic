@@ -29,7 +29,7 @@ This is how it works on `md2magic.cybertechmind.com` and the apps below it. An a
 
 A [badge](github.md) opens a file of a public repository without a login. The visitor's browser gets the file, its pictures and its saved voice from GitHub itself. They do not pass through this website's server, and no copy is kept. That page can't read private repositories.
 
-The [preview for pull requests](github.md) runs on GitHub's computers. It asks GitHub for the names of the changed files and writes one comment. It never downloads or runs what is in the pull request.
+The [preview for pull requests](github.md) runs on GitHub's computers. It asks GitHub for the names of the changed files and writes one comment. It never downloads or runs what is in the pull request. The [docs check](docs-check.md) works the same way, and also reads the text of your pages there. Nothing of it reaches this website.
 
 ## Pages made by AI tools
 

@@ -2,7 +2,7 @@
 export const DOC_GROUPS: [name: string, pages: string[]][] = [
   ["Start", ["start", "file-format"]],
   ["The apps", ["documents", "slides", "diagrams", "canvas"]],
-  ["Show it", ["present", "shared-voice", "github"]],
+  ["Show it", ["present", "shared-voice", "github", "docs-check"]],
   ["For developers", ["ai-tools", "vscode", "command-line", "self-hosting", "security"]],
 ];
 export const DOC_ORDER = DOC_GROUPS.flatMap(([, pages]) => pages);

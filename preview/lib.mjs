@@ -1,6 +1,6 @@
 import path from "node:path";
 
-const SITE = "https://md2magic.cybertechmind.com";
+export const SITE = "https://md2magic.cybertechmind.com";
 /** The comment is found again by this. */
 export const MARK = "<!-- md2magic-preview -->";
 /** A longer list says how many are missing. */
@@ -13,9 +13,9 @@ export function wanted(file, patterns) {
   return /\.(md|markdown|arch)$/i.test(file) && lines.some((p) => !p.startsWith("!") && is(p)) && !lines.some((p) => p.startsWith("!") && is(p.slice(1)));
 }
 
-const part = (s) => encodeURIComponent(s).replaceAll("%2F", "/").replace(/[()]/g, (c) => `%${c.charCodeAt(0).toString(16)}`);
+export const part = (s) => encodeURIComponent(s).replaceAll("%2F", "/").replace(/[()]/g, (c) => `%${c.charCodeAt(0).toString(16)}`);
 /** The name of a file is written by whoever made the pull request, so it must stay text. */
-const name = (s) => `\`${s.replace(/[`|\\[\]\u0000-\u001f\u007f]/g, "?")}\``;
+export const name = (s) => `\`${s.replace(/[`|\\[\]\u0000-\u001f\u007f]/g, "?")}\``;
 
 /** The page of a file. A private repository can only be opened after a login. */
 export function link({ repo, file, ref, base, open, tour }) {

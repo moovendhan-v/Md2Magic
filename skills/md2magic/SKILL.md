@@ -29,7 +29,7 @@ For something to learn, this order works well:
 
 Leave out what the subject does not need. Use plain words, short sentences, and one example that runs through the whole page. Explain a term when it first appears.
 
-For documentation or a design, use the topics of the subject itself.
+For documentation or a design, use the topics of the subject itself. Where a topic describes code of the repository, write `<!-- covers: src/orders, deploy/*.yml -->` below its heading, with the real paths. Readers don't see it, and the [docs check](https://md2magic.cybertechmind.com/docs/docs-check.md) asks about the topic when that code changes.
 
 ## 4. Open the page
 
