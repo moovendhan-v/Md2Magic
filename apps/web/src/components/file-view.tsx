@@ -42,6 +42,8 @@ export function FileView({ repo, file, version, onVersion, header, actions, loca
   const products = useQuery(productsQuery).data;
   const versions = useMemo(() => history.data?.pages.flatMap((p) => p.versions) ?? [], [history.data]);
   const at = version ? versions.findIndex((v) => v.id === version) : 0;
+  /** Such as the page about a pull request, which has a branch of its own: there is no latest one to go back to. */
+  const aside = !!version && history.isSuccess && !versions.length;
   const before = at >= 0 ? versions[at + 1] : undefined;
   const [comparing, setComparing] = useState(false);
   const old = useQuery({ ...fileQuery(repo, file, before?.id), enabled: !!before });
@@ -99,7 +101,7 @@ export function FileView({ repo, file, version, onVersion, header, actions, loca
                 {counts && <ul aria-label="In this file" className="mt-3 flex flex-wrap gap-2">{KINDS.map((k) => counts[k.id] > 0 && <Chip key={k.id} kind={k} count={counts[k.id]} />)}<QuizChip topics={canvas!.topics} /></ul>}
               </div>
               <div data-unfilmed className="flex flex-wrap items-center gap-2">
-                {apps.some((p) => starts[p.id]) && (
+                {!aside && apps.some((p) => starts[p.id]) && (
                   <div role="group" aria-label="Edit this file as" className="flex items-center rounded-lg border bg-background p-0.5 dark:bg-input/30">
                     <span className="flex items-center gap-1.5 px-2.5 text-sm text-muted-foreground"><Pencil className="size-3.5" aria-hidden /> Edit as</span>
                     {local && <Button variant="ghost" size="sm" asChild><a href="md2magic-edit:text" title="Open the Markdown beside this page"><Code /> Text</a></Button>}
@@ -115,8 +117,8 @@ export function FileView({ repo, file, version, onVersion, header, actions, loca
 
             {version && (
               <div role="status" className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-docs/40 bg-docs/10 px-4 py-3 text-sm">
-                <p className="min-w-0"><strong className="font-semibold">An earlier version</strong>{current && at >= 0 ? <> from {day(current.date)}: {current.message}</> : <> ({version.slice(0, 7)})</>}</p>
-                <Button size="sm" onClick={() => choose()}>Back to the latest</Button>
+                <p className="min-w-0"><strong className="font-semibold">{aside ? "Not on the main branch" : "An earlier version"}</strong>{current && at >= 0 ? <> from {day(current.date)}: {current.message}</> : <> ({version.slice(0, 7)})</>}</p>
+                {!aside && <Button size="sm" onClick={() => choose()}>Back to the latest</Button>}
               </div>
             )}
             {compared && (compared.changes.size > 0 || compared.removed.length > 0) && (

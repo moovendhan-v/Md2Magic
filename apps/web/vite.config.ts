@@ -22,6 +22,7 @@ function plainDocs(): Plugin {
       // For AI tools that load skills, and what one of them can write.
       const text = (file: string) => readFileSync(path.resolve(import.meta.dirname, "../..", file), "utf8");
       this.emitFile({ type: "asset", fileName: "skill.md", source: text("skills/md2magic/SKILL.md") });
+      this.emitFile({ type: "asset", fileName: "skill-explain.md", source: text("skills/md2magic/explain.md") });
       this.emitFile({ type: "asset", fileName: "examples/https.md", source: text("examples/https.md") });
       this.emitFile({ type: "asset", fileName: "llms-docs.txt", source: all() });
     },

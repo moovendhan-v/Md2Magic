@@ -469,7 +469,7 @@ test("other apps can show files in /view, and no other page of the hub", async (
   assert.equal(page.status, 200);
   assert.match(page.text, /<title>View a file · Md2Magic/);
   assert.match(page.headers["x-robots-tag"], /noindex/);
-  for (const path of ["/skill.md", "/examples/https.md"]) assert.match((await ask("hub.localhost", path)).headers["content-type"], /^text\/markdown/, path);
+  for (const path of ["/skill.md", "/skill-explain.md", "/examples/https.md"]) assert.match((await ask("hub.localhost", path)).headers["content-type"], /^text\/markdown/, path);
 });
 
 test("signing in for a product ends there, and never on another site", async () => {
