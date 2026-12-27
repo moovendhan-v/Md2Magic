@@ -16,6 +16,11 @@ import { nameOf, say, useVoices, VOICES, voices } from "@/lib/voices";
 const NEAR = 8;
 /** How long a diagram or deck may take until it says something. */
 const PATIENCE = 15_000;
+/** With a longer wait than this, a quick voice reads meanwhile. */
+const LONG = 60_000;
+/** What was made before arrives within this time, and the estimate settles. */
+const SETTLE = 3000;
+const minutes = (ms: number) => `about ${Math.max(1, Math.round(ms / 60_000))} min`;
 const LENGTH = "md2magic-tour";
 const QUIET = "md2magic-tour-quiet";
 const label = "text-xs font-normal text-muted-foreground";
@@ -79,7 +84,7 @@ function Tour({ canvas, root, lines, full, setFull, saving, onTopic, onClose }: 
   const [waiting, setWaiting] = useState(false);
   /** What a diagram or deck is saying. */
   const [heard, setHeard] = useState({ at: -1, text: "" });
-  const { voice, loading, broken } = useVoices();
+  const { voice, loading, broken, instead } = useVoices();
   /** It gets ready, and begins once it can go on to the end without a stop. */
   const [preparing, setPreparing] = useState(true);
   /** Someone rather hears it now, with a wait here and there. */
@@ -114,6 +119,30 @@ function Tour({ canvas, root, lines, full, setFull, saving, onTopic, onClose }: 
   const changed = !!home.data?.push && natural && !!lines && !!hash && !!voices.savedFor && voices.savedFor !== hash && voices.hasSaved(all) && voices.unsaved(all) > 0;
   if (changed && !asking && !sending && !declined.has(hash)) setAsking("update");
   const running = playing && !preparing && !asking;
+
+  const tooLong = preparing && natural && !!lines && !asking && !sending && !(saving && (!hash || home.isLoading)) && !!wait && wait > LONG && voices.canStandIn();
+  const relieve = useEffectEvent(() => voices.standIn(wait ?? LONG));
+  useEffect(() => {
+    if (!tooLong) return;
+    const timer = setTimeout(() => relieve(), SETTLE);
+    return () => clearTimeout(timer);
+  }, [tooLong]);
+  useEffect(() => () => voices.back(), []);
+  const isBack = voices.isBack(all);
+  /** What was read of the notes about the voices. */
+  const [seen, setSeen] = useState<"" | "instead" | "back">("");
+  const note = !instead || (preparing && !quiet && playing) ? "" : isBack ? (seen === "back" ? "" : "back") : seen ? "" : "instead";
+  useEffect(() => {
+    if (note !== "instead" || !running) return;
+    const timer = setTimeout(() => setSeen("instead"), 12_000);
+    return () => clearTimeout(timer);
+  }, [note, running]);
+  const wantBack = () => {
+    voices.back(true);
+    setHurry(false);
+    setSeen("");
+    if (!isBack) setPreparing(true);
+  };
   // Most of the time it is ready at once, and nothing flashes up.
   const [patient, setPatient] = useState(true);
   useEffect(() => {
@@ -126,7 +155,7 @@ function Tour({ canvas, root, lines, full, setFull, saving, onTopic, onClose }: 
   }, [preparing, playing, quiet]);
 
   const [keeping, setKeeping] = useState<{ state: "" | "busy" | "done"; wrong?: string }>({ state: "" });
-  const keepable = !!saving && natural && !!lines && of > 0 && made === of && home.data?.push !== false && (keeping.state !== "" || !voices.isSaved(all));
+  const keepable = !!saving && !instead && natural && !!lines && of > 0 && made === of && home.data?.push !== false && (keeping.state !== "" || !voices.isSaved(all));
   const keepVoice = async (to: VoicePlace) => {
     setKeeping({ state: "busy" });
     try {
@@ -252,15 +281,26 @@ function Tour({ canvas, root, lines, full, setFull, saving, onTopic, onClose }: 
       {preparing && playing && !patient && !quiet && (
         <div className="fixed inset-x-0 top-0 bottom-(--tour) z-[55] grid place-items-center bg-background/75 p-4">
           <div role="status" className="w-full max-w-sm rounded-2xl border bg-popover p-6 shadow-2xl">
-            <p className="font-display text-xl font-bold tracking-tight">{loading !== null ? "Getting the voice" : "Preparing the voice"}</p>
-            <p className="mt-1 text-sm text-muted-foreground">{loading !== null ? "It is downloaded once and then stays in this browser." : "All of it at once, so that the tour plays without a stop. It is kept for the next time."}</p>
+            <p className="font-display text-xl font-bold tracking-tight">{instead ? `${nameOf(voice)} reads for now` : loading !== null ? "Getting the voice" : "Preparing the voice"}</p>
+            <p className="mt-1 text-sm text-muted-foreground">{instead ? `${nameOf(instead.voice)} would take ${minutes(instead.wait)} on this computer. ${nameOf(voice)} is a lighter voice and starts much sooner.` : loading !== null ? "It is downloaded once and then stays in this browser." : "All of it at once, so that the tour plays without a stop. It is kept for the next time."}</p>
             <div className="mt-5 h-2 overflow-hidden rounded-full bg-muted"><div className={`h-full rounded-full bg-blue-500 transition-[width] duration-500 ${loading === null && !made ? "animate-pulse motion-reduce:animate-none" : ""}`} style={{ width: `${ready}%` }} /></div>
             <p className="mt-2 flex justify-between gap-4 text-sm tabular-nums"><span>{loading !== null ? `${loading}%` : `${made} of ${of} lines`}</span><span className="text-muted-foreground">{loading === null && soon ? `starts in ${soon}` : ""}</span></p>
             <div className="mt-5 flex flex-wrap gap-2">
               <Button title="The progress stays in the bar below" onClick={() => { setQuiet(true); keep(QUIET, "yes"); }}>Continue in the background</Button>
               {made > 0 && loading === null && <Button variant="outline" onClick={now}><Play /> Start now</Button>}
+              {instead && <Button variant="ghost" onClick={wantBack}>Wait for {nameOf(instead.voice)}</Button>}
               {voice.includes("_") && <Button variant="ghost" title="A smaller voice that is ready several times sooner" onClick={() => voices.choose("eleanor")}>Use the quicker voice</Button>}
             </div>
+          </div>
+        </div>
+      )}
+      {note && instead && (
+        <div role="status" className="fixed right-4 bottom-[calc(var(--tour)+1rem)] z-[58] w-[calc(100%-2rem)] max-w-sm rounded-2xl border bg-popover p-4 shadow-2xl animate-in fade-in-0 slide-in-from-bottom-2 motion-reduce:animate-none">
+          <p className="font-display font-bold tracking-tight">{note === "back" ? `${nameOf(instead.voice)} is ready` : `${nameOf(voice)} reads for now`}</p>
+          <p className="mt-1 text-sm text-muted-foreground">{note === "back" ? "All of this file can now be heard with the full voice." : `${nameOf(instead.voice)} would take ${minutes(instead.wait)} on this computer. It is made in the background while this page is open.`}</p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            <Button size="sm" variant={note === "back" ? "default" : "outline"} onClick={note === "back" ? () => voices.back() : () => setSeen("instead")}>{note === "back" ? `Use ${nameOf(instead.voice)}` : "OK"}</Button>
+            <Button size="sm" variant="ghost" onClick={note === "back" ? () => setSeen("back") : wantBack}>{note === "back" ? "Not now" : `Wait for ${nameOf(instead.voice)}`}</Button>
           </div>
         </div>
       )}
@@ -269,7 +309,7 @@ function Tour({ canvas, root, lines, full, setFull, saving, onTopic, onClose }: 
         <div className="flex h-full items-center gap-2 px-3 pb-0.5 max-sm:flex-wrap max-sm:content-center sm:px-5">
           <Button variant="outline" size="icon" aria-label="Previous topic" title="Previous topic" disabled={at === 0} onClick={() => go(at > starts[topic] ? starts[topic] : starts[topic - 1] ?? 0)}><ChevronsLeft /></Button>
           {over
-            ? <Button className="w-24" onClick={() => { setAt(0); setPlaying(true); }}><RotateCcw /> Again</Button>
+            ? <Button className="w-24" onClick={() => { if (isBack) voices.back(); setAt(0); setPlaying(true); }}><RotateCcw /> Again</Button>
             : <Button className="w-24" onClick={() => setPlaying(!playing)}>{playing ? <><Pause /> Pause</> : <><Play /> Play</>}</Button>}
           <Button variant="outline" size="icon" aria-label="Next topic" title="Next topic" disabled={over} onClick={() => go(starts[topic + 1] ?? steps.length)}><ChevronsRight /></Button>
           <div className="min-w-0 flex-1 px-2 max-sm:order-first max-sm:basis-full max-sm:px-0">
@@ -295,7 +335,7 @@ function Tour({ canvas, root, lines, full, setFull, saving, onTopic, onClose }: 
                 <DropdownMenuRadioItem value="full">Everything <span className="text-muted-foreground">all text and steps</span></DropdownMenuRadioItem>
               </DropdownMenuRadioGroup>
               <DropdownMenuSeparator />
-              <DropdownMenuRadioGroup value={voice} onValueChange={(v) => voices.choose(v)}>
+              <DropdownMenuRadioGroup value={voice} onValueChange={(v) => (v === instead?.voice ? wantBack() : voices.choose(v))}>
                 {VOICES.map((g) => (
                   <div key={g.about}>
                     <DropdownMenuLabel className={label}>{g.about}</DropdownMenuLabel>

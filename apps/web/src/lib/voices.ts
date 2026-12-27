@@ -9,6 +9,12 @@ export const VOICES = [
 const DEVICE = "device";
 const HEART = "af_heart";
 const KEY = "md2magic-voice";
+/** What reads meanwhile, where the chosen voice would take too long. */
+const QUICK = "eleanor";
+/** How fast the full voices were made here. A computer that was busy may be quick again the next day. */
+const PACE = "md2magic-pace";
+const DAY = 86_400_000;
+const isFull = (voice: string) => voice.includes("_");
 const known = (v: unknown): v is string => v === DEVICE || VOICES.some((g) => g.voices.some(([id]) => id === v));
 export const nameOf = (voice: string) => VOICES.flatMap((g) => [...g.voices]).find(([id]) => id === voice)?.[1] ?? "This device";
 
@@ -68,15 +74,23 @@ class Voices {
   private listeners = new Set<() => void>();
   private sent: { keys: string[]; later: boolean } = { keys: [], later: false };
   /** What a component shows: a new object whenever something changed. */
-  state: { voice: string; loading: number | null; broken: boolean; speed: number | null };
+  state: { voice: string; loading: number | null; broken: boolean; speed: number | null; /** The voice that the present one stands in for, and how long that would have taken. */ instead: { voice: string; wait: number } | null };
+  private pace: number | null = null;
+  /** Someone rather waits for the full voice. */
+  private patient = false;
+  /** What is made now is for the voice that is stood in for. */
+  private spare = false;
 
   constructor() {
     let voice: string | null = null;
     try {
       voice = localStorage.getItem(KEY);
+      const { speed, at } = JSON.parse(localStorage.getItem(PACE) ?? "{}");
+      if (speed > 0 && Date.now() - at < DAY) this.pace = speed;
     } catch {} // Private windows may refuse.
     this.chosen = known(voice);
-    this.state = { voice: known(voice) ? voice : HEART, loading: null, broken: false, speed: null };
+    const first = known(voice) ? voice : HEART;
+    this.state = { voice: first, loading: null, broken: false, speed: this.speedOf(first), instead: null };
   }
 
   watch = (tell: () => void) => {
@@ -88,13 +102,35 @@ class Voices {
     for (const tell of [...this.listeners]) tell();
   }
 
+  private speedOf = (voice: string) => (isFull(voice) ? this.pace : null);
+
+  /** A quick voice reads for now. The chosen one stays the choice, and is made when there is nothing else to make. */
+  standIn(wait: number) {
+    const { voice, instead } = this.state;
+    if (instead || this.patient || !isFull(voice)) return;
+    this.set({ voice: QUICK, broken: false, loading: null, speed: null, instead: { voice, wait } });
+  }
+  canStandIn = () => !this.state.instead && !this.patient && isFull(this.state.voice);
+  /** The chosen voice again. `patient`: however long it takes. */
+  back(patient = false) {
+    const { instead } = this.state;
+    if (!instead) return;
+    if (patient) this.patient = true;
+    this.set({ voice: instead.voice, broken: false, loading: null, speed: this.speedOf(instead.voice), instead: null });
+  }
+  /** The voice that is stood in for has all of this by now. */
+  isBack = (texts: string[]) => {
+    const { instead } = this.state;
+    return !!instead && texts.length > 0 && texts.every((text) => this.sounds.has(keyOf(text, instead.voice)) || this.bad.has(keyOf(text, instead.voice)));
+  };
+
   choose(voice: string) {
     try {
       localStorage.setItem(KEY, voice);
     } catch {}
     this.own = [];
     this.chosen = true;
-    this.set({ voice, broken: false, loading: null, speed: null });
+    this.set({ voice, broken: false, loading: null, speed: this.speedOf(voice), instead: null });
   }
 
   sound = (text: string) => this.sounds.get(keyOf(text, this.state.voice))?.url;
@@ -115,7 +151,7 @@ class Voices {
         for (const text of file.lines.keys()) this.saved.add(keyOf(text, file.voice));
       }
       const voice = file && known(file.voice) ? file.voice : HEART;
-      if (!this.chosen && voice !== this.state.voice) this.set({ voice, speed: null });
+      if (!this.chosen && voice !== this.state.voice) this.set({ voice, speed: this.speedOf(voice) });
     } catch {
       // Then it is made here.
     } finally {
@@ -172,10 +208,11 @@ class Voices {
   private push() {
     if (!this.maker || this.coming) return;
     const own = this.state.voice === DEVICE ? [] : this.own.map((text) => ({ text, voice: this.state.voice }));
-    const all = [...own.slice(0, this.urgent), ...this.asks.map(({ text, voice }) => ({ text, voice })), ...own.slice(this.urgent)];
+    const all = [...own.slice(0, this.urgent), ...this.asks.map(({ text, voice }) => ({ text, voice })), ...own.slice(this.urgent), ...(this.state.instead ? own.map(({ text }) => ({ text, voice: this.state.instead!.voice })) : [])];
     const open = [...new Map(all.map((l) => [keyOf(l.text, l.voice), l]))].flatMap(([key, l]) => (this.sounds.has(key) || this.bad.has(key) ? [] : [l]));
     const lines = open.filter((l) => l.voice === open[0].voice);
-    const later = this.later && !this.asks.length;
+    this.spare = !!lines.length && lines[0].voice === this.state.instead?.voice;
+    const later = this.spare || (this.later && !this.asks.length);
     const keys = lines.map((l) => keyOf(l.text, l.voice));
     // It goes through the list by itself, so only another list has to be sent.
     const left = this.sent.keys.filter((key) => !this.sounds.has(key) && !this.bad.has(key));
@@ -200,8 +237,20 @@ class Voices {
       this.push();
       return this.set({});
     }
-    if (typeof speed === "number" && speed !== this.state.speed) this.set({ speed });
-    if (broken) this.fail();
+    // How the other voice gets on is no news about the one that reads.
+    if (this.spare) return;
+    if (typeof speed === "number" && speed !== this.state.speed) {
+      this.set({ speed });
+      // Without hurry it is made slower than it could be.
+      if (isFull(this.state.voice) && !this.sent.later) {
+        this.pace = speed;
+        try {
+          localStorage.setItem(PACE, JSON.stringify({ speed, at: Date.now() }));
+        } catch {}
+      }
+    }
+    if (broken && this.state.instead) this.back(true);
+    else if (broken) this.fail();
     else if (loading !== undefined && loading !== this.state.loading) {
       const waiting = new Map(this.asks.map((a) => [a.win, a.origin]));
       waiting.forEach((origin, win) => loading !== null && win.postMessage({ type: "md2magic:said", progress: loading }, origin));

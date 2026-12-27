@@ -7,6 +7,7 @@ Open a file in Md2Magic and press **Take a tour**. It goes through the file from
 - **Pause**, and the arrows for the previous and the next topic, are in the bar below.
 - Click any text to go on from there.
 - The voice for the whole file is prepared first, with its progress on the screen. The tour begins when it can play to the end without a stop. What was prepared is kept in your browser, so the next time it begins at once. To spare everyone else the wait, [save the voice with the file](shared-voice.md).
+- If the voice would take longer than a minute on your computer, a lighter voice reads for now, and a note says so. The voice you chose is made in the background while the page is open, and you can change to it when it is ready. To wait for it instead, press **Wait for Heart**.
 - `Esc` ends the tour. While a diagram or slides are open, it closes them and goes on.
 
 The tour reads a summary: the beginning of each topic, its first points, and what you wrote for the steps of a diagram with `@note` and `@audio`. Choose **Everything** beside the voice to hear all of it. Code is never read.

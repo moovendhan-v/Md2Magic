@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.5
+
+- When the voice of a tour would take longer than a minute to make, a lighter voice reads for now.
+
 ## 0.2.4
 
 - Uses a voice that was saved beside the file, such as `shop.md.voice`.
