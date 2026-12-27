@@ -6,6 +6,8 @@
 
 It reads Swagger 2.0 and OpenAPI 3.0, 3.1 and 3.2, in YAML or JSON, in one file or in many. The versions are your commits. There is no account and no server that keeps anything.
 
+![The page of one endpoint: its login, parameters and fields on the left, and code and an example answer on the right](.github/media/endpoint.webp)
+
 ## What it does
 
 - **Every kind of parameter**: path, query, header and cookie in every style, “one of” with its choices, forms, files, event streams, webhooks and callbacks
@@ -13,6 +15,8 @@ It reads Swagger 2.0 and OpenAPI 3.0, 3.1 and 3.2, in YAML or JSON, in one file 
 - **Changes**: compare two commits, and see first what can break
 - **A mock server** that answers from the examples and refuses what does not fit
 - **For AI**: copy any page as Markdown, or let your assistant ask the file through MCP
+
+![A list of versions. One is open, and shows first which changes can break programs that use the API](.github/media/changes.webp)
 
 ## Try it
 
