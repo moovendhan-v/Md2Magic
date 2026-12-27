@@ -7,6 +7,7 @@ const without = (text: string, ...tables: string[]) => tables.reduce((s, t) => s
 const drop = (text: string, ...lines: RegExp[]) => lines.reduce((s, l) => s.replace(l, ""), text);
 
 const STEPS: { title: string; text?: string; author: string; date: string; before: (s: string) => string }[] = [
+  { title: "Take back a part of an order", text: "People sent back one shirt of three, and we could only refund the whole order.", author: "Mira", date: "2026-12-21T12:30:00Z", before: (s) => without(s, "returns") },
   { title: "Count the stock of each warehouse", text: "One number for all warehouses sold sofas that were 600 km away.", author: "Jonas", date: "2026-12-17T15:45:00Z", before: (s) => without(s, "warehouses", "stock")
     .replace("The price is here, because an XL can cost more than an S.", "Price and stock are here, because an XL can cost more than an S and be sold out.")
     .replace(/^  price_cents .*added up\.'\]\n/m, (line) => `${line}  stock int [not null, default: 0, check: \`stock >= 0\`, note: 'What is on the shelf now. It goes down when an order is paid, not when something is put into a cart.']\n`) },

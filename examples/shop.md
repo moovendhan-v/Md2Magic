@@ -208,6 +208,15 @@ Table shipments [headercolor: #EA580C] {
   Note: 'One parcel. A large order can be sent in several.'
 }
 
+Table returns [headercolor: #EA580C] {
+  id bigint [pk, increment]
+  order_item_id bigint [not null, ref: > order_items.id]
+  quantity int [not null, check: `quantity > 0`]
+  reason varchar(200) [note: 'In their own words. Many "too small" mean that our size table is wrong.']
+  arrived_at timestamptz [note: 'Empty while it is on its way. The money goes back when it is here.']
+  Note: 'Things that people send back. It points to one line of an order, so that they can keep the rest.'
+}
+
 Enum user_role {
   customer
   support [note: 'Can see orders, and give money back.']
@@ -251,6 +260,7 @@ TableGroup Buying [color: #EA580C, note: 'From the cart to the parcel.'] {
   vouchers
   payments
   shipments
+  returns
 }
 ```
 
