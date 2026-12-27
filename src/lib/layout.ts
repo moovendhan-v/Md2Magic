@@ -48,7 +48,7 @@ function arrange(boxes: Sized[], refs: Ref[]): Box[] {
   const edges = refs.filter((r) => ids.has(r.from.table) && ids.has(r.to.table) && r.from.table !== r.to.table);
   const linked = new Set(edges.flatMap((r) => [r.from.table, r.to.table]));
   const g = new dagre.graphlib.Graph();
-  g.setGraph({ rankdir: "RL", nodesep: 34, ranksep: 90, ranker: "network-simplex" });
+  g.setGraph({ rankdir: "RL", nodesep: 34, ranksep: 128, ranker: "network-simplex" });
   g.setDefaultEdgeLabel(() => ({}));
   for (const b of boxes) if (linked.has(b.id)) g.setNode(b.id, { width: b.w, height: b.h });
   for (const r of edges) g.setEdge(r.from.table, r.to.table);

@@ -48,11 +48,12 @@ test("mistakes are said in words, and the password is not", () => {
   assert.match(run(d, "changes", "nope").all, /doesn't know/);
 });
 
-test("the MCP server answers", async () => {
+test("the MCP server answers", async (t) => {
   const d = here();
   writeFileSync(join(d, "shop.md"), readFileSync(new URL("../examples/shop.md", import.meta.url)));
   commit(d, "First");
   const p = spawn(process.execPath, [cli, "mcp"], { cwd: d, env });
+  t.after(() => p.kill());
   const lines = createInterface({ input: p.stdout })[Symbol.asyncIterator]();
   let id = 0;
   const ask = async (method, params) => { p.stdin.write(`${JSON.stringify({ jsonrpc: "2.0", id: ++id, method, params })}\n`); const m = JSON.parse((await lines.next()).value); assert.equal(m.id, id); return m.result ?? m; };
@@ -62,7 +63,10 @@ test("the MCP server answers", async () => {
   assert.equal((await ask("tools/list")).tools.length, 9);
   assert.match((await use("database_overview")).text, /orders: One purchase/);
   assert.match((await use("table", { name: "orders" })).text, /`email`.*never log or show it/);
-  assert.equal((await use("join_path", { from: "users", to: "products" })).text.split("\n").length, 5);
+  const path = async (from, to) => (await use("join_path", { from, to })).text;
+  assert.match(await path("users", "products"), /reviews/);
+  assert.equal((await path("users", "products")).split("\n").length, 3);
+  assert.equal((await path("returns", "users")).split("\n").length, 4);
   assert.match((await use("private_data")).text, /users\.password_hash: secret/);
   assert.match((await use("events")).text, /order\.paid/);
   assert.match((await use("settings")).text, /DATABASE_URL\*\* \(required, secret/);
@@ -73,5 +77,4 @@ test("the MCP server answers", async () => {
   assert.deepEqual(await use("table", { name: "order" }).then((r) => [r.bad, /orders/.test(r.text)]), [true, true]);
   assert.equal((await use("table", {})).bad, true);
   assert.equal((await ask("nope")).error.code, -32601);
-  p.kill();
 });

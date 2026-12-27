@@ -50,22 +50,51 @@ function End({ at, many, optional, color, page }: { at: Line["from"]; many: bool
   return <g stroke={color} strokeWidth={1.5} fill="none">{many ? <path d={`M${x} ${y - 6}L${x + s * 10} ${y}L${x} ${y + 6}`} /> : <path d={`M${x + s * 7} ${y - 5}V${y + 5}`} />}{optional && <circle cx={x + s * 14} cy={y} r={3.5} fill={page} />}</g>;
 }
 
+const howMany = (many: boolean, optional: boolean) => (many ? "many" : optional ? "0 or 1" : "1");
+/** The same as the signs, for people who don't know them. */
+function Count({ at, text, color, page }: { at: Line["from"]; text: string; color: string; page: string }) {
+  return <text x={at.x + at.side * 20} y={at.y - 5} textAnchor={at.side > 0 ? "start" : "end"} fontFamily={SANS} fontSize={11} fontWeight={600} fill={color} stroke={page} strokeWidth={4} strokeLinejoin="round" paintOrder="stroke" className="pointer-events-none">{text}</text>;
+}
+
 function Picture({ schema, boxes, areas = [], c, focus, onPick, onDown }: { schema: Schema; boxes: Box[]; areas?: { name: string; x: number; y: number; w: number; h: number }[]; c: Colors; focus?: string; onPick?: (id: string) => void; onDown?: (e: PointerEvent, id: string) => void }) {
   const by = useMemo(() => new Map(boxes.map((b) => [b.id, b])), [boxes]);
   const near = useMemo(() => new Set(schema.refs.filter((r) => r.from.table === focus || r.to.table === focus).flatMap((r) => [r.from.table, r.to.table])), [schema, focus]);
-  const lines = schema.refs.map((r) => ({ r, l: lineOf(r, by) })).filter((x) => x.l).sort((a, b) => Number(isOn(a.r)) - Number(isOn(b.r)));
+  const lines = schema.refs.flatMap((r) => {
+    const l = lineOf(r, by);
+    // A column that may be empty can point to nothing.
+    const none = r.to.optional || (!r.to.many && schema.tables.some((t) => t.id === r.from.table && t.columns.some((x) => r.from.columns.includes(x.name) && !x.notNull && !x.pk)));
+    return l ? [{ r, l, none }] : [];
+  }).sort((a, b) => Number(isOn(a.r)) - Number(isOn(b.r)));
   // In a large drawing, what connects two areas would cover what is in them. It is there when a table is chosen.
   const group = new Map(schema.tables.map((t) => [t.id, t.group]));
   const apart = (r: Schema["refs"][number]) => areas.length > 0 && group.get(r.from.table) !== group.get(r.to.table);
   function isOn(r: Schema["refs"][number]) { return !!focus && (r.from.table === focus || r.to.table === focus); }
+  const shown = (r: Schema["refs"][number], on: boolean) => (focus ? (on ? 1 : 0.12) : apart(r) ? 0.18 : 1);
+  // Lines that meet at a column share one text: what is true for all of them. Those of the chosen table come last, and win.
+  const counts = new Map<string, { at: Line["from"]; text: string; color: string; opacity: number; on: boolean }>();
+  for (const { r, l, none } of lines) for (const [at, text] of [[l.from, howMany(r.from.many, false)], [l.to, howMany(r.to.many, none)]] as const) {
+    const [key, on] = [`${at.x} ${at.y} ${at.side}`, isOn(r)];
+    const old = counts.get(key);
+    const same = old && old.on === on;
+    counts.set(key, { at, on, color: on ? c.on : c.soft, text: same && old.text.length > text.length ? old.text : text, opacity: Math.max(shown(r, on), same ? old.opacity : 0) });
+  }
   return (
     <>
       {areas.map((a) => <g key={a.name}><rect x={a.x} y={a.y} width={a.w} height={a.h} rx={16} fill={c.area} stroke={c.border} strokeOpacity={0.7} /><text x={a.x + 28} y={a.y + 36} fontFamily={SANS} fontSize={17} fontWeight={650} fill={c.soft}>{a.name}</text></g>)}
-      {lines.map(({ r, l }) => {
+      {lines.map(({ r, l, none }) => {
         const on = isOn(r);
         const color = on ? c.on : (r.color ?? c.line);
-        return <g key={r.id} opacity={focus ? (on ? 1 : 0.12) : apart(r) ? 0.18 : 1}><path d={l!.path} fill="none" stroke={color} strokeWidth={on ? 2 : 1.25} /><End at={l!.from} many={r.from.many} optional={r.from.optional} color={color} page={c.page} /><End at={l!.to} many={r.to.many} optional={r.to.optional || (!r.to.many && schema.tables.some((t) => t.id === r.from.table && t.columns.some((x) => r.from.columns.includes(x.name) && !x.notNull && !x.pk)))} color={color} page={c.page} /></g>;
+        return (
+          <g key={r.id} opacity={shown(r, on)}>
+            <title>{`${r.from.many ? (r.to.many ? "Many to many" : "One to many") : r.to.many ? "Many to one" : "One to one"}: ${sentence(schema, r, "in")}`}</title>
+            <path d={l.path} fill="none" stroke="transparent" strokeWidth={14} />
+            <path d={l.path} fill="none" stroke={color} strokeWidth={on ? 2 : 1.25} />
+            <End at={l.from} many={r.from.many} optional={r.from.optional} color={color} page={c.page} />
+            <End at={l.to} many={r.to.many} optional={none} color={color} page={c.page} />
+          </g>
+        );
       })}
+      {[...counts.values()].map((n) => <g key={`${n.at.x} ${n.at.y} ${n.at.side}`} opacity={n.opacity} aria-hidden><Count {...n} page={c.page} /></g>)}
       {boxes.map((b) => {
         const t = schema.tables.find((x) => x.id === b.id)!;
         const state = !focus ? "" : b.id === focus ? "on" : near.has(b.id) ? "near" : "far";
