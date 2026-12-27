@@ -92,11 +92,12 @@ export function remarksIn(text: string): { remarks: Remark[]; rest: string } {
   return { remarks, rest: rest.join("\n") };
 }
 
-/** What is shown and said before the first step. */
-export function introOf(name: string, steps: number, around = ""): { text: string; say: string } {
+/** What is shown and said before the first step. `lang`: another language than English, into which no English word may come. */
+export function introOf(name: string, steps: number, around = "", lang?: string): { text: string; say: string } {
   const own = remarksIn(around).remarks.filter((r) => !r.step);
   const shown = own.filter((r) => r.kind !== "audio").map((r) => r.text).join(" ");
   const heard = own.filter((r) => r.kind === "audio").map((r) => r.text).join(" ") || shown;
+  if (lang) return { text: shown, say: heard ? `${name}. ${heard}` : `${name}.` };
   return { text: shown, say: `${name}. ${heard || `${steps} ${steps === 1 ? "step" : "steps"}.`}` };
 }
 
@@ -104,7 +105,7 @@ export function introOf(name: string, steps: number, around = ""): { text: strin
  * The connections of a diagram in the order they happen: by their numbers, or in the order they would get.
  * A numbered list beside the diagram with one item for each step says what happens in it, and so does `@note 2: …`.
  */
-export function momentsOf(source: string, around = ""): Moment[] {
+export function momentsOf(source: string, around = "", lang?: string): Moment[] {
   const { diagram } = parse(source);
   const steps = (diagram.edges.some((e) => e.step) ? diagram : parse(numberSteps(source)).diagram).edges.map((e) => e.step);
   const numbers = [...new Set(steps.flatMap((s) => (s ? [parseInt(s, 10)] : [])))].sort((a, b) => a - b);
@@ -123,22 +124,22 @@ export function momentsOf(source: string, around = ""): Moment[] {
     const of = (kind: Remark["kind"]) => remarks.filter((r) => r.kind === kind && r.step === at + 1).map((r) => r.text).join(" ");
     const note = of("note") || notes[at];
     const text = note ?? labels;
-    const aloud = title.replaceAll(" → ", " to ").replaceAll(" ↔ ", " and ");
+    const aloud = lang ? title.replace(/ [→↔] /g, ", ") : title.replaceAll(" → ", " to ").replaceAll(" ↔ ", " and ");
     return { edges, title, text, told: !!(of("audio") || note), say: of("audio") || (note ?? (labels ? `${aloud}: ${labels.replaceAll(" · ", ", ")}` : aloud)) };
   });
 }
 
 /** All that is said for a diagram: the introduction, then each step. */
-export function linesOf(name: string, source: string, notes = ""): string[] {
-  const moments = momentsOf(source, notes);
-  return [introOf(name, moments.length, notes).say, ...moments.map((m) => m.say)];
+export function linesOf(name: string, source: string, notes = "", lang?: string): string[] {
+  const moments = momentsOf(source, notes, lang);
+  return [introOf(name, moments.length, notes, lang).say, ...moments.map((m) => m.say)];
 }
 
 /**
  * What is said on a tour through a file, where the name was just read as the title above the diagram. A `brief` one says
  * nothing about a step that nobody wrote words for.
  */
-export function tourLinesOf(name: string, source: string, notes: string, brief: boolean): string[] {
-  const moments = momentsOf(source, notes);
-  return [introOf(name, moments.length, notes).say.slice(name.length + 2), ...moments.map((m) => (brief && !m.told ? "" : m.say))];
+export function tourLinesOf(name: string, source: string, notes: string, brief: boolean, lang?: string): string[] {
+  const moments = momentsOf(source, notes, lang);
+  return [introOf(name, moments.length, notes, lang).say.slice(name.length + 2), ...moments.map((m) => (brief && !m.told ? "" : m.say))];
 }

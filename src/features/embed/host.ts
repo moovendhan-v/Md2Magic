@@ -11,15 +11,20 @@ interface Host {
   brief: boolean;
   /** It is recorded: without buttons, and "plain" also without the words, which that page shows itself. */
   film?: "plain" | "captioned";
+  /** Another language than English, which the text is in. The natural voices only speak English, so a voice of the device reads it. */
+  lang?: string;
 }
 export const useHost = create<Host>(() => ({ on: false, voice: "", brief: false }));
 
 export const tell = (type: string, more = {}) => window.parent.postMessage({ type: `md2magic:${type}`, ...more }, "*");
 
+/** A language that is not English, or undefined. */
+export const foreign = (lang: unknown) => (typeof lang === "string" && /^[a-z]{2,3}(-[a-z\d]{2,8}){0,3}$/i.test(lang) && !/^en(-|$)/i.test(lang) ? lang : undefined);
+
 /** Takes such a message, and says whether it was one. */
-export function hearHost(data: { type?: unknown; play?: unknown; voice?: unknown; brief?: unknown; film?: unknown }) {
+export function hearHost(data: { type?: unknown; play?: unknown; voice?: unknown; brief?: unknown; film?: unknown; lang?: unknown }) {
   if (data?.type !== "md2magic:voice") return false;
-  useHost.setState({ on: true, play: typeof data.play === "boolean" ? data.play : undefined, voice: typeof data.voice === "string" ? data.voice : "", brief: data.brief === true, film: data.film === "plain" || data.film === "captioned" ? data.film : undefined });
+  useHost.setState({ on: true, play: typeof data.play === "boolean" ? data.play : undefined, voice: typeof data.voice === "string" ? data.voice : "", brief: data.brief === true, film: data.film === "plain" || data.film === "captioned" ? data.film : undefined, lang: foreign(data.lang) });
   return true;
 }
 

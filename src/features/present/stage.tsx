@@ -7,6 +7,7 @@ import { calm } from "@/components/diagram/use-tween";
 import { useView } from "@/components/diagram/use-view";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuLabel, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { lettersIn } from "@/domain/present/voice";
 import { introOf, linesOf, momentsOf, tourLinesOf, type Moment } from "@/domain/present/moments";
 import { StepList, StepsMenu } from "./step-list";
 import { hasTraffic, planOf, usualRate } from "@/domain/present/traffic";
@@ -39,7 +40,8 @@ interface Props {
 const lengthOf = (points: Point[]) => points.slice(1).reduce((sum, p, i) => sum + Math.hypot(p.x - points[i].x, p.y - points[i].y), 0);
 /** How long an arrow takes to draw itself, in milliseconds. */
 const drawing = (scene: Scene, m: Moment) => Math.max(0, ...m.edges.map((i) => Math.min(1300, Math.max(450, lengthOf(scene.edges[i]?.points ?? []) * 2))));
-const reading = (text: string) => 1500 + text.split(/\s+/).length * 300;
+/** Where words have no spaces between them, about three signs are one. */
+const reading = (text: string) => 1500 + (text.split(/\s+/).length + (lettersIn(text) - text.length) / 5) * 300;
 
 /** What a step is about: its services, its arrows and their labels, with a little around it. */
 function placeOf(scene: Scene, m: Moment): Box | null {
@@ -96,15 +98,18 @@ export function Stage({ name, source, notes, palette, onNext, onPrevious, startL
 }
 
 function Steps({ name, source, notes, palette, onNext, onPrevious, scene, modes }: Props & { scene: Scene; modes: React.ReactNode }) {
-  const moments = useMemo(() => momentsOf(source, notes), [source, notes]);
+  const host = useHost();
+  const { lang } = host;
+  const moments = useMemo(() => momentsOf(source, notes, lang), [source, notes, lang]);
   /** 0 is the whole diagram, before the first step. */
   const [at, setAt] = useState(0);
   const [playing, setPlaying] = useState(() => !!useHost.getState().play);
   const last = moments.length;
   const moment = moments[at - 1] as Moment | undefined;
   const ui = useUi();
-  const { speaker, steps, set } = ui;
-  const host = useHost();
+  const { steps, set } = ui;
+  // The natural voices only speak English.
+  const speaker: Voice = lang && ui.speaker !== "off" ? "device" : ui.speaker;
   /** A video has no buttons, and always goes closer: it may be watched on a phone. */
   const { film } = host;
   const follow = ui.follow || !!film;
@@ -118,18 +123,18 @@ function Steps({ name, source, notes, palette, onNext, onPrevious, scene, modes 
   /** The step that was clicked. It is said even where a tour is paused, or would only show it. */
   const [asked, setAsked] = useState(-1);
   const lines = useMemo(() => {
-    if (!tour) return linesOf(name, source, notes);
-    const all = tourLinesOf(name, source, notes, false);
-    return tourLinesOf(name, source, notes, host.brief).map((line, i) => (i === asked ? all[i] : line));
-  }, [name, source, notes, tour, host.brief, asked]);
-  const voice = tour ? ((host.play || asked === at) && lines[at] ? (host.voice as Voice) : "off") : speaker;
+    if (!tour) return linesOf(name, source, notes, lang);
+    const all = tourLinesOf(name, source, notes, false, lang);
+    return tourLinesOf(name, source, notes, host.brief, lang).map((line, i) => (i === asked ? all[i] : line));
+  }, [name, source, notes, tour, host.brief, asked, lang]);
+  const voice = tour ? ((host.play || asked === at) && lines[at] ? (lang ? "device" : (host.voice as Voice)) : "off") : speaker;
   const aloud = voice !== "off";
   /** The step that was read to its end. */
   const [spoken, setSpoken] = useState(-1);
   const { svg, view, fit, look, pan, zoom } = useView(scene, modes ? 60 : 28);
   const drag = useDrag(pan);
 
-  const intro = useMemo(() => introOf(name, last, notes), [name, last, notes]);
+  const intro = useMemo(() => introOf(name, last, notes, lang), [name, last, notes, lang]);
   const say = lines[at] || (moment ?? intro).say;
   const { loading, waiting, progress, problem } = useSpeech({ voice, at, lines, playing, turn, onDone: setSpoken });
   /** Mute, and back to the voice from before. */
@@ -184,7 +189,7 @@ function Steps({ name, source, notes, palette, onNext, onPrevious, scene, modes 
     // While the voice is still on its way, the step waits for it.
     if (!playing || waiting) return;
     // A voice that never says it is done must not stop everything.
-    const wait = aloud ? (heard ? 600 : drawn + (isNatural(voice) ? 30_000 : 4000) + say.length * 130) : tour && host.brief ? drawn + 900 : drawn + reading(moment ? moment.text || say : intro.text || say);
+    const wait = aloud ? (heard ? 600 : drawn + (isNatural(voice) ? 30_000 : 4000) + lettersIn(say) * 130) : tour && host.brief ? drawn + 900 : drawn + reading(moment ? moment.text || say : intro.text || say);
     const timer = setTimeout(() => onward(), wait);
     return () => clearTimeout(timer);
   }, [playing, at, aloud, heard, drawn, say, moment, intro, waiting, voice, tour, host.brief, turn]);
@@ -289,7 +294,7 @@ function Steps({ name, source, notes, palette, onNext, onPrevious, scene, modes 
                   <DropdownMenuRadioGroup value={voice} onValueChange={(v) => choose(v as Voice)}>
                     <DropdownMenuRadioItem value="off">Muted</DropdownMenuRadioItem>
                     {canSpeak() && <DropdownMenuRadioItem value="device">Voice of this device</DropdownMenuRadioItem>}
-                    {hasNatural() && (
+                    {hasNatural() && !lang && (
                       <>
                         <DropdownMenuSeparator />
                         <DropdownMenuLabel className="text-xs font-normal text-muted-foreground">Natural and quick, in English. The first time downloads about 20 MB.</DropdownMenuLabel>

@@ -4,7 +4,8 @@ const ROBOT = /espeak|compact|eloquence|albert|zarvox|trinoids|bells|bubbles|cel
 
 /** The voice that sounds most like a person, in this language. Null leaves the choice to the browser. */
 export function bestVoice<V extends Pick<SpeechSynthesisVoice, "name" | "lang" | "default">>(voices: V[], language: string): V | null {
-  const code = (l: string) => l.replace("_", "-").toLowerCase();
+  // Some devices write it with "_", or have an older code of the language.
+  const code = (l: string) => l.replaceAll("_", "-").toLowerCase().replace(/^iw\b/, "he").replace(/^in\b/, "id").replace(/^no\b/, "nb");
   const [wanted, base] = [code(language), code(language).split("-")[0]];
   const score = (v: V) => {
     const at = NATURAL.findIndex((r) => r.test(v.name));
@@ -13,6 +14,12 @@ export function bestVoice<V extends Pick<SpeechSynthesisVoice, "name" | "lang" |
   const own = voices.filter((v) => code(v.lang).split("-")[0] === base);
   return own.length ? own.reduce((a, b) => (score(b) > score(a) ? b : a)) : null;
 }
+
+/** How long it takes to say a text, in English letters: one sign of Chinese is a whole syllable. */
+export const lettersIn = (text: string) => {
+  const count = (signs: RegExp) => text.match(signs)?.length ?? 0;
+  return text.length + 2 * count(/\p{Script=Han}/gu) + count(/[\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/gu);
+};
 
 /** How long a sentence takes to say, in milliseconds, with the pause after it. */
 const saying = (text: string) => text.length * 65 + 600;

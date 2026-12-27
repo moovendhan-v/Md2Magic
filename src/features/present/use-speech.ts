@@ -1,6 +1,6 @@
 import { useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
 import { linesOf, tourLinesOf } from "@/domain/present/moments";
-import { bestVoice, inOrder } from "@/domain/present/voice";
+import { bestVoice, inOrder, lettersIn } from "@/domain/present/voice";
 import { useHost } from "@/features/embed/host";
 import { fetchVoice, hasVoice, naturalOf, presenting } from "./natural";
 
@@ -18,15 +18,59 @@ export const isNatural = (v: Voice): v is NaturalVoice => v !== "off" && v !== "
 export const hasNatural = () => location.protocol.startsWith("http");
 export const canSpeak = () => typeof speechSynthesis !== "undefined";
 
-function sayWithDevice(text: string, done: () => void): () => void {
-  if (!canSpeak()) return () => {};
-  const words = new SpeechSynthesisUtterance(text);
-  words.voice = bestVoice(speechSynthesis.getVoices(), navigator.language);
-  words.onend = words.onerror = done;
-  // Some browsers drop what is said right after stopping what came before.
-  const wait = setTimeout(() => speechSynthesis.speak(words), 80);
+/** How long a text is shown that nobody says. */
+const silentFor = (text: string) => 1500 + lettersIn(text) * 60;
+/** A browser finds its voices a moment after it is asked for the first time. */
+const FOUND = 1500;
+let looked = false;
+function voicesHere(): Promise<SpeechSynthesisVoice[]> {
+  const now = speechSynthesis.getVoices();
+  if (now.length || looked) return Promise.resolve(now);
+  return new Promise((done) => {
+    const over = () => {
+      looked = true;
+      clearTimeout(timer);
+      speechSynthesis.removeEventListener?.("voiceschanged", over);
+      done(speechSynthesis.getVoices());
+    };
+    const timer = setTimeout(over, FOUND);
+    speechSynthesis.addEventListener?.("voiceschanged", over);
+  });
+}
+
+/** `lang` is the language of the text, if it is not English. A device without a voice for it is silent for about as long: no other voice may read it. */
+function sayWithDevice(text: string, done: () => void, lang?: string): () => void {
+  let timer: ReturnType<typeof setTimeout>;
+  let words: SpeechSynthesisUtterance | undefined;
+  let over = false;
+  const silent = () => void (timer = setTimeout(done, silentFor(text)));
+  const speak = (voice: SpeechSynthesisVoice | null) => {
+    const said = (words = new SpeechSynthesisUtterance(text));
+    said.voice = voice;
+    if (voice && lang) said.lang = voice.lang.replaceAll("_", "-");
+    let begun = false;
+    said.onstart = () => void (begun = true);
+    said.onend = done;
+    // A voice that does not start must not rush through the tour.
+    said.onerror = () => (begun || !lang ? done() : silent());
+    // Some browsers drop what is said right after stopping what came before.
+    timer = setTimeout(() => speechSynthesis.speak(said), 80);
+  };
+  if (!canSpeak()) {
+    if (lang) silent();
+  }
+  else if (!lang) speak(bestVoice(speechSynthesis.getVoices(), navigator.language));
+  else
+    void voicesHere().then((all) => {
+      if (over) return;
+      const voice = bestVoice(all, lang);
+      if (voice) speak(voice);
+      else silent();
+    });
   return () => {
-    clearTimeout(wait);
+    over = true;
+    clearTimeout(timer);
+    if (!words) return;
     words.onend = words.onerror = null;
     speechSynthesis.cancel();
   };
@@ -62,6 +106,7 @@ export function useSpeech({ voice, at, lines, playing, turn = 0, onDone }: Speec
   const [waiting, setWaiting] = useState(false);
   const [progress, setProgress] = useState<Progress | null>(null);
   const [problem, setProblem] = useState(false);
+  const lang = useHost((s) => s.lang);
   const done = useEffectEvent(onDone);
   // What cannot be loaded is not asked for again until the voice is chosen anew.
   const [tried, setTried] = useState(voice);
@@ -87,7 +132,7 @@ export function useSpeech({ voice, at, lines, playing, turn = 0, onDone }: Speec
     if (voice === "off") return;
     const text = lines[at];
     const finished = () => done(at);
-    if (!isNatural(voice) || problem) return sayWithDevice(text, finished);
+    if (!isNatural(voice) || problem) return sayWithDevice(text, finished, lang);
     const natural = naturalOf(voice);
     const audio = new Audio();
     audio.onended = finished;
@@ -128,7 +173,7 @@ export function useSpeech({ voice, at, lines, playing, turn = 0, onDone }: Speec
       audio.onended = null;
       audio.pause();
     };
-  }, [voice, at, lines, problem, turn]);
+  }, [voice, at, lines, problem, turn, lang]);
 
   useEffect(() => {
     if (!isNatural(voice) || problem) return;
