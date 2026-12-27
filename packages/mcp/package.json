@@ -1,0 +1,25 @@
+{
+  "name": "md2magic-mcp",
+  "version": "0.1.0",
+  "license": "MIT",
+  "description": "One MCP server for documents, slides and diagrams from Markdown. Your AI sees two small tools, and finds the others when it needs them.",
+  "keywords": ["mcp", "utcp", "markdown", "slides", "diagram", "architecture", "documentation"],
+  "homepage": "https://md2magic.cybertechmind.com",
+  "repository": { "type": "git", "url": "git+https://github.com/moovendhan-v/Md2Magic.git", "directory": "packages/mcp" },
+  "type": "module",
+  "bin": { "md2magic-mcp": "dist/cli.js" },
+  "files": ["dist"],
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "build": "tsc --noEmit && node build.mjs",
+    "tools": "node tools.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test test/*.test.mjs",
+    "prepack": "node build.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "esbuild": "^0.28.0",
+    "typescript": "^5.9.3"
+  }
+}

@@ -8,14 +8,15 @@
     "node": ">=22.19"
   },
   "workspaces": [
-    "apps/*"
+    "apps/*",
+    "packages/*"
   ],
   "scripts": {
-    "build": "npm run build -w @md2magic/web && npm run build -w @md2magic/server",
+    "build": "npm run build -w md2magic-mcp && npm run build -w @md2magic/web && npm run build -w @md2magic/server",
     "dev": "npm run build && node scripts/dev.mjs",
     "deploy": "npm run build && wrangler deploy",
     "typecheck": "npm run typecheck --workspaces",
-    "test": "npm run build && wrangler deploy --dry-run --outdir dist && npm test -w @md2magic/server",
+    "test": "npm run build && wrangler deploy --dry-run --outdir dist && npm test -w md2magic-mcp && npm test -w @md2magic/server",
     "products:update": "git submodule update --remote --merge",
     "vscode:build": "tsc -p vscode-extension && node vscode-extension/scripts/build.mjs",
     "vscode:test": "npm run vscode:build && node vscode-extension/test/run.mjs",

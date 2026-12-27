@@ -2,6 +2,7 @@ import crypto from "node:crypto";
 import { BadRequestException, Controller, Delete, ForbiddenException, Get, HttpCode, HttpException, NotFoundException, Param, PayloadTooLargeException, Post, Query, Req, Res, ServiceUnavailableException } from "@nestjs/common";
 import type { Request, Response } from "express";
 import { Config } from "./config.js";
+import { FIND, findTools, type HttpTool, noTool, requestOf, USE } from "./find-tool.js";
 import { SharesService } from "./shares.service.js";
 
 const DAYS = 30;
@@ -12,6 +13,10 @@ const MAX_BODY = MAX_TEXT * 2;
 /** What an AI tool needs that the website has: its text about the file format, and how often someone may make a page. */
 export abstract class Tools {
   abstract format(): Promise<string>;
+  /** What is in /utcp.json: the tools of the products that work over HTTP, without a login. */
+  abstract manual(): Promise<HttpTool[]>;
+  /** Asks the product that a tool belongs to. */
+  abstract ask(request: globalThis.Request): Promise<globalThis.Response>;
   /** Null where nothing counts the requests. Then no pages are made. */
   abstract readonly limit: { limit(of: { key: string }): Promise<{ success: boolean }> } | null;
 }
@@ -42,6 +47,13 @@ const TOOLS = [
     inputSchema: { type: "object", properties: { markdown: { type: "string", description: "The complete file, as get_file_format describes it" } }, required: ["markdown"], additionalProperties: false },
     annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   },
+];
+
+/** These two are tools of their own here. */
+const OWN = ["get_file_format", "make_page"];
+const MORE = [
+  { ...FIND, description: "Finds a tool of md2docs, md2slides or md2arch, and says what it needs: the syntax of documents, slides and diagrams, ready-made slides, names of icons, and checking slides. Then call it with use_tool." },
+  { ...USE, description: "Uses a tool that find_tool named. All of them only read and check: nothing is stored.", annotations: { readOnlyHint: true, openWorldHint: false } },
 ];
 
 /** Pages for people who asked an AI to explain something. They need no login, so they are small, few at a time, and end by themselves. */
@@ -92,15 +104,30 @@ export class PagesController {
           protocolVersion: VERSIONS.includes(params.protocolVersion as string) ? params.protocolVersion : LATEST,
           capabilities: { tools: {} },
           serverInfo: { name: "md2magic", title: "Md2Magic", version: "1.0.0" },
-          instructions: "When someone wants to understand something, write it as one Md2Magic file and give them the link of the page: get_file_format first, then make_page.",
+          instructions: "When someone wants to understand something, write it as one Md2Magic file and give them the link of the page: get_file_format first, then make_page. For all other tools of Md2Magic, ask find_tool, then call use_tool.",
         } });
       case "ping":
         return answer({ result: {} });
       case "tools/list":
-        return answer({ result: { tools: TOOLS } });
+        return answer({ result: { tools: [...TOOLS, ...MORE] } });
       case "tools/call": {
         const said = (text: string, isError = false) => answer({ result: { content: [{ type: "text", text }], isError } });
         if (params.name === "get_file_format") return said(await this.tools.format());
+        const given = (params.arguments ?? {}) as Record<string, unknown>;
+        if (params.name === "find_tool" || params.name === "use_tool") {
+          const tools = (await this.tools.manual()).filter((t) => !OWN.includes(t.name));
+          if (params.name === "find_tool") return said(findTools(tools, given.query));
+          const tool = tools.find((t) => t.name === given.name);
+          if (!tool) return said(noTool(tools, given.name), true);
+          const { arguments: args = {} } = given;
+          if (typeof args !== "object" || args === null || Array.isArray(args)) return said("`arguments` has to be an object", true);
+          try {
+            const got = await this.tools.ask(requestOf(tool, args as Record<string, unknown>));
+            return said(await got.text(), !got.ok);
+          } catch {
+            return said("That product is not answering right now. Try again in a minute.", true);
+          }
+        }
         if (params.name !== "make_page") return answer({ error: { code: -32602, message: "There is no such tool" } });
         try {
           const made = await this.make((params.arguments as { markdown?: unknown } | undefined)?.markdown, req);

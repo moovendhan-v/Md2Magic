@@ -443,7 +443,17 @@ test("the same over MCP", async () => {
   assert.equal((await call("initialize", { protocolVersion: "2025-03-26" })).result.protocolVersion, "2025-03-26");
   assert.equal((await call("initialize", { protocolVersion: "1999-01-01" })).result.protocolVersion, "2025-06-18");
   assert.equal((await send({ method: "notifications/initialized" })).status, 202);
-  assert.deepEqual((await call("tools/list")).result.tools.map((t) => t.name), ["get_file_format", "make_page"]);
+  assert.deepEqual((await call("tools/list")).result.tools.map((t) => t.name), ["get_file_format", "make_page", "find_tool", "use_tool"]);
+  // The other tools are found when they are needed, and asked at the product they belong to.
+  const use = async (name, args) => (await call("tools/call", { name, arguments: args })).result;
+  assert.equal(JSON.parse((await use("find_tool", { query: "check my slides" })).content[0].text)[0].name, "validate_slides");
+  assert.match((await use("find_tool", {})).content[0].text, /- list_diagram_icons: /);
+  assert.doesNotMatch((await use("find_tool", {})).content[0].text, /make_page/);
+  const echo = JSON.parse((await use("use_tool", { name: "search_slides", arguments: { query: "a&b", limit: 2, secret: "x" } })).content[0].text);
+  assert.match(JSON.stringify(echo), /\/api\/tools\/search\?query=a%26b&limit=2"/);
+  assert.equal((await use("use_tool", { name: "make_page", arguments: { markdown: "# X" } })).isError, true);
+  assert.match((await use("use_tool", { name: "nothing" })).content[0].text, /There is no tool "nothing"/);
+  assert.equal((await use("use_tool", { name: "search_slides", arguments: [1] })).isError, true);
   assert.match((await call("tools/call", { name: "get_file_format" })).result.content[0].text, /^# Md2Magic files/);
   const made = (await call("tools/call", { name: "make_page", arguments: { markdown: "# Queues\n\nText" } })).result;
   assert.equal(made.isError, false);
