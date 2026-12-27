@@ -1,0 +1,16 @@
+# Says where to start reading in a pull request, and links to the author's tour. See docs/explain.md
+name: Explain
+on: pull_request
+concurrency:
+  group: md2magic-explain-${{ github.event.number }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  explain:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: moovendhan-v/Md2Magic/explain@main
