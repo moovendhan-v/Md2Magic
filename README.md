@@ -48,7 +48,7 @@ Each part has an editor of its own, which also works alone. Md2Magic is one plac
 
 ## One file, one canvas
 
-Opening a Markdown file from the dashboard shows all of it on one page: its text, its diagrams and its slides, by topic.
+Opening a Markdown file from the dashboard shows all of it on one page: its text, its diagrams, its slides and its quizzes, by topic.
 
 Try it with [`examples/online-shop.md`](examples/online-shop.md): a document, a diagram that explains itself aloud and takes live traffic, slides with speaker notes, and an older version to compare with. For a larger one, open [`examples/notification-system.md`](examples/notification-system.md): a notification system for 500 million messages a day, from the whole picture down to one worker, with thirteen slides.
 
