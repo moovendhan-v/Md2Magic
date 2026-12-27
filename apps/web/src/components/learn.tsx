@@ -88,7 +88,7 @@ export function Learn() {
             </div>
           </Tabs.Content>
         ))}
-        <p className="mt-6 text-sm leading-relaxed text-muted-foreground">Everyone who has the link can read a page, and it is deleted after 30 days. Can your AI not make links? <a href="/view" className="text-foreground underline underline-offset-4">Paste what it wrote</a>. More in the <Link to="/docs/$page" params={{ page: "ai-tools" }} className="text-foreground underline underline-offset-4">documentation</Link>.</p>
+        <p className="mt-6 text-sm leading-relaxed text-muted-foreground">In Claude Code, the page opens on your computer and is stored nowhere. A short link, to send it to others, works for 30 days. Can your AI not make pages? <a href="/view" className="text-foreground underline underline-offset-4">Paste what it wrote</a>. More in the <Link to="/docs/$page" params={{ page: "ai-tools" }} className="text-foreground underline underline-offset-4">documentation</Link>.</p>
       </Tabs.Root>
     </div>
   );

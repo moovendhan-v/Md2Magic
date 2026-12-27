@@ -70,7 +70,8 @@ export function useReading(main: RefObject<HTMLElement | null>, canvas: Canvas |
       grown.disconnect();
       clearTimeout(timer);
     };
-    history.replaceState(history.state, "", `#${encodeURIComponent(id)}`);
+    // An address that holds the page itself stays, or it would be gone after a reload.
+    if (!location.hash.startsWith("#md=")) history.replaceState(history.state, "", `#${encodeURIComponent(id)}`);
   };
   /** The tour is there. */
   const mark = (id: string) => {

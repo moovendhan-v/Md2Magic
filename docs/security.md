@@ -27,11 +27,13 @@ This is how it works on `md2magic.cybertechmind.com` and the apps below it. An a
 
 ## Pages made by AI tools
 
-An AI tool can make a page without a login, and so can **Make a link** in [View a file](https://md2magic.cybertechmind.com/view).
+An AI tool can make a page without a login, and so can **Get a short link** in [View a file](https://md2magic.cybertechmind.com/view).
 
 - The server keeps an encrypted copy for 30 days, and then deletes it. Whoever made the page also gets an address that deletes it at once.
 - Everyone who has the link can read it. There is no password, so nothing private belongs there. For that, commit the file and use **Share**.
 - Anyone can make such a page, so it says that an AI tool wrote it.
+
+With the skill for Claude Code, a page is first opened on your computer. It is inside its address, after the `#`, which browsers send to no server. This is no password: whoever gets that address or the `page.html` can read it.
 
 What you only paste into **View a file**, or what another app shows there, is not sent to a server.
 

@@ -14,6 +14,7 @@ const hubCsp = (frames: string[], within: string) => [
 
 const redirect = (location: string) => new Response(null, { status: 302, headers: { location, "cache-control": "no-store" } });
 
+/** The website's own file, which is there at every address (run_worker_first in wrangler.jsonc). */
 const SWITCHER = "/_md2magic/switcher.js";
 
 /** Sends each request to the hub or to a product, by the host name it was made to. */
@@ -39,14 +40,13 @@ export class Gateway {
   }
 
   private async page(request: Request, url: URL) {
-    const found = await this.assets.fetch(request);
-    const file = url.pathname.startsWith("/assets/");
-    // Unknown addresses get the app itself, but a missing script must not.
-    if (file && found.headers.get("content-type")?.startsWith("text/html")) return new Response("Not found", { status: 404 });
+    let found = await this.assets.fetch(request);
+    // The website itself knows its pages.
+    if (found.status === 404) found = await this.assets.fetch(new Request(new URL("/", url), { headers: request.headers }));
     const res = new Response(found.body, found);
     // The page for other apps to show files in. It has no login, and only shows what the app around it says.
     const view = /^\/view(\.html)?$/.test(url.pathname);
-    res.headers.set("content-security-policy", hubCsp(this.config.products.map((p) => `${p.origin}/embed`), view ? "*" : "'none'"));
+    res.headers.set("content-security-policy", hubCsp(this.config.products.map((p) => `${p.frames}/embed`), view ? "*" : "'none'"));
     res.headers.set("x-content-type-options", "nosniff");
     res.headers.set("referrer-policy", "strict-origin-when-cross-origin");
     if (view || url.pathname.startsWith("/s/")) {
@@ -57,7 +57,6 @@ export class Gateway {
     // Without it, a browser shows the arrows and dashes in plain text wrongly.
     const type = res.headers.get("content-type");
     if (type && /^text\/(plain|markdown)$/.test(type)) res.headers.set("content-type", `${type}; charset=utf-8`);
-    if (file) res.headers.set("cache-control", "public, max-age=31536000, immutable");
     return res;
   }
 
@@ -71,8 +70,6 @@ export class Gateway {
       await this.sessions.end(request.headers.get("cookie"));
       return Response.json({ ok: true }, { headers: { "set-cookie": clearedSession(this.config) } });
     }
-
-    if (url.pathname === SWITCHER) return this.assets.fetch(new Request(`${this.config.origin}/switcher.js`));
 
     const headers = new Headers(request.headers);
     const switcher = this.wantsSwitcher(request, url);

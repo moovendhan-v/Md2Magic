@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useTheme } from "next-themes";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { productsQuery } from "@/lib/api";
+import { framesOf, productsQuery } from "@/lib/api";
 import { productInfo } from "@/lib/products";
 import { useVoices, voices } from "@/lib/voices";
 
@@ -36,7 +36,7 @@ function Frame({ show, tour, onHeard, onLost, className, height }: { show: Showi
   const status = useQuery(productsQuery).data?.find((p) => p.id === show.app);
   const frame = useRef<HTMLIFrameElement>(null);
   const [ready, setReady] = useState(false);
-  const origin = status && new URL(status.url).origin;
+  const origin = status && framesOf(status);
   const hear = useEffectEvent((e: MessageEvent<Heard>) => {
     if (e.source !== frame.current?.contentWindow || e.origin !== origin || typeof e.data?.type !== "string") return;
     if (e.data.type === "md2magic:ready") setReady(true);
@@ -178,7 +178,7 @@ export function VoiceFrame({ ahead }: { /** Null while something else is said, o
   const frame = useRef<HTMLIFrameElement>(null);
   const { voice } = useVoices();
   const [ready, setReady] = useState(false);
-  const origin = status && new URL(status.url).origin;
+  const origin = status && framesOf(status);
   useEffect(() => {
     if (!origin) return;
     const listen = (e: MessageEvent) => {
@@ -227,7 +227,7 @@ export function Scripts({ shows, brief, onLines }: { shows: Showing[]; brief: bo
     const open = new Set(shows.flatMap((s, i) => (apps.some((p) => p.id === s.app) ? [i] : [])));
     const look = () => !open.size && done(lines);
     const listen = (e: MessageEvent) => {
-      const app = apps.find((p) => frames.current.get(p.id)?.contentWindow === e.source && new URL(p.url).origin === e.origin);
+      const app = apps.find((p) => frames.current.get(p.id)?.contentWindow === e.source && framesOf(p) === e.origin);
       if (!app) return;
       if (e.data?.type === "md2magic:ready") {
         shows.forEach((s, id) => s.app === app.id && (e.source as Window).postMessage({ type: "md2magic:lines", id, md: s.md, brief }, e.origin));
@@ -247,5 +247,5 @@ export function Scripts({ shows, brief, onLines }: { shows: Showing[]; brief: bo
       clearTimeout(timer);
     };
   }, [shows, brief, known]); // eslint-disable-line
-  return apps.map((p) => <iframe key={`${p.id}${brief}`} ref={(el) => void (el ? frames.current.set(p.id, el) : frames.current.delete(p.id))} title="Script" src={`${new URL(p.url).origin}/embed`} aria-hidden tabIndex={-1} className="pointer-events-none fixed bottom-0 left-0 -z-10 size-px opacity-0" />);
+  return apps.map((p) => <iframe key={`${p.id}${brief}`} ref={(el) => void (el ? frames.current.set(p.id, el) : frames.current.delete(p.id))} title="Script" src={`${framesOf(p)}/embed`} aria-hidden tabIndex={-1} className="pointer-events-none fixed bottom-0 left-0 -z-10 size-px opacity-0" />);
 }

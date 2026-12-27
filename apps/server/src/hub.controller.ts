@@ -40,7 +40,7 @@ export class HubController {
   async products(@Req() req: Request, @Res({ passthrough: true }) res: Response) {
     res.setHeader("cache-control", "no-store");
     const session = await this.sessions.find(req.headers.cookie);
-    return Promise.all(this.config.products.map(async (p) => ({ id: p.id, url: p.origin, startUrl: p.origin + p.start, ...(await check(p, session, this.config)) })));
+    return Promise.all(this.config.products.map(async (p) => ({ id: p.id, url: p.origin, frames: p.frames, startUrl: p.origin + p.start, ...(await check(p, session, this.config)) })));
   }
 
   @Get("api/repos")

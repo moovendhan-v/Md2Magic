@@ -8,6 +8,8 @@ export interface Product {
   /** Public origin, such as https://docs.md2magic.example.com */
   origin: string;
   host: string;
+  /** Where its /embed is loaded from. It needs no login, so this can be another site. */
+  frames: string;
   /** Page of the product that a signed-in user starts on. */
   start: string;
   /** Its Worker. */
@@ -46,7 +48,7 @@ export class Config {
     this.products = PRODUCT_IDS.map((id) => {
       const { binding, ...rest } = PRODUCTS[id];
       const url = new URL(env[`${binding}_URL`] || `${hub.protocol}//${id}.${hub.host}`);
-      return { id, ...rest, origin: url.origin, host: url.host, service: env[binding] };
+      return { id, ...rest, origin: url.origin, host: url.host, frames: new URL(env[`${binding}_FRAMES`] || url).origin, service: env[binding] };
     });
     this.check();
   }

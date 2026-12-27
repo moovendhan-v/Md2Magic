@@ -134,7 +134,7 @@ are answered by the hub, so signing out anywhere signs out everywhere. Pages tha
 If a product doesn't accept the login, the dashboard says so: its `SESSION_SECRET` is not the hub's.
 
 **App switcher.** The gateway adds a small button at the left edge of every product page for people who are signed in
-(`apps/web/public/switcher.js`). It leads to the other products and back to the dashboard, to the repository the page was opened from.
+(`apps/web/public/_md2magic/switcher.js`). It leads to the other products and back to the dashboard, to the repository the page was opened from.
 The products need no code for it. Its names, colours and order are the same as in the dashboard's top bar (`apps/web/src/components/app-nav.tsx`).
 
 **Tokens.** Signing out deletes the session and revokes its token on GitHub. With "Expire user access tokens" on in the GitHub

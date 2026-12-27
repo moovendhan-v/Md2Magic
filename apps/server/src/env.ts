@@ -19,6 +19,10 @@ export interface Env {
   DOCS_URL?: string;
   SLIDES_URL?: string;
   ARCH_URL?: string;
+  /** Where the frames with slides and diagrams come from, if not from the addresses above. */
+  DOCS_FRAMES?: string;
+  SLIDES_FRAMES?: string;
+  ARCH_FRAMES?: string;
   COOKIE_DOMAIN?: string;
   GITHUB_CLIENT_ID?: string;
   GITHUB_CLIENT_SECRET?: string;

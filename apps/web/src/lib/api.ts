@@ -8,6 +8,8 @@ export interface Me {
 export interface ProductStatus {
   id: ProductId;
   url: string;
+  /** Where its frames come from, if that is another address. */
+  frames?: string;
   startUrl: string;
   online: boolean;
   /** Whether it accepts this login. Null when that is not known. */
@@ -70,8 +72,9 @@ async function voiceAt(url: string): Promise<Uint8Array<ArrayBuffer> | null> {
   return res.status === 200 ? new Uint8Array(await res.arrayBuffer()) : null;
 }
 
+export const framesOf = (p: ProductStatus) => new URL(p.frames ?? p.url).origin;
 export const meQuery = queryOptions({ queryKey: ["me"], queryFn: () => call<Me>("/api/auth/me") });
-export const productsQuery = queryOptions({ queryKey: ["products"], queryFn: () => call<ProductStatus[]>("/api/products"), refetchInterval: 30_000 });
+export const productsQuery = queryOptions({ queryKey: ["products"], queryFn: () => call<ProductStatus[]>("/api/products"), refetchInterval: 300_000 });
 export const reposQuery = queryOptions({ queryKey: ["repos"], queryFn: () => call<Repo[]>("/api/repos") });
 export const filesQuery = (repo: string) => queryOptions({ queryKey: ["files", repo], queryFn: () => call<{ files: FileEntry[]; truncated: boolean }>(`/api/repos/${repo}/files`), staleTime: 30_000 });
 const fileUrl = (repo: string, what: string, query: Record<string, string>) => `/api/repos/${repo}/${what}?${new URLSearchParams(query)}`;
