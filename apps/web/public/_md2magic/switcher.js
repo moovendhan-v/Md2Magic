@@ -90,10 +90,17 @@
     });
     document.addEventListener("pointerdown", (e) => e.target !== host && show(false), true);
     // The app may draw its header later, or draw it anew.
+    // The tab is for pages that have no place for it. So it waits until a page shows something, and
+    // stays away from an app that has a place on some of its screens.
+    let drawn = false;
+    let placed = false;
     const place = () => {
       const slot = document.querySelector("[data-md2magic-slot]");
-      const parent = slot ?? document.body;
+      placed ||= !!slot;
+      drawn ||= !!document.body.innerText.trim();
+      const parent = slot ?? (drawn && !placed ? document.body : null);
       if (host.parentNode === parent) return;
+      if (!parent) return host.remove();
       show(false);
       host.toggleAttribute("in-header", !!slot);
       parent.append(host);
