@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { ArrowRight, Play, Plus } from "lucide-react";
 import { type ReactNode, useId, useState } from "react";
+import { AppSwitcher } from "@/components/app-switcher";
 import { GitHubIcon, Logo } from "@/components/brand";
 import { WhatsNew } from "@/components/whats-new";
 import { WhyTables } from "@/components/why-tables";
@@ -60,7 +61,8 @@ export function Landing() {
 
   return (
     <>
-      <header className="mx-auto flex h-16 max-w-7xl items-center gap-2 px-4 sm:px-8">
+      <header className="flex h-14 items-center gap-1.5 px-3">
+        <AppSwitcher />
         <Logo />
         <nav aria-label="Page" className="ml-6 flex gap-6 text-sm text-muted-foreground max-md:hidden">
           <a href="#why" className="hover:text-foreground">Why</a>
@@ -72,6 +74,7 @@ export function Landing() {
           <a href="#apps" className="hover:text-foreground">Apps</a>
           <a href="#tasks" className="hover:text-foreground max-lg:hidden">Tasks</a>
           <Link to="/docs" className="hover:text-foreground">Documentation</Link>
+          <Link to="/about" className="hover:text-foreground max-lg:hidden">About</Link>
         </nav>
         <span className="flex-1" />
         <ThemeToggle />
@@ -249,7 +252,7 @@ export function Landing() {
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-8 text-sm text-muted-foreground sm:px-8">
           <div className="space-y-2">
             <Logo />
-            <p>Built by <a href="https://profile.cybertechmind.com" className="text-foreground underline underline-offset-4">Moovendhan V</a></p>
+            <p>Built by <Link to="/about" className="text-foreground underline underline-offset-4">Moovendhan V</Link></p>
           </div>
           <nav aria-label="Apps" className="flex flex-wrap gap-6">
             <Link to="/docs" className="py-2 hover:text-foreground">Documentation</Link>
