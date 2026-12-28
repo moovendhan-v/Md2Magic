@@ -38,6 +38,8 @@ function run<T>(db: IDBDatabase, mode: IDBTransactionMode, work: (store: IDBObje
   return new Promise((resolve, reject) => {
     const tx = db.transaction(STORE, mode);
     const request = work(tx.objectStore(STORE));
+    // finished even when the page is closed or reloaded this very moment
+    if (mode === "readwrite") tx.commit?.();
     tx.oncomplete = () => resolve(request.result as T);
     tx.onabort = tx.onerror = () => reject(tx.error);
   });

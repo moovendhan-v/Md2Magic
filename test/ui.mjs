@@ -290,6 +290,25 @@ const tests = {
     assert.deepEqual(page.errors, []);
   },
 
+  "nothing is lost when the page is reloaded this very moment": async () => {
+    const page = await open();
+    await editor(page).fill("# Draft\n");
+    await until("the first save", async () => (await page.getByLabel("File name").inputValue()) === "Draft");
+    for (const words of ["one", "two", "three"]) {
+      await editor(page).fill(`# Draft\n\n${words}\n`);
+      await page.reload();
+      await editor(page).waitFor();
+      assert.equal(await editor(page).inputValue(), `# Draft\n\n${words}\n`);
+    }
+    await home(page);
+    await recent(page).getByRole("listitem").hover();
+    await page.getByRole("button", { name: "Options for Draft" }).click();
+    await page.getByRole("menuitem", { name: "Delete" }).click();
+    await page.reload();
+    await page.getByRole("heading", { name: "Write text. Send a finished document." }).waitFor();
+    assert.deepEqual(page.errors, []);
+  },
+
   "a file's own settings follow the design panel, and stay after opening it again": async () => {
     const page = await openHome();
     await page.getByRole("button", { name: /^Runbook/ }).click();
