@@ -9,6 +9,7 @@ import { CONTRIBUTORS, COMMUNITY_TEMPLATES, type Contributor } from "@/data";
 import { BRAND } from "@/lib/brand";
 import { LandingNav } from "@/features/landing/nav";
 import { LandingFooter } from "@/features/landing/footer";
+import { MAIN_BUTTON, SIDE_BUTTON, WIDE } from "@/features/landing/parts";
 import { useSignedIn } from "@/features/landing/use-signed-in";
 import { ContributorCard } from "@/features/community/contributor-card";
 import { ContributorProfileDialog } from "@/features/community/contributor-profile-dialog";
@@ -50,67 +51,23 @@ export function ContributorsPage() {
   }, [q, selectedCat]);
 
   return (
-    <div className="min-h-dvh bg-[#060608] text-zinc-50 flex flex-col">
+    <div className="min-h-dvh bg-zinc-950 text-zinc-50 flex flex-col">
       <LandingNav signedIn={signedIn} />
 
-      <main className="flex-1 pt-24 pb-20">
-        {/* Hero Section */}
-        <div className="relative overflow-hidden border-b border-zinc-900 bg-[radial-gradient(ellipse_80%_80%_at_50%_-20%,rgba(59,130,246,0.15),rgba(255,255,255,0))] pb-16 pt-12">
-          <div className="mx-auto max-w-6xl px-5 text-center">
-            <div className="inline-flex items-center gap-2 rounded-full border border-blue-500/30 bg-blue-500/10 px-3.5 py-1 text-xs font-medium text-blue-400">
-              <Icon name="users" /> Open source contributors
-            </div>
-
-            <h1 className="mt-5 text-4xl font-extrabold tracking-tight text-white sm:text-5xl md:text-6xl">
-              Meet the creators behind <span className="bg-gradient-to-r from-blue-400 to-indigo-400 bg-clip-text text-transparent">md2slides</span>
-            </h1>
-
-            <p className="mx-auto mt-4 max-w-2xl text-base leading-relaxed text-zinc-400 sm:text-lg">
-              Every template in the catalog is crafted by developers around the world.
-              Browse profiles, discover slide systems, and use them directly in your presentations.
-            </p>
-
-            <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-              <a
-                href={`${BRAND.repo}/blob/main/CONTRIBUTING.md`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex h-11 items-center gap-2 rounded-xl bg-zinc-50 px-5 text-sm font-semibold text-zinc-950 shadow transition-all hover:bg-zinc-200"
-              >
-                <Icon name="git-pull-request" className="text-base" /> Contribute a template
-              </a>
-              <Link
-                href="/app"
-                className="inline-flex h-11 items-center gap-2 rounded-xl border border-zinc-800 bg-zinc-900/80 px-5 text-sm font-medium text-zinc-200 transition-all hover:border-zinc-700 hover:bg-zinc-800"
-              >
-                <Icon name="presentation" className="text-base text-blue-400" /> Open Template Library
-              </Link>
-            </div>
-
-            {/* Metrics Strip */}
-            <div className="mx-auto mt-12 grid max-w-4xl grid-cols-2 gap-4 sm:grid-cols-4">
-              <div className="rounded-2xl border border-zinc-850 bg-zinc-950/80 p-4">
-                <div className="text-2xl font-bold text-white sm:text-3xl">{CONTRIBUTORS.length}</div>
-                <div className="mt-1 text-xs text-zinc-400">Contributors</div>
-              </div>
-              <div className="rounded-2xl border border-zinc-850 bg-zinc-950/80 p-4">
-                <div className="text-2xl font-bold text-white sm:text-3xl">{COMMUNITY_TEMPLATES.length}+</div>
-                <div className="mt-1 text-xs text-zinc-400">Community templates</div>
-              </div>
-              <div className="rounded-2xl border border-zinc-850 bg-zinc-950/80 p-4">
-                <div className="text-2xl font-bold text-white sm:text-3xl">{categories.length - 1}</div>
-                <div className="mt-1 text-xs text-zinc-400">Layout categories</div>
-              </div>
-              <div className="rounded-2xl border border-zinc-850 bg-zinc-950/80 p-4">
-                <div className="text-2xl font-bold text-white sm:text-3xl">100%</div>
-                <div className="mt-1 text-xs text-zinc-400">Open source</div>
-              </div>
+      <main className="flex-1 pt-24 pb-20 text-base sm:pt-28">
+        <div className={`${WIDE} grid gap-6 lg:grid-cols-[minmax(0,7fr)_minmax(0,4fr)] lg:items-end lg:gap-12`}>
+          <h1 className="font-display text-[clamp(2.25rem,5.2vw,4rem)] leading-[1.03] font-extrabold tracking-[-0.02em] text-balance">The people who made the templates</h1>
+          <div>
+            <p className="text-lg leading-relaxed text-zinc-400">{COMMUNITY_TEMPLATES.length} templates in {categories.length - 1} topics, all free to use. Yours can be the next one, with your name on it.</p>
+            <div className="mt-5 flex flex-wrap gap-3">
+              <a href={`${BRAND.repo}/blob/main/CONTRIBUTING.md`} target="_blank" rel="noopener noreferrer" className={MAIN_BUTTON}>Add a template</a>
+              <Link href="/app" className={SIDE_BUTTON}>Open the library</Link>
             </div>
           </div>
         </div>
 
         {/* Directory Section */}
-        <div className="mx-auto max-w-6xl px-5 pt-12">
+        <div className={`${WIDE} pt-14`}>
           {/* Controls: Search & Category Filter */}
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="relative w-full sm:w-72">
@@ -167,13 +124,10 @@ export function ContributorsPage() {
           </div>
 
           {/* Become a Contributor & Contributing Guide Section */}
-          <div id="guide" className="mt-16 scroll-mt-28 rounded-3xl border border-zinc-800 bg-[radial-gradient(ellipse_60%_80%_at_100%_0%,rgba(59,130,246,0.12),transparent_70%)] p-8 sm:p-10">
+          <div id="guide" className="mt-16 scroll-mt-28 rounded-2xl border border-zinc-800 p-6 sm:p-10">
             <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
               <div className="max-w-2xl">
-                <div className="inline-flex items-center gap-1.5 rounded-full border border-blue-500/30 bg-blue-500/10 px-3 py-0.5 text-xs font-semibold uppercase tracking-wider text-blue-400">
-                  <Icon name="sparkle" /> Contributor Guide
-                </div>
-                <h3 className="mt-3 text-2xl font-bold text-white sm:text-3xl">How to Contribute & Get Featured</h3>
+                <h2 className="font-display text-2xl font-extrabold tracking-tight sm:text-4xl">How to add yours</h2>
                 <p className="mt-2.5 text-sm leading-relaxed text-zinc-300">
                   When you submit a community template or layout, md2slides automatically credits your GitHub profile. If you are not already listed in <code className="rounded bg-zinc-850 px-1.5 py-0.5 font-mono text-xs text-blue-300">community/CONTRIBUTORS.json</code>, the app automatically adds your record (with your name, bio, and signature color) to the pull request!
                 </p>

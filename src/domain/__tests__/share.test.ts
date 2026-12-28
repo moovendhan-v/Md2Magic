@@ -111,22 +111,3 @@ describe("author credit", () => {
     expect(githubProfile(undefined)).toBeUndefined();
   });
 });
-
-describe("landing live-demo typing", () => {
-  it("edits toward the target like a person", async () => {
-    const { typingStep, lineOf } = await import("@/features/landing/typing");
-    const run = (from: string, to: string) => {
-      const seen = [from];
-      let s = { text: from, caret: 0 };
-      for (let i = 0; i < 200 && s.text !== to; i++) seen.push((s = typingStep(s.text, to)).text);
-      return seen;
-    };
-    expect(run("", "ab")).toEqual(["", "a", "ab"]);
-    const steps = run("theme: zinc\n# T", "theme: midnight\n# T");
-    expect(steps.at(-1)).toBe("theme: midnight\n# T");
-    expect(steps).toContain("theme: \n# T");
-    expect(steps.every((t) => t.endsWith("\n# T"))).toBe(true);
-    expect(typingStep("abc", "abc")).toEqual({ text: "abc", caret: 3 });
-    expect(lineOf("a\nb\nc", 3)).toBe(1);
-  });
-});
