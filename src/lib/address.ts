@@ -6,13 +6,13 @@ import { type OnGitHub, valid } from "./github.ts";
 
 export type View = "wiki" | "diagram" | "changes" | "edit";
 export type Place = { from: "github"; at: OnGitHub } | { from: "example" } | { from: "link"; packed: string } | { from: "draft" } | { from: "hub"; name: string } | { from: "program"; name: string };
-export interface Address { place?: Place; wrong?: boolean; view: View; table?: string; version?: string; was?: string }
+export interface Address { place?: Place; wrong?: boolean; view: View; table?: string; version?: string; was?: string; /** Goes through the tables in the diagram. */ tour?: boolean }
 
 const VIEWS: View[] = ["wiki", "diagram", "changes", "edit"];
 export function addressOf(search: string, hash: string): Address {
   const q = new URLSearchParams(search);
   const view = VIEWS.find((v) => v === q.get("view")) ?? "wiki";
-  const more = { view, table: q.get("table") ?? undefined, version: q.get("version") ?? undefined, was: q.get("was") ?? undefined };
+  const more = { view, table: q.get("table") ?? undefined, version: q.get("version") ?? undefined, was: q.get("was") ?? undefined, tour: view === "diagram" && q.has("tour") };
   if (q.has("repo")) {
     const at = { repo: q.get("repo")!, file: q.get("file") || "schema.dbml", ref: q.get("ref") || "HEAD" };
     return valid(at) ? { place: { from: "github", at }, ...more } : { wrong: true, ...more };
@@ -38,6 +38,7 @@ export function urlOf(a: Address): string {
   add("table", a.table);
   add("version", a.version);
   add("was", a.was);
+  if (a.tour && a.view === "diagram") q.push("tour");
   return `/${a.place?.from === "hub" ? "embed" : ""}${q.length ? `?${q.join("&")}` : ""}${a.place?.from === "link" ? `#db=${a.place.packed}` : ""}`;
 }
 

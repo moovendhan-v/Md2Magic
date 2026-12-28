@@ -7,6 +7,8 @@ import { askAi, coverage, facts, joins, many, one, sentence } from "../src/lib/e
 import { firstSentence } from "../src/lib/schema.ts";
 import { fromMarkdown, kindOfText, lineOf, read } from "../src/lib/source.ts";
 import { toSql } from "../src/lib/sql.ts";
+import { addressOf, urlOf } from "../src/lib/address.ts";
+import { pickVoice, readingTime, spoken, stepsOf } from "../src/lib/tour.ts";
 
 const shopFile = readFileSync(new URL("../examples/shop.md", import.meta.url), "utf8");
 const shop = fromMarkdown(shopFile).dbml;
@@ -186,4 +188,39 @@ test("finds the line where a table is written", () => {
   assert.equal(lineOf('x\n  CREATE TABLE IF NOT EXISTS public."orders" (', "public.orders"), 2);
   assert.equal(lineOf("Table user_roles {\n}\nTable auth.user {", "auth.user"), 3);
   assert.equal(lineOf("Table user_roles {", "user"), undefined);
+});
+
+test("a tour says why each table is there, group by group", () => {
+  const s = get(shop);
+  const steps = stepsOf(s, "shop");
+  assert.equal(steps[0].title, "Online shop");
+  assert.match(steps[0].text, /^The database of a small online shop\..* It has 19 tables, and 17 of them say why they are there\.$/);
+  assert.equal(steps.length, 18);
+  assert.deepEqual(steps.slice(1, 4).map((x) => x.table), ["users", "addresses", "countries"]);
+  assert.ok(steps.every((x) => x.text && !/[*`]/.test(x.text)));
+  assert.ok(!steps.some((x) => x.table === "tags"));
+  // Without a reason anywhere, the structure is told.
+  const bare = stepsOf(get("Table users { id int [pk] }\nTable orders { id int [pk]\n user_id int [ref: > users.id] }"), "my.dbml");
+  assert.deepEqual(bare.map((x) => x.title), ["my.dbml", "users", "orders"]);
+  assert.equal(bare[0].text, "It has 2 tables.");
+  assert.match(bare[1].text, /One other table needs it: orders\./);
+  assert.equal(spoken({ title: "core.order_items", text: "Has a price_cents. It stays." }), "core order items. Has a price cents. It stays.");
+  assert.ok(readingTime("one two") >= 2500);
+});
+
+test("a tour has a link, and only in the diagram", () => {
+  const a = addressOf("?example&view=diagram&table=users&tour", "");
+  assert.equal(a.tour, true);
+  assert.equal(urlOf(a), "/?example&view=diagram&table=users&tour");
+  assert.equal(urlOf({ ...a, view: "wiki" }), "/?example&table=users");
+  assert.equal(addressOf("?example&tour", "").tour, false);
+});
+
+test("only voices of the device read a tour, in the language of the text", () => {
+  const v = (name, lang, localService = true, d = false) => ({ name, lang, localService, default: d });
+  const all = [v("cloud", "en-US", false, true), v("gb", "en-GB"), v("us", "en_US"), v("ru", "ru-RU")];
+  assert.equal(pickVoice(all, "Every order", "de-DE").name, "us");
+  assert.equal(pickVoice(all, "Every order", "en-GB").name, "gb");
+  assert.equal(pickVoice(all, "Каждый заказ", "ru-RU").name, "ru");
+  assert.equal(pickVoice(all.slice(0, 1), "Every order", "en-US"), undefined);
 });

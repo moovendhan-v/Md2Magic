@@ -1,11 +1,13 @@
-import { Download, Maximize, Minus, Plus, RotateCcw, X } from "lucide-react";
+import { Download, Maximize, Minus, Play, Plus, RotateCcw, X } from "lucide-react";
 import { DropdownMenu } from "radix-ui";
 import { type PointerEvent, type ReactNode, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { To } from "@/components/bits";
 import { bestBy, colorOf, partOf } from "@/components/sidebar";
 import { useDark } from "@/components/theme";
+import { Tour } from "@/components/tour";
 import { Button } from "@/components/ui/button";
 import { program, tell } from "@/lib/host";
+import { stepsOf } from "@/lib/tour";
 import { type Address, go } from "@/lib/address";
 import { refsOf, sentence, why } from "@/lib/explain";
 import { type Box, type Detail, draw, HEAD, type Line, lineOf, ROW } from "@/lib/layout";
@@ -154,9 +156,21 @@ export function Diagram({ schema, address, name, place }: { schema: Schema; addr
   const frame = useRef<HTMLDivElement>(null);
   const focus = schema.tables.find((t) => t.id === address.table);
 
-  const fit = useCallback((to?: { x: number; y: number; w: number; h: number }) => {
+  const steps = useMemo(() => stepsOf(schema, name), [schema, name]);
+  /** The view moves by itself, and is seen moving. */
+  const [glides, setGlides] = useState(false);
+  useEffect(() => { if (!glides) return; const t = setTimeout(() => setGlides(false), 900); return () => clearTimeout(t); }, [glides, view]);
+
+  const fit = useCallback((to?: { x: number; y: number; w: number; h: number }, tour = false) => {
     const el = frame.current;
     if (!el) return;
+    if (tour) {
+      // Its card is below, and the buttons are above.
+      const [w, h] = [el.clientWidth - 48, Math.max(el.clientHeight - 270, 120)];
+      const a = to ?? { x: 0, y: 0, w: plan.w, h: plan.h };
+      const k = Math.max(Math.min(w / a.w, h / a.h, 1.1), 0.06);
+      return setView({ k, x: el.clientWidth / 2 - (a.x + a.w / 2) * k, y: 60 + h / 2 - (a.y + a.h / 2) * k });
+    }
     // The card of the chosen table needs its place.
     const side = address.table !== undefined && el.clientWidth > 900 ? 340 : 0;
     const a = to ?? { x: 0, y: 0, w: plan.w, h: plan.h };
@@ -166,6 +180,7 @@ export function Diagram({ schema, address, name, place }: { schema: Schema; addr
   }, [plan]);
   useLayoutEffect(() => {
     // On a phone, a whole database is too small to read. The chosen table is what matters there.
+    if (address.tour) return;
     const b = frame.current!.clientWidth < 700 && boxes.find((x) => x.id === address.table);
     if (b) setView({ k: 0.7, x: frame.current!.clientWidth / 2 - (b.x + b.w / 2) * 0.7, y: 64 - b.y * 0.7 });
     else fit();
@@ -178,10 +193,23 @@ export function Diagram({ schema, address, name, place }: { schema: Schema; addr
     const k = Math.min(Math.max(v.k * by, 0.06), 3);
     return { k, x: cx - ((cx - v.x) * k) / v.k, y: cy - ((cy - v.y) * k) / v.k };
   }), []);
+  // On a tour, each table is shown with those around it, as long as it can still be read.
+  useLayoutEffect(() => {
+    if (!address.tour) return;
+    const el = frame.current!;
+    const b = boxes.find((x) => x.id === address.table);
+    const some = b ? boxes.filter((x) => x === b || schema.refs.some((r) => (r.from.table === b.id && r.to.table === x.id) || (r.to.table === b.id && r.from.table === x.id))) : [];
+    const [x, y] = [Math.min(...some.map((s) => s.x)), Math.min(...some.map((s) => s.y))];
+    const [w, h] = [Math.max(...some.map((s) => s.x + s.w)) - x, Math.max(...some.map((s) => s.y + s.h)) - y];
+    setGlides(true);
+    fit(b && (Math.min(el.clientWidth / w, (el.clientHeight - 270) / h) > 0.55 ? { x, y, w, h } : b), true);
+    // Not when a table or the view is moved.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [address.tour, address.table, fit]);
   // What is chosen in the list comes into view.
   const last = useRef(focus?.id);
   useEffect(() => {
-    if (!focus || last.current === focus.id) return void (last.current = focus?.id);
+    if (!focus || address.tour || last.current === focus.id) return void (last.current = focus?.id);
     last.current = focus.id;
     const near = new Set([focus.id, ...schema.refs.filter((r) => r.from.table === focus.id || r.to.table === focus.id).flatMap((r) => [r.from.table, r.to.table])]);
     const some = boxes.filter((b) => near.has(b.id));
@@ -201,6 +229,7 @@ export function Diagram({ schema, address, name, place }: { schema: Schema; addr
     const el = frame.current!;
     const wheel = (e: WheelEvent) => {
       e.preventDefault();
+      setGlides(false);
       const at = el.getBoundingClientRect();
       if (e.ctrlKey || e.metaKey) zoom(Math.exp(-e.deltaY * 0.01), e.clientX - at.left, e.clientY - at.top);
       else setView((v) => ({ ...v, x: v.x - (e.shiftKey && !e.deltaX ? e.deltaY : e.deltaX), y: v.y - (e.shiftKey && !e.deltaX ? 0 : e.deltaY) }));
@@ -211,10 +240,15 @@ export function Diagram({ schema, address, name, place }: { schema: Schema; addr
 
   const fingers = useRef(new Map<number, { x: number; y: number }>());
   const drag = useRef<{ id?: string; x: number; y: number; far: boolean }>(undefined);
-  const pick = (id?: string) => go({ ...address, table: id === address.table ? undefined : id }, true);
+  const pick = (id?: string) => {
+    if (!address.tour) return go({ ...address, table: id === address.table ? undefined : id }, true);
+    // A tour only stops at tables that it has something to say about.
+    if (id && steps.some((s) => s.table === id)) go({ ...address, table: id }, true);
+  };
   const down = (e: PointerEvent, id?: string) => {
     if (e.button) return;
     e.stopPropagation();
+    setGlides(false);
     fingers.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
     frame.current!.setPointerCapture(e.pointerId);
     drag.current = fingers.current.size > 1 ? undefined : { id, x: e.clientX, y: e.clientY, far: false };
@@ -243,7 +277,7 @@ export function Diagram({ schema, address, name, place }: { schema: Schema; addr
     drag.current = undefined;
     if (!d) return;
     if (d.far) { if (d.id) try { localStorage.setItem(key, JSON.stringify(moved)); } catch { /* It stays until the page is closed. */ } }
-    else if (e.type === "pointerup") { if (d.id) pick(d.id); else if (focus) pick(undefined); }
+    else if (e.type === "pointerup") { if (d.id) pick(d.id); else if (focus && !address.tour) pick(undefined); }
   };
 
   const svg = useRef<SVGGElement>(null);
@@ -267,12 +301,13 @@ export function Diagram({ schema, address, name, place }: { schema: Schema; addr
   return (
     <div className="relative min-h-0 flex-1 shrink! overflow-hidden">
       <div ref={frame} onPointerDown={(e) => down(e)} onPointerMove={move} onPointerUp={up} onPointerCancel={up} className="size-full touch-none cursor-grab select-none active:cursor-grabbing">
-        <svg className="block size-full" role="group" aria-label="Diagram of all tables"><g ref={svg} transform={`translate(${view.x} ${view.y}) scale(${view.k})`}><Picture schema={schema} boxes={boxes} areas={Object.keys(moved).length ? [] : plan.areas} c={c} focus={focus?.id} onPick={pick} onDown={down} /></g></svg>
+        <svg className="block size-full" role="group" aria-label="Diagram of all tables"><g ref={svg} className={glides ? "transition-transform duration-700 ease-out motion-reduce:transition-none" : ""} style={{ transform: `translate(${view.x}px, ${view.y}px) scale(${view.k})` }}><Picture schema={schema} boxes={boxes} areas={Object.keys(moved).length ? [] : plan.areas} c={c} focus={focus?.id} onPick={pick} onDown={down} /></g></svg>
       </div>
       <div className="absolute top-3 left-3 flex rounded-lg border bg-background p-0.5" role="group" aria-label="How much is shown">
         {([["names", "Names"], ["keys", "Keys"], ["all", "All columns"]] as const).map(([d, l]) => <Button key={d} size="sm" variant="ghost" aria-pressed={detail === d} className={detail === d ? "bg-muted" : "text-muted-foreground"} onClick={() => setDetail(d)}>{l}</Button>)}
       </div>
-      <div className="absolute bottom-3 left-3 flex items-center rounded-lg border bg-background p-0.5">
+      {!address.tour && !focus && steps.length > 2 && <Button size="sm" variant="outline" className="absolute top-3 right-3 bg-background" onClick={() => go({ ...address, tour: true })}><Play /> Take a tour</Button>}
+      <div className={`absolute bottom-3 left-3 flex items-center rounded-lg border bg-background p-0.5 ${address.tour ? "max-2xl:hidden" : ""}`}>
         <Button size="icon-sm" variant="ghost" aria-label="Smaller" onClick={() => zoom(0.8)}><Minus /></Button>
         <span className="w-11 text-center text-xs tabular-nums">{Math.round(view.k * 100)}%</span>
         <Button size="icon-sm" variant="ghost" aria-label="Larger" onClick={() => zoom(1.25)}><Plus /></Button>
@@ -280,7 +315,8 @@ export function Diagram({ schema, address, name, place }: { schema: Schema; addr
         {Object.keys(moved).length > 0 && <Button size="icon-sm" variant="ghost" aria-label="Put the tables back" title="Put the tables back" onClick={() => { setMoved({}); try { localStorage.removeItem(key); } catch { /* Nothing was kept. */ } }}><RotateCcw /></Button>}
         <Menu label="Save the picture" button={<Button size="icon-sm" variant="ghost" aria-label="Save the picture" title="Save the picture"><Download /></Button>} items={[["PNG picture", () => void save("png")], ["SVG picture", () => void save("svg")]]} />
       </div>
-      {focus && <aside aria-label={focus.id} className="absolute inset-x-3 bottom-14 max-h-[45%] overflow-y-auto rounded-xl border bg-background p-4 shadow-lg sm:inset-x-auto sm:top-3 sm:right-3 sm:bottom-auto sm:max-h-[calc(100%-1.5rem)] sm:w-80">
+      {address.tour && <Tour steps={steps} address={address} />}
+      {focus && !address.tour && <aside aria-label={focus.id} className="absolute inset-x-3 bottom-14 max-h-[45%] overflow-y-auto rounded-xl border bg-background p-4 shadow-lg sm:inset-x-auto sm:top-3 sm:right-3 sm:bottom-auto sm:max-h-[calc(100%-1.5rem)] sm:w-80">
         <div className="flex items-start justify-between gap-2"><h2 className="font-semibold [overflow-wrap:anywhere]">{focus.id}</h2><Button size="icon-xs" variant="ghost" aria-label="Close" onClick={() => pick(undefined)}><X /></Button></div>
         <p className={`mt-1 text-sm ${focus.note ? "" : "text-muted-foreground"}`}>{(focus.note && focus.note.length < 260 ? focus.note : why(focus)) || "Nobody has written down yet why it is there."}</p>
         <ul className="mt-3 space-y-1.5 text-sm text-muted-foreground">{[...refsOf(schema, focus.id).out.map((r) => [r, "out"] as const), ...refsOf(schema, focus.id).in.map((r) => [r, "in"] as const)].slice(0, 8).map(([r, d]) => <li key={r.id + d}>{sentence(schema, r, d)}</li>)}</ul>

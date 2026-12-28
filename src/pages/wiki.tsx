@@ -1,4 +1,4 @@
-import { ArrowRight, CircleHelp, EyeOff } from "lucide-react";
+import { ArrowRight, CircleHelp, EyeOff, Play } from "lucide-react";
 import { useState } from "react";
 import { Chip, CopyButton, Counts, Dot, Heading, To } from "@/components/bits";
 import { Note } from "@/components/note";
@@ -25,7 +25,10 @@ export function Wiki({ schema, address, file, versions, diffs }: { schema: Schem
   const long = (schema.note?.length ?? 0) > 1400;
   return (
     <>
-      <h1 className="font-display text-3xl font-extrabold tracking-tight text-balance">{schema.name ?? file.split("/").at(-1)}</h1>
+      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+        <h1 className="font-display text-3xl font-extrabold tracking-tight text-balance">{schema.name ?? file.split("/").at(-1)}</h1>
+        {schema.tables.length > 1 && <Button asChild variant="outline"><To to={{ ...address, view: "diagram", tour: true }}><Play /> Take a tour</To></Button>}
+      </div>
       <dl className="mt-5 flex flex-wrap gap-x-10 gap-y-4 [&>div]:flex [&>div]:flex-col-reverse">
         <Number_ n={schema.tables.length} one="table" many="tables" />
         <Number_ n={schema.tables.reduce((n, t) => n + t.columns.length, 0)} one="column" many="columns" />

@@ -36,6 +36,16 @@ A good note says what would not work without the table. “Keeps the price at th
 
 Tables without a note have a question mark. The button **Ask your AI** copies a task for the AI that works in your code. It looks for the reason in your migrations, your code and your Git history, and it is told not to make one up.
 
+## Take a tour
+
+**Take a tour** goes through the diagram, table by table, and says why each one is there. It is a quick way to show a database to somebody who is new.
+
+- It reads aloud with a voice of your device, so nothing is downloaded or sent anywhere. Without such a voice, it leaves enough time to read.
+- `Space` pauses it, and the arrow keys go to the table before or after. Choosing a table goes there.
+- The link of the page has the tour in it. Send it to someone, and they only press **Play**.
+
+The words are your notes. Tables without a note are left out.
+
 ## Write DBML
 
 ```
