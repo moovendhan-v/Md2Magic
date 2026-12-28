@@ -151,7 +151,7 @@ function Pains() {
 }
 
 function Footer() {
-  const own = [[DOCS, "Documentation"], ["/llms-full.txt", "Syntax reference"], ["/icons.txt", "Icon names"], [`${REPO}/tree/main/packages/mcp`, "MCP server"], ["/utcp.json", "UTCP tools"], [VSCODE, "VS Code"], [REPO, "GitHub"]];
+  const own = [["https://youtu.be/2PVrCLR6hVQ", "Watch the film"], [DOCS, "Documentation"], ["/llms-full.txt", "Syntax reference"], ["/icons.txt", "Icon names"], [`${REPO}/tree/main/packages/mcp`, "MCP server"], ["/utcp.json", "UTCP tools"], [VSCODE, "VS Code"], [REPO, "GitHub"]];
   const suite = [["https://md2magic.cybertechmind.com", "Md2Magic"], ["https://md2docs.cybertechmind.com", "md2docs"], ["https://md2slides.cybertechmind.com", "md2slides"], ["https://md2db.cybertechmind.com", "md2db"], ["https://md2api.cybertechmind.com", "md2api"]];
   return (
     <footer className="border-t border-zinc-800">
