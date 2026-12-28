@@ -278,14 +278,14 @@ function Question({ title, text }: { title: string; text: string }) {
 }
 
 function Footer() {
-  const own = [[DOCS, "Documentation"], ["/llms-full.txt", "Syntax reference"], ["https://md2magic.cybertechmind.com/docs/command-line", "GitHub Action"], [VSCODE, "VS Code"], [REPO, "GitHub"]];
+  const own = [["/about", "About"], [DOCS, "Documentation"], ["/llms-full.txt", "Syntax reference"], ["https://md2magic.cybertechmind.com/docs/command-line", "GitHub Action"], [VSCODE, "VS Code"], [REPO, "GitHub"]];
   const suite = [["https://md2magic.cybertechmind.com", "Md2Magic"], ["https://md2slides.cybertechmind.com", "md2slides"], ["https://md2arch.cybertechmind.com", "md2arch"], ["https://md2db.cybertechmind.com", "md2db"], ["https://md2api.cybertechmind.com", "md2api"]];
   return (
     <footer className="border-t border-zinc-800">
       <div className={`${WIDE} flex flex-wrap items-center justify-between gap-x-12 gap-y-6 py-8 text-sm text-zinc-400`}>
         <div className="space-y-2">
           <span className="text-zinc-50"><Name /></span>
-          <p>Built by <a href="/about" className="text-zinc-50 underline underline-offset-4">Moovendhan V</a></p>
+          <p>Built by <a href="https://profile.cybertechmind.com" className="text-zinc-50 underline underline-offset-4">Moovendhan V</a></p>
         </div>
         <div className="space-y-1">
           {[["md2docs", own], ["Md2Magic apps", suite]].map(([name, links]) => (
