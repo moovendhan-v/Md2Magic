@@ -74,14 +74,17 @@ const crossing = (s: Segment, a: Point, b: Point) => {
   return v1[0] > Math.min(h1[0], h2[0]) + 0.5 && v1[0] < Math.max(h1[0], h2[0]) - 0.5 && h1[1] > Math.min(v1[1], v2[1]) + 0.5 && h1[1] < Math.max(v1[1], v2[1]) - 0.5;
 };
 
+/* The names of groups, which are written at their top. */
+const headsOf = (groups: Box[]): Rect[] => groups.filter(headHeight).map((g) => ({
+  x: g.x, y: g.y, h: 26,
+  w: Math.min(g.w, 24 + (g.attrs.kind || g.attrs.icon ? 26 : 0) + textWidth(g.label, FONT.head, true) + textWidth(g.notes.join(" "), FONT.small)),
+}));
+
 export function route(arch: Architecture): Way[] {
   const all = [...arch.boxes.values()];
   const cards = all.filter((b) => b.type === "card");
   const groups = all.filter((b) => b.type === "group");
-  const heads: Rect[] = groups.filter(headHeight).map((g) => ({
-    x: g.x, y: g.y, h: 26,
-    w: Math.min(g.w, 24 + (g.attrs.kind || g.attrs.icon ? 26 : 0) + textWidth(g.label, FONT.head, true) + textWidth(g.notes.join(" "), FONT.small)),
-  }));
+  const heads = headsOf(groups);
   const segments: Segment[] = [];
   const ways = new Map<Edge, Way>();
   const keep = (edge: Edge, points: Point[]) => {
@@ -148,7 +151,7 @@ export function route(arch: Architecture): Way[] {
 
   for (const edge of later) {
     const strange = groups.filter((g) => !names(edge).some((b) => within(b, g)));
-    const family = later.filter((e) => together(e, edge)).map((e) => bodyOf(arch.boxes.get(e.to)!));
+    const family = known.filter((e) => together(e, edge)).map((e) => bodyOf(arch.boxes.get(e.to)!));
     const [from, to] = [arch.boxes.get(edge.from)!, arch.boxes.get(edge.to)!];
     const [starts, ends] = [portsOf(from, edge.fromAt), portsOf(to, edge.toAt)];
     const others = cards.filter((c) => !(from.type === "group" && within(c, from)) && !(to.type === "group" && within(c, to)));
@@ -159,6 +162,7 @@ export function route(arch: Architecture): Way[] {
       family.filter((r) => r.x >= own.x + own.w).length, family.filter((r) => r.y >= own.y + own.h).length + 0.5,
       family.filter((r) => r.x + r.w <= own.x).length, family.filter((r) => r.y + r.h <= own.y).length + 0.5,
     ];
+    const goal = bodyOf(to);
     const trunk = sides.indexOf(Math.max(...sides));
     const astray = (p: Port) => (family.length > 1 && (p.dir !== trunk || p.cost) ? 500 : 0);
     const out = (p: Port): Point => [p.at[0] + DIRS[p.dir][0] * p.far, p.at[1] + DIRS[p.dir][1] * p.far];
@@ -194,10 +198,15 @@ export function route(arch: Architecture): Way[] {
       }
       return top;
     };
+    // what no line runs through, and how far it keeps away: worked out once, since this is asked very often
+    const walls = others.flatMap((c): [Rect, number][] => {
+      const size = pictureOf(c);
+      return [[bodyOf(c), KEEP], ...(isPerson(c) ? [[c, 4] as [Rect, number]] : []), ...(size ? [[{ x: c.x, y: c.y + size, w: c.w, h: c.h - size }, 4] as [Rect, number]] : [])];
+    });
     const costOf = (a: Point, b: Point) => {
       const length = Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]);
       const mid: Point = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
-      if (others.some((c) => inside(mid[0], mid[1], bodyOf(c), KEEP) || (isPerson(c) && inside(mid[0], mid[1], c, 4)) || (pictureOf(c) && inside(mid[0], mid[1], { x: c.x, y: c.y + pictureOf(c), w: c.w, h: c.h - pictureOf(c) }, 4)))) return Infinity;
+      if (walls.some(([r, by]) => inside(mid[0], mid[1], r, by))) return Infinity;
       let cost = length;
       for (const s of segments) {
         const same = together(s.way.edge, edge);
@@ -209,6 +218,11 @@ export function route(arch: Architecture): Way[] {
       for (const h of heads) if (crosses(a, b, h)) cost += 60;
       // a tree branches close to where it starts
       if (family.length > 1 && (a[1] === b[1]) === (trunk % 2 === 1)) cost += Math.min(40, trunk % 2 ? Math.abs(a[1] - (trunk === 1 ? own.y + own.h : own.y)) : Math.abs(a[0] - (trunk === 0 ? own.x + own.w : own.x))) * 0.8;
+      // and leaves each branch room for its number and its arrow
+      if (family.length > 1 && (a[1] === b[1]) === (trunk % 2 === 1)) {
+        const left = trunk % 2 ? (trunk === 1 ? goal.y - a[1] : a[1] - goal.y - goal.h) : trunk === 0 ? goal.x - a[0] : a[0] - goal.x - goal.w;
+        if (left > 0 && left < 34) cost += (34 - left) * 2;
+      }
       for (const g of strange) if (inside(mid[0], mid[1], g)) cost += length * 0.35;
       // along the border of a group it could be taken for the border
       for (const g of groups) {
@@ -217,6 +231,7 @@ export function route(arch: Architecture): Way[] {
       return Math.max(cost, length * 0.4);
     };
 
+    const priced = new Map<number, number>();
     const startCost = (p: Port) => p.cost + used(p) + astray(p);
     for (const p of starts) {
       const o = out(p);
@@ -231,10 +246,10 @@ export function route(arch: Architecture): Way[] {
       if (finish && cost >= finish.cost) break;
       if (seen.has(state)) continue;
       seen.add(state);
-      const goal = goals.get(state);
-      if (goal) {
-        const total = cost + goal.cost + used(goal);
-        if (!finish || total < finish.cost) finish = { cost: total, state, port: goal };
+      const port = goals.get(state);
+      if (port) {
+        const total = cost + port.cost + used(port);
+        if (!finish || total < finish.cost) finish = { cost: total, state, port };
       }
       const d = state % 4;
       const i = (state >> 2) % W;
@@ -243,7 +258,10 @@ export function route(arch: Architecture): Way[] {
         const nd = (d + turn) % 4;
         const [ni, nj] = [i + DIRS[nd][0], j + DIRS[nd][1]];
         if (ni < 0 || nj < 0 || ni >= W || nj >= ys.length) continue;
-        const step = costOf([xs[i], ys[j]], [xs[ni], ys[nj]]);
+        // the same piece is looked at from several sides
+        const piece = (Math.min(j, nj) * W + Math.min(i, ni)) * 2 + (nd % 2);
+        let step = priced.get(piece);
+        if (step === undefined) priced.set(piece, (step = costOf([xs[i], ys[j]], [xs[ni], ys[nj]])));
         if (step === Infinity) continue;
         const next = key(ni, nj, nd);
         const total = cost + step + (turn ? 32 : 0);
@@ -271,10 +289,28 @@ export function route(arch: Architecture): Way[] {
   return known.flatMap((e) => ways.get(e) ?? []);
 }
 
+export interface Place { at: Point; vertical: boolean }
+
+/* Where the numbers and names of all lines stand. One that would cover another, or the name of a group, slides along its line. */
+export function markPlaces(arch: Architecture, ways: Way[]): Map<Way, Place> {
+  const heads = headsOf([...arch.boxes.values()].filter((b) => b.type === "group"));
+  const places = new Map<Way, Place>();
+  const taken: Rect[] = [];
+  for (const way of ways) {
+    const { steps, label } = way.edge;
+    if (!steps.length && !label) continue;
+    const place = markPlace(way, ways, taken, heads);
+    places.set(way, place);
+    const [x, y] = place.at;
+    if (steps.length) taken.push({ x: x - 10 * steps.length, y: y - 10, w: 20 * steps.length, h: 20 });
+  }
+  return places;
+}
+
 /* Where the number or the name of a line stands: the middle of its longest piece that it has for itself. */
-export function markPlace(way: Way, ways: Way[]): { at: Point; vertical: boolean } {
+function markPlace(way: Way, ways: Way[], taken: Rect[], heads: Rect[]): Place {
   const branch = ways.some((w) => w !== way && together(w.edge, way.edge));
-  let best = { at: way.points[0], vertical: false, score: -1 };
+  let best = { at: way.points[0], vertical: false, score: -Infinity };
   way.points.slice(1).forEach((b, i) => {
     const a = way.points[i];
     const vertical = a[0] === b[0];
@@ -293,8 +329,13 @@ export function markPlace(way: Way, ways: Way[]): { at: Point; vertical: boolean
     }
     for (const [lo, hi] of parts) {
       const mid = (lo + hi) / 2;
-      const score = hi - lo + (i === way.points.length - 2 ? (branch && hi - lo > 34 ? 1000 : 12) : 0);
-      if (score > best.score) best = { at: vertical ? [a[0], mid] : [mid, a[1]], vertical, score };
+      const good = hi - lo + (i === way.points.length - 2 ? (branch && hi - lo > 34 ? 1000 : 12) : 0);
+      for (let off = 0; off === 0 || off < (hi - lo) / 2 - 16; off += 13) for (const c of off ? [mid - off, mid + off] : [mid]) {
+        const at: Point = vertical ? [a[0], c] : [c, a[1]];
+        const covers = (r: Rect) => inside(at[0], at[1], r, 11);
+        const score = good - off - (taken.some(covers) ? 3000 : 0) - (heads.some(covers) ? 1500 : 0);
+        if (score > best.score) best = { at, vertical, score };
+      }
     }
   });
   return best;
