@@ -70,13 +70,11 @@ jobs:
         run: |
           ! grep -lE "cdn\.tailwindcss\.com|cdn\.jsdelivr\.net|fonts\.googleapis\.com|unpkg\.com" packages/react/dist/*.js packages/react/dist/*.css
       # Publishes exactly what was built and checked above.
-      # npm uses trusted publishing when it is set up for this workflow, and NPM_TOKEN otherwise.
+      # npm trusts this file by its name (trusted publishing), so there is no token.
       - name: Publish to npm
         if: steps.release.outputs.version
         working-directory: packages/${{ matrix.package }}
         run: npm publish --ignore-scripts --access public --provenance || { echo "::error::npm did not accept the release. Set up publishing as described in docs/publishing.md"; exit 1; }
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
 
   vscode:
     name: VS Code extension
