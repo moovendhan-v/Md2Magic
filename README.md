@@ -38,6 +38,8 @@ mkdir -p ~/.claude/skills/md2magic && curl -sS https://md2magic.cybertechmind.co
 
 **In VS Code:** see your file as a page while you type.
 
+**In Obsidian:** open the files of your vault as pages, with [the plugin](https://github.com/moovendhan-v/md2magic-obsidian).
+
 ```bash
 code --install-extension moovendhan-the-cybertechmind.md2magic
 ```
