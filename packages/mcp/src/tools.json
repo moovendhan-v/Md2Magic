@@ -15,14 +15,14 @@
  },
  {
   "name": "slides.search_library",
-  "description": "Find the decks, layouts and blocks that fit a topic. Returns a short list without Markdown, best match first. Then call get_example with an id.",
+  "description": "Find the decks, layouts and blocks that fit a topic. Returns a short list without Markdown, best match first. Describe what the slide should show or do in plain words, such as: show why customers leave. Ask again in other words when nothing fits. Then call get_example with an id, and with best_slide.number for that slide alone.",
   "inputs": {
    "$schema": "http://json-schema.org/draft-07/schema#",
    "type": "object",
    "properties": {
     "query": {
      "type": "string",
-     "description": "What the slides are about, in a few words, e.g. kubernetes rollout or incident review"
+     "description": "What the slides are about or should show, in plain English words, e.g. kubernetes rollout, or two people who disagree. For a language other than English, translate it first"
     },
     "kind": {
      "description": "deck = a whole talk, layout = one designed slide, block = a piece of a slide. Leave out for all",
@@ -34,7 +34,7 @@
      ]
     },
     "limit": {
-     "description": "Default 5",
+     "description": "Default 8",
      "type": "integer",
      "minimum": 1,
      "maximum": 20
@@ -56,6 +56,12 @@
     "id": {
      "type": "string",
      "description": "An id from search_library"
+    },
+    "slide": {
+     "description": "For a deck: only this slide, counted from 1, such as best_slide.number of the search",
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 9007199254740991
     }
    },
    "required": [
