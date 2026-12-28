@@ -30,6 +30,26 @@ const OTHERS = /(^|\/)(\.[^/]+|node_modules|vendor|dist|build)\//;
 
 export const isOurs = (path: string) => /\.(md|markdown|arch|dbml)$/i.test(path) && !OTHERS.test(path);
 
+const DATA = /\.(ya?ml|json)$/i;
+/** Named as an OpenAPI or Swagger file, and not as the settings of a tool for them. */
+const NAMED = /(^|[/._-])(openapi|swagger)([._-](?!(config|codegen|generator|gen|ui|tools|settings|merge|cli)\b)[^/]*)?\.(ya?ml|json)$/i;
+const NOT_API = /(^|\/)(package(-lock)?|pnpm-lock|tsconfig[^/]*|docker-compose[^/]*|compose[^/]*|mkdocs|pubspec|_config)\.\w+$/i;
+/** These are read to see whether they are an API: every YAML file, and JSON where the name speaks for it. */
+export const mayBeApi = (path: string) => DATA.test(path) && !OTHERS.test(path) && !NOT_API.test(path) && (NAMED.test(path) || /\.ya?ml$/i.test(path) || /api[^/]*\.json$/i.test(path));
+export const isNamedApi = (path: string) => NAMED.test(path) && !OTHERS.test(path);
+const saysApi = (text: string) => /^(["']?)(openapi|swagger)\1[ \t]*:[ \t]*["']?[23]\./m.test(text) || (/^\s*\{/.test(text) && /"(openapi|swagger)"\s*:\s*"[23]\./.test(text));
+/** What an API calls itself. */
+function apiTitle(text: string) {
+  const block = (/^info[ \t]*:[ \t]*(.*(?:\r?\n(?:[ \t]+.*|[ \t]*))*)/m.exec(text) ?? /"info"\s*:\s*(\{[^}]*)/.exec(text))?.[1] ?? "";
+  const found = /(?:^|[\s{,])["']?title["']?[ \t]*:[ \t]*(?:"([^"\n]*)"|'([^'\n]*)'|([^\s"'|>][^\n]*))/.exec(block);
+  return (found?.[1] ?? found?.[2] ?? found?.[3]?.replace(/\s+#.*$|,\s*["']?\w+["']?\s*:.*$|\s*\}.*$/g, ""))?.trim() || undefined;
+}
+/** An API that is described in YAML or JSON. Nothing when it is something else. A large file is not read, so there its name has to say it. */
+export function describeApi(path: string, text: string): FileEntry | undefined {
+  if (text ? !saysApi(text) : !NAMED.test(path)) return undefined;
+  return { path, title: (apiTitle(text) ?? nameOf(path)).slice(0, 200), app: "api", tagged: false };
+}
+
 /** `shop.md` → `shop.checkout.svg`, which is named "Checkout". */
 export function picturesOf(path: string, svgs: Entry[]): Picture[] {
   const stem = path.replace(/\.(md|arch)$/, ".");

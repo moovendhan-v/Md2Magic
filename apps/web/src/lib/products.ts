@@ -1,8 +1,8 @@
 import { Braces, Database, FileText, type LucideIcon, Network, Presentation } from "lucide-react";
 
-export type ProductId = "docs" | "slides" | "arch" | "db";
+export type ProductId = "docs" | "slides" | "arch" | "db" | "api";
 /** The products that have a page here and take the login. */
-export type AppId = Exclude<ProductId, "db">;
+export type AppId = Exclude<ProductId, "db" | "api">;
 
 export interface ProductInfo<Id extends string = ProductId> {
   id: Id;
@@ -73,7 +73,7 @@ export const DB: ProductInfo<"db"> = {
   accent: "text-emerald-400",
 };
 
-/** Only a website: it reads an OpenAPI file by its address, and Md2Magic sends nothing to it. */
+/** It shows OpenAPI files, and has nothing to edit in a repository here. */
 export const API: ProductInfo<"api"> = {
   id: "api",
   name: "md2api",
@@ -99,7 +99,7 @@ export const SITES = [
 
 /** Which apps can open a file, by its name. */
 export const appsFor = (path: string): ProductInfo[] =>
-  /\.dbml$/i.test(path) ? [] : PRODUCTS.filter((p) => (/\.arch$/i.test(path) ? p.id === "arch" : /\.markdown$/i.test(path) ? p.id === "docs" : true));
+  /\.(dbml|ya?ml|json)$/i.test(path) ? [] : PRODUCTS.filter((p) => (/\.arch$/i.test(path) ? p.id === "arch" : /\.markdown$/i.test(path) ? p.id === "docs" : true));
 
 const link = (startUrl: string, query: Record<string, string>) => {
   const url = new URL(startUrl);
@@ -111,4 +111,4 @@ export const openUrl = (startUrl: string, repo: string, file: string) => link(st
 /** The address that starts something new in a repository, with a diagram in it if there is one. */
 export const newUrl = (startUrl: string, repo: string, diagram?: string) => link(startUrl, { repo, ...(diagram ? { diagram } : {}) });
 
-export const productInfo = (id: unknown) => [...PRODUCTS, DB].find((p) => p.id === id);
+export const productInfo = (id: unknown) => SUITE.find((p) => p.id === id);

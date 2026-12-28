@@ -25,6 +25,8 @@ export interface Env {
   ARCH_FRAMES?: string;
   /** Where md2db is, which draws databases. Empty: it is not used. */
   DB_FRAMES?: string;
+  /** The same for md2api, which shows OpenAPI files. */
+  API_FRAMES?: string;
   COOKIE_DOMAIN?: string;
   GITHUB_CLIENT_ID?: string;
   GITHUB_CLIENT_SECRET?: string;

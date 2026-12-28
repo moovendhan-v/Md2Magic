@@ -289,7 +289,7 @@
  },
  {
   "name": "arch.validate_diagram",
-  "description": "Check source text without proposing it: syntax problems and unknown icons.",
+  "description": "Check source text without proposing it: syntax problems and unknown icons. Works without an md2arch tab.",
   "inputs": {
    "type": "object",
    "properties": {
@@ -404,7 +404,8 @@
            "box",
            "pill",
            "diamond",
-           "cylinder"
+           "cylinder",
+           "text"
           ]
          },
          "color": {
@@ -507,7 +508,8 @@
            "box",
            "pill",
            "diamond",
-           "cylinder"
+           "cylinder",
+           "text"
           ]
          },
          "color": {
@@ -713,6 +715,43 @@
         "required": [
          "op",
          "direction"
+        ],
+        "additionalProperties": false
+       },
+       {
+        "type": "object",
+        "properties": {
+         "op": {
+          "type": "string",
+          "const": "set_style"
+         },
+         "style": {
+          "anyOf": [
+           {
+            "type": "string",
+            "enum": [
+             "client-clean",
+             "aws-frames",
+             "dark-glow",
+             "hand-sketch",
+             "colour-bands",
+             "mono-line",
+             "blueprint",
+             "pastel-flow",
+             "swim-lanes",
+             "icon-story"
+            ]
+           },
+           {
+            "type": "null"
+           }
+          ],
+          "description": "The named style of the whole diagram; null is the plain look"
+         }
+        },
+        "required": [
+         "op",
+         "style"
         ],
         "additionalProperties": false
        }

@@ -8,6 +8,7 @@ import { type Question, type Quiz, quizOf } from "./quiz.ts";
  *   ```md2arch or ```arch   a diagram, in md2arch's language or in the one md2slides uses
  *   ```md2slides            slides, separated by `---`
  *   ```dbml                 a database
+ *   ```openapi              an API, also as ```swagger
  *   ```quiz                 questions for the reader
  *   ```decision             why something is as it is
  */
@@ -18,6 +19,8 @@ export type Part =
   | { kind: "slides"; name: string; md: string; titles: string[] }
   /** `md` is DBML. */
   | { kind: "database"; name: string; md: string }
+  /** `md` is an OpenAPI file, in YAML or JSON. */
+  | { kind: "api"; name: string; md: string }
   | ({ kind: "quiz" } & Quiz)
   | ({ kind: "decision" } & DecisionBlock);
 /** What an app draws, and a tour plays. */
@@ -66,8 +69,9 @@ function pieces(text: string): Piece[] {
 const FRONT = /^\uFEFF?---[ \t]*\n([\s\S]*?)\n(?:---|\.\.\.)[ \t]*(?:\n|$)/;
 /** The lines between two `---` at the top. */
 export const frontOf = (text: string) => FRONT.exec(text.replace(/\r\n?/g, "\n"))?.[1] ?? "";
+const DATA = /\.(ya?ml|json)$/i;
 /** Which app a file is for, by its name and by what it says itself at its beginning, not in an example further down. */
-export const appOf = (text: string, file = "page.md"): ProductId => (/\.dbml$/i.test(file) ? "db" : /\.arch$/i.test(file) ? "arch" : /^app:[ \t]*["']?md2slides\b/m.test(frontOf(text)) ? "slides" : "docs");
+export const appOf = (text: string, file = "page.md"): ProductId => (/\.dbml$/i.test(file) ? "db" : DATA.test(file) ? "api" : /\.arch$/i.test(file) ? "arch" : /^app:[ \t]*["']?md2slides\b/m.test(frontOf(text)) ? "slides" : "docs");
 const HEADING = /^ {0,3}(#{1,6})[ \t]+(.+?)(?:[ \t]+#+)?[ \t]*$/;
 /** The same test as in md2arch and md2slides: both have ```arch, in two languages. */
 const OF_SLIDES = /=>|\]\s*\||^(?!\s*(?:group|entity)\s)[^"\n]*\{\s*$/m;
@@ -115,11 +119,22 @@ const slug = (title: string, taken: Set<string>) => {
   return id;
 };
 
+/** What an API calls itself. */
+function apiTitle(text: string) {
+  const block = (/^info[ \t]*:[ \t]*(.*(?:\n(?:[ \t]+.*|[ \t]*))*)/m.exec(text) ?? /"info"\s*:\s*(\{[^}]*)/.exec(text))?.[1] ?? "";
+  const found = /(?:^|[\s{,])["']?title["']?[ \t]*:[ \t]*(?:"([^"\n]*)"|'([^'\n]*)'|([^\s"'|>][^\n]*))/.exec(block);
+  return (found?.[1] ?? found?.[2] ?? found?.[3]?.replace(/\s+#.*$|,\s*["']?\w+["']?\s*:.*$|\s*\}.*$/g, ""))?.trim() || undefined;
+}
+
 export function canvasOf(file: { text: string; app: ProductId; path: string }): Canvas {
   const text = file.text.replace(/\r\n?/g, "\n");
   const name = file.path.split("/").pop()!.replace(/\.\w+$/, "");
   if (/\.arch$/i.test(file.path)) return { title: name, topics: [{ id: "diagram", title: name, raw: text, parts: [{ kind: "diagram", app: "arch", name, md: `## ${name}\n\n${fenced("md2arch", text)}` }] }] };
   if (/\.dbml$/i.test(file.path)) return { title: name, topics: [{ id: "database", title: name, raw: text, parts: [{ kind: "database", name, md: text }] }] };
+  if (DATA.test(file.path)) {
+    const title = apiTitle(text) ?? name;
+    return { title, topics: [{ id: "api", title, raw: text, parts: [{ kind: "api", name: title, md: text }] }] };
+  }
   const front = FRONT.exec(text)?.[1] ?? "";
   const own = /^title[ \t]*:[ \t]*(["']?)(.+?)\1[ \t]*$/im.exec(front)?.[2];
   if (file.app === "slides") {
@@ -213,6 +228,7 @@ function partsOf(ps: Piece[], topic: string): Part[] {
       }
     } else if (["md2slides", "slides"].includes(p.fence.language)) parts.push({ kind: "slides", name: heading, md: p.fence.source, titles: slideTitles(p.fence.source) });
     else if (p.fence.language === "dbml") parts.push({ kind: "database", name: heading, md: p.fence.source });
+    else if (["openapi", "swagger"].includes(p.fence.language)) parts.push({ kind: "api", name: heading, md: p.fence.source });
     else if (p.fence.language === "quiz") parts.push({ kind: "quiz", ...quizOf(p.fence.source) });
     else if (p.fence.language === "decision") parts.push({ kind: "decision", ...decisionOf(p.fence.source) });
     else addText(p.lines.join("\n"));
@@ -230,11 +246,11 @@ export function linkIn(href: string, { repo, file }: { repo: string; file: strin
   if (!href || /^([a-z][a-z\d+.-]*:|\/\/|#)/i.test(href)) return { href };
   const { pathname, hash } = new URL(href, `https://x/${file.split("/").map(encodeURIComponent).join("/")}`);
   const path = decodeURIComponent(pathname.slice(1));
-  return { ...(/\.(md|markdown|arch|dbml)$/i.test(path) && { file: path }), href: `https://github.com/${repo}/blob/HEAD${pathname}${hash}` };
+  return { ...((/\.(md|markdown|arch|dbml)$/i.test(path) || /(^|[/._-])(openapi|swagger)\.(ya?ml|json)$/i.test(path)) && { file: path }), href: `https://github.com/${repo}/blob/HEAD${pathname}${hash}` };
 }
 
 /** An example of the format, written as code: it has a diagram, slides, a quiz or a decision in it that can be shown. */
-export const isSample = (language: string, source: string) => /^(md|markdown)$/i.test(language) && pieces(source).some((p) => p.fence && ["md2arch", "arch", "md2slides", "slides", "dbml", "quiz", "decision"].includes(p.fence.language));
+export const isSample = (language: string, source: string) => /^(md|markdown)$/i.test(language) && pieces(source).some((p) => p.fence && ["md2arch", "arch", "md2slides", "slides", "dbml", "openapi", "swagger", "quiz", "decision"].includes(p.fence.language));
 
 /** What there is in a file or topic. */
 export function countOf(topics: Topic[]) {
@@ -243,6 +259,7 @@ export function countOf(topics: Topic[]) {
     docs: parts.filter((p) => p.kind === "text" && remarks(p.md).trim()).length,
     arch: parts.filter((p) => p.kind === "diagram").length,
     db: parts.filter((p) => p.kind === "database").length,
+    api: parts.filter((p) => p.kind === "api").length,
     slides: parts.reduce((n, p) => n + (p.kind === "slides" ? p.titles.length : 0), 0),
   };
 }

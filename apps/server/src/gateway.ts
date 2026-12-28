@@ -51,7 +51,7 @@ export class Gateway {
     const res = new Response(found.body, found);
     // The page for other apps to show files in. It has no login, and only shows what the app around it says.
     const view = /^\/view(\.html)?$/.test(url.pathname);
-    res.headers.set("content-security-policy", hubCsp([...this.config.products.map((p) => `${p.frames}/embed`), ...(this.config.databases ? [`${this.config.databases}/embed`] : []), ...(view ? [] : [FILM])], view ? "*" : "'none'", view ? "'self' https://raw.githubusercontent.com" : undefined));
+    res.headers.set("content-security-policy", hubCsp([...this.config.products.map((p) => `${p.frames}/embed`), ...[this.config.databases, this.config.apis].flatMap((site) => (site ? [`${site}/embed`] : [])), ...(view ? [] : [FILM])], view ? "*" : "'none'", view ? "'self' https://raw.githubusercontent.com" : undefined));
     res.headers.set("x-content-type-options", "nosniff");
     res.headers.set("referrer-policy", "strict-origin-when-cross-origin");
     if (view || url.pathname.startsWith("/s/")) {

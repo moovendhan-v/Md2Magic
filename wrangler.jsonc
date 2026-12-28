@@ -42,8 +42,9 @@
     // Diagrams and slides in a page come from the products' own addresses: through this Worker, each of their files would count.
     "SLIDES_FRAMES": "https://md2slides.cybertechmind.com",
     "ARCH_FRAMES": "https://md2arch.cybertechmind.com",
-    // Databases are drawn by md2db, which has no login and no address under this one.
-    "DB_FRAMES": "https://md2db.cybertechmind.com"
+    // Databases and APIs are drawn by md2db and md2api, which have no login and no address under this one.
+    "DB_FRAMES": "https://md2db.cybertechmind.com",
+    "API_FRAMES": "https://md2api.cybertechmind.com"
   },
   // GITHUB_CLIENT_ID is set in the dashboard. Secrets: GITHUB_CLIENT_SECRET and SESSION_SECRET.
   "keep_vars": true,

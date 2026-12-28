@@ -3,7 +3,7 @@ import { Check, Code, GitCompareArrows, History, ListTree, Pencil, RefreshCw, Ro
 import { type ReactNode, useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
 import { GitHubIcon } from "@/components/brand";
 import { FileAt, TextLanguage } from "@/components/document-text";
-import { type Answer, PresentFrame, type Showing } from "@/components/embed";
+import { type Answer, FileFrom, PresentFrame, type Showing } from "@/components/embed";
 import { EditAt } from "@/components/file-part";
 import { type InLanguages, LanguageNotes, LanguageSwitch, type Read, useLanguages, useSamePlace } from "@/components/languages";
 import { RunFile, RunTopic, useRunbook } from "@/components/runbook";
@@ -21,7 +21,7 @@ import { hashOf } from "@/lib/voice-file";
 import { unlock, voices } from "@/lib/voices";
 
 const SITE = "https://md2magic.cybertechmind.com";
-const EDIT: Record<ProductId, string> = { docs: "Document", slides: "Slides", arch: "Diagram", db: "Database" };
+const EDIT: Record<ProductId, string> = { docs: "Document", slides: "Slides", arch: "Diagram", db: "Database", api: "API" };
 const day = (iso: string) => new Date(iso).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
 
 interface Props {
@@ -51,6 +51,14 @@ export function FileView({ lang, onLanguage, ...props }: Props & { lang?: string
   return <OneFile {...props} file={languages.path} languages={languages} />;
 }
 
+/** An API can be in many files. Only such files are given to it, and only from this repository. */
+function besides(file: string, path: string) {
+  const at = file.split("/").slice(0, -1);
+  for (const p of path.split("/")) if (p !== "..") { if (p && p !== ".") at.push(p); } else if (!at.length) throw new Error("It is outside of the repository."); else at.pop();
+  if (!/\.(ya?ml|json)$/i.test(path)) throw new Error("It is not a YAML or JSON file.");
+  return at.join("/");
+}
+
 /** One Markdown file as a canvas: its text, diagrams and slides by topic, as it is now or was in any version. The website and the VS Code extension show the same. */
 function OneFile({ repo, file, version, onVersion, header, actions, local, busy, languages }: Props & { languages: InLanguages }) {
   const known = useQuery({ ...filesQuery(repo) }).data?.files.find((f) => f.path === file);
@@ -66,10 +74,10 @@ function OneFile({ repo, file, version, onVersion, header, actions, local, busy,
   const old = useQuery({ ...fileQuery(repo, file, before?.id), enabled: !!before });
   const [query, setQuery] = useState("");
   const client = useQueryClient();
-  /** What md2db asks to show the versions of a database. The login stays here. */
-  const answer: Answer = async (what, id) => {
+  /** What md2db and md2api ask to show the versions of a database or an API. The login stays here. */
+  const answer: Answer = async (what, id, path) => {
     if (what === "versions") return (await client.fetchInfiniteQuery(versionsQuery(repo, file))).pages.flatMap((p) => p.versions).map((v) => ({ id: v.id, title: v.message, author: v.author, date: v.date }));
-    return (await client.fetchQuery(fileQuery(repo, file, id ?? version))).text;
+    return (await client.fetchQuery(fileQuery(repo, path === undefined ? file : besides(file, path), id ?? version))).text;
   };
   const [showing, setShowing] = useState<Showing | null>(null);
   const [touring, setTouring] = useState<false | "tour" | "film">(false);
@@ -113,6 +121,7 @@ function OneFile({ repo, file, version, onVersion, header, actions, local, busy,
     return nth < 0 ? url : `${url}&part=${nth}`;
   };
   return (
+    <FileFrom value={{ name: file, answer }}>
     <FileAt value={fileAt}>
     <TextLanguage value={lang}>
     <EditAt value={editAt}>
@@ -181,12 +190,13 @@ function OneFile({ repo, file, version, onVersion, header, actions, local, busy,
         </main>
       </div>
       {canvas && <TourOf key={file + (version ?? "")} canvas={canvas} main={main} touring={!!touring} film={touring === "film"} early={!busy} saving={local || version || !text.data ? undefined : { text: text.data.text, repo, file }} onTopic={mark} onClose={() => { setTouring(false); free(); }} />}
-      {showing && <PresentFrame show={showing} from={{ name: file, answer }} onClose={() => setShowing(null)} />}
+      {showing && <PresentFrame show={showing} onClose={() => setShowing(null)} />}
     </div>
     </Decisions>
     </EditAt>
     </TextLanguage>
     </FileAt>
+    </FileFrom>
   );
 }
 
