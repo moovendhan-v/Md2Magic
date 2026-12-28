@@ -251,11 +251,10 @@ The extension opens the `.dbml` or `.sql` file beside its text, with the same pa
 
 Open the file and press the button at the top right, or `Ctrl+K Shift+D`. **Edit** goes to the line of what you look at.
 
-It is not in the Marketplace yet. Until then, build it from the repository:
+Search for `md2db` in the extensions of VS Code, or [get it from the Marketplace](https://marketplace.visualstudio.com/items?itemName=moovendhan-the-cybertechmind.md2db). In a terminal:
 
 ```bash
-npm ci && npm run vscode:package
-code --install-extension vscode-extension/md2db.vsix
+code --install-extension moovendhan-the-cybertechmind.md2db
 ```
 
 ## Commands
