@@ -79,6 +79,10 @@ claude mcp add utcp -e UTCP_CONFIG_FILE="$PWD/.utcp_config.json" -- npx -y @utcp
 
 `@utcp/code-mode-mcp` is made by the UTCP project. It runs code that the agent writes, so only add tools you trust to its config.
 
+## Part of Md2Magic
+
+[md2slides](https://md2slides.cybertechmind.com) is one of the [Md2Magic](https://md2magic.cybertechmind.com) tools, which keep documents, slides, diagrams, database and API pages as Markdown in your own GitHub repository. They are free and open source (MIT). For architecture diagrams from your assistant, there is [`md2arch-mcp`](https://www.npmjs.com/package/md2arch-mcp).
+
 ## Options
 
 | Flag / env | Default | |

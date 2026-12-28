@@ -22,8 +22,6 @@ export function DeckEditor({ markdown, save }: { markdown: string; save: (md: st
 }
 ```
 
-
-
 | Prop | What it does |
 |---|---|
 | `value`, `onChange` | The deck's Markdown. Your app owns it, and edits come back through `onChange`. |
@@ -71,6 +69,10 @@ import "@cybertechmind/md2slides-react/styles.css";
   `.m2s-root`, using CSS `@scope`, so your page's styles are untouched.
 - **Vite dev server.** Add `optimizeDeps: { exclude: ["@cybertechmind/md2slides-react", "@cybertechmind/md2slides-react/diagram"] }` so the `.wasm` and font
   URLs resolve. Production builds need nothing extra.
+
+## Part of Md2Magic
+
+[md2slides](https://md2slides.cybertechmind.com) is one of the [Md2Magic](https://md2magic.cybertechmind.com) tools, which keep documents, slides, diagrams, database and API pages as Markdown in your own GitHub repository. They are free and open source (MIT). To let an AI assistant write the decks, there is [`md2slides-mcp`](https://www.npmjs.com/package/md2slides-mcp).
 
 ## Building
 
