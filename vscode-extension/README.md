@@ -2,7 +2,7 @@
 
 Opens a Markdown file as one page: its text, its diagrams, its slides and its databases, topic by topic.
 
-![A file with its topics, text and diagrams](https://md2magic.cybertechmind.com/shots/file.webp)
+![A file with its topics, text and diagrams](https://md2magic.cybertechmind.com/_md2magic/shots/file.webp)
 
 Open a `.md` file and press the **M** button at the top right, or `Ctrl+K Shift+M` (`Cmd+K Shift+M` on a Mac).
 
