@@ -1,6 +1,7 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { Link, useNavigate, useSearch } from "@tanstack/react-router";
 import { ArrowLeft } from "lucide-react";
+import { AppSwitcher } from "@/components/app-switcher";
 import { Logo } from "@/components/brand";
 import { FileView } from "@/components/file-view";
 import { Finder } from "@/components/finder";
@@ -17,7 +18,8 @@ export function FilePage() {
   const navigate = useNavigate();
   if (!user) return null;
   const header = (
-    <header className="flex h-14 shrink-0 items-center gap-1 border-b px-3 sm:px-4">
+    <header className="flex h-14 shrink-0 items-center gap-1.5 border-b px-3">
+      <AppSwitcher />
       <Logo short />
       <span className="mx-2 h-5 w-px shrink-0 bg-border max-sm:mx-1" aria-hidden />
       <Button variant="ghost" size="sm" asChild className="min-w-0 shrink text-muted-foreground"><Link to="/dashboard" search={{ repo }}><ArrowLeft /> <span className="truncate">{repo.split("/")[1]}</span></Link></Button>

@@ -1,6 +1,7 @@
 import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { useSearch } from "@tanstack/react-router";
 import { AppNav } from "@/components/app-nav";
+import { AppSwitcher } from "@/components/app-switcher";
 import { Logo } from "@/components/brand";
 import { FileList } from "@/components/file-list";
 import { Finder } from "@/components/finder";
@@ -20,9 +21,10 @@ export function Dashboard() {
   const current = repo ?? repos.data?.[0]?.id;
   return (
     <div className="flex min-h-dvh flex-col lg:h-dvh">
-      <header className="flex h-14 shrink-0 items-center gap-1 border-b px-3 sm:px-4">
+      <header className="flex h-14 shrink-0 items-center gap-1.5 border-b px-3">
+        <AppSwitcher />
         <Logo short />
-        <span className="mx-2 h-5 w-px bg-border max-sm:mx-1" aria-hidden />
+        <span className="mx-1.5 h-5 w-px bg-border max-lg:hidden" aria-hidden />
         <AppNav />
         <span className="flex-1" />
         <Finder user={user.login} repo={current} />
