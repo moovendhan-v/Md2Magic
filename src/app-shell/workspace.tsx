@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import { AppHeader } from "@/components/shell/app-header";
 import { AppSidebar } from "@/components/shell/app-sidebar";
 import { ShortcutsDialog } from "@/components/shell/shortcuts-dialog";
+import { BootHead, DashboardOutline } from "@/components/shell/dashboard-outline";
 import { BootScreen } from "@/components/shell/boot-screen";
 import { AuthScreen } from "@/features/auth/auth-screen";
 import { AiDialog } from "@/features/ai/ai-dialog";
@@ -69,11 +70,13 @@ function Shell() {
   const presenting = usePresent((s) => s.active);
   const printing = useUi((s) => s.printing);
   const open = useWorkspace((s) => !!s.activeKey) && view === "editor";
+  const narrow = useUi((s) => s.width <= 760);
   const voice = useVoice((s) => s.voice);
   useEarlyVoice(open, voice);
   return (
-    <div className="flex h-dvh flex-col overflow-hidden bg-zinc-950">
-      <AppHeader />
+    <div className="flex h-dvh flex-col overflow-hidden bg-background">
+      {/* Elsewhere the side column has the logo, the search and the account. */}
+      {(open || narrow) && <AppHeader />}
       <div className="relative flex min-h-0 flex-1">
         <AppSidebar />
         <main key={view} className="ui-fade flex min-w-0 flex-1 flex-col">{VIEWS[view]()}</main>
@@ -108,11 +111,11 @@ export function Workspace() {
     if (!selected.hasChosen && repos.data.length && !readFileLink(location.search) && !readNewLink(location.search)) ui.openModal("repos");
     else if (!ui.repoView || !selected.ids.includes(ui.repoView)) ui.set({ repoView: selected.ids[0] ?? null });
   }, [repos.data, selected.hasChosen, selected.ids]);
-  if (repos.isPending) return <BootScreen label="Loading your GitHub repositories…" />;
+  if (repos.isPending) return <DashboardOutline label="Loading your GitHub repositories…" />;
   // Only when nothing has loaded yet: a failed refresh must not replace the editor and hide unsaved edits.
   if (repos.isError && !repos.data) {
     if (isSignedOut(repos.error)) return <AuthScreen notice={repos.error.message} />;
-    return <BootScreen label={`Could not load repositories: ${repos.error.message}`} onRetry={() => void repos.refetch()} retrying={repos.isFetching} />;
+    return <BootScreen head={<BootHead />} label={`Could not load repositories: ${repos.error.message}`} onRetry={() => void repos.refetch()} retrying={repos.isFetching} />;
   }
   return (
     <DeckProvider>

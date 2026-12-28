@@ -1,6 +1,8 @@
 "use client";
 
+import "@fontsource-variable/archivo/wdth.css";
 import { AuthScreen } from "@/features/auth/auth-screen";
+import { BootHead } from "@/components/shell/dashboard-outline";
 import { BootScreen } from "@/components/shell/boot-screen";
 import { useEffect } from "react";
 import { useMeQuery } from "@/hooks/use-queries";
@@ -21,8 +23,8 @@ function Gate() {
     if (view) applyView(view);
   }, []);
   const me = useMeQuery();
-  if (me.isPending) return <BootScreen label="Checking your GitHub session…" />;
-  if (me.isError) return <BootScreen label={`Could not reach the server: ${me.error.message}`} onRetry={() => void me.refetch()} retrying={me.isFetching} />;
+  if (me.isPending) return <BootScreen head={<BootHead />} label="Checking your GitHub session…" />;
+  if (me.isError) return <BootScreen head={<BootHead />} label={`Could not reach the server: ${me.error.message}`} onRetry={() => void me.refetch()} retrying={me.isFetching} />;
   return me.data.user ? <Workspace /> : <AuthScreen />;
 }
 

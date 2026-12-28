@@ -60,10 +60,10 @@ export function TemplatesView() {
 
   return (
     <div ref={scroller} data-scroller="" className="min-h-0 flex-1 overflow-y-auto">
-      <div className="mx-auto flex max-w-6xl flex-col gap-6 px-6 py-8 md:px-10">
+      <div className="mx-auto flex max-w-[1240px] flex-col gap-6 px-4 pt-5 pb-16 md:px-12 md:pt-9">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="flex flex-col gap-1.5">
-            <h1 className="text-2xl font-semibold tracking-tight">
+            <h1 className="display text-[34px] md:text-[40px]">
               {source === "contributors" ? "Community Contributors" : "Templates"}
             </h1>
             <p className="text-[13px] text-zinc-500">
@@ -90,7 +90,7 @@ export function TemplatesView() {
 
         <div data-list-top="" className="-mb-6 h-0" />
         {/* Stays in reach, however far the list is scrolled. */}
-        <div data-list-bar="" className="sticky top-0 z-20 -mx-6 flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-border/70 bg-background/95 px-6 py-3 backdrop-blur-md md:-mx-10 md:px-10">
+        <div data-list-bar="" className="sticky top-0 z-20 -mx-4 flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-border/70 bg-background/95 px-4 py-3 backdrop-blur-md md:-mx-12 md:px-12">
           <Seg
             className="max-w-full flex-nowrap overflow-x-auto [scrollbar-width:none]"
             value={source}
