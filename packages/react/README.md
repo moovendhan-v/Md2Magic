@@ -9,6 +9,8 @@ own look, set in the deck's front matter.
 npm i @cybertechmind/md2slides-react @tanstack/react-query
 ```
 
+It needs React 19 and comes with TypeScript types. The files are marked `"use client"`, so in Next.js you can import it from a server component.
+
 ```tsx
 import { SlideStudio } from "@cybertechmind/md2slides-react";
 import "@cybertechmind/md2slides-react/styles.css";
