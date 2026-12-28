@@ -1,6 +1,7 @@
 /* Block entrance animations (`animate:`) — restarted by remounting via React keys. */
 /* Live demo: each editor line materialises with blur+fade+slide; preview slides in on change. */
 @keyframes demo-line-in { from { opacity: 0; transform: translateY(6px); filter: blur(4px) } to { opacity: 1; transform: none; filter: none } }
+@keyframes demo-filling { from { transform: scaleX(0) } }
 @keyframes demo-slide-in { from { opacity: 0; transform: scale(0.96) translateY(8px) } to { opacity: 1; transform: none } }
 @keyframes m2s-fade { from { opacity: 0 } }
 @keyframes m2s-fade-up { from { opacity: 0; transform: translateY(3cqw) } }
@@ -113,23 +114,6 @@
 .ai-glow { animation: ai-glow 1.8s ease-in-out infinite }
 .ai-caret { animation: ai-caret 1s steps(1) infinite }
 @media (prefers-reduced-motion: reduce) { .ai-shimmer, .ai-glow, .ai-caret { animation: none } }
-
-/* Infinite horizontal marquee for community contributors */
-@keyframes marquee-track {
-  from { transform: translateX(0); }
-  to { transform: translateX(-50%); }
-}
-.animate-marquee-track {
-  display: flex;
-  width: max-content;
-  animation: marquee-track 28s linear infinite;
-}
-.animate-marquee-track:hover {
-  animation-play-state: paused;
-}
-@media (prefers-reduced-motion: reduce) {
-  .animate-marquee-track { animation: none; }
-}
 
 /* The editor itself: panels rise, sink, slide and fade in. */
 @keyframes ui-rise { from { transform: translateY(100%) } }
