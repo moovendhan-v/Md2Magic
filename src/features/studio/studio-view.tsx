@@ -253,7 +253,7 @@ export function StudioView() {
     <div className="flex min-h-0 flex-1 flex-col">
       <div className="flex shrink-0 flex-wrap items-center gap-3 border-b border-zinc-800 px-4 py-2">
         <div className="flex flex-col">
-          <span className="text-[13px] font-semibold">Template studio</span>
+          <span className="display text-[17px]">Template studio</span>
           <span className="text-[11px] text-zinc-500">HTML + Tailwind → reusable slide layout</span>
         </div>
         <Seg size="sm" value={st.id} onChange={st.loadExample} options={CODE_TEMPLATES.map((c) => ({ id: c.id, label: c.config.name }))} />

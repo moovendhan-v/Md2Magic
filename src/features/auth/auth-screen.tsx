@@ -1,24 +1,26 @@
 "use client";
 
-import { Logo } from "@/components/brand/logo";
+import { Icon } from "@/components/common/icon";
+import { AppSwitcher } from "@/components/shell/app-switcher";
 import { SignInPanel } from "./sign-in-panel";
 
 /** Split-screen GitHub sign-in: hero on the left, sign-in on the right. `notice` says why the user is back here. */
 export function AuthScreen({ notice }: { notice?: string }) {
   return (
-    <div className="grid min-h-dvh bg-zinc-950 md:grid-cols-2">
+    <div className="relative grid min-h-dvh bg-background md:grid-cols-2">
+      <div className="absolute top-3 left-3 z-10 flex h-8 items-center gap-1.5 md:[&_button]:text-white">
+        <AppSwitcher />
+        <span className="flex items-center gap-2.5"><span className="grid size-7 place-items-center rounded-lg bg-slides-field text-white md:bg-white md:text-slides-field"><Icon name="presentation" className="text-base" /></span><span className="display text-[17px] text-white">md2slides</span></span>
+      </div>
       <section
-        className="relative hidden flex-col justify-between border-r border-zinc-800 p-10 md:flex"
-        style={{ background: "radial-gradient(60% 50% at 20% 10%, rgba(59,130,246,.14), transparent 70%), radial-gradient(50% 40% at 90% 100%, rgba(139,92,246,.12), transparent 70%), #09090b" }}
+        className="relative hidden flex-col justify-between bg-slides-field p-10 text-white md:flex"
       >
-        <div className="flex items-center gap-2 text-[13px] font-semibold">
-          <Logo size={26} wordmark />
-        </div>
+        <span aria-hidden />
         <div className="flex max-w-md flex-col gap-4">
-          <h1 className="text-[44px] leading-[1.02] font-semibold tracking-[-0.035em] text-balance">Your decks are Markdown. Your history is Git.</h1>
-          <p className="text-[15px] leading-relaxed text-zinc-400">Sign in with GitHub to open repositories, edit slides and push changes as commits.</p>
+          <h1 className="display text-[52px] text-balance">Your decks are Markdown. Your history is Git.</h1>
+          <p className="text-[15px] leading-relaxed text-white/85">Sign in with GitHub to open repositories, edit slides and push changes as commits.</p>
         </div>
-        <p className="text-xs text-zinc-600">Your GitHub token stays in an encrypted, http-only cookie and is only used server-side.</p>
+        <p className="text-xs text-white/75">Your GitHub token stays in an encrypted, http-only cookie and is only used server-side.</p>
       </section>
       <section className="flex items-center justify-center p-6">
         <SignInPanel notice={notice} />

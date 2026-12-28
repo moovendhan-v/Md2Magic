@@ -43,7 +43,7 @@ export function ProfileView() {
         <div className="flex items-center gap-4">
           <Avatar size={56} />
           <div>
-            <h1 className="text-2xl font-semibold tracking-tight">{user?.name}</h1>
+            <h1 className="display text-[30px]">{user?.name}</h1>
             <p className="text-[13px] text-zinc-400">@{user?.login}</p>
                       </div>
         </div>

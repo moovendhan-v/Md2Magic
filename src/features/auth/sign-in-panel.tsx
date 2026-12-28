@@ -28,7 +28,7 @@ export function SignInPanel({ notice }: { notice?: string }) {
   return (
     <div className="flex w-full max-w-[360px] flex-col gap-5">
       <div className="flex flex-col gap-1.5">
-        <h2 className="text-2xl font-semibold tracking-tight">Welcome to md2slides</h2>
+        <h2 className="display text-[28px]">Welcome to md2slides</h2>
         <p className="text-[13px] text-zinc-500">One click — your GitHub account is your md2slides account.</p>
       </div>
       {notice && !error && <p className="rounded-md border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-200">{notice}</p>}

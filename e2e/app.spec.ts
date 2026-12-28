@@ -3,7 +3,7 @@ import { expect, expectNothingCutOff, openDeck, settled, test } from "./support"
 test("list of decks", async ({ page, github }) => {
   void github;
   await page.goto("/app");
-  await expect(page.locator("main [data-slide-frame]")).toHaveCount(2);
+  await expect(page.locator("main [role=button] [data-slide-frame]")).toHaveCount(2);
   await settled(page);
   await expect(page).toHaveScreenshot("decks.png");
 });
@@ -14,7 +14,7 @@ test("a repository with many decks loads as you scroll, and has pages to jump to
   page.on("request", (r) => r.url().includes("/api/github/file") && fetched.add(new URL(r.url()).searchParams.get("path") ?? ""));
   await page.goto("/app");
   const main = page.locator("main");
-  const covers = main.locator("[data-slide-frame]");
+  const covers = main.locator("[role=button] [data-slide-frame]");
   await expect(covers).toHaveCount(24);
   await expect(main.getByText("1–12 of 62 decks")).toBeVisible();
   // Only the decks around the view are loaded, and nothing is called new that is on GitHub.

@@ -16,6 +16,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useDeck } from "@/app-shell/deck-context";
+import { BranchSwitcher } from "@/components/shell/branch-switcher";
 import { EmptyState } from "@/components/common/empty-state";
 import { useFileActions } from "@/hooks/use-file-actions";
 import { useRepoTree } from "@/hooks/use-queries";
@@ -23,6 +24,7 @@ import { useScrollPages } from "@/hooks/use-scroll-pages";
 import { useSelectedRepos } from "@/hooks/use-selected-repos";
 import { timeAgo } from "@/lib/time";
 import { isPresentation, startImport } from "@/stores/import";
+import { Starters } from "./starters";
 import { useDeckPreviews } from "./use-deck-previews";
 import { cn } from "@/lib/utils";
 import { pref, useSession } from "@/stores/session";
@@ -111,9 +113,9 @@ function DeckCard({ row, near, pageStart, failed, onOpen }: { row: DeckRow; near
       onClick={onOpen}
       onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), onOpen())}
       title={`Open ${row.dir}${row.name}`}
-      className="flex cursor-pointer flex-col overflow-hidden rounded-xl border border-border bg-card text-left transition-colors hover:border-blue-500"
+      className="group flex cursor-pointer flex-col gap-2.5 rounded-xl text-left"
     >
-      <div className="grid aspect-video w-full place-items-center overflow-hidden border-b border-border bg-muted">
+      <div className="grid aspect-video w-full place-items-center overflow-hidden rounded-xl border border-border bg-muted transition-colors group-hover:border-zinc-500">
         {cover ? (
           <div className="pointer-events-none w-full" inert>
             <DeckFileProvider value={row.key}>
@@ -129,12 +131,12 @@ function DeckCard({ row, near, pageStart, failed, onOpen }: { row: DeckRow; near
           <div className="size-full animate-pulse bg-gradient-to-br from-muted to-accent" aria-label="Loading preview" />
         )}
       </div>
-      <div className="flex w-full flex-col gap-1 px-4 py-3">
+      <div className="flex w-full flex-col gap-0.5 px-0.5">
         <span className="flex items-center gap-2">
           <span className="min-w-0 flex-1 truncate text-sm font-medium">{preview?.title ?? row.name}</span>
           {row.status !== "Synced" && <span className={cn("shrink-0 text-xs font-medium", STATUS_COLOR[row.status])}>{row.status}</span>}
         </span>
-        <span className="flex items-center gap-2 text-xs text-muted-foreground">
+        <span className="flex items-center gap-2 text-[13px] text-muted-foreground">
           <span className="min-w-0 flex-1 truncate">{row.dir}{row.name}</span>
           {preview && <span className="shrink-0">{preview.slides} {preview.slides === 1 ? "slide" : "slides"}</span>}
         </span>
@@ -146,12 +148,11 @@ function DeckCard({ row, near, pageStart, failed, onOpen }: { row: DeckRow; near
 export function RepoView() {
   const { repo: activeRepo } = useDeck();
   const repoView = useUi((s) => s.repoView) ?? activeRepo;
-  const setView = useUi((s) => s.setView);
   const { repos, hasChosen } = useSelectedRepos();
   const paths = useWorkspace((s) => s.paths);
   const files = useWorkspace((s) => s.files);
   const orig = useWorkspace((s) => s.orig);
-  const { openFile, newDeck } = useFileActions();
+  const { openFile } = useFileActions();
   const asList = useSession((s) => pref(s.prefs, "deckList", false));
   const togglePref = useSession((s) => s.togglePref);
   const [q, setQ] = useState("");
@@ -203,7 +204,7 @@ export function RepoView() {
   return (
     <div
       ref={scroller}
-      className={cn("min-h-0 flex-1 overflow-auto", dropping && "ring-2 ring-blue-500 ring-inset")}
+      className={cn("min-h-0 flex-1 overflow-auto", dropping && "ring-2 ring-ring ring-inset")}
       onDragOver={(e) => {
         if (!e.dataTransfer.types.includes("Files")) return;
         e.preventDefault();
@@ -220,35 +221,31 @@ export function RepoView() {
         else toast.error("Drop a PowerPoint file (.pptx) here to import it");
       }}
     >
-      <div className="mx-auto flex max-w-6xl flex-col gap-6 px-5 py-8 md:px-10">
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <div className="flex min-w-0 flex-col gap-1.5">
-            <h1 className="flex items-center gap-2.5 text-2xl font-semibold tracking-tight">
+      <div className="mx-auto flex max-w-[1240px] flex-col gap-6 px-4 pt-5 pb-16 md:px-12 md:pt-9">
+        <div className="flex flex-wrap items-center gap-2">
+          <h1 className="display flex-1 text-[34px] md:text-[40px]">Decks</h1>
+          <Button variant="outline" className="h-9 gap-1.5 border-input bg-card" onClick={() => useUi.getState().openModal("brand")}>
+            <Icon name="seal-check" /> <span className="max-sm:sr-only">Brand kit</span>
+          </Button>
+          <Button variant="outline" className="h-9 gap-1.5 border-input bg-card" onClick={() => startImport()}>
+            <Icon name="microsoft-powerpoint-logo" /> <span className="max-sm:sr-only">Import PowerPoint</span>
+          </Button>
+        </div>
+        <Starters />
+        <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-3">
+          <div className="flex min-w-0 flex-1 basis-60 flex-col gap-1">
+            <h2 className="display flex items-center gap-2 text-[21px]">
               <span className="truncate">{repo.id.split("/")[1]}</span>
               {repo.private && <Icon name="lock-simple" className="text-base text-muted-foreground" title="Private repository" />}
-            </h1>
-            <p className="text-[13px] text-muted-foreground">
-              {tree.isPending ? "Loading decks…" : `${rows.length} ${rows.length === 1 ? "deck" : "decks"}`} · pushed {timeAgo(repo.pushedAt)}
+            </h2>
+            <p className="flex items-center gap-1.5 text-[13px] text-muted-foreground">
+              <span className="truncate">{tree.isPending ? "Loading decks…" : `${rows.length} ${rows.length === 1 ? "deck" : "decks"}`}, pushed {timeAgo(repo.pushedAt)}</span>
+              <BranchSwitcher repoId={repo.id} className="h-7 rounded-md" />
             </p>
           </div>
-          <div className="flex flex-wrap gap-2">
-            <Button variant="outline" className="h-9 gap-1.5 border-input bg-transparent" onClick={() => useUi.getState().openModal("brand")}>
-              <Icon name="seal-check" /> Brand kit
-            </Button>
-            <Button variant="outline" className="h-9 gap-1.5 border-input bg-transparent" onClick={() => startImport()}>
-              <Icon name="microsoft-powerpoint-logo" /> Import PowerPoint
-            </Button>
-            <Button variant="outline" className="h-9 gap-1.5 border-input bg-transparent" onClick={() => setView("templates")}>
-              <Icon name="squares-four" /> Use a template
-            </Button>
-            <Button className="h-9 gap-1.5 font-semibold" onClick={newDeck}>
-              <Icon name="plus" /> New deck
-            </Button>
-          </div>
-        </div>
         {rows.length > 0 && (
-          <div className="flex items-center gap-3">
-            <div className="relative min-w-0 flex-1 sm:max-w-xs">
+          <div className="flex w-full min-w-0 items-center gap-3 sm:w-auto">
+            <div className="relative min-w-0 flex-1 sm:w-60">
               <Icon name="magnifying-glass" className="absolute top-1/2 left-3 -translate-y-1/2 text-muted-foreground" />
               <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Find a deck…" aria-label="Find a deck" className="h-9 pl-9 text-[13px]" />
             </div>
@@ -264,9 +261,10 @@ export function RepoView() {
             />
           </div>
         )}
+        </div>
         {rows.length > 0 && !shown.length && <p className="py-12 text-center text-sm text-muted-foreground">No decks match “{q}”</p>}
         {!asList && (
-          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
+          <div className="grid grid-cols-1 gap-x-5 gap-y-7 sm:grid-cols-2 xl:grid-cols-3">
             {shown.map((r, i) => (
               <DeckCard key={r.key} row={r} near={near(i)} pageStart={pageStart(i)} failed={failed.has(splitKey(r.key).path)} onOpen={() => void openFile(r.key)} />
             ))}
@@ -312,7 +310,7 @@ export function RepoView() {
         )}
         {tree.isError && <p className="text-xs text-red-400">Could not load files: {tree.error.message}</p>}
         {!tree.isPending && !rows.length && !tree.isError && (
-          <EmptyState icon="file-md" title="No Markdown decks in this repo" body="Create one with “New deck” import a PowerPoint, or start from a template — nothing reaches GitHub until you commit." />
+          <EmptyState icon="file-md" title="No Markdown decks in this repo" body="Create one with “New deck”, import a PowerPoint, or start from a template — nothing reaches GitHub until you commit." />
         )}
         {hidden > 0 && (
           <p className="flex items-center gap-2 text-xs text-zinc-500">

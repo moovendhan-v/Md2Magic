@@ -47,7 +47,8 @@ test("undo takes an imported deck and its pictures away", async ({ page, github 
   await page.locator("[data-sonner-toast]").getByRole("button", { name: "Undo" }).click();
   await expect(page.locator("main").getByText("decks/tour.md").first()).toBeVisible();
   await expect(page.locator("main").getByText("office.md")).toHaveCount(0);
-  await expect(page.getByRole("button", { name: "Commit", exact: true })).toHaveAttribute("title", "No changes to commit");
+  // Nothing is left to commit.
+  await expect(page.getByRole("button", { name: /^Commit/ })).toHaveCount(0);
 });
 
 test("files that can't be imported say why, and phones can import too", async ({ page, github }) => {
