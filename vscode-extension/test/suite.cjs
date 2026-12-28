@@ -23,7 +23,7 @@ exports.run = async () => {
 
   // It opens in place of the text, with its topics.
   await vscode.commands.executeCommand("md2magic.open", uri);
-  await shown(5);
+  await shown(6);
   assert.equal(active().input.viewType, "md2magic.file");
   assert.equal(active().label, "shop.md");
   // The page has asked for the text, for the versions, and for the text before the last commit.
@@ -43,7 +43,7 @@ exports.run = async () => {
   const editor = await until("the text", () => vscode.window.visibleTextEditors.find((e) => e.document.uri.path === uri.path));
   const lists = asks().filter((u) => u.includes("/versions?")).length;
   await editor.edit((e) => e.insert(new vscode.Position(editor.document.lineCount, 0), "\n## New\n\nWritten now.\n"));
-  await shown(6);
+  await shown(7);
   // It differs from the last commit now, so the versions are asked for again.
   await until("the new versions", () => asks().filter((u) => u.includes("/versions?")).length > lists);
 

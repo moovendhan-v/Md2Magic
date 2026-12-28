@@ -16,7 +16,7 @@ export function activate(context: vscode.ExtensionContext) {
     vscode.window.registerCustomEditorProvider(VIEW, canvases, { webviewOptions: { retainContextWhenHidden: true } }),
     vscode.commands.registerCommand("md2magic.open", async (uri?: unknown) => {
       const file = target(uri);
-      if (!file || !/\.(md|markdown|arch)$/i.test(file.path)) return void vscode.window.showInformationMessage("Open a Markdown file first.");
+      if (!file || !/\.(md|markdown|arch|dbml)$/i.test(file.path)) return void vscode.window.showInformationMessage("Open a Markdown, .arch or .dbml file first.");
       await vscode.commands.executeCommand("vscode.openWith", file, VIEW);
     }),
     vscode.commands.registerCommand("md2magic.text", async (uri?: unknown) => {

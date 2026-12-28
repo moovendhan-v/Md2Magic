@@ -155,7 +155,7 @@ const show = (uri: vscode.Uri) => vscode.commands.executeCommand("vscode.openWit
 /** A link from one file to another. */
 async function open(root: vscode.Uri, file: string) {
   const parts = file.split("/");
-  if (!file || parts.includes("..") || !/\.(md|markdown|arch)$/i.test(file)) return;
+  if (!file || parts.includes("..") || !/\.(md|markdown|arch|dbml)$/i.test(file)) return;
   const uri = vscode.Uri.joinPath(root, ...parts);
   try {
     await vscode.workspace.fs.stat(uri);
@@ -166,7 +166,7 @@ async function open(root: vscode.Uri, file: string) {
 }
 
 async function find() {
-  const files = await vscode.workspace.findFiles("**/*.{md,markdown,arch}", "**/{node_modules,vendor,dist,build,.*}/**", 5000);
+  const files = await vscode.workspace.findFiles("**/*.{md,markdown,arch,dbml}", "**/{node_modules,vendor,dist,build,.*}/**", 5000);
   const items = files.map((uri) => ({ label: uri.path.split("/").pop()!, description: vscode.workspace.asRelativePath(uri), uri })).sort((a, b) => a.description.localeCompare(b.description));
   const chosen = await vscode.window.showQuickPick(items, { placeHolder: items.length ? "Find a file" : "There are no Markdown files in this folder", matchOnDescription: true });
   if (chosen) await show(chosen.uri);
