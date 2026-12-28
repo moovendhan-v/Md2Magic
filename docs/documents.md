@@ -156,6 +156,23 @@ It is the language of [md2arch](diagrams.md), and a diagram can move between the
 
 **Lines.** `->`, `-->` (dashed) and `<->`, with a number in front and a text after a colon: `2. api -> db : SQL`. `4, 6.` puts two numbers into one mark, and `1+6.` puts two marks beside each other. `[color: #16a34a, from: right, to: top]` at the end changes a line.
 
+**Styles.** `style: dark-glow` inside the block draws it in one of ten styles. `diagrams: dark-glow` at the top of the file does it for all of its diagrams. The boxes and lines stay the same text.
+
+| Style | Good for |
+| --- | --- |
+| `client-clean` | Proposals and solution designs |
+| `aws-frames` | Cloud architecture, for engineers |
+| `dark-glow` | Talks, videos and developer pages |
+| `hand-sketch` | Blog posts, workshops and first ideas |
+| `colour-bands` | An overview for managers |
+| `mono-line` | Papers, books and print |
+| `blueprint` | Networks, sites and infrastructure plans |
+| `pastel-flow` | Onboarding, journeys and start-up decks |
+| `swim-lanes` | A process that several teams share |
+| `icon-story` | Social posts and lessons |
+
+[See all ten](https://md2docs.cybertechmind.com/#diagrams). With the [skill](ai-tools.md), your AI picks the style from what the document is for.
+
 ## Templates
 
 There are 34 built-in templates, such as `proposal`, `boardroom`, `editorial`, `technical`, `modern` and `academic`. Name one with `template:` in the file, or choose it under **Design**.
