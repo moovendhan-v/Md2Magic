@@ -38,6 +38,8 @@ interface Show {
   mode: "view" | "present" | "live" | "failure" | "edit";
   dark: boolean;
   turn: number;
+  /** Without the name and the button to close it, for a frame that stays on its page. */
+  bare: boolean;
 }
 
 export function Embed() {
@@ -55,12 +57,12 @@ export function Embed() {
       }
       if (e.data?.type === "md2magic:marks" && Array.isArray(e.data.names)) return setMarks(e.data.names.filter((n: unknown) => typeof n === "string"));
       if (e.data?.type !== "md2magic:show" || typeof e.data.md !== "string") return;
-      const { md, mode, dark, turn } = e.data;
+      const { md, mode, dark, turn, bare } = e.data;
       // Only here: it is not the theme someone chose for md2arch.
       document.documentElement.classList.toggle("dark", !!dark);
       // Scroll bars and fields of the browser follow this one.
       document.documentElement.style.colorScheme = dark ? "dark" : "light";
-      setShow({ md, mode: mode === "present" || mode === "live" || mode === "failure" || mode === "edit" ? mode : "view", dark: !!dark, turn: Number(turn) || 0 });
+      setShow({ md, mode: mode === "present" || mode === "live" || mode === "failure" || mode === "edit" ? mode : "view", dark: !!dark, turn: Number(turn) || 0, bare: bare === true });
     };
     // The voice is chosen in the presenter, which Md2Magic opens in a frame of its own.
     const changed = (e: StorageEvent) => e.key === useUi.persist.getOptions().name && void useUi.persist.rehydrate();
@@ -101,7 +103,7 @@ export function Embed() {
   const { voice: given, brief, film, lang } = useHost();
   const voice = tour ? (lang ? "device" : (given as Voice)) : lang && own !== "off" ? "device" : own;
   useAhead(pages, voice, tour ? (brief ? "brief" : "full") : undefined);
-  useEarlyVoice(show?.mode !== "edit" && pages.length > 0 && voice === "off");
+  useEarlyVoice(!show?.bare && show?.mode !== "edit" && pages.length > 0 && voice === "off");
   if (!show) return null;
   const palette = PALETTES[show.dark ? "dark" : "light"];
   const page = pages[Math.min(at, pages.length - 1)];
@@ -110,12 +112,12 @@ export function Embed() {
   if (full) {
     return (
       <div data-full="" className="flex h-dvh flex-col bg-background">
-        {!film && <header className="flex h-12 shrink-0 items-center gap-3 border-b px-3 sm:px-5">
+        {!film && !show.bare && <header className="flex h-12 shrink-0 items-center gap-3 border-b px-3 sm:px-5">
           <h1 className="min-w-0 truncate text-sm font-semibold">{page.name}</h1>
           <Button variant="ghost" size="sm" className="ml-auto" onClick={() => tell("close")}><X /> Close</Button>
         </header>}
         {!film && <PageRow pages={pages} at={at} onPick={setAt} />}
-        <Stage key={at} name={page.name} source={page.source} notes={`${page.before}\n${page.after}`} palette={palette} start={show.mode === "live" || show.mode === "failure" ? show.mode : "steps"} onNext={at + 1 < pages.length ? () => setAt(at + 1) : undefined} onPrevious={at > 0 ? () => setAt(at - 1) : undefined} />
+        <Stage key={`${at} ${show.mode}`} name={page.name} source={page.source} notes={`${page.before}\n${page.after}`} palette={palette} start={show.mode === "live" || show.mode === "failure" ? show.mode : "steps"} onNext={at + 1 < pages.length ? () => setAt(at + 1) : undefined} onPrevious={at > 0 ? () => setAt(at - 1) : undefined} />
       </div>
     );
   }

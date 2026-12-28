@@ -86,7 +86,7 @@ function Open({ token }: { token: string }) {
       ) : (
         <>
           <p className="max-w-sm text-sm text-muted-foreground">{token ? problem.message : "There is nothing in this address. Copy the whole link and open it again."}</p>
-          <Button asChild variant="outline"><Link href="/">Go to md2arch</Link></Button>
+          <Button asChild variant="outline"><Link href="/app">Go to md2arch</Link></Button>
         </>
       )}
     </Middle>
@@ -117,7 +117,7 @@ function Shown({ shared }: { shared: Shared }) {
     useIcons.getState().load(shared.icons ?? []);
     useDocuments.getState().addBook(shared.name, shared.md);
     useUi.getState().set({ welcomed: true });
-    router.push("/");
+    router.push("/app");
   };
   const page = pages[at];
   return (

@@ -4,7 +4,7 @@
 
 [![An AWS architecture on the canvas, with numbered steps on the arrows](.github/media/canvas.webp)](https://md2arch.cybertechmind.com)
 
-[**Open the canvas**](https://md2arch.cybertechmind.com) (no login) · [Documentation](https://md2magic.cybertechmind.com/docs/diagrams)
+[**Open the canvas**](https://md2arch.cybertechmind.com/app) (no login) · [Documentation](https://md2magic.cybertechmind.com/docs/diagrams)
 
 - **It finds the places.** You never have to line up a box by hand, and you still can.
 - **Icons** of AWS, Azure, Google Cloud, Kubernetes and many tools
@@ -178,8 +178,8 @@ Diagrams are kept in this browser until you save them to a repository of yours.
 - `.arch` files from earlier versions still open and save. Adding a page to one makes a new Markdown file.
 - The bar above the editor shows when the file changed on GitHub. **Pull** takes the new version;
   **Resolve** shows a diff when you also have local edits.
-- `/?repo=owner/name` starts a new workspace for that repository.
-- A link opens a file: `/?repo=owner/name&file=docs/architecture/shop.md`. Add `&picture=shop.checkout.svg` for the
+- `/app?repo=owner/name` starts a new workspace for that repository.
+- A link opens a file: `/app?repo=owner/name&file=docs/architecture/shop.md`. Add `&picture=shop.checkout.svg` for the
   page that picture shows, and `&branch=` for another branch than the default one.
 - After a merge or close, **Switch to** the target branch carries on from there.
 
