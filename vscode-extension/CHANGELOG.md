@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.1
+
+- The name says all it opens: docs, slides, diagrams, databases and APIs.
+- The picture on this page is back.
+
 ## 0.3.0
 
 - Databases: a `dbml` block, and a `.dbml` file, is drawn as a diagram, with a page for each table and what changed.
