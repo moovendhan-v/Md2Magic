@@ -634,7 +634,7 @@ const tests = {
     const page = await openHome();
     await page.goto(`${origin}/`);
     await page.getByRole("textbox", { name: /proposal\.md/ }).fill("---\ntemplate: editorial\n---\n# From the front page\n");
-    await page.getByRole("button", { name: "Blueprint" }).click();
+    await page.getByRole("button", { name: "Blueprint", exact: true }).click();
     await page.getByRole("button", { name: /Open in the editor/ }).click();
     await page.locator(".page-content-wrapper").getByText("From the front page").waitFor();
     assert.equal(await editor(page).inputValue(), "---\ntemplate: blueprint\n---\n# From the front page\n");
