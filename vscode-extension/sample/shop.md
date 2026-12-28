@@ -38,3 +38,17 @@ One order, three steps
 - A queue
 - A worker
 ```
+
+## What is kept
+
+```dbml
+Table orders {
+  id bigint [pk]
+  Note: 'What somebody bought.'
+}
+
+Table lines {
+  id bigint [pk]
+  order_id bigint [ref: > orders.id]
+}
+```

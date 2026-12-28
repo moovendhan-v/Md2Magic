@@ -1,4 +1,4 @@
-import { Activity, BookOpen, Pencil, Play, Unplug } from "lucide-react";
+import { Activity, BookOpen, Pencil, Play, SquarePen, Unplug } from "lucide-react";
 import { createContext, type ReactNode, useCallback, useContext, useMemo } from "react";
 import { DecisionCard, Decisions, useDecisions } from "@/components/decisions";
 import { DocumentText } from "@/components/document-text";
@@ -65,12 +65,15 @@ function DatabasePart({ part: { name, md }, place, present }: { part: Extract<Pa
   const there = products.data?.some((p) => p.id === "db");
   if (!there && !products.isPending) return <div data-part={place}><DocumentText md={`\`\`\`\`dbml\n${md}\n\`\`\`\``} /></div>;
   const show = { app: "db", name, md } as const;
+  // In VS Code, the extension of md2db opens the file. On the website, all of it is behind the other button.
+  const open = products.data?.find((p) => p.id === "db")?.startUrl;
   return (
     <figure data-part={place} className="overflow-hidden rounded-xl border">
       <figcaption className="flex items-center gap-2 border-b bg-muted/40 py-1.5 pr-1.5 pl-3 text-xs text-muted-foreground">
         <info.icon className={`size-3.5 shrink-0 ${info.color}`} aria-hidden />
         <span className="min-w-0 flex-1 truncate"><span className="max-sm:sr-only">Database</span></span>
         <Button variant="ghost" size="sm" onClick={() => present({ ...show, mode: "present" })}><BookOpen /> Tables and changes</Button>
+        {open?.startsWith("md2magic-edit:") && <Button variant="ghost" size="sm" asChild><a href={open}><SquarePen /> Open in md2db</a></Button>}
       </figcaption>
       <Embed show={{ ...show, mode: "view" }} />
     </figure>

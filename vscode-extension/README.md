@@ -1,6 +1,6 @@
 # Md2Magic for VS Code
 
-Opens a Markdown file as one page: its text, its diagrams and its slides, topic by topic.
+Opens a Markdown file as one page: its text, its diagrams, its slides and its databases, topic by topic.
 
 ![A file with its topics, text and diagrams](https://md2magic.cybertechmind.com/shots/file.webp)
 
@@ -13,7 +13,7 @@ Open a `.md` file and press the **M** button at the top right, or `Ctrl+K Shift+
 
 To always open Markdown this way: right-click a file, **Open With…**, **Configure default editor**, Md2Magic.
 
-Diagrams, slides and voices are made in frames from the websites of md2arch and md2slides, so these need the internet. Your text is handed to them inside VS Code, and is not uploaded.
+Diagrams, slides, databases and voices are made in frames from the websites of md2arch, md2slides and md2db, so these need the internet. Your text is handed to them inside VS Code, and is not uploaded.
 
 ## With it come
 
@@ -22,5 +22,7 @@ Diagrams, slides and voices are made in frames from the websites of md2arch and 
 | [md2docs](https://marketplace.visualstudio.com/items?itemName=moovendhan-the-cybertechmind.md-to-docs) | Word and PDF documents from Markdown |
 | [md2slides](https://marketplace.visualstudio.com/items?itemName=moovendhan-the-cybertechmind.md2slides) | Slides from Markdown, with a live preview and a presenter |
 | [md2arch](https://marketplace.visualstudio.com/items?itemName=moovendhan-the-cybertechmind.md2arch) | Architecture diagrams, drawn while you type, with steps and live traffic |
+| [md2db](https://marketplace.visualstudio.com/items?itemName=moovendhan-the-cybertechmind.md2db) | Database docs from DBML and SQL: why each table is there, and what changed |
+| [md2api](https://marketplace.visualstudio.com/items?itemName=moovendhan-the-cybertechmind.md2api) | API docs from OpenAPI and Swagger, with Try it and what is new |
 
 You can turn off or remove any of them on its own. [How to write such a file](https://md2magic.cybertechmind.com/llms-full.txt).

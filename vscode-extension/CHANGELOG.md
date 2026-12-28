@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.0
+
+- Databases: a `dbml` block, and a `.dbml` file, is drawn as a diagram, with a page for each table and what changed.
+- Installs md2db and md2api too.
+
 ## 0.2.5
 
 - When the voice of a tour would take longer than a minute to make, a lighter voice reads for now.
