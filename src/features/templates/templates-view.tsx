@@ -111,7 +111,7 @@ export function TemplatesView() {
             <Input
               value={q}
               onChange={(e) => setQ(e.target.value)}
-              placeholder={source === "contributors" ? "Search contributors…" : "Search templates…"}
+              placeholder={source === "contributors" ? "Search contributors…" : "What should it show?"}
               className="h-9 border-zinc-800 pr-9 pl-9 text-[13px]"
             />
             {q && (
@@ -144,7 +144,7 @@ export function TemplatesView() {
         {source !== "contributors" && total > PER && (
           <ListPlace page={page} per={PER} total={total} onPage={goTo} />
         )}
-        {source !== "contributors" && found.total === 0 && <p className="py-12 text-center text-sm text-zinc-500">No templates match</p>}
+        {source !== "contributors" && found.total === 0 && <p className="py-12 text-center text-sm text-zinc-500">No templates match. Try to say it in other words.</p>}
       </div>
 
       <TemplatePreviewDialog template={preview} onClose={() => setPreview(null)} />

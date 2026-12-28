@@ -1,6 +1,8 @@
 import type { SlideEngine, TemplateStoreApi } from "@/engine/engine";
-import type { TemplateRecord } from "@/engine/types";
+import type { Meaning } from "@/domain/search/meaning";
+import type { TemplateFilter, TemplateRecord } from "@/engine/types";
 import type { TemplateRepository } from "./types";
+import { RankedSearch } from "./ranked";
 import { builtinTemplates } from "./seed";
 
 /** Byte-level persistence for store snapshots (IndexedDB in the browser). */
@@ -15,6 +17,7 @@ export interface SnapshotStorage {
  */
 export class WasmTemplateRepository implements TemplateRepository {
   private store: Promise<TemplateStoreApi>;
+  private ranked = new RankedSearch();
 
   constructor(engine: SlideEngine, private storage?: SnapshotStorage) {
     this.store = this.open(engine);
@@ -39,8 +42,13 @@ export class WasmTemplateRepository implements TemplateRepository {
     await this.storage?.save(store.snapshot()).catch(() => undefined);
   }
 
-  async query(filter: Parameters<TemplateStoreApi["query"]>[0]) {
-    return (await this.store).query(filter);
+  async query({ q, ...filter }: TemplateFilter, meaning?: Meaning) {
+    const store = await this.store;
+    if (!q?.trim()) return store.query(filter);
+    const { page = 0, per } = filter;
+    const all = store.query({ source: filter.source, category: filter.category });
+    const items = await this.ranked.find(all.items, q, meaning);
+    return { ...all, total: items.length, items: per ? items.slice(page * per, (page + 1) * per) : items };
   }
 
   async get(id: string) {

@@ -30,6 +30,23 @@ await esbuild.build({
   banner: { js: "#!/usr/bin/env node\nimport { createRequire as __cr } from 'node:module'; const require = __cr(import.meta.url);" },
   logLevel: "warning",
 });
+// Checks Mermaid diagrams. Apart from the server, because most decks have none.
+await esbuild.build({
+  absWorkingDir: root,
+  entryPoints: [join(pkg, "src/mermaid-parse.ts")],
+  outdir: join(out, "mermaid"),
+  alias: { mermaid: join(root, "node_modules/mermaid/dist/mermaid.core.mjs"), dompurify: join(pkg, "src/no-purify.ts") },
+  bundle: true,
+  splitting: true,
+  platform: "node",
+  format: "esm",
+  target: "node18",
+  minify: true,
+  banner: { js: "import { createRequire as __cr } from 'node:module'; const require = __cr(import.meta.url);" },
+  logLevel: "warning",
+});
+copyFileSync(join(root, "public/search/model.bin"), join(out, "search-model.bin"));
+copyFileSync(join(root, "public/search/LICENSE.txt"), join(out, "search-model.LICENSE.txt"));
 copyFileSync(join(root, "public/wasm/slide_engine_bg.wasm"), join(out, "slide_engine_bg.wasm"));
 mkdirSync(join(out, "player"), { recursive: true });
 copyFileSync(join(root, "public/player/player.js"), join(out, "player/player.js"));

@@ -5,6 +5,7 @@ import { useEffect } from "react";
 import type { TemplateFilter, TemplateRecord, TemplateSource } from "@/engine/types";
 import { useServices } from "@/app-shell/services";
 import type { CommitRequest, GitProvider, Repo } from "@/services/git/types";
+import { loadMeaning } from "@/services/templates/ranked";
 import { fileKey, useWorkspace } from "@/stores/workspace";
 
 export const queryKeys = {
@@ -55,10 +56,16 @@ export async function ensureFile(qc: QueryClient, git: GitProvider, repo: Repo, 
   return key;
 }
 
-/** Paged template search, executed by the Wasm store (or the API route). */
+/** Searching by meaning needs a file of some megabytes: fetched once, with the first search. Until then it goes by words. */
+function useMeaning(wanted: boolean) {
+  return useQuery({ queryKey: ["search-model"], queryFn: loadMeaning, enabled: wanted, staleTime: Infinity, gcTime: Infinity, retry: 1, structuralSharing: false }).data;
+}
+
+/** Paged template search. */
 export function useTemplatesQuery(filter: TemplateFilter) {
   const { templates } = useServices();
-  return useQuery({ queryKey: queryKeys.templates(filter), queryFn: () => templates.query(filter), placeholderData: keepPreviousData });
+  const meaning = useMeaning(!!filter.q);
+  return useQuery({ queryKey: [...queryKeys.templates(filter), !!filter.q && !!meaning], queryFn: () => templates.query(filter, meaning), placeholderData: keepPreviousData });
 }
 
 /**
@@ -67,13 +74,14 @@ export function useTemplatesQuery(filter: TemplateFilter) {
  */
 export function useTemplatePages(filter: Omit<TemplateFilter, "page" | "per">, per: number, near: number[]) {
   const { templates } = useServices();
+  const meaning = useMeaning(!!filter.q);
   const first = useTemplatesQuery({ ...filter, page: 0, per });
   // While another search loads, the list is still the old one, and only its first page is known.
   const pages = first.isPlaceholderData ? [] : near.filter((p) => p > 0);
   const rest = useQueries({
     queries: pages.map((page) => {
       const f = { ...filter, page, per };
-      return { queryKey: queryKeys.templates(f), queryFn: () => templates.query(f) };
+      return { queryKey: [...queryKeys.templates(f), !!f.q && !!meaning], queryFn: () => templates.query(f, meaning) };
     }),
   });
   const items = new Map<number, TemplateRecord>();

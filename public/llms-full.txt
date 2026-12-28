@@ -193,7 +193,7 @@ GitHub Actions --> Vercel: deploy
 - Prefer ```arch over Mermaid for system, cloud and stack diagrams. Keep it to about 12 things and labels of one to three words. It is never split across slides. In PowerPoint exports its text, boxes and arrows stay editable.
 
 ### Mermaid
-A ```mermaid fence is rendered as a real Mermaid diagram, themed to the deck (colours, font, dark/light). Every Mermaid diagram type works: flowchart, sequenceDiagram, classDiagram, stateDiagram-v2, erDiagram, gantt, pie, mindmap, timeline, gitGraph, journey, quadrantChart, xychart-beta, sankey-beta. Keep one diagram per slide with at most ~12 nodes; a diagram is never split across continuation slides.
+A ```mermaid fence is rendered as a real Mermaid diagram, themed to the deck (colours, font, dark/light). Every Mermaid diagram type works: flowchart, sequenceDiagram, classDiagram, stateDiagram-v2, erDiagram, gantt, pie, mindmap, timeline, gitGraph, journey, quadrantChart, xychart-beta, sankey-beta. Keep one diagram per slide with at most ~12 nodes; a diagram is never split across continuation slides. Slides are wide, so draw to the side: `flowchart LR`, and `direction LR` in an erDiagram, classDiagram or stateDiagram-v2. In an erDiagram, `class`, `style` and `title` are reserved words: name the table `SCHOOL_CLASS` or write it in quotes.
 
 ### Code walkthroughs
 - Click steps: ```ts file.ts {2|3-4|all} — each `|` group is one click while presenting; other lines dim.

@@ -89,7 +89,7 @@ test("templates load as you scroll", async ({ page, github, errors }) => {
   // What is in view is drawn, not the whole list.
   await expect.poll(() => page.locator("main [role=button]").evaluateAll((els) => els.filter((e) => { const b = e.getBoundingClientRect(); return b.top < innerHeight && b.bottom > 60; }).length)).toBeGreaterThan(2);
   expect(await loaded()).toBeLessThanOrEqual(36);
-  await page.getByPlaceholder("Search templates…").fill("zzzz");
+  await page.getByPlaceholder("What should it show?").fill("zzzz");
   await expect(page.getByText("No templates match")).toBeVisible();
   // Custom layouts load Tailwind from its CDN, which these tests don't reach.
   const other = errors.filter((e) => e !== "tailwind is not defined");
@@ -232,7 +232,7 @@ test("the search and the categories of the templates stay in reach", async ({ pa
   await expect(place).toContainText(/^1–12 of \d{3}/);
   await page.locator("main > div").first().evaluate((el) => el.scrollTo(0, el.scrollHeight));
   await expect(place).not.toContainText(/^1–12 of/);
-  await expect(page.getByPlaceholder("Search templates…")).toBeInViewport();
+  await expect(page.getByPlaceholder("What should it show?")).toBeInViewport();
   await page.getByRole("button", { name: "Category" }).click();
   await page.getByLabel("Search categories").fill("data");
   await page.getByRole("dialog").getByRole("button", { name: "Database", exact: true }).click();

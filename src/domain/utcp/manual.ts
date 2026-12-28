@@ -8,10 +8,11 @@ import { BRAND } from "@/lib/brand";
  */
 
 /** Said the same way by the MCP server (packages/mcp). */
-export const SEARCH_ABOUT = "Find the decks, layouts and blocks that fit a topic. Returns a short list without Markdown, best match first. Then call get_example with an id.";
-export const SEARCH_QUERY = "What the slides are about, in a few words, e.g. kubernetes rollout or incident review";
+export const SEARCH_ABOUT = "Find the decks, layouts and blocks that fit a topic. Returns a short list without Markdown, best match first. Describe what the slide should show or do in plain words, such as: show why customers leave. Ask again in other words when nothing fits. Then call get_example with an id, and with best_slide.number for that slide alone.";
+export const SEARCH_QUERY = "What the slides are about or should show, in plain English words, e.g. kubernetes rollout, or two people who disagree. For a language other than English, translate it first";
 export const SEARCH_KIND = "deck = a whole talk, layout = one designed slide, block = a piece of a slide. Leave out for all";
 export const EXAMPLE_ABOUT = "The Markdown of one deck, layout or block from search_library, and how to use it.";
+export const SLIDE_ABOUT = "For a deck: only this slide, counted from 1, such as best_slide.number of the search";
 export const TOPICS_ABOUT = "Only these parts, separated by commas, e.g. basics, chart, code. Leave out for the whole specification";
 
 const text = (description: string) => ({ type: "string", description });
@@ -52,14 +53,14 @@ export function utcpManual(baseUrl: string) {
         name: "search_library",
         description: SEARCH_ABOUT,
         inputs: object({ query: text(SEARCH_QUERY), kind: { type: "string", enum: LIBRARY_KINDS, description: SEARCH_KIND }, limit: { type: "number", description: "How many results, 1 to 20. Default 5" } }, ["query"]),
-        outputs: { type: "array", items: object({ id: { type: "string" }, kind: { type: "string" }, name: { type: "string" }, category: { type: "string" }, description: { type: "string" }, slides: { type: "number" } }) },
+        outputs: { type: "array", items: object({ id: { type: "string" }, kind: { type: "string" }, name: { type: "string" }, category: { type: "string" }, description: { type: "string" }, slides: { type: "number" }, best_slide: object({ number: { type: "number" }, title: { type: "string" } }) }) },
         tags: [...tags, "search", "templates"],
         tool_call_template: http("GET", "/api/tools/search"),
       },
       {
         name: "get_example",
         description: EXAMPLE_ABOUT,
-        inputs: object({ id: text("An id from search_library") }, ["id"]),
+        inputs: object({ id: text("An id from search_library"), slide: { type: "number", description: SLIDE_ABOUT } }, ["id"]),
         outputs: object({ id: { type: "string" }, kind: { type: "string" }, name: { type: "string" }, description: { type: "string" }, slots: { type: "array", items: { type: "string" } }, use: { type: "string" }, markdown: { type: "string" } }),
         tags: [...tags, "templates"],
         tool_call_template: http("GET", "/api/tools/example"),

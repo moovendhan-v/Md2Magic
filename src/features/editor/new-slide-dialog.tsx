@@ -31,15 +31,15 @@ export function NewSlideDialog() {
   const actions = useDeckActions();
   const [cat, setCat] = useState("All");
   const [q, setQ] = useState("");
-  const singles = useTemplatesQuery({ source: "single" });
+  const singles = useTemplatesQuery({ source: "single", q: q.trim() || undefined });
   const lk = useMemo(() => thumbLook(look), [look]);
 
   const list = useMemo(() => {
-    const basic = BASIC.map(([name, md]) => ({ name, cat: "Basic", md }));
+    const ql = q.trim().toLowerCase();
+    const basic = BASIC.map(([name, md]) => ({ name, cat: "Basic", md })).filter((t) => `${t.name} ${t.cat}`.toLowerCase().includes(ql));
     const all = [...basic, ...(singles.data?.items ?? []).map((t) => ({ name: t.name, cat: t.cat, md: t.md }))];
-    const ql = q.toLowerCase();
     return all
-      .filter((t) => (cat === "All" || t.cat === cat) && (!ql || `${t.name} ${t.cat}`.toLowerCase().includes(ql)))
+      .filter((t) => cat === "All" || t.cat === cat)
       .map((t) => ({ ...t, slide: engine.parse(t.md).slides[0] }));
   }, [singles.data, cat, q, engine]);
 
@@ -52,7 +52,7 @@ export function NewSlideDialog() {
         </DialogHeader>
         <div className="flex flex-wrap items-center gap-2">
           <Seg pill size="sm" value={cat} onChange={setCat} options={CATS.map((id) => ({ id, label: id }))} />
-          <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search layouts…" className="ml-auto h-8 w-48 border-border text-xs" />
+          <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="What should it show?" className="ml-auto h-8 w-48 border-border text-xs" />
         </div>
         <div className="grid min-h-0 flex-1 grid-cols-2 gap-4 overflow-y-auto pr-1 md:grid-cols-3">
           {list.map((t) => (
