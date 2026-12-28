@@ -1,7 +1,7 @@
 /* An ```architecture block → an SVG picture. No browser is needed, and nothing is fetched. */
 import { boldRuns, colorOf, parseArchitecture, type Box } from "./parse";
 import { cardText, groupStyle, headHeight, ICON, isBand, isPerson, KINDS, layout, stepWidth } from "./layout";
-import { markPlace, route, type Point, type Way } from "./route";
+import { markPlaces, route, type Point, type Way } from "./route";
 import { runsWidth, textWidth } from "./text";
 import { FONT, LINE, look, LOOKS } from "./looks";
 import { bold, brand, cloud, lucide, n, rect, text } from "./svg";
@@ -207,10 +207,11 @@ export function renderArchitecture(source: string, width = 0, lenient = false): 
   for (const b of all) { cover(b.x, b.y); cover(b.x + b.w, b.y + b.h + (b.attrs.badge ? 9 : 0)); }
   for (const w of ways) for (const p of w.points) cover(...p);
 
+  const marks = markPlaces(arch, ways.filter((w) => !bands(w)));
   for (const way of ways) {
     const { edge } = way;
     if (bands(way) || (!edge.steps.length && !edge.label)) continue;
-    const { at: [x, y], vertical } = markPlace(way, ways);
+    const { at: [x, y], vertical } = marks.get(way)!;
     const color = styled ? colorAlong(way) : edge.color ?? BLUE;
     const mark = (x: number, y: number, label: string, w: number) => parts.push(styled ? markOf(x, y, label, w, color, edge, arch.boxes.get(edge.from)) : plainMark(x, y, label, w, color));
     if (edge.steps.length) {
