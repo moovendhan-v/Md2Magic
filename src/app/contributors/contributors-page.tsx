@@ -10,12 +10,14 @@ import { BRAND } from "@/lib/brand";
 import { LandingNav } from "@/features/landing/nav";
 import { LandingFooter } from "@/features/landing/footer";
 import { MAIN_BUTTON, SIDE_BUTTON, WIDE } from "@/features/landing/parts";
+import { useSmooth } from "@/hooks/use-smooth";
 import { useSignedIn } from "@/features/landing/use-signed-in";
 import { ContributorCard } from "@/features/community/contributor-card";
 import { ContributorProfileDialog } from "@/features/community/contributor-profile-dialog";
 
 export function ContributorsPage() {
   const signedIn = useSignedIn();
+  useSmooth();
   const router = useRouter();
   const [q, setQ] = useState("");
   const [selectedCat, setSelectedCat] = useState("All");
