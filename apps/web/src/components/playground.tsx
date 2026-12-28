@@ -1,12 +1,14 @@
 import { ArrowRight, ChevronLeft, ChevronRight, Pause, Play, RotateCcw } from "lucide-react";
 import { Tabs } from "radix-ui";
 import { type CSSProperties, useEffect, useRef, useState } from "react";
+import { ApiPreview } from "@/components/preview-api";
+import { DatabasePreview } from "@/components/preview-database";
 import { DiagramPreview } from "@/components/preview-diagram";
 import { DocumentPreview } from "@/components/preview-document";
 import { SlidePreview, slidesOf } from "@/components/preview-slide";
-import { PRODUCTS, type AppId } from "@/lib/products";
+import { SUITE, type SuiteId } from "@/lib/products";
 
-const SAMPLES: Record<AppId, { file: string; source: string }> = {
+const SAMPLES: Record<SuiteId, { file: string; source: string }> = {
   docs: {
     file: "checkout.md",
     source: `# Checkout service
@@ -62,6 +64,57 @@ shop -> api : HTTPS
 api -> db
 api -> queue`,
   },
+  db: {
+    file: "checkout.dbml",
+    source: `Table orders {
+  id bigint [pk]
+  status text
+  total_cents int
+  Note: 'One purchase. After it is paid, only its status changes.'
+}
+
+Table payments {
+  id bigint [pk]
+  order_id bigint [ref: > orders.id]
+  paid_at timestamp
+  Note: 'Every try to pay, also those the bank refused.'
+}
+
+Table order_items {
+  id bigint [pk]
+  order_id bigint [ref: > orders.id]
+  price_cents int
+  Note: 'The price is saved again, so an old invoice never changes.'
+}`,
+  },
+  api: {
+    file: "checkout.yaml",
+    source: `openapi: 3.1.0
+info: { title: Checkout API, version: "2" }
+paths:
+  /orders:
+    post:
+      summary: Place an order
+      parameters:
+        - { name: Idempotency-Key, in: header, required: true }
+      responses:
+        "201": { description: The new order }
+        "402": { description: The card was refused }
+    get:
+      summary: List your orders
+      parameters:
+        - { name: status, in: query }
+      responses:
+        "200": { description: A page of orders }
+  /orders/{id}:
+    delete:
+      summary: Cancel an order
+      parameters:
+        - { name: id, in: path, required: true }
+      responses:
+        "204": { description: It is cancelled }
+        "409": { description: It was sent already }`,
+  },
 };
 
 /** How long each is shown, after it has built itself up. */
@@ -69,14 +122,14 @@ const SHOWN = 1000;
 const BUILT = 900;
 
 /** Text on the left, what it becomes on the right. The previews are small stand-ins for the real apps. */
-export function Playground({ linkTo }: { linkTo: (id: AppId) => string | undefined }) {
-  const [{ active, before }, setPlace] = useState<{ active: AppId; /** Stays below while the next one covers it. */ before?: AppId }>({ active: "docs" });
+export function Playground({ linkTo }: { linkTo: (id: SuiteId) => string | undefined }) {
+  const [{ active, before }, setPlace] = useState<{ active: SuiteId; /** Stays below while the next one covers it. */ before?: SuiteId }>({ active: "docs" });
   /** They follow each other until someone chooses or writes something. */
   const [auto, setAuto] = useState(() => !matchMedia("(prefers-reduced-motion: reduce)").matches);
   const [inSight, setInSight] = useState(false);
   const [held, setHeld] = useState(false);
   const box = useRef<HTMLDivElement>(null);
-  const go = (id: AppId) => setPlace((p) => (p.active === id ? p : { active: id, before: p.active }));
+  const go = (id: SuiteId) => setPlace((p) => (p.active === id ? p : { active: id, before: p.active }));
   const running = auto && inSight && !held;
   useEffect(() => {
     const watch = new IntersectionObserver((seen) => setInSight(seen.at(-1)!.isIntersecting), { rootMargin: "-25% 0px" });
@@ -85,7 +138,7 @@ export function Playground({ linkTo }: { linkTo: (id: AppId) => string | undefin
   }, []);
   useEffect(() => {
     if (!running) return;
-    const timer = setTimeout(() => go(PRODUCTS[(PRODUCTS.findIndex((p) => p.id === active) + 1) % PRODUCTS.length].id), BUILT + SHOWN);
+    const timer = setTimeout(() => go(SUITE[(SUITE.findIndex((p) => p.id === active) + 1) % SUITE.length].id), BUILT + SHOWN);
     return () => clearTimeout(timer);
   }, [running, active]);
   // Once it is built, what is typed appears without a show.
@@ -94,18 +147,19 @@ export function Playground({ linkTo }: { linkTo: (id: AppId) => string | undefin
     const timer = setTimeout(() => setPlace((p) => ({ active: p.active })), BUILT + 500);
     return () => clearTimeout(timer);
   }, [active, before]);
-  const [texts, setTexts] = useState<Partial<Record<AppId, string>>>({});
+  const [texts, setTexts] = useState<Partial<Record<SuiteId, string>>>({});
   return (
-    <Tabs.Root ref={box} value={active} onValueChange={(v) => { setAuto(false); go(v as AppId); }}>
+    <Tabs.Root ref={box} value={active} onValueChange={(v) => { setAuto(false); go(v as SuiteId); }}>
       <div className="mx-auto flex max-w-7xl items-center gap-2 px-4 sm:px-8">
         <Tabs.List aria-label="What to make" className="flex flex-1 gap-1 sm:gap-2">
-          {PRODUCTS.map((p) => (
+          {SUITE.map((p) => (
             <Tabs.Trigger
               key={p.id}
               value={p.id}
-              className={`relative flex h-13 flex-1 items-center overflow-hidden justify-center gap-2 rounded-t-xl px-2 font-medium outline-none transition-colors duration-500 focus-visible:ring-3 focus-visible:ring-ring focus-visible:ring-inset sm:flex-none sm:px-6 ${active === p.id ? p.field : "bg-muted text-muted-foreground hover:text-foreground"}`}
+              aria-label={p.makes}
+              className={`relative flex h-13 min-w-0 flex-1 items-center justify-center gap-2 overflow-hidden rounded-t-xl px-1 max-md:data-[state=active]:flex-none max-md:data-[state=active]:px-4 font-medium outline-none transition-colors duration-500 focus-visible:ring-3 focus-visible:ring-ring focus-visible:ring-inset md:flex-none md:px-4 lg:px-6 ${active === p.id ? p.field : "bg-muted text-muted-foreground hover:text-foreground"}`}
             >
-              <p.icon className="size-4.5 max-sm:hidden" aria-hidden /> {p.makes}
+              <p.icon className={`size-4.5 shrink-0 ${active === p.id ? "max-sm:hidden" : ""}`} aria-hidden /> <span className={active === p.id ? "" : "max-md:hidden"}>{p.makes}</span>
               {running && active === p.id && <span aria-hidden className="filling absolute inset-x-0 top-0 h-1 origin-left bg-current" style={{ animationDuration: `${BUILT + SHOWN}ms` }} />}
             </Tabs.Trigger>
           ))}
@@ -114,12 +168,12 @@ export function Playground({ linkTo }: { linkTo: (id: AppId) => string | undefin
       </div>
       {/* All lie on each other, so the page below stays where it is. */}
       <div className="grid overflow-hidden" onPointerEnter={(e) => e.pointerType === "mouse" && setHeld(true)} onPointerLeave={() => setHeld(false)} onFocus={() => setHeld(true)} onBlur={() => setHeld(false)} onClick={(e) => (e.target as Element).closest("button") && setAuto(false)}>
-      {PRODUCTS.map((p, n) => {
+      {SUITE.map((p, n) => {
         const sample = SAMPLES[p.id];
         const text = texts[p.id] ?? sample.source;
         const link = linkTo(p.id);
         return (
-          <Tabs.Content key={p.id} value={p.id} forceMount inert={active !== p.id} tabIndex={-1} style={{ "--from": `${8 + n * 14}%` } as CSSProperties} className={`${p.field} col-start-1 row-start-1 min-w-0 outline-none ${active === p.id ? `z-2 ${before ? "wipe building" : ""}` : before === p.id ? "z-1" : "invisible"}`}>
+          <Tabs.Content key={p.id} value={p.id} forceMount inert={active !== p.id} tabIndex={-1} style={{ "--from": `${8 + n * 13}%` } as CSSProperties} className={`${p.field} col-start-1 row-start-1 min-w-0 outline-none ${active === p.id ? `z-2 ${before ? "wipe building" : ""}` : before === p.id ? "z-1" : "invisible"}`}>
             <div className="mx-auto max-w-7xl px-4 py-5 sm:px-8 sm:py-8">
               <div className="grid gap-5 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-8">
                 <div className="flex min-w-0 flex-col overflow-hidden rounded-xl bg-zinc-950 text-zinc-200 ring-white focus-within:ring-3">
@@ -138,6 +192,8 @@ export function Playground({ linkTo }: { linkTo: (id: AppId) => string | undefin
                     {p.id === "docs" && <DocumentPreview text={text} />}
                     {p.id === "slides" && <Deck text={text} />}
                     {p.id === "arch" && <DiagramPreview text={text} />}
+                    {p.id === "db" && <DatabasePreview text={text} />}
+                    {p.id === "api" && <ApiPreview text={text} />}
                   </div>
                 </div>
               </div>
@@ -178,7 +234,7 @@ function Editor({ label, text, accent, onChange }: { label: string; text: string
     <div className="grid max-h-[26rem] min-h-64 flex-1 overflow-auto lg:max-h-none">
       <pre aria-hidden className={same}>
         {text.split("\n").map((line, i) => (
-          <span key={i} data-build="line" style={{ "--n": i } as CSSProperties} className={/^\s*(#|\^|:::|---|>|\||diagram |title |direction |group |\})/.test(line) ? accent : undefined}>{line}{"\n"}</span>
+          <span key={i} data-build="line" style={{ "--n": i } as CSSProperties} className={/^\s*(#|\^|:::|---|>|\||diagram |title |direction |group |\}|Table |openapi:|info:|paths:|  \/)/.test(line) ? accent : undefined}>{line}{"\n"}</span>
         ))}
       </pre>
       <textarea

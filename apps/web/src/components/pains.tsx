@@ -125,12 +125,48 @@ const Learn: Scene = ({ on }) => (
   </>
 );
 
+/** Tables that nobody can explain get their reasons. */
+const Reasons: Scene = ({ on }) => (
+  <>
+    <g className={`stroke-current ${FADE}`} strokeWidth={2} fill="none" opacity={0.6}><path d="M130 72H164Q176 72 176 84V122Q176 134 188 134H206" /></g>
+    {([["orders", 30, 34, "One purchase"], ["refunds", 206, 88, "Money that went back"]] as const).map(([name, x, y, why], i) => (
+      <g key={name} style={at(x, y)}>
+        <rect width={i ? 164 : 100} height={92} rx={9} className="fill-white" />
+        <path d={`M0 28V9a9 9 0 0 1 9-9H${i ? 155 : 91}a9 9 0 0 1 9 9V28z`} className="fill-zinc-200" />
+        <text x={12} y={19} className="fill-zinc-950 text-[13px] font-semibold">{name}</text>
+        {[0, 1].map((n) => <rect key={n} x={12} y={40 + n * 14} width={n ? 44 : 62} height={6} rx={3} className="fill-zinc-300" />)}
+        <text x={12} y={82} className={`fill-red-600 text-[13px] font-bold ${FADE}`} style={seen(!on)}>why?</text>
+        <text x={12} y={82} className={`fill-emerald-800 text-[11px] font-semibold ${FADE}`} style={{ ...seen(on), transitionDelay: on ? `${200 + i * 250}ms` : "0ms" }}>{why}</text>
+      </g>
+    ))}
+  </>
+);
+
+/** The calls of an app after a change of the API: one breaks, until somebody says which. */
+const Calls: Scene = ({ on }) => (
+  <>
+    {(["GET /parcels", "POST /parcels", "GET /lockers"] as const).map((call, i) => {
+      const [fix, fill] = [["fine", "fill-zinc-500"], ["update", "fill-amber-700"], ["new", "fill-emerald-700"]][i];
+      return (
+        <g key={call} style={at(44, 28 + i * 58)}>
+          <rect width={312} height={46} rx={9} className="fill-white" />
+          <text x={18} y={28} className="fill-zinc-950 font-mono text-[13px] font-semibold">{call}</text>
+          <text x={292} y={29} textAnchor="end" className={`fill-zinc-400 text-[16px] font-bold ${FADE}`} style={seen(!on)}>?</text>
+          <g className={MOVE} style={{ ...at(on ? 0 : 16, 0), ...seen(on), transitionDelay: on ? `${i * 140}ms` : "0ms" }}><text x={292} y={28} textAnchor="end" className={`text-[13px] font-semibold ${fill}`}>{fix}</text></g>
+        </g>
+      );
+    })}
+  </>
+);
+
 const PAINS: { pain: string; fix: string; scene: Scene; /** What the stage looks like once it is solved. */ field?: string }[] = [
   { pain: "Wiki, deck, drawing", fix: "One file", scene: OneFile },
   { pain: "Slides are out of date", fix: "Change it once", scene: InStep, field: "bg-slides-field text-white" },
   { pain: "Too big to follow", fix: "It plays step by step", scene: StepByStep, field: "bg-arch-field text-white" },
   { pain: "“You had to be there”", fix: "The file explains itself", scene: Speaks, field: "bg-docs-field text-zinc-950" },
   { pain: "What was it in March?", fix: "Every version is there", scene: Versions },
+  { pain: "Why is this table here?", fix: "Every table has a reason", scene: Reasons, field: "bg-db-field text-white" },
+  { pain: "The API changed again", fix: "You see what to update", scene: Calls, field: "bg-api-field text-white" },
   { pain: "The AI’s answer is a wall of text", fix: "A page you can follow", scene: Learn },
 ];
 
@@ -145,7 +181,7 @@ export function Pains() {
       <div role="group" aria-label="Show it" className="mt-8 flex w-fit rounded-xl border p-1">
         {([[false, "Without"], [true, "With Md2Magic"]] as const).map(([v, name]) => <button key={name} type="button" aria-pressed={on === v} onClick={() => setAll(v)} className={`h-10 rounded-lg px-4 font-medium outline-none transition-colors duration-300 focus-visible:ring-3 focus-visible:ring-ring/50 ${on === v ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"}`}>{name}</button>)}
       </div>
-      <ul className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      <ul className="mt-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         {PAINS.map((p) => <Pain key={p.fix} {...p} all={all} onSolved={() => setSolved((n) => n + 1)} />)}
       </ul>
     </>

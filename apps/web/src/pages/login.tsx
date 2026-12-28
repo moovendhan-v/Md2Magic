@@ -3,7 +3,7 @@ import { getRouteApi } from "@tanstack/react-router";
 import { GitHubIcon, Logo } from "@/components/brand";
 import { Button } from "@/components/ui/button";
 import { loginUrl, meQuery } from "@/lib/api";
-import { PRODUCTS, productInfo } from "@/lib/products";
+import { SUITE, productInfo } from "@/lib/products";
 
 const route = getRouteApi("/login");
 
@@ -13,11 +13,11 @@ export function Login() {
   const product = productInfo(next);
   return (
     <div className="grid min-h-dvh max-lg:grid-rows-[auto_1fr] lg:grid-cols-2">
-      <aside aria-label="Apps" className="grid grid-cols-3 lg:grid-cols-1">
-        {PRODUCTS.map((p) => (
-          <div key={p.id} className={`flex flex-col justify-end gap-1 p-4 lg:px-12 lg:py-10 ${p.field}`}>
-            <p.icon className="mb-2 size-7 lg:size-10" strokeWidth={1.5} aria-hidden />
-            <span className="font-display font-extrabold tracking-tight lg:text-3xl">{p.name}</span>
+      <aside aria-label="Apps" className="grid grid-cols-5 lg:grid-cols-1">
+        {SUITE.map((p) => (
+          <div key={p.id} className={`flex flex-col justify-end min-w-0 gap-1 p-3 sm:p-4 lg:px-12 lg:py-6 ${p.field}`}>
+            <p.icon className="mb-2 size-7 lg:size-8" strokeWidth={1.5} aria-hidden />
+            <span className="font-display font-extrabold tracking-tight max-sm:text-xs max-[430px]:sr-only lg:text-2xl">{p.name}</span>
             <span className="max-w-md max-lg:hidden">{p.text}</span>
           </div>
         ))}
@@ -25,7 +25,7 @@ export function Login() {
       <main className="mx-auto flex w-full max-w-md flex-col justify-center px-5 py-10">
       <Logo />
       <h1 className="mt-8 font-display text-3xl font-extrabold tracking-tight">{product ? `Sign in to open ${product.name}` : "Sign in to Md2Magic"}</h1>
-      <p className="mt-2 text-muted-foreground">One GitHub login for all three apps.</p>
+      <p className="mt-2 text-muted-foreground">One GitHub login for all apps. md2db and md2api also open without one.</p>
 
       {error && configured && <p role="alert" className="mt-6 rounded-lg bg-destructive/10 px-3 py-2 text-sm text-destructive">{error}</p>}
 

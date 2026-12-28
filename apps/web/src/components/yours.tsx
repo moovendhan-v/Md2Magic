@@ -1,4 +1,4 @@
-import { ArrowUpRight, FileText, GitCommitHorizontal, Network, Presentation } from "lucide-react";
+import { ArrowUpRight, Braces, Database, FileText, GitCommitHorizontal, Network, Presentation } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { GitHubIcon } from "@/components/brand";
 
@@ -6,8 +6,10 @@ const FILES = [
   { path: "docs/checkout.md", icon: FileText, field: "bg-docs-field text-zinc-950", saves: ["Explain refunds", "Add the runbook"], text: ["# Checkout", "", "The shop asks the API,", "the API asks the bank."] },
   { path: "talks/launch.md", icon: Presentation, field: "bg-slides-field text-white", saves: ["New closing slide", "Shorter intro"], text: ["# Launch day", "", "---", "", "## What changes"] },
   { path: "arch/system.md", icon: Network, field: "bg-arch-field text-white", saves: ["Add a queue", "Rename the cache"], text: ["```md2arch", "shop -> api", "api -> db", "api -> queue", "```"] },
+  { path: "db/shop.dbml", icon: Database, field: "bg-db-field text-white", saves: ["Say why refunds exist", "Add a column"], text: ["Table refunds {", "  id bigint [pk]", "  Note: 'Money that went back.'", "}"] },
+  { path: "api/openapi.yaml", icon: Braces, field: "bg-api-field text-white", saves: ["Add an endpoint", "Explain the errors"], text: ["paths:", "  /orders:", "    get:", "      summary: List your orders"] },
 ];
-const SOURCES = [["md2docs", "md2Docs"], ["md2slides", "md2-slides"], ["md2arch", "md2arcch"]];
+const SOURCES = [["md2docs", "md2Docs"], ["md2slides", "md2-slides"], ["md2arch", "md2arcch"], ["md2db", "md2db"], ["md2api", "md2api"]];
 const EVERY = 1800;
 
 /** Work goes into the repository, one save after the other. Switched off, everything is still there. */
@@ -72,7 +74,7 @@ export function Yours() {
 
       <dl className="mt-12 grid gap-x-10 gap-y-9 sm:grid-cols-3">
         <div>
-          <dt className="text-xl font-semibold tracking-tight">Plain Markdown</dt>
+          <dt className="text-xl font-semibold tracking-tight">Plain text</dt>
           <dd className="mt-2 leading-relaxed text-muted-foreground">Every editor opens it, and GitHub shows it. There is nothing to export.</dd>
         </div>
         <div>
@@ -81,7 +83,7 @@ export function Yours() {
         </div>
         <div>
           <dt className="text-xl font-semibold tracking-tight">Open source</dt>
-          <dd className="mt-2 leading-relaxed text-muted-foreground">The three apps have the MIT licence, so you can run them yourself.</dd>
+          <dd className="mt-2 leading-relaxed text-muted-foreground">All apps have the MIT licence, so you can run them yourself.</dd>
           <dd className="mt-2 flex flex-wrap gap-x-5">{SOURCES.map(([name, repo]) => <a key={repo} href={`https://github.com/moovendhan-v/${repo}`} className="flex min-h-11 items-center gap-1 rounded font-medium underline-offset-4 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50">{name} <ArrowUpRight className="size-4" aria-hidden /></a>)}</dd>
         </div>
       </dl>

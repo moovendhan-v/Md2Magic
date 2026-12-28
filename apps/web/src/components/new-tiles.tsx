@@ -1,13 +1,13 @@
 import { useQuery } from "@tanstack/react-query";
-import { Plus } from "lucide-react";
+import { ArrowUpRight, Plus } from "lucide-react";
 import { productsQuery } from "@/lib/api";
-import { newUrl, PRODUCTS } from "@/lib/products";
+import { newUrl, PRODUCTS, SITES } from "@/lib/products";
 
 /** To start something new in the repository that is open. */
 export function NewTiles({ repo }: { repo: string }) {
   const products = useQuery(productsQuery);
   return (
-    <nav aria-label="Start something new" className="grid grid-cols-3 gap-2 sm:gap-3">
+    <nav aria-label="Start something new" className="grid grid-cols-6 gap-2 sm:gap-3">
       {PRODUCTS.map((p) => {
         const status = products.data?.find((s) => s.id === p.id);
         const offline = products.isError || status?.online === false;
@@ -25,7 +25,7 @@ export function NewTiles({ repo }: { repo: string }) {
             </span>
           </>
         );
-        const box = `relative flex min-h-16 items-center gap-3 rounded-xl px-4 py-3 max-sm:flex-col max-sm:items-start max-sm:gap-2 max-sm:px-3 ${p.field}`;
+        const box = `relative col-span-2 flex min-h-16 items-center gap-3 rounded-xl px-4 py-3 max-sm:flex-col max-sm:items-start max-sm:gap-2 max-sm:px-3 ${p.field}`;
         return offline || !status ? (
           <div key={p.id} aria-disabled className={`${box} ${offline ? "opacity-50" : ""}`}>{body}</div>
         ) : (
@@ -35,6 +35,13 @@ export function NewTiles({ repo }: { repo: string }) {
           </a>
         );
       })}
+      {SITES.map(({ info, href, start, from }) => (
+        <a key={info.id} href={href} className={`col-span-3 flex min-h-14 items-center gap-3 rounded-xl px-4 py-2.5 outline-none transition-[filter] hover:brightness-110 focus-visible:ring-3 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background max-sm:px-3 ${info.field}`}>
+          <info.icon className="size-6 shrink-0 sm:size-7" strokeWidth={1.75} aria-hidden />
+          <span className="min-w-0 flex-1 leading-tight"><span className="block font-semibold max-sm:text-sm">{start}</span><span className="mt-0.5 block text-xs">{from}</span></span>
+          <ArrowUpRight className="size-5 shrink-0 max-sm:hidden" aria-hidden />
+        </a>
+      ))}
     </nav>
   );
 }

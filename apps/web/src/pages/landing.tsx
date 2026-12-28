@@ -4,6 +4,7 @@ import { ArrowRight, Play, Plus } from "lucide-react";
 import { type ReactNode, useId, useState } from "react";
 import { GitHubIcon, Logo } from "@/components/brand";
 import { WhatsNew } from "@/components/whats-new";
+import { WhyTables } from "@/components/why-tables";
 import { Yours } from "@/components/yours";
 import { Board } from "@/components/board";
 import { Film } from "@/components/film";
@@ -15,11 +16,11 @@ import { Together } from "@/components/together";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
 import { meQuery, productsQuery } from "@/lib/api";
-import { API, DB, PRODUCTS, type ProductId } from "@/lib/products";
+import { PRODUCTS, SITES, type SuiteId } from "@/lib/products";
 
 const STEPS = [
   ["Write it, or let an AI write it", "Plain Markdown in your repository. Your AI tool learns the format from one text file, llms.txt."],
-  ["Open it", "The file becomes one page: its text, its slides and its diagrams, topic by topic."],
+  ["Open it", "The file becomes one page: its text, slides, diagrams and databases, topic by topic."],
   ["Present it", "Slides with notes and a phone remote, diagrams step by step or with live traffic."],
   ["Share it", "One link, with a password if you like. People need no account to read, listen and present."],
 ];
@@ -36,21 +37,17 @@ const PROMISES = [
 
 const QUESTIONS: [string, ReactNode][] = [
   ["Do I have to learn a new language?", <>If you know Markdown, you know most of it. Slides are headings and lists, and a diagram is lines such as <code className="rounded bg-muted px-1.5 py-0.5 font-mono text-[0.9em]">api -&gt; db</code>. Each app has an editor that shows the result while you type.</>],
-  ["What can people with a shared link do?", "Read the file, take the tour, and present its diagrams and slides. They can't change anything or see the rest of your repository. You can end a link at any time."],
+  ["What can people with a shared link do?", "Read the file, take the tour, present its diagrams and slides, and look into its databases. They can't change anything or see the rest of your repository. You can end a link at any time."],
   ["Does it work with my AI tool?", "Yes. ChatGPT, Claude, Codex and others can read the format from llms.txt. With the skill they also give you a link to a finished page. For tools that call other tools there is one MCP server that reaches all apps, databases and APIs too, and the same for UTCP."],
   ["What happens to my files if I stop using it?", "Nothing. They are Markdown files in your repository, and GitHub shows their text like that of any other."],
-];
-
-/** These need no login here, so they are only links. */
-const SITES = [
-  { info: DB, href: "https://md2db.cybertechmind.com", open: "See a database" },
-  { info: API, href: "https://md2api.cybertechmind.com", open: "See an API" },
 ];
 
 export function Landing() {
   const signedIn = !!useQuery(meQuery).data?.user;
   const products = useQuery(productsQuery).data;
-  const linkTo = (id: ProductId) => {
+  const linkTo = (id: SuiteId) => {
+    const site = SITES.find((s) => s.info.id === id);
+    if (site) return `${site.href}/?example`;
     const p = products?.find((s) => s.id === id);
     return signedIn ? p?.startUrl : p?.url;
   };
@@ -64,10 +61,11 @@ export function Landing() {
     <>
       <header className="mx-auto flex h-16 max-w-7xl items-center gap-2 px-4 sm:px-8">
         <Logo />
-        <nav aria-label="Page" className="ml-6 flex gap-6 text-sm text-muted-foreground max-sm:hidden">
+        <nav aria-label="Page" className="ml-6 flex gap-6 text-sm text-muted-foreground max-md:hidden">
           <a href="#why" className="hover:text-foreground">Why</a>
           <a href="#learn" className="hover:text-foreground">Learn with AI</a>
-          <a href="#new" className="hover:text-foreground max-lg:hidden">API changes</a>
+          <a href="#databases" className="hover:text-foreground max-lg:hidden">Databases</a>
+          <a href="#new" className="hover:text-foreground max-lg:hidden">APIs</a>
           <a href="#how" className="hover:text-foreground">How it works</a>
           <a href="#yours" className="hover:text-foreground">No lock-in</a>
           <a href="#apps" className="hover:text-foreground">Apps</a>
@@ -82,10 +80,10 @@ export function Landing() {
         <section>
           <div className="mx-auto grid max-w-7xl gap-6 px-4 pt-8 pb-9 sm:px-8 sm:pt-12 sm:pb-12 lg:grid-cols-[minmax(0,7fr)_minmax(0,4fr)] lg:items-end lg:gap-12">
             <h1 className="font-display text-[clamp(2.25rem,5.2vw,4rem)] leading-[1.03] font-extrabold tracking-[-0.02em] text-balance">
-              Write plain text. Get a document, a deck or a diagram.
+              Write plain text. Show documents, decks, diagrams, databases and APIs.
             </h1>
             <div>
-              <p className="text-lg leading-relaxed text-muted-foreground">Explain a system once, in one file. Md2Magic shows it, presents it and reads it aloud, straight from your GitHub repository.</p>
+              <p className="text-lg leading-relaxed text-muted-foreground">Five free apps that explain a system straight from the files in your GitHub repository, for people and for their AI.</p>
               <div className="mt-5 flex flex-wrap gap-3">
                 {start("h-12 px-6 text-base")}
                 <Button size="lg" variant="outline" className="h-12 px-6 text-base" asChild><a href="#film"><Play className="fill-current" /> Watch the film</a></Button>
@@ -98,7 +96,7 @@ export function Landing() {
         <section className="mx-auto max-w-7xl px-4 pt-20 sm:px-8 sm:pt-28">
           <div id="film" className="mb-8 grid scroll-mt-6 gap-4 lg:grid-cols-2 lg:items-end lg:gap-12">
             <h2 className="font-display text-3xl font-extrabold tracking-tight text-balance sm:text-5xl">See all of it in two minutes</h2>
-            <p className="text-lg leading-relaxed text-muted-foreground">One file, the three apps, export to Word and PowerPoint, and a page that Claude Code writes for you.</p>
+            <p className="text-lg leading-relaxed text-muted-foreground">One file, documents, slides and diagrams, export to Word and PowerPoint, and a page that Claude Code writes for you.</p>
           </div>
           <Intro />
         </section>
@@ -155,6 +153,14 @@ export function Landing() {
           </div>
           <Board />
           <p className="mt-6 text-muted-foreground">Is it running already? <a href="/view?from=code" className="text-foreground underline underline-offset-4">Draw it from Docker Compose, Kubernetes, Terraform or OpenAPI files</a>. They stay on your computer.</p>
+        </section>
+
+        <section id="databases" className="mx-auto max-w-7xl scroll-mt-4 px-4 pt-20 sm:px-8 sm:pt-28">
+          <div className="mb-10 grid gap-4 lg:grid-cols-2 lg:items-end lg:gap-12">
+            <h2 className="font-display text-3xl font-extrabold tracking-tight text-balance sm:text-5xl">Know why every table is there</h2>
+            <p className="text-lg leading-relaxed text-muted-foreground">md2db turns DBML or SQL into docs that people read. Click a table to see its reason, and a version to see what changed.</p>
+          </div>
+          <WhyTables />
         </section>
 
         <section id="new" className="mx-auto max-w-7xl scroll-mt-4 px-4 pt-20 sm:px-8 sm:pt-28">
