@@ -78,6 +78,47 @@ export function pointer(parent) {
   };
 }
 
+// ---------- recordings of the real apps ----------
+const marks = await (await fetch("clips/marks.json")).json(), look = () => document.documentElement.dataset.theme, shown = [], all = [];
+const place = (n) => (marks.both[n] ? n : `${look()}/${n}`), exact = new URLSearchParams(location.search).has("record");
+/** Call it after a change of the theme: each recording is there in light and in dark. */
+export const onTheme = () => all.forEach((f) => f());
+/** Where the camera is at t. path: [time, x, y, zoom] ..., in the 1280 x 720 of the recording. It moves for the second before each. */
+const lens = (t, path) => {
+  let [x, y, z] = [640, 360, 1];
+  for (const [a, X, Y, Z] of path) { const k = io((t - a + 0.5) / 1.1); x = mix(x, X, k); y = mix(y, Y, k); z = mix(z, Z, k); }
+  return `scale(${z}) translate(${(-cl(x, 640 / z, 1280 - 640 / z) + 640 / z).toFixed(2)}px,${(-cl(y, 360 / z, 720 - 360 / z) + 360 / z).toFixed(2)}px)`;
+};
+/** For the exact film, record.mjs has unpacked each recording into its pictures. The name of a picture is its time, in sixtieths of a second. */
+const frames = (name, view) => {
+  const img = document.createElement("img"), list = fetch(`work/frames/${place(name)}/list.json`).then((r) => r.json()); let now = -1; img.alt = ""; img.style.cssText = "left:0;top:0;width:1280px;height:720px;z-index:1"; view.append(img);
+  return async (at) => { const L = await list, k = at * 60 + 0.01; let a = 0, b = L.length - 1; while (a < b) { const m = (a + b + 1) >> 1; if (L[m] <= k) a = m; else b = m - 1; } if (now === L[a]) return; now = L[a]; img.src = `work/frames/${place(name)}/${now}.jpg`; await img.decode(); };
+};
+/** A window with a recording. draw(t, map, cam): map gives [time in the film, time in the recording] ..., from the marks of the recording. */
+export function demo(parent, name, { w = 1536, html = "" } = {}) {
+  const e = el(parent, "a shot", `<div class="view">${html || "<video muted playsinline preload='auto'></video>"}</div>`, `width:${w}px;height:${(w * 9) / 16}px`), view = e.firstChild, v = view.querySelector("video");
+  view.style.zoom = w / 1280;
+  if (v) { const load = () => { v.src = `clips/${place(name)}.webm`; }; if (exact) load.frames = frames(name, view); load.v = v; if (!exact) { all.push(load); load(); } v.frames = load.frames; }
+  return { e, view, draw(t, map, cam = []) {
+    view.style.transform = lens(t, cam); if (!v) return;
+    const P = map(marks.both[name] ?? marks[look()][name]); let i = P.length - 1; while (i > 0 && P[i][0] > t) i--;
+    const [a, x] = P[i], [b, y] = P[i + 1] ?? [a + 1, x], rate = b > a ? (y - x) / (b - a) : 0;
+    shown.push({ v, at: Math.max(0, x + cl(t - a, 0, b - a) * rate), rate });
+  } };
+}
+/** A picture that is there in light and in dark. */
+export const still = (parent, name, css = "") => { const i = document.createElement("img"), load = () => { i.src = `clips/${place(name)}.webp`; }; i.alt = ""; i.style.cssText = css; parent.append(i); all.push(load); load(); return i; };
+/** Brings the recordings to the moment that was drawn. how: "record" waits for each picture, "play" lets them run. */
+export async function ready(how) {
+  const now = shown.splice(0);
+  for (const f of all) if (f.v && !now.some((s) => s.v === f.v)) f.v.pause();
+  await Promise.all(now.map(async ({ v, at, rate }) => {
+    if (how === "record") return v.frames(at);
+    if (how === "play" && rate > 0.05) { v.playbackRate = cl(rate, 0.1, 8); if (v.paused) v.play().catch(() => {}); if (Math.abs(v.currentTime - at) > 0.18 && !v.seeking) v.currentTime = at; }
+    else { v.pause(); if (Math.abs(v.currentTime - at) > 0.03 && !v.seeking) v.currentTime = at; }
+  }));
+}
+
 const scenes = [];
 /** A scene lies over the one before it. It opens as a circle from a point, as on the website. */
 export function scene(start, { bg = "var(--bg)", fg = "var(--ink)", from = [960, 540] }, build) {
@@ -90,7 +131,7 @@ export function run(t) {
     const k = i ? io((t - s.start) / 0.8) : 1, q = inn((t - end) / 0.8), [x, y] = s.from;
     s.box.style.clipPath = k < 1 ? `circle(${(k * 2210).toFixed(1)}px at ${x}px ${y}px)` : "";
     const lt = t - s.start;
-    s.cam.style.transform = `translate(${(Math.sin(t * 0.55) * 6).toFixed(2)}px,${(Math.cos(t * 0.47) * 5).toFixed(2)}px) scale(${(1 + 0.07 * (1 - sp(lt, 0.55, 1)) + 0.004 * lt + 0.1 * q).toFixed(5)})`;
+    s.cam.style.transform = `translate(${(Math.sin(t * 0.55) * 6).toFixed(2)}px,${(Math.cos(t * 0.47) * 5).toFixed(2)}px) scale(${(1 + 0.07 * (1 - sp(lt, 0.55, 1)) + Math.min(0.03, 0.004 * lt) + 0.1 * q).toFixed(5)})`;
     s.draw(t);
   });
 }

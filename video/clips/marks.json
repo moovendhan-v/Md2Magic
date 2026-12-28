@@ -1,0 +1,151 @@
+{
+ "light": {
+  "rush": {
+   "open": 2.222,
+   "rush": 5.81,
+   "end": 25.616
+  },
+  "db": {
+   "orders": 1.68,
+   "diagram": 7.077,
+   "changes": 11.411,
+   "end": 16.913
+  },
+  "tour": {
+   "tour": 1.661,
+   "skip": 5.066,
+   "x3": 16.275,
+   "x4": 20.19,
+   "x5": 24.924,
+   "x6": 33.99,
+   "end": 37.571
+  },
+  "arch": {
+   "type": 1.459,
+   "typed": 4.671,
+   "menu": 8.173,
+   "Client Clean": 9.553,
+   "AWS Frames": 11.213,
+   "Dark Glow": 13.024,
+   "Hand Sketch": 14.66,
+   "Colour Bands": 16.368,
+   "Mono Line": 18.122,
+   "Blueprint": 19.837,
+   "Pastel Flow": 21.49,
+   "Swim Lanes": 23.1,
+   "Icon Story": 24.749,
+   "end": 26.775
+  },
+  "api": {
+   "open": 1.607,
+   "try": 4.289,
+   "answer": 6.338,
+   "new": 10.533,
+   "end": 14.137
+  },
+  "docs": {
+   "typed": 2.95,
+   "design": 4.3,
+   "style2": 6.024,
+   "style1": 8.061,
+   "export": 10.123,
+   "end": 14.01
+  },
+  "ver": {
+   "file": 5.365,
+   "versions": 9.194,
+   "pick": 13.373,
+   "end": 16.874
+  },
+  "https": {
+   "top": 0.501,
+   "pic": 3.109,
+   "back": 5.825,
+   "tour": 7.208,
+   "skip": 10.611,
+   "hello": 17.166,
+   "end": 25.232
+  }
+ },
+ "dark": {
+  "tour": {
+   "tour": 1.605,
+   "skip": 5.009,
+   "x3": 15.857,
+   "x4": 19.775,
+   "x5": 24.528,
+   "x6": 33.605,
+   "end": 37.188
+  },
+  "rush": {
+   "open": 2.213,
+   "rush": 5.752,
+   "end": 25.554
+  },
+  "arch": {
+   "type": 1.438,
+   "typed": 4.568,
+   "menu": 8.144,
+   "Client Clean": 9.499,
+   "AWS Frames": 11.127,
+   "Dark Glow": 12.762,
+   "Hand Sketch": 14.388,
+   "Colour Bands": 16.012,
+   "Mono Line": 17.593,
+   "Blueprint": 19.189,
+   "Pastel Flow": 20.79,
+   "Swim Lanes": 22.396,
+   "Icon Story": 23.989,
+   "end": 25.99
+  },
+  "db": {
+   "orders": 1.618,
+   "diagram": 6.978,
+   "changes": 11.299,
+   "end": 16.801
+  },
+  "api": {
+   "open": 1.533,
+   "try": 4.191,
+   "answer": 6.115,
+   "new": 10.293,
+   "end": 13.896
+  },
+  "docs": {
+   "typed": 2.936,
+   "design": 4.277,
+   "style2": 5.991,
+   "style1": 8.029,
+   "export": 10.037,
+   "end": 13.911
+  },
+  "ver": {
+   "file": 4.754,
+   "versions": 8.577,
+   "pick": 12.666,
+   "end": 16.169
+  },
+  "https": {
+   "top": 0.502,
+   "pic": 3.113,
+   "back": 5.83,
+   "tour": 7.222,
+   "skip": 10.625,
+   "hello": 17.174,
+   "end": 25.268
+  }
+ },
+ "both": {
+  "slides": {
+   "edit": 1.839,
+   "edited": 4.028,
+   "n0": 6.904,
+   "n1": 9.258,
+   "n2": 10.44,
+   "n3": 11.592,
+   "export": 14.748,
+   "saved": 25.207,
+   "end": 26.73
+  }
+ }
+}
