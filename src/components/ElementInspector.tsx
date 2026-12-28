@@ -64,7 +64,7 @@ function buildCss(map) {
 function ColorField({ label, value, onChange }) {
   return (
     <div className="flex items-center justify-between gap-3 py-1.5">
-      <span className="text-xs text-muted-foreground">{label}</span>
+      <span className="text-[13px] text-muted-foreground">{label}</span>
       <div className="flex items-center gap-1.5">
         <div className="h-5 w-5 rounded border border-input" style={{ background: value }} />
         <input
@@ -83,8 +83,8 @@ function SliderField({ label, value, min, max, step = 0.5, unit = "pt", onChange
   return (
     <div className="py-1.5">
       <div className="mb-1.5 flex items-center justify-between">
-        <span className="text-xs text-muted-foreground">{label}</span>
-        <span className="text-xs tabular-nums font-semibold text-foreground/80">{num}{unit}</span>
+        <span className="text-[13px] text-muted-foreground">{label}</span>
+        <span className="text-[13px] tabular-nums font-semibold text-foreground/80">{num}{unit}</span>
       </div>
       <Slider value={[num]} min={min} max={max} step={step} onValueChange={(v) => onChange(v[0])} />
     </div>
@@ -94,7 +94,7 @@ function SliderField({ label, value, min, max, step = 0.5, unit = "pt", onChange
 function ToggleField({ label, checked, onChange }) {
   return (
     <div className="flex items-center justify-between py-1.5">
-      <span className="text-xs text-muted-foreground">{label}</span>
+      <span className="text-[13px] text-muted-foreground">{label}</span>
       <Switch checked={checked} onCheckedChange={onChange} />
     </div>
   );
@@ -103,9 +103,9 @@ function ToggleField({ label, checked, onChange }) {
 function FontField({ label, value, onChange }) {
   return (
     <div className="py-1.5">
-      <Label className="mb-1.5 block text-xs text-muted-foreground">{label}</Label>
+      <Label className="mb-1.5 block text-[13px] text-muted-foreground">{label}</Label>
       <Select value={value || FONT_OPTIONS[0].value} onValueChange={onChange}>
-        <SelectTrigger className="h-8 text-xs"><SelectValue /></SelectTrigger>
+        <SelectTrigger className="h-8 text-[13px]"><SelectValue /></SelectTrigger>
         <SelectContent>
           {FONT_OPTIONS.map((f) => (
             <SelectItem key={f.value} value={f.value}>
@@ -127,7 +127,7 @@ function TitleOverride({ css, setCss, globalSt }) {
   const get = (p, fallback) => css[p] || fallback;
   return (
     <>
-      <p className="text-[10px] text-muted-foreground/70 mb-2 leading-relaxed">
+      <p className="text-xs text-muted-foreground mb-2 leading-relaxed">
         These settings apply <strong>only to this title block</strong>, overriding the global theme.
       </p>
       <FontField label="Font family"
@@ -156,7 +156,7 @@ function HeadingOverride({ css, setCss, globalSt }) {
   const get = (p, fallback) => css[p] || fallback;
   return (
     <>
-      <p className="text-[10px] text-muted-foreground/70 mb-2 leading-relaxed">
+      <p className="text-xs text-muted-foreground mb-2 leading-relaxed">
         These settings apply <strong>only to this heading</strong>, not all headings.
       </p>
       <FontField label="Font family"
@@ -185,7 +185,7 @@ function ParagraphOverride({ css, setCss, globalSt }) {
   const get = (p, fallback) => css[p] || fallback;
   return (
     <>
-      <p className="text-[10px] text-muted-foreground/70 mb-2 leading-relaxed">
+      <p className="text-xs text-muted-foreground mb-2 leading-relaxed">
         Override styles for <strong>this paragraph</strong> only.
       </p>
       <FontField label="Font family"
@@ -210,7 +210,7 @@ function CodeOverride({ css, setCss, globalSt }) {
   const get = (p, fallback) => css[p] || fallback;
   return (
     <>
-      <p className="text-[10px] text-muted-foreground/70 mb-2 leading-relaxed">
+      <p className="text-xs text-muted-foreground mb-2 leading-relaxed">
         Override styles for <strong>this code block</strong> only.
       </p>
       <ColorField label="Background"
@@ -236,7 +236,7 @@ function BlockquoteOverride({ css, setCss, globalSt }) {
 
   return (
     <>
-      <p className="text-[10px] text-muted-foreground/70 mb-2 leading-relaxed">
+      <p className="text-xs text-muted-foreground mb-2 leading-relaxed">
         Override styles for <strong>this blockquote</strong> only.
       </p>
       <ColorField label="Border color"
@@ -263,7 +263,7 @@ function TableOverride({ css, setCss, globalSt }) {
   const get = (p, fallback) => css[p] || fallback;
   return (
     <>
-      <p className="text-[10px] text-muted-foreground/70 mb-2 leading-relaxed">
+      <p className="text-xs text-muted-foreground mb-2 leading-relaxed">
         Override the <strong>table wrapper</strong> style only (headers/cells keep global styles).
       </p>
       <ColorField label="Background"
@@ -283,9 +283,9 @@ function TableOverride({ css, setCss, globalSt }) {
 
 function ImageInfo() {
   return (
-    <p className="text-xs text-muted-foreground/80 py-2 leading-relaxed">
+    <p className="text-[13px] text-muted-foreground py-2 leading-relaxed">
       Image and badge styles are defined in the markdown source. Edit the
-      <code className="mx-1 rounded bg-muted px-1 text-[10px]">![alt](url)</code>
+      <code className="mx-1 rounded bg-muted px-1 text-xs">![alt](url)</code>
       syntax to change the source URL.
     </p>
   );
@@ -293,9 +293,9 @@ function ImageInfo() {
 
 function TocInfo() {
   return (
-    <p className="text-xs text-muted-foreground/80 py-2 leading-relaxed">
+    <p className="text-[13px] text-muted-foreground py-2 leading-relaxed">
       The Table of Contents appearance is controlled globally. Please use the
-      <strong> Table of Contents </strong> section in the <strong>Design Options (Styles)</strong> panel to customize its look, depth, and leader style.
+      <strong> Table of Contents </strong> part under <strong>Design, More options</strong> to customize its look, depth, and leader style.
     </p>
   );
 }
@@ -352,7 +352,7 @@ export default function ElementInspector({ open, onOpenChange, elementType, eid,
   const renderControls = () => {
     if (!hasEid) {
       return (
-        <p className="text-xs text-muted-foreground py-4 text-center">
+        <p className="text-[13px] text-muted-foreground py-4 text-center">
           Click any element in the preview to start customizing it.
         </p>
       );
@@ -393,7 +393,7 @@ export default function ElementInspector({ open, onOpenChange, elementType, eid,
               </div>
               <div>
                 <SheetTitle className="text-sm leading-none">{meta.label}</SheetTitle>
-                <SheetDescription className="mt-0.5 text-[11px]">
+                <SheetDescription className="mt-0.5 text-xs">
                   {hasEid ? `Element #${eid}` : "No element selected"}
                 </SheetDescription>
               </div>
@@ -404,7 +404,7 @@ export default function ElementInspector({ open, onOpenChange, elementType, eid,
               <Button
                 variant="ghost"
                 size="sm"
-                className="h-7 gap-1 text-[11px] text-muted-foreground hover:text-destructive"
+                className="h-7 gap-1 text-xs text-muted-foreground hover:text-destructive"
                 onClick={handleClearOverride}
                 title="Remove all overrides for this element"
               >
@@ -417,7 +417,7 @@ export default function ElementInspector({ open, onOpenChange, elementType, eid,
           {hasOverride && (
             <div className="mt-2 flex items-center gap-1.5 rounded-md bg-primary/8 px-2 py-1.5">
               <div className="h-1.5 w-1.5 rounded-full bg-primary" />
-              <span className="text-[10px] text-primary font-medium">
+              <span className="text-xs text-primary font-medium">
                 This element has custom styles
               </span>
             </div>
@@ -425,7 +425,7 @@ export default function ElementInspector({ open, onOpenChange, elementType, eid,
         </SheetHeader>
 
         {diagram && (
-          <a href={diagram.url} target="_blank" rel="noopener" className="mx-4 mt-3 flex h-9 items-center justify-center gap-2 rounded-md bg-primary text-xs font-medium text-primary-foreground hover:bg-primary/90">
+          <a href={diagram.url} target="_blank" rel="noopener" className="mx-4 mt-3 flex h-9 items-center justify-center gap-2 rounded-md bg-primary text-[13px] font-medium text-primary-foreground hover:bg-primary/90">
             <Network className="h-3.5 w-3.5" /> Edit in md2arch
           </a>
         )}
@@ -436,7 +436,7 @@ export default function ElementInspector({ open, onOpenChange, elementType, eid,
         </div>
 
         {/* Footer */}
-        <div className="border-t border-border/50 px-4 py-2.5 text-[10px] text-muted-foreground/60 leading-relaxed">
+        <div className="border-t border-border/50 px-4 py-2.5 text-xs text-muted-foreground leading-relaxed">
           Changes affect <strong>only this element</strong>. Use the Design panel to change all {meta.label} elements at once.
         </div>
       </SheetContent>

@@ -6,13 +6,14 @@ import { getVsCodeApi } from "@/lib/vscode";
 import { useState } from "react";
 import { TEMPLATES } from "@/lib/templates";
 import { useDocStore } from "@/store/useDocStore";
+import { chooseTemplate } from "@/store/fileSettings";
 import { cn } from "@/lib/utils";
 import { Check, Plus, Trash2, FileUp, PenTool, Upload } from "lucide-react";
 import TemplateBuilderDialog from "./TemplateBuilderDialog";
 
 /* Visual template cards — a miniature document drawn with each template's
    real colors, so you see what you're picking before you pick it. */
-function MiniDoc({ styles: st }) {
+export function MiniDoc({ styles: st }) {
   return (
     <div 
       className="pointer-events-none h-36 w-full overflow-hidden rounded-md border border-black/10 bg-white p-3 relative"
@@ -117,9 +118,9 @@ function MiniDoc({ styles: st }) {
 
 const MAKE = "flex h-9 cursor-pointer items-center gap-2 rounded-lg border bg-secondary/40 px-2.5 text-xs font-medium transition-colors hover:border-primary/50 hover:bg-secondary focus-within:ring-2 focus-within:ring-ring";
 
-export default function TemplateGallery({ columns = 1, onSelect }) {
+/* `pick` takes over what choosing a design does. */
+export default function TemplateGallery({ columns = 1, onSelect, pick }) {
   const templateKey = useDocStore((s) => s.templateKey);
-  const setTemplate = useDocStore((s) => s.setTemplate);
   const customTemplates = useDocStore((s) => s.customTemplates);
   const deleteCustomTemplate = useDocStore((s) => s.deleteCustomTemplate);
   const [builderOpen, setBuilderOpen] = useState(false);
@@ -136,7 +137,7 @@ export default function TemplateGallery({ columns = 1, onSelect }) {
       const { templateFromDocx } = await import("@/lib/importDocx");
       const template = await templateFromDocx(await file.arrayBuffer(), file.name);
       saveCustomTemplate(template);
-      handleSelect(template.id);
+      made(template.id);
     } catch (err) {
       console.error(err);
       setImportError("Couldn't read that file. Use a .docx or .dotx.");
@@ -153,7 +154,7 @@ export default function TemplateGallery({ columns = 1, onSelect }) {
     try {
       const template = parseTemplate(await file.text());
       saveCustomTemplate(template);
-      handleSelect(template.id);
+      made(template.id);
     } catch (err) {
       setImportError(err.message);
     }
@@ -167,18 +168,19 @@ export default function TemplateGallery({ columns = 1, onSelect }) {
   };
 
   const handleSelect = (key) => {
-    setTemplate(key);
+    if (pick) return pick(key);
+    chooseTemplate(key);
     if (onSelect) onSelect(key);
   };
 
-  const allTemplates = {
-    ...TEMPLATES,
-    ...customTemplates,
-  };
+  // where designs start documents, a new one only joins the list: first, so that it is seen
+  const made = (key) => { if (!pick) handleSelect(key); };
+
+  const allTemplates = pick ? { ...customTemplates, ...TEMPLATES } : { ...TEMPLATES, ...customTemplates };
 
   return (
     <div className="space-y-4">
-      <div className="grid grid-cols-2 gap-2">
+      <div className={cn("grid grid-cols-2 gap-2", columns > 2 && "lg:grid-cols-4")}>
         <button type="button" onClick={() => setBuilderOpen(true)} title="Create a template of your own" className={MAKE}>
           <Plus className="h-4 w-4 text-primary" /> New template
         </button>
@@ -196,9 +198,9 @@ export default function TemplateGallery({ columns = 1, onSelect }) {
       </div>
       {importError && <p className="px-1 text-xs text-destructive">{importError}</p>}
 
-      <div className={cn("grid gap-3", columns === 2 ? "grid-cols-2" : columns === 3 ? "grid-cols-3" : "grid-cols-1")}>
+      <div className={cn("grid gap-3", columns === 2 ? "grid-cols-2" : columns === 3 ? "grid-cols-2 lg:grid-cols-3 xl:grid-cols-4" : "grid-cols-1")}>
         {Object.entries(allTemplates).map(([key, t]) => {
-          const active = key === templateKey;
+          const active = !pick && key === templateKey;
           const isCustom = !!t.isCustom;
           return (
             <div key={key} className="relative group">
@@ -206,7 +208,7 @@ export default function TemplateGallery({ columns = 1, onSelect }) {
                 onClick={() => handleSelect(key)}
                 className={cn(
                   "w-full relative rounded-lg border p-2 text-left transition-all hover:border-primary/60 hover:shadow-sm",
-                  active ? "border-primary ring-2 ring-primary/30" : "border-border"
+                  active ? "border-primary ring-2 ring-primary/40" : "border-border"
                 )}
               >
                 <MiniDoc styles={t.styles} />
@@ -240,21 +242,18 @@ export default function TemplateGallery({ columns = 1, onSelect }) {
           );
         })}
       </div>
-      <p className="px-1 text-xs text-muted-foreground">
-        Picking a template loads its styles as your starting point — then fine-tune any single element in the Styles tab.
-      </p>
 
       <TemplateDesigner
         open={Boolean(designing)}
         template={designing?.id ? designing : null}
         onOpenChange={(open) => !open && setDesigning(null)}
-        onSaved={handleSelect}
+        onSaved={made}
       />
 
       <TemplateBuilderDialog 
         open={builderOpen} 
         onOpenChange={setBuilderOpen} 
-        onSave={(id) => handleSelect(id)}
+        onSave={made}
       />
     </div>
   );

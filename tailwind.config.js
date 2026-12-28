@@ -35,6 +35,14 @@ export default {
           foreground: "hsl(var(--popover-foreground))",
         },
         canvas: "hsl(var(--canvas))",
+        side: "hsl(var(--side))",
+        destructive: { DEFAULT: "hsl(var(--destructive))", foreground: "hsl(var(--destructive-foreground))" },
+      },
+      // amber fills a button well, but as text it needs a darker shade on white
+      textColor: { primary: { DEFAULT: "hsl(var(--key))", foreground: "hsl(var(--primary-foreground))" } },
+      fontFamily: {
+        sans: ["Geist Variable", "ui-sans-serif", "system-ui", "sans-serif"],
+        mono: ["Geist Mono Variable", "ui-monospace", "SFMono-Regular", "Menlo", "Consolas", "monospace"],
       },
       borderRadius: {
         lg: "var(--radius)",

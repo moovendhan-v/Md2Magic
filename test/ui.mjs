@@ -83,8 +83,8 @@ origin = `http://127.0.0.1:${server.address().port}`;
 
 /* ── helpers ── */
 const browser = await chromium.launch();
-async function open() {
-  const context = await browser.newContext({ viewport: { width: 1500, height: 950 } });
+async function openHome(size = { width: 1500, height: 950 }) {
+  const context = await browser.newContext({ viewport: size });
   // nothing outside this machine is needed
   await context.route((url) => url.origin !== origin, (route) => route.abort());
   const page = await context.newPage();
@@ -93,8 +93,27 @@ async function open() {
   page.on("pageerror", (e) => page.errors.push(e.message));
   page.on("dialog", (d) => d.accept());
   await page.goto(`${origin}/app`);
+  await newDocument(page).waitFor();
   return page;
 }
+const newDocument = (page) => page.getByRole("button", { name: "New document" });
+const home = async (page) => {
+  await page.getByRole("button", { name: "All documents" }).click();
+  await newDocument(page).waitFor();
+};
+const recent = (page) => page.getByRole("region", { name: "Recent documents" });
+const card = (page, name) => recent(page).getByRole("button", { name, exact: true });
+/* an empty document in the editor */
+async function open() {
+  const page = await openHome();
+  await newDocument(page).click();
+  await editor(page).waitFor();
+  return page;
+}
+const exportAs = async (page, format) => {
+  await page.getByRole("button", { name: "Export", exact: true }).click();
+  await page.getByRole("menuitem", { name: new RegExp(`^${format}`) }).click();
+};
 const until = async (what, check) => {
   for (let i = 0; i < 100; i++) {
     if (await check()) return;
@@ -102,7 +121,10 @@ const until = async (what, check) => {
   }
   throw new Error(`timed out waiting for ${what}`);
 };
-const openDesigner = (page) => page.getByRole("button", { name: "Drag and drop" }).click();
+const openDesigner = async (page) => {
+  await page.getByRole("button", { name: "Templates", exact: true }).click();
+  await page.getByRole("button", { name: "Drag and drop" }).click();
+};
 const insertDiagram = async (page) => {
   await page.getByRole("button", { name: "Insert", exact: true }).click();
   await page.getByRole("menuitem", { name: "Diagram from md2arch" }).click();
@@ -110,21 +132,28 @@ const insertDiagram = async (page) => {
 const layers = (page) => page.getByRole("list", { name: "Layers" }).locator("li").allInnerTexts();
 const editor = (page) => page.locator("#md-textarea");
 
-async function signInAndOpen(page) {
-  const side = page.getByRole("complementary", { name: "Repositories" });
-  await side.getByRole("button", { name: "Sign in with GitHub" }).click();
+const repositories = (page) => page.getByRole("region", { name: "Repositories" });
+async function signIn(page) {
+  await page.getByRole("button", { name: "Sign in with GitHub" }).click();
   await page.getByRole("dialog").getByLabel("sam/notes").check();
   await page.getByRole("button", { name: "Use selected" }).click();
-  await side.getByRole("button", { name: "notes", exact: true }).click();
-  await side.getByRole("button", { name: "docs", exact: true }).click();
-  await side.getByRole("button", { name: "a.md" }).click();
+  await repositories(page).getByRole("button", { name: "notes", exact: true }).click();
+  await repositories(page).getByRole("button", { name: "docs", exact: true }).click();
+}
+async function openFile(page, name) {
+  await repositories(page).getByRole("button", { name }).click();
+  await editor(page).waitFor();
+}
+/* starts on the home page and ends in the editor, with docs/a.md */
+async function signInAndOpen(page) {
+  await signIn(page);
+  await openFile(page, "a.md");
   await until("a.md to open", async () => (await editor(page).inputValue()) === "# From repo\n");
-  return side;
 }
 
 const tests = {
   "designer: one watermark, things under a box can be dragged, saved templates survive a reload": async () => {
-    const page = await open();
+    const page = await openHome();
     await openDesigner(page);
     for (let i = 0; i < 3; i++) await page.getByRole("button", { name: "Watermark", exact: true }).click();
     assert.deepEqual(await layers(page), ["Watermark: DRAFT"]);
@@ -152,10 +181,11 @@ const tests = {
   },
 
   "templates saved by an earlier version move over": async () => {
-    const page = await open();
+    const page = await openHome();
     await page.evaluate(() => localStorage.setItem("md2docs_custom_templates_v1", JSON.stringify({
       old: { id: "old", name: "From before", base: "boardroom", styles: {} },
     })));
+    await page.goto(`${origin}/app?templates`);
     await page.reload();
     await page.getByText("From before").first().waitFor();
     await until("the old copy to go", () => page.evaluate(() => !localStorage.getItem("md2docs_custom_templates_v1")));
@@ -166,7 +196,9 @@ const tests = {
   "the file's own lines set the header, cover and template": async () => {
     const page = await open();
     await editor(page).fill("# Plain\n");
-    const chosen = () => page.locator("header").getByRole("combobox").innerText();
+    await page.getByRole("button", { name: "Design", exact: true }).click();
+    const chosen = () => page.getByRole("radiogroup", { name: "Template" }).getByRole("radio", { checked: true }).getAttribute("aria-label");
+    await page.getByRole("button", { name: "Toggle editor panel" }).click();
     const usual = await chosen();
     await editor(page).fill("---\norganization: Acme Widgets\ntitle: Yearly Plan\ntemplate: Editorial\ncover: true\n---\n\n# Body\n");
     await until("the template to switch", async () => (await chosen()) === "Editorial");
@@ -180,8 +212,7 @@ const tests = {
   "problems are listed before a file is exported": async () => {
     const page = await open();
     await editor(page).fill("# Report\n\n![chart](missing.png)\n\n[see](#nowhere) and [top](#report)[^1]\n\n```mermaid\nnot a diagram\n```\n");
-    const word = page.getByTitle("Md2Docs: Save as Word (.docx)");
-    await word.click();
+    await exportAs(page, "Word");
     const list = page.getByRole("list", { name: "Problems" });
     await list.waitFor();
     const text = (await list.getByRole("listitem").allInnerTexts()).join(" | ");
@@ -189,13 +220,13 @@ const tests = {
     assert.doesNotMatch(text, /#report/);
     await list.getByRole("listitem").filter({ hasText: "#nowhere" }).getByRole("button", { name: "Show" }).click();
     await until("the link to be selected", () => editor(page).evaluate((el) => el.value.slice(el.selectionStart, el.selectionEnd) === "#nowhere"));
-    await word.click();
+    await exportAs(page, "Word");
     const [file] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Export anyway" }).click()]);
     assert.match(file.suggestedFilename(), /\.docx$/);
   },
 
   "a save that fails says so": async () => {
-    const page = await open();
+    const page = await openHome();
     await page.evaluate(() => {
       IDBObjectStore.prototype.put = () => { throw new DOMException("full", "QuotaExceededError"); };
     });
@@ -206,12 +237,149 @@ const tests = {
     await page.getByRole("alert").getByText("your templates could not be saved").waitFor();
   },
 
+  "documents are kept in this browser, each with its own design": async () => {
+    const page = await openHome();
+    await page.getByRole("heading", { name: "Write text. Send a finished document." }).waitFor();
+    await newDocument(page).click();
+    await editor(page).fill("# First plan\n\nHello.\n");
+    await page.getByRole("button", { name: "Design", exact: true }).click();
+    await page.getByRole("radio", { name: "Teal" }).click();
+    await page.getByRole("radio", { name: "Landscape" }).click();
+    await until("the name to follow the title", async () => (await page.getByLabel("File name").inputValue()) === "First plan");
+    await page.waitForTimeout(500);
+    await page.reload();
+    const h1 = page.locator(".page-content-wrapper h1").first();
+    const looks = async () => [await h1.evaluate((el) => getComputedStyle(el).color), await page.locator(".page-content-wrapper").first().evaluate((el) => el.offsetWidth > el.offsetHeight)];
+    await h1.waitFor();
+    assert.deepEqual(await looks(), ["rgb(15, 118, 110)", true]);
+
+    // a second one starts plain, and is written until the very moment of leaving
+    await home(page);
+    await newDocument(page).click();
+    await editor(page).fill("# Second plan\n");
+    await home(page);
+    await card(page, "Second plan").click();
+    await h1.waitFor();
+    assert.deepEqual(await looks(), ["rgb(15, 52, 96)", false]);
+    await page.goBack();
+    await card(page, "First plan").click();
+    await h1.waitFor();
+    assert.deepEqual(await looks(), ["rgb(15, 118, 110)", true]);
+
+    // an empty one leaves no trace; copies, new names and deleting
+    await home(page);
+    await newDocument(page).click();
+    await editor(page).waitFor();
+    await home(page);
+    assert.equal(await recent(page).getByRole("listitem").count(), 2);
+    const menu = async (name, item) => {
+      await recent(page).getByRole("listitem").filter({ has: page.getByRole("button", { name, exact: true }) }).hover();
+      await page.getByRole("button", { name: `Options for ${name}`, exact: true }).click();
+      await page.getByRole("menuitem", { name: item }).click();
+    };
+    await menu("First plan", "Make a copy");
+    await menu("First plan copy", "Rename");
+    await page.getByLabel("New name").fill("Third plan");
+    await page.keyboard.press("Enter");
+    await menu("Second plan", "Delete");
+    await card(page, "Third plan").waitFor();
+    await page.reload();
+    await card(page, "Third plan").waitFor();
+    assert.equal(await card(page, "Second plan").count(), 0);
+    assert.equal(await recent(page).getByRole("listitem").count(), 2);
+    assert.deepEqual(page.errors, []);
+  },
+
+  "a file's own settings follow the design panel, and stay after opening it again": async () => {
+    const page = await openHome();
+    await page.getByRole("button", { name: /^Runbook/ }).click();
+    const h1 = page.locator(".page-content-wrapper h1").first();
+    await h1.waitFor();
+    await page.getByRole("button", { name: "Design", exact: true }).click();
+    await page.getByRole("radio", { name: "Boardroom" }).click();
+    await until("the line in the file", async () => /^---\ntemplate: Boardroom\n---/.test(await editor(page).inputValue()));
+    await page.getByRole("radio", { name: "Violet" }).click();
+    await home(page);
+    await card(page, "Refund runbook").click();
+    await h1.waitFor();
+    assert.equal(await h1.evaluate((el) => getComputedStyle(el).color), "rgb(116, 67, 230)");
+    assert.deepEqual(page.errors, []);
+  },
+
+  "a click on the page changes all of a kind, or just that one": async () => {
+    const page = await open();
+    await editor(page).fill("# Top\n\n## One\n\n## Two\n\nWords.\n");
+    const colour = (n) => page.locator(".page-content-wrapper h2").nth(n).evaluate((el) => getComputedStyle(el).color);
+    const size = (n) => page.locator(".page-content-wrapper h2").nth(n).evaluate((el) => el.style.fontSize);
+    await page.locator(".page-content-wrapper h2").first().click();
+    const bar = page.getByRole("toolbar", { name: "Change the look" });
+    await bar.getByLabel("Size").selectOption("20");
+    assert.deepEqual([await size(0), await size(1)], ["20pt", "20pt"]);
+    await bar.getByLabel("Change", { exact: true }).selectOption("one");
+    await bar.getByLabel("Colour").fill("#ff0000");
+    await until("the first to turn red", async () => (await colour(0)) === "rgb(255, 0, 0)");
+    assert.notEqual(await colour(1), "rgb(255, 0, 0)");
+    await bar.getByRole("button", { name: "Undo the changes of this one" }).click();
+    await until("the colour to return", async () => (await colour(0)) === (await colour(1)));
+    await page.keyboard.press("Escape");
+    assert.equal(await bar.count(), 0);
+    assert.deepEqual(page.errors, []);
+  },
+
+  "Ctrl K finds words in documents, and starts new ones": async () => {
+    const page = await open();
+    await editor(page).fill("# Garden\n\nThe tomatoes need water.\n");
+    await page.keyboard.press("Control+k");
+    await page.getByRole("combobox", { name: "Search" }).fill("Kitchen list");
+    await page.getByRole("option", { name: /New document called/ }).click();
+    await until("the new document", async () => (await editor(page).inputValue()) === "# Kitchen list\n\n");
+    await page.keyboard.press("Control+k");
+    await page.getByRole("combobox", { name: "Search" }).fill("tomatoes");
+    await page.getByRole("option", { name: /Garden/ }).waitFor();
+    await page.keyboard.press("Enter");
+    await until("the first to open", async () => /tomatoes/.test(await editor(page).inputValue()));
+    assert.deepEqual(page.errors, []);
+  },
+
+  "files are opened from the home page, a Word file as a design": async () => {
+    const page = await openHome();
+    const file = (name, text) => ({ name, mimeType: "text/markdown", buffer: Buffer.from(text) });
+    const input = page.locator('main input[type="file"]');
+    await input.setInputFiles([file("b.md", "# B"), file("a.md", "# A")]);
+    await until("both as one", async () => /# A[\s\S]*# B/.test(await editor(page).inputValue()));
+    const [word] = await Promise.all([page.waitForEvent("download"), exportAs(page, "Word")]);
+    await home(page);
+    await input.setInputFiles({ name: "house.docx", mimeType: "application/octet-stream", buffer: readFileSync(await word.path()) });
+    await until("a document in that design", async () => /# Document title/.test(await editor(page).inputValue()));
+    await page.getByRole("button", { name: "Design", exact: true }).click();
+    await page.getByRole("radio", { name: "house", checked: true }).waitFor();
+    assert.deepEqual(page.errors, []);
+  },
+
+  "on a phone the text and the page take turns": async () => {
+    const page = await openHome({ width: 390, height: 844 });
+    await newDocument(page).click();
+    await editor(page).fill("# On the way\n");
+    await page.getByRole("button", { name: "Page", exact: true }).click();
+    await page.locator(".page-content-wrapper h1").waitFor();
+    assert.equal(await editor(page).isVisible(), false);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "nothing sticks out");
+    // exporting works from the text side as well
+    await page.getByRole("button", { name: "Text", exact: true }).click();
+    const [file] = await Promise.all([page.waitForEvent("download"), exportAs(page, "Word")]);
+    assert.equal(file.suggestedFilename(), "On the way.docx");
+    await home(page);
+    await card(page, "On the way").waitFor();
+    assert.deepEqual(page.errors, []);
+  },
+
   "GitHub: drafts survive a reload, push as one commit, and go on sign out": async () => {
     resetGitHub();
-    const page = await open();
-    const side = await signInAndOpen(page);
+    const page = await openHome();
+    await signInAndOpen(page);
     await editor(page).fill("# Edited A\n");
-    await side.getByRole("button", { name: "b.md" }).click();
+    await home(page);
+    await openFile(page, "b.md");
     await until("b.md to open", async () => (await editor(page).inputValue()) === "# Second\n");
     await editor(page).fill("# Edited B\n");
     await page.waitForTimeout(500);
@@ -229,16 +397,22 @@ const tests = {
     assert.deepEqual(commits, [["docs/a.md", "docs/b.md"]]);
     assert.equal(files["docs/a.md"], "# Edited A\n");
 
-    await side.getByRole("button", { name: "Sign out sam" }).click();
-    await side.getByRole("button", { name: "Sign in with GitHub" }).waitFor();
+    await home(page);
+    await card(page, "Edited A").waitFor();
+    await card(page, "Edited B").waitFor();
+    await page.getByRole("button", { name: "Sign out sam" }).click();
+    await page.getByRole("button", { name: "Sign in with GitHub" }).waitFor();
+    // nothing of the repository is left in this browser
+    assert.equal(await recent(page).count(), 0);
     await page.reload();
-    await side.getByRole("button", { name: "Sign in with GitHub" }).waitFor();
+    await page.getByRole("button", { name: "Sign in with GitHub" }).waitFor();
+    assert.equal(await recent(page).count(), 0);
     assert.deepEqual(page.errors, []);
   },
 
   "a pasted picture is shown, kept and pushed with its document": async () => {
     resetGitHub();
-    const page = await open();
+    const page = await openHome();
     await signInAndOpen(page);
     await editor(page).fill("# Shot\n");
     await editor(page).evaluate(async (el) => {
@@ -257,7 +431,7 @@ const tests = {
     await page.reload();
     await until("the picture after a reload", async () => (await width()) === 1600);
 
-    const [word] = await Promise.all([page.waitForEvent("download"), page.getByTitle("Md2Docs: Save as Word (.docx)").click()]);
+    const [word] = await Promise.all([page.waitForEvent("download"), exportAs(page, "Word")]);
     const docx = await JSZip.loadAsync(readFileSync(await word.path()));
     assert.ok(Object.keys(docx.files).some((f) => /^word\/media\/.+\.png$/.test(f)), "the picture is inside the Word file");
 
@@ -271,11 +445,12 @@ const tests = {
 
   "GitHub: a folder opens as one document, drafts and all, without changing files": async () => {
     resetGitHub();
-    const page = await open();
-    const side = await signInAndOpen(page);
+    const page = await openHome();
+    await signInAndOpen(page);
     await editor(page).fill("---\norganization: Acme Widgets\n---\n\n# Draft A\n");
     await page.waitForTimeout(400);
-    await side.getByRole("button", { name: "Combine all of docs into one document" }).click();
+    await home(page);
+    await repositories(page).getByRole("button", { name: "Combine all of docs into one document" }).click();
     await page.getByText("Combined 2 files.").waitFor();
     const text = await editor(page).inputValue();
     assert.match(text, /^---\norganization: Acme Widgets\n---\n\n# Draft A\n\n<!-- pagebreak -->\n\n# Second$/);
@@ -290,7 +465,7 @@ const tests = {
 
   "GitHub: an earlier version can be read and restored as a draft": async () => {
     resetGitHub();
-    const page = await open();
+    const page = await openHome();
     await signInAndOpen(page);
     await page.getByRole("button", { name: "File history" }).click();
     const dialog = page.getByRole("dialog");
@@ -311,11 +486,11 @@ const tests = {
     resetGitHub();
     files["docs/architecture/shop.md"] = "# Shop\n";
     files["docs/architecture/shop.checkout.svg"] = '<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600"><rect width="800" height="600" fill="red"/></svg>';
-    const page = await open();
+    const page = await openHome();
     await signInAndOpen(page);
     await page.goto(`${origin}/app?repo=sam/notes&file=docs/b.md&x=1`);
     await until("b.md to open", async () => (await editor(page).inputValue()) === "# Second\n");
-    assert.equal(new URL(page.url()).search, "?x=1");
+    assert.equal(new URL(page.url()).search, "?x=1&doc=github");
     await editor(page).fill("---\napp: md2docs\n---\n# Second\n");
     await editor(page).evaluate((el) => el.setSelectionRange(0, 0));
     await insertDiagram(page);
@@ -336,12 +511,12 @@ const tests = {
     resetGitHub();
     files["docs/architecture/shop.md"] = "# Shop\n";
     files["docs/architecture/shop.checkout.svg"] = '<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600"><rect width="800" height="600" fill="red"/></svg>';
-    const page = await open();
+    const page = await openHome();
     await signInAndOpen(page);
     const picture = '![Checkout](architecture/shop.checkout.svg "md2arch")';
     await page.goto(`${origin}/app?repo=sam/notes&diagram=docs/architecture/shop.checkout.svg`);
     await until("the document", async () => (await editor(page).inputValue()) === `# Checkout\n\n${picture}\n`);
-    assert.equal(new URL(page.url()).search, "");
+    assert.equal(new URL(page.url()).search, "?doc=github");
     await page.getByRole("button", { name: "Commit", exact: true }).click();
     await page.getByRole("button", { name: /push/i }).last().click();
     await until("the push", () => files["docs/checkout.md"] === `# Checkout\n\n${picture}\n`);
@@ -358,7 +533,8 @@ const tests = {
     await page.keyboard.press("Escape");
 
     // a document of no repository gets a place when its first diagram goes in
-    await page.getByRole("button", { name: "New document" }).click();
+    await home(page);
+    await newDocument(page).click();
     await editor(page).fill("# Mine\n");
     await insertDiagram(page);
     await page.getByRole("list", { name: "Diagrams" }).getByRole("button", { name: /Checkout/ }).click();
@@ -390,28 +566,28 @@ const tests = {
     assert.match(await (await fetch(`${origin}/robots.txt`)).text(), /^Sitemap: /m);
     assert.match(await (await fetch(`${origin}/sitemap.xml`)).text(), /<urlset/);
 
-    const page = await open();
+    const page = await openHome();
     const front = page.getByRole("heading", { level: 1, name: /Transform Markdown/ });
     await page.goto(`${origin}/`);
     await page.getByRole("button", { name: /Get Started/ }).click();
-    await editor(page).waitFor();
+    await newDocument(page).waitFor();
     assert.equal(new URL(page.url()).pathname, "/app");
     await page.goBack();
     await front.waitFor();
     await page.goForward();
-    await editor(page).waitFor();
+    await newDocument(page).waitFor();
     await page.reload();
-    await editor(page).waitFor();
+    await newDocument(page).waitFor();
     // the old address, and one that is not a share link after all
     await page.goto(`${origin}/dashboard`);
-    await editor(page).waitFor();
+    await newDocument(page).waitFor();
     await page.goto(`${origin}/#share=nonsense`);
     await front.waitFor();
     assert.deepEqual(page.errors, []);
   },
 
   "a share link opens the document, not the front page": async () => {
-    const page = await open();
+    const page = await openHome();
     const token = `p.${deflateRawSync(JSON.stringify({ m: "# Shared words\n", n: "note" })).toString("base64url")}`;
     await page.addInitScript(() => {
       window.flashed = false;
@@ -435,7 +611,7 @@ const tests = {
 
   "GitHub: a file changed by someone else is not overwritten": async () => {
     resetGitHub();
-    const page = await open();
+    const page = await openHome();
     await signInAndOpen(page);
     await editor(page).fill("# Mine\n");
     files["docs/a.md"] = "# Theirs\n";
@@ -448,7 +624,10 @@ const tests = {
 };
 
 let failed = 0;
+// `node test/ui.mjs GitHub` runs the tests with that word in their name, "!GitHub" the others
+const [, not, word] = (process.argv[2] || "").match(/^(!?)(.*)$/);
 for (const [name, run] of Object.entries(tests)) {
+  if (word && name.includes(word) === Boolean(not)) continue;
   try {
     await run();
     console.log(`ok - ${name}`);

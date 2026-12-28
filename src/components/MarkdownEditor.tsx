@@ -142,7 +142,7 @@ export default function MarkdownEditor({ value, onChange, onKeyDown, onPaste, pl
       <pre
         ref={highlightRef}
         aria-hidden="true"
-        className="absolute inset-0 p-4 m-0 overflow-hidden font-mono text-[13px] leading-relaxed whitespace-pre-wrap break-words pointer-events-none border-0 bg-transparent text-foreground select-none"
+        className="absolute inset-0 m-0 overflow-hidden px-4 py-3 font-mono text-[13.5px] leading-[1.75] sm:px-7 whitespace-pre-wrap break-words pointer-events-none border-0 bg-transparent text-foreground select-none"
         style={{
           boxSizing: "border-box",
         }}
@@ -166,12 +166,12 @@ export default function MarkdownEditor({ value, onChange, onKeyDown, onPaste, pl
         onScroll={handleScroll}
         placeholder={placeholder}
         spellCheck={false}
-        className="absolute inset-0 w-full h-full p-4 m-0 overflow-auto font-mono text-[13px] leading-relaxed whitespace-pre-wrap break-words bg-transparent border-0 outline-none resize-none focus:ring-0 focus:outline-none"
+        className="absolute inset-0 w-full h-full m-0 overflow-auto px-4 py-3 font-mono text-[13.5px] leading-[1.75] placeholder:text-muted-foreground sm:px-7 whitespace-pre-wrap break-words bg-transparent border-0 outline-none resize-none focus:ring-0 focus:outline-none"
         style={{
           boxSizing: "border-box",
           color: "transparent",
           caretColor: "hsl(var(--foreground))",
-          WebkitTextFillColor: "transparent",
+          WebkitTextFillColor: value ? "transparent" : undefined,
         }}
       />
 

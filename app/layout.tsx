@@ -1,4 +1,7 @@
 import type { Metadata } from "next";
+import "@fontsource-variable/geist/index.css";
+import "@fontsource-variable/geist-mono/index.css";
+import "@fontsource-variable/archivo/wdth.css";
 import "katex/dist/katex.min.css";
 import "./globals.css";
 

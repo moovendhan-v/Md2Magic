@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { parseFrontMatter, findTemplate } from "../src/lib/frontMatter.ts";
+import { parseFrontMatter, findTemplate, setFileLine } from "../src/lib/frontMatter.ts";
 import { parseMarkdown } from "../src/lib/parser.ts";
 
 test("reads the file's details and keeps them out of the body", () => {
@@ -19,4 +19,11 @@ test("templates are found by key or name", () => {
   assert.equal(findTemplate("acme brand", custom), "custom-1");
   assert.equal(findTemplate("Editorial", custom, { editorial: { name: "Editorial" } }), "editorial");
   assert.equal(findTemplate("nope", custom), undefined);
+});
+
+test("changing a line of the file leaves everything else alone", () => {
+  const md = "---\ntitle: A\nTemplate:  editorial\n---\ntemplate: stays\n";
+  assert.equal(setFileLine(md, "template", "Boardroom"), "---\ntitle: A\nTemplate: Boardroom\n---\ntemplate: stays\n");
+  assert.equal(setFileLine(md, "cover", "true"), md); // no such line, so none is added
+  assert.equal(setFileLine("# No details\n", "template", "x"), "# No details\n");
 });

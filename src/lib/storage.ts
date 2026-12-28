@@ -75,6 +75,19 @@ export async function saveItem(key: string, value: string, what: string): Promis
   }
 }
 
+/* Every value whose key starts with `prefix`. */
+export async function loadAll(prefix: string): Promise<string[]> {
+  if (typeof window === "undefined") return [];
+  try {
+    const db = await database();
+    if (!db) return Object.keys(localStorage).filter((k) => k.startsWith(prefix)).map((k) => localStorage.getItem(k)!);
+    return await run<string[]>(db, "readonly", (s) => s.getAll(IDBKeyRange.bound(prefix, `${prefix}\uffff`)));
+  } catch (err) {
+    report(prefix, "your documents could not be read");
+    throw err;
+  }
+}
+
 export async function removeItem(key: string) {
   const db = await database();
   localStorage.removeItem(key);

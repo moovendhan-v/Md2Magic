@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { ArrowRightLeft, BadgeDollarSign, Boxes, CheckSquare, ChevronDown, Code2, Columns2, FileText, GitBranch, ListOrdered, MessageSquare, Network, PanelTop, Plus, Quote, Sigma, Split, Table2 } from "lucide-react";
+import { ArrowRightLeft, BadgeDollarSign, Boxes, CheckSquare, Code2, Columns2, FileText, GitBranch, ListOrdered, MessageSquare, Network, PanelTop, Plus, Quote, Sigma, Split, Table2 } from "lucide-react";
 import { useGitStore } from "@/store/useGitStore";
 import { getVsCodeApi } from "@/lib/vscode";
 
@@ -48,31 +48,31 @@ export default function InsertMenu({ onInsert, onExample }: { onInsert: (syntax:
     e.preventDefault();
     items.at(to % items.length)?.focus();
   };
-  const row = "flex w-full items-center gap-2.5 rounded-md px-2 py-1.5 text-left text-xs outline-none hover:bg-muted focus:bg-muted";
+  const row = "flex w-full items-center gap-2.5 rounded-lg px-2 py-1.5 text-left text-sm outline-none hover:bg-muted focus:bg-muted";
   const choose = (act: () => void) => () => {
     setOpen(false);
     act();
   };
   return (
-    <div ref={root} className="relative ml-auto" onKeyDown={onKeyDown}>
-      <button type="button" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen(!open)} className="flex h-7 items-center gap-1 rounded-md px-2 text-xs font-medium hover:bg-secondary/80 aria-expanded:bg-secondary">
-        <Plus className="h-3.5 w-3.5 text-primary" /> Insert <ChevronDown className="h-3 w-3 opacity-60" />
+    <div ref={root} className="relative" onKeyDown={onKeyDown}>
+      <button type="button" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen(!open)} className="flex h-8 items-center gap-2 rounded-lg px-2.5 text-sm font-medium hover:bg-muted aria-expanded:bg-muted">
+        <Plus className="h-4 w-4" /> Insert
       </button>
       {open && (
-        <div role="menu" aria-label="Insert" className="absolute right-0 top-full z-50 mt-1 w-52 rounded-lg border bg-popover p-1 text-popover-foreground shadow-lg">
+        <div role="menu" aria-label="Insert" className="absolute left-0 top-full z-50 mt-1 max-h-[70vh] w-56 overflow-y-auto rounded-xl border bg-popover p-1 text-popover-foreground shadow-2xl">
           {ITEMS.map(([syntax, name, Icon]) => (
             <button key={syntax} type="button" role="menuitem" tabIndex={-1} className={row} onClick={choose(() => onInsert(syntax))}>
-              <Icon className="h-3.5 w-3.5 text-muted-foreground" /> {name}
+              <Icon className="h-4 w-4 text-muted-foreground" /> {name}
             </button>
           ))}
           {onExample && !getVsCodeApi() && (
             <button type="button" role="menuitem" tabIndex={-1} className={`${row} mt-1 border-t pt-2`} onClick={choose(onExample)} title="Replaces the text; undo brings it back">
-              <FileText className="h-3.5 w-3.5 text-primary" /> Example: client proposal
+              <FileText className="h-4 w-4 text-primary" /> Example: client proposal
             </button>
           )}
           {!!user && !getVsCodeApi() && (
             <button type="button" role="menuitem" tabIndex={-1} className={row} onClick={choose(() => set({ dialog: "diagram" }))}>
-              <Network className="h-3.5 w-3.5 text-violet-500" /> Diagram from md2arch
+              <Network className="h-4 w-4 text-violet-500" /> Diagram from md2arch
             </button>
           )}
         </div>

@@ -29,7 +29,7 @@ Visit the website at [md2docs.cybertechmind.com](https://md2docs.cybertechmind.c
 - **Cover Page**: Turn it on under Design → Styles.
 - **Your Word Styles**: In the Templates tab, load a `.docx` or `.dotx` to use its fonts, colours, margins and header.
 - **Combine Files**: Right-click a folder, or several Markdown files, to export them as one document.
-- **Compact Mode**: The **Compact** button under the preview fits a document onto fewer pages, in the preview and in exports.
+- **Compact Mode**: **Design → Compact** fits a document onto fewer pages, in the preview and in exports.
 - **Share Links**: Send a view-only link that carries the document inside it, with optional expiry and password. Open one with **Md2Docs: Open Shared Link**, or in any browser.
 
 ---

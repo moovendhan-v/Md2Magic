@@ -12,6 +12,7 @@ import { frontMatterEnd } from "@/lib/frontMatter";
 import { freePath, readFileLink, readNewLink } from "@/lib/fileLink";
 import { diagramMarkdown, diagramsIn } from "@/lib/md2arch";
 import { removePictures } from "@/store/usePictures";
+import { useLibrary } from "@/store/useLibrary";
 import { parseTemplate, templateToJson, TEMPLATE_FILE } from "@/lib/templateFile";
 
 async function call(url, init) {
@@ -91,6 +92,11 @@ export const useGitStore = create(persist((set, get) => {
   const show = async (key) => {
     const file = get().files[key];
     const { repo, path } = splitKey(key);
+    const library = useLibrary.getState();
+    if (library.open !== `git:${key}`) {
+      applyTemplate(null);
+      await library.design(key);
+    }
     set({ activeKey: key });
     useDocStore.setState({ markdown: file.text, fileName: baseName(path), assetBase: rawBase(repo, file.branch, folderOf(path)), elementOverrides: {} });
     onShow(file.text);
@@ -100,6 +106,7 @@ export const useGitStore = create(persist((set, get) => {
       set({ note: { bad: true, text: `${TEMPLATE_FILE} was ignored: ${err.message}` } });
     }
     applyFileTemplate(true); // a template named in the file beats the folder's
+    library.shown(key);
   };
 
   const fetchFile = async (repo, path) => {
@@ -169,6 +176,7 @@ export const useGitStore = create(persist((set, get) => {
   return {
     ...empty,
     configured: false,
+    settled: false, // whether it is known who is signed in
     user: null,
     all: [], // every repository on the account
     paths: {},
@@ -179,13 +187,14 @@ export const useGitStore = create(persist((set, get) => {
 
     set,
 
-    init: async () => {
+    /* `resume` brings back the file that was open; on the home page nothing is opened. */
+    init: async (resume = true) => {
       // anything set before the stored drafts are read would overwrite them
       const { persist: saved } = useGitStore;
       if (!saved.hasHydrated()) await new Promise((done) => saved.onFinishHydration(done));
       const me = await fetch("/api/auth/me").then((r) => r.json()).catch(() => null);
-      if (!me?.configured) return;
-      set({ configured: true, user: me.user });
+      if (!me?.configured) return set({ settled: true });
+      set({ configured: true, user: me.user, settled: true });
       const url = new URL(window.location.href);
       const error = url.searchParams.get("auth_error");
       const signedIn = url.searchParams.has("github");
@@ -198,6 +207,7 @@ export const useGitStore = create(persist((set, get) => {
         if (error) set({ note: { bad: true, text: error } });
       }
       if (!me.user) {
+        if (get().activeKey) set({ activeKey: "" });
         if (link || fresh) set({ note: { text: `Sign in with GitHub to open ${link?.path || fresh.repo}.` } });
         return;
       }
@@ -206,7 +216,11 @@ export const useGitStore = create(persist((set, get) => {
         window.history.replaceState(null, "", url);
       }
       // another account on this browser never sees the previous one's files
-      if (get().login !== me.user.login) set({ ...empty, login: me.user.login, paths: {} });
+      if (get().login !== me.user.login) {
+        await useLibrary.getState().forgetRepositories();
+        set({ ...empty, login: me.user.login, paths: {} });
+      }
+      if (!resume) set({ activeKey: "" });
       await run("Loading repositories…", async () => {
         set({ all: await call("/api/gh/repos") });
         await Promise.all(get().repos.filter((r) => get().expanded[r.id]).map((r) => loadTree(r.id)));
@@ -224,6 +238,7 @@ export const useGitStore = create(persist((set, get) => {
 
     signOut: () => run("Signing out…", async () => {
       await call("/api/auth/logout", { method: "POST" });
+      await useLibrary.getState().forgetRepositories();
       get().detach();
       await removePictures(Object.values(get().files).flatMap((f) => pictureLinks(f.text)));
       set({ ...empty, user: null, all: [], paths: {} });
@@ -244,6 +259,7 @@ export const useGitStore = create(persist((set, get) => {
       const { path } = splitKey(key);
       set({ activeKey: key });
       useDocStore.setState({ fileName: baseName(path), assetBase: rawBase(repo, get().files[key].branch, folderOf(path)) });
+      await useLibrary.getState().moved(key);
       return path;
     }),
 
@@ -269,6 +285,7 @@ export const useGitStore = create(persist((set, get) => {
       set({ activeKey: "" });
       useDocStore.setState({ assetBase: "" });
       applyTemplate(null);
+      useLibrary.getState().keepHere();
     },
 
     openFile: (repo, path) => run("Opening…", async () => {
@@ -287,7 +304,7 @@ export const useGitStore = create(persist((set, get) => {
         .filter((p) => p.startsWith(prefix) && /\.(md|markdown)$/i.test(p))
         .map((path) => ({ path, name: path.slice(prefix.length) }))
         .sort(byPath);
-      if (!found.length) return set({ note: { text: "No Markdown files there." } });
+      if (!found.length) { set({ note: { text: "No Markdown files there." } }); return; }
       if (found.length > 60) throw new Error(`That is ${found.length} files. Pick a smaller folder (up to 60).`);
 
       const branch = get().repos.find((r) => r.id === repo).branch;
@@ -319,6 +336,7 @@ export const useGitStore = create(persist((set, get) => {
       applyTemplate(await repoTemplate(repo, branch, `${prefix}x.md`, get().paths[repo]));
       applyFileTemplate(true);
       set({ note: { text: `Combined ${found.length} ${found.length === 1 ? "file" : "files"}. Export with PDF or Word.` } });
+      return true;
     }),
 
     /* An older version becomes an uncommitted edit: nothing changes on GitHub until a push. */
@@ -380,6 +398,7 @@ export const useGitStore = create(persist((set, get) => {
       if (get().activeKey !== key) return;
       if (wasNew && !get().paths[repo].includes(path)) {
         get().detach();
+        await useLibrary.getState().remove(`git:${key}`);
         useDocStore.setState({ markdown: "", fileName: "document" });
         onShow("");
         return;
@@ -444,7 +463,11 @@ export const useGitStore = create(persist((set, get) => {
         set({ files });
         if (get().paths[repo]) await loadTree(repo);
       }
-      if (add && !pullRequest) await show(keyOf(add.repo, add.path));
+      if (add && !pullRequest) {
+        const key = keyOf(add.repo, add.path);
+        await useLibrary.getState().moved(key);
+        await show(key);
+      }
       set({ dialog: "", note: { url, text: pullRequest ? "Pull request opened." : "Pushed to GitHub." } });
     }),
   };
