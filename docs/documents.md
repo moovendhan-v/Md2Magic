@@ -4,6 +4,17 @@ md2docs turns Markdown into a designed Word, PDF or HTML document. You write the
 
 [Open md2docs](https://docs.md2magic.cybertechmind.com/app)
 
+## The app
+
+The home page shows your documents as small pages. Start with an empty one, with a ready document such as a runbook or a report, or open a file you have. `Ctrl K` finds any of them by name or by a word inside.
+
+- **Text and page.** You write on the left and see the finished page on the right. Drag the line between them, or hide the text.
+- **Click the page.** A click on a title, a table or a paragraph opens a small toolbar to change its size and colour, for all of its kind or for just that one.
+- **Design.** Templates, one colour for everything, the font, the page and its margins. Every other setting is under **More options**.
+- **Export.** Word, PDF or HTML. It also says when a link, a picture or a diagram is broken.
+
+Documents are kept in your browser, each with its own design. Clearing the browser's data removes them, so keep important ones in a GitHub repository: sign in, and your repositories stand at the left.
+
 ## The top of the file
 
 All lines are optional. The cover, the header and the footer print them.
@@ -147,7 +158,7 @@ It is the language of [md2arch](diagrams.md), and a diagram can move between the
 
 ## Templates
 
-There are 34 built-in templates, such as `proposal`, `boardroom`, `editorial`, `technical`, `modern` and `academic`. Name one with `template:` in the file, or choose it in the app.
+There are 34 built-in templates, such as `proposal`, `boardroom`, `editorial`, `technical`, `modern` and `academic`. Name one with `template:` in the file, or choose it under **Design**.
 
 To use your own design:
 
