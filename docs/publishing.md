@@ -34,7 +34,7 @@ Trusted publishing needs no passwords or tokens in the repository.
 - Workflow filename: `publish.yml`
 - Allow `npm publish`
 
-Until that is set, the workflow uses the `NPM_TOKEN` repository secret.
+Without it, npm refuses the release and the workflow fails. No `NPM_TOKEN` secret is used.
 
 **VS Code Marketplace:** marketplace.visualstudio.com/manage → the publisher → Trusted Publishing → Create:
 
