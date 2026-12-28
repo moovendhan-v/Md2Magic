@@ -71,7 +71,7 @@ test("a file is taken apart into topics with text, diagrams and slides", () => {
   assert.deepEqual(c.topics[2].parts[0].titles, ["First", "Second"]);
   assert.match(c.topics[2].parts[1].md, /## not a topic/);
   assert.equal(c.topics[3].parts[0].app, "slides");
-  assert.deepEqual(countOf(c.topics), { docs: 4, arch: 2, db: 0, slides: 2 });
+  assert.deepEqual(countOf(c.topics), { docs: 4, arch: 2, db: 0, api: 0, slides: 2 });
 });
 
 test("decks, single diagrams and files without headings open too", () => {
@@ -153,5 +153,11 @@ test("a database is a part of a file, or a file of its own", () => {
   assert.equal(countOf(topics).db, 1);
   assert.equal(appOf("Table a { id int }", "db/shop.dbml"), "db");
   assert.deepEqual(canvasOf({ text: "Table a { id int }", app: "db", path: "db/shop.dbml" }).topics.map((t) => [t.title, t.parts[0].kind]), [["shop", "database"]]);
+  const api = "openapi: 3.1.0\ninfo: { title: Shop API }\n";
+  assert.deepEqual(canvasOf({ text: `## Orders\n\n\`\`\`openapi\n${api}\`\`\`\n`, app: "docs", path: "shop.md" }).topics[0].parts.map((p) => [p.kind, p.name]), [["api", "Orders"]]);
+  assert.equal(appOf(api, "api/shop.yaml"), "api");
+  assert.deepEqual(canvasOf({ text: api, app: "api", path: "api/shop.yaml" }).topics.map((t) => [t.title, t.parts[0].kind]), [["Shop API", "api"]]);
+  assert.equal(linkIn("openapi.yaml", { repo: "a/b", file: "docs/x.md" }).file, "docs/openapi.yaml");
+  assert.equal(linkIn("ci.yaml", { repo: "a/b", file: "docs/x.md" }).file, undefined);
   assert.equal(linkIn("../db/shop.dbml", { repo: "a/b", file: "docs/x.md" }).file, "db/shop.dbml");
 });

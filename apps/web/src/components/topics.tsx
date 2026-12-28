@@ -1,4 +1,4 @@
-import { Database, FileText, ListChecks, type LucideIcon, Network, Presentation, Scale, Search } from "lucide-react";
+import { Braces, Database, FileText, ListChecks, type LucideIcon, Network, Presentation, Scale, Search } from "lucide-react";
 import { type ReactNode, type RefObject, useContext, useEffect, useRef, useState } from "react";
 import { TextLanguage } from "@/components/document-text";
 import type { Showing } from "@/components/embed";
@@ -16,6 +16,7 @@ export const KINDS: { id: ProductId; icon: LucideIcon; one: string; many: string
   { id: "slides", icon: Presentation, one: "slide", many: "slides" },
   { id: "arch", icon: Network, one: "diagram", many: "diagrams" },
   { id: "db", icon: Database, one: "database", many: "databases" },
+  { id: "api", icon: Braces, one: "API", many: "APIs" },
 ];
 
 /** How long a topic is followed after a click on it. */

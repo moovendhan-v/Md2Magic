@@ -57,7 +57,7 @@ test("quiz: a part of its topic, which no app draws and no count of text holds",
   assert.deepEqual(c.topics.map(onlyAsks), [false, true]);
   assert.deepEqual(c.topics.flatMap((t) => t.parts).filter(isShown), []);
   assert.deepEqual(questionsIn(c.topics).map((q) => [q.topic, q.ask]), [["one", "Why?"], ["ask", "Why?"]]);
-  assert.deepEqual(countOf(c.topics), { docs: 2, arch: 0, db: 0, slides: 0 });
+  assert.deepEqual(countOf(c.topics), { docs: 2, arch: 0, db: 0, api: 0, slides: 0 });
   assert.ok(isSample("md", block));
 });
 

@@ -1,6 +1,6 @@
 import { HttpException, Injectable } from "@nestjs/common";
 import { Config } from "./config.js";
-import { type Entry, type FileEntry, describe, isOurs, picturesOf } from "./files.js";
+import { type Entry, type FileEntry, describe, describeApi, isNamedApi, isOurs, mayBeApi, picturesOf } from "./files.js";
 import type { Session } from "./session.js";
 import { rightVoice } from "./voice-head.js";
 
@@ -8,7 +8,7 @@ const WEB = "https://github.com";
 const API = "https://api.github.com";
 
 /** To find out what a file is for, it has to be read. At most this much of a repository is. */
-const READ = { files: 300, perRequest: 100, fileBytes: 100_000, bytes: 4_000_000 };
+const READ = { files: 300, maybeApis: 100, perRequest: 100, fileBytes: 100_000, bytes: 4_000_000 };
 
 export type Grant = Pick<Session, "token" | "scope" | "expires" | "refresh">;
 
@@ -129,13 +129,17 @@ export class GitHubService {
     const blobs = tree.tree.filter((e) => e.type === "blob").map(({ path, sha, size = 0 }) => ({ path, sha, size }));
     const entries = blobs.filter((e) => isOurs(e.path));
     const svgs = blobs.filter((e) => e.path.endsWith(".svg"));
-    const texts = await this.texts(token, repo, entries);
+    // An API can have any name, so some more files are read. Those that say it in their name come first.
+    const named = blobs.filter((e) => isNamedApi(e.path));
+    const maybe = [...named, ...blobs.filter((e) => mayBeApi(e.path) && !isNamedApi(e.path)).slice(0, READ.maybeApis)];
+    const texts = await this.texts(token, repo, [...named.slice(0, 20), ...entries, ...maybe.slice(Math.min(named.length, 20))]);
     const files = entries.map((e) => {
       const file = describe(e.path, texts.get(e.sha) ?? "");
       const pictures = file.app === "arch" ? picturesOf(e.path, svgs) : [];
       return pictures.length ? { ...file, pictures } : file;
     });
-    return { files, truncated: tree.truncated };
+    const apis = maybe.flatMap((e) => describeApi(e.path, texts.get(e.sha) ?? "") ?? []);
+    return { files: [...files, ...apis], truncated: tree.truncated };
   }
 
   async file(token: string, repo: string, path: string, version = "HEAD"): Promise<{ text: string }> {

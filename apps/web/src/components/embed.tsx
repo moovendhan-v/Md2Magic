@@ -1,15 +1,17 @@
 import { X } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { useTheme } from "next-themes";
-import { useEffect, useEffectEvent, useRef, useState } from "react";
+import { createContext, useContext, useEffect, useEffectEvent, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { framesOf, productsQuery } from "@/lib/api";
 import { productInfo } from "@/lib/products";
 import { SILENT, useVoices, voices } from "@/lib/voices";
 
-type App = "arch" | "slides" | "db";
-/** Tells md2db what is in the file around a database: its text now or in a version, and which versions there are. */
-export type Answer = (what: "text" | "versions", version?: string) => Promise<unknown>;
+type App = "arch" | "slides" | "db" | "api";
+/** Tells md2db and md2api what is in the file around a database or an API: its text now or in a version, and which versions there are. `path`: another file that belongs to it. */
+export type Answer = (what: "text" | "versions", version?: string, path?: string) => Promise<unknown>;
+/** The file that is shown. Without it, only the text of a part is known. */
+export const FileFrom = createContext<{ name: string; answer: Answer } | undefined>(undefined);
 export interface Showing {
   app: App;
   name: string;
@@ -20,7 +22,7 @@ export interface Showing {
   /** To edit: another number starts again from `md`. */
   turn?: number;
 }
-type Heard = { type: "md2db:ask"; id: number; what: unknown; version?: unknown } | { type: "md2magic:touched" } | { type: "md2magic:edited"; source: string; svg: string } | { type: "md2magic:ready" } | { type: "md2magic:size"; height: number } | { type: "md2magic:open"; index: number } | { type: "md2magic:picked"; names: unknown } | { type: "md2magic:shown" } | { type: "md2magic:close" } | { type: "md2magic:played" } | { type: "md2magic:saying"; text: string } | { type: "md2magic:say"; id: number; text: string; voice: string } | { type: "md2magic:unsay"; id: number };
+type Heard = { type: "md2db:ask" | "md2api:ask"; id: number; what: unknown; version?: unknown; path?: unknown } | { type: "md2magic:touched" } | { type: "md2magic:edited"; source: string; svg: string } | { type: "md2magic:ready" } | { type: "md2magic:size"; height: number } | { type: "md2magic:open"; index: number } | { type: "md2magic:picked"; names: unknown } | { type: "md2magic:shown" } | { type: "md2magic:close" } | { type: "md2magic:played" } | { type: "md2magic:saying"; text: string } | { type: "md2magic:say"; id: number; text: string; voice: string } | { type: "md2magic:unsay"; id: number };
 /** It is part of a tour: whether it plays now, and only says the most important. */
 export interface Touring {
   play: boolean;
@@ -35,10 +37,11 @@ const PATIENCE = 20_000;
 const UNSAID = 4000;
 
 /** A diagram or slides, drawn by the app they belong to, in a frame that is only given this text. */
-function Frame({ show, tour, from, marks, onHeard, onLost, className, height }: { show: Showing; tour?: Touring; /** The file that a database is in. */ from?: { name: string; answer: Answer }; /** Boxes of the diagram that have something to show here. */ marks?: string[]; onHeard?(m: Heard): void; onLost?(): void; className?: string; height?: number }) {
+function Frame({ show, tour, marks, onHeard, onLost, className, height }: { show: Showing; tour?: Touring; /** Boxes of the diagram that have something to show here. */ marks?: string[]; onHeard?(m: Heard): void; onLost?(): void; className?: string; height?: number }) {
   const dark = useTheme().resolvedTheme === "dark";
   const status = useQuery(productsQuery).data?.find((p) => p.id === show.app);
   const frame = useRef<HTMLIFrameElement>(null);
+  const from = useContext(FileFrom);
   const [ready, setReady] = useState(false);
   const origin = status && framesOf(status);
   const hear = useEffectEvent((e: MessageEvent<Heard>) => {
@@ -48,10 +51,11 @@ function Frame({ show, tour, from, marks, onHeard, onLost, className, height }: 
     const { data, source } = e;
     if (data.type === "md2magic:say" && typeof data.text === "string") return voices.ask({ id: data.id, text: data.text.slice(0, 1000), voice: String(data.voice), win: source as Window, origin });
     if (data.type === "md2magic:unsay") return voices.forget(source as Window, data.id);
-    if (data.type === "md2db:ask") {
-      const reply = (more: object) => (source as Window).postMessage({ type: "md2db:answer", id: data.id, ...more }, origin);
+    if (data.type === "md2db:ask" || data.type === "md2api:ask") {
+      const reply = (more: object) => (source as Window).postMessage({ type: data.type.replace("ask", "answer"), id: data.id, ...more }, origin);
       const version = typeof data.version === "string" ? data.version : undefined;
-      const ask = data.what !== "text" && data.what !== "versions" ? Promise.reject(new Error("That can't be asked")) : from ? from.answer(data.what, version) : Promise.resolve(data.what === "text" ? show.md : []);
+      const path = typeof data.path === "string" ? data.path : undefined;
+      const ask = data.what !== "text" && data.what !== "versions" ? Promise.reject(new Error("That can't be asked")) : from ? from.answer(data.what, version, path) : path ? Promise.reject(new Error("Only the text of this one file is here.")) : Promise.resolve(data.what === "text" ? show.md : []);
       return void ask.then((value) => reply({ value }), (err: Error) => reply({ error: err.message }));
     }
     onHeard?.(e.data);
@@ -63,9 +67,9 @@ function Frame({ show, tour, from, marks, onHeard, onLost, className, height }: 
     return () => removeEventListener("message", listen);
   }, []);
   const { md, mode, index, turn } = show;
-  /** All of a database, with its pages and versions, and not only its diagram. */
-  const whole = show.app === "db" && mode === "present";
-  const name = whole ? (from?.name ?? "database.dbml") : show.name;
+  /** All of a database or an API, with its pages and versions, and not only what the page shows of it. */
+  const whole = (show.app === "db" || show.app === "api") && mode === "present";
+  const name = whole ? (from?.name ?? (show.app === "db" ? "database.dbml" : "openapi.yaml")) : show.name;
   const { voice, lang } = useVoices();
   const [play, brief, film] = [tour?.play, tour?.brief, tour?.film];
   useEffect(() => {
@@ -89,7 +93,7 @@ function Frame({ show, tour, from, marks, onHeard, onLost, className, height }: 
     return () => clearTimeout(timer);
   }, [ready]);
   if (!origin) return null;
-  return <iframe ref={frame} title={show.name} src={`${origin}/embed`} allow="fullscreen; autoplay" className={className} style={{ height, colorScheme: dark ? "dark" : "light" }} />;
+  return <iframe ref={frame} title={show.name} src={`${origin}/embed`} allow="fullscreen; autoplay; clipboard-write" className={className} style={{ height, colorScheme: dark ? "dark" : "light" }} />;
 }
 
 /** md2arch's canvas for one diagram. What is drawn is told, and saved nowhere. */
@@ -140,7 +144,7 @@ export function Embed({ show, marks, onOpen, onPick, onDrawn }: { show: Showing;
  * Over the whole window: slides, or a diagram step by step. On a tour it leaves room for the bar below. There it opens
  * out of sight before its turn (`ahead`), so that nobody waits for it.
  */
-export function PresentFrame({ show, onClose, from, tour, ahead = false, onPlayed, onSaying }: { show: Showing; onClose(): void; from?: { name: string; answer: Answer }; tour?: Touring; ahead?: boolean; onPlayed?(): void; onSaying?(text: string): void }) {
+export function PresentFrame({ show, onClose, tour, ahead = false, onPlayed, onSaying }: { show: Showing; onClose(): void; tour?: Touring; ahead?: boolean; onPlayed?(): void; onSaying?(text: string): void }) {
   const box = useRef<HTMLDivElement>(null);
   const [lost, setLost] = useState(false);
   const [started, setStarted] = useState(false);
@@ -170,7 +174,7 @@ export function PresentFrame({ show, onClose, from, tour, ahead = false, onPlaye
   }, [ahead]);
   return (
     <div ref={box} data-present role="dialog" aria-modal={!touring} aria-hidden={ahead || undefined} inert={ahead} aria-label={`Presenting ${show.name}`} tabIndex={-1} className={`fixed inset-x-0 top-0 z-50 bg-background outline-none transition-opacity duration-300 motion-reduce:transition-none ${touring ? "bottom-(--tour)" : "bottom-0"} ${ahead ? "pointer-events-none opacity-0" : ""}`}>
-      <Frame show={show} tour={tour} from={from} className="size-full" onLost={() => setLost(true)} onHeard={(m) => {
+      <Frame show={show} tour={tour} className="size-full" onLost={() => setLost(true)} onHeard={(m) => {
         if (m.type === "md2magic:ready") setStarted(true);
         else if (m.type === "md2magic:shown") setShown(true);
         else if (m.type === "md2magic:close") onClose();

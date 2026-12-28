@@ -8,7 +8,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel,
 import { Input } from "@/components/ui/input";
 import { type FileEntry, filesQuery, productsQuery } from "@/lib/api";
 import { Thumbnail, pictureUrl } from "@/components/thumbnail";
-import { appsFor, newUrl, openUrl, PRODUCTS, type ProductId, productInfo } from "@/lib/products";
+import { API, appsFor, DB, newUrl, openUrl, PRODUCTS, type ProductId, productInfo } from "@/lib/products";
 import { remember } from "@/lib/recent";
 
 const PAGE = 48;
@@ -130,7 +130,7 @@ export function FileList({ user, repo, show, children }: { user: string; repo: s
   const starts = Object.fromEntries((products.data ?? []).filter((p) => p.online).map((p) => [p.id, p.startUrl]));
   const all = list.data?.files ?? [];
   const found = all.filter((f) => (!show || f.app === show) && `${f.title} ${f.path}`.toLowerCase().includes(query.trim().toLowerCase()));
-  const tabs = [{ id: undefined, name: "All", count: all.length }, ...PRODUCTS.map((p) => ({ id: p.id, name: `${p.makes}s`, count: all.filter((f) => f.app === p.id).length })), ...(all.some((f) => f.app === "db") ? [{ id: "db" as const, name: "Databases", count: all.filter((f) => f.app === "db").length }] : [])];
+  const tabs = [{ id: undefined, name: "All", count: all.length }, ...PRODUCTS.map((p) => ({ id: p.id, name: `${p.makes}s`, count: all.filter((f) => f.app === p.id).length })), ...[DB, API].map((p) => ({ id: p.id, name: `${p.makes}s`, count: all.filter((f) => f.app === p.id).length })).filter((t) => t.count)];
   const shown = found.slice(0, limit);
   const [owner, name] = repo.split("/");
 

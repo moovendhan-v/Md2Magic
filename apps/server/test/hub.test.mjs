@@ -491,6 +491,23 @@ test("databases are drawn by md2db only where its address is set", async () => {
   assert.deepEqual((await import("../dist/files.js")).describe("db/shop_main.dbml", "Table a { id int }"), { path: "db/shop_main.dbml", title: "Shop main", app: "db", tagged: false });
 });
 
+test("OpenAPI files are found by what they say, and shown by md2api only where its address is set", async () => {
+  const on = new Config({ ...settings, API_FRAMES: "https://api.example/x" });
+  assert.equal(new Config(settings).apis, null);
+  const { headers } = await new Gateway(on, {}, { fetch: async () => new Response("") }).handle(new Request("http://hub.localhost/dashboard"));
+  assert.match(headers.get("content-security-policy"), /frame-src [^;]*https:\/\/api\.example\/embed[ ;]/);
+  const { describeApi, isNamedApi, mayBeApi } = await import("../dist/files.js");
+  const title = (path, text) => describeApi(path, text)?.title;
+  assert.deepEqual(describeApi("a/parcels.yaml", "openapi: 3.1.0\ninfo:\n  version: 1\n\n  title: Parcels API # v1\n  contact:\n    title: x\n"), { path: "a/parcels.yaml", title: "Parcels API", app: "api", tagged: false });
+  assert.equal(title("a.yaml", "swagger: '2.0'\ninfo: { title: Shop API, version: \"2\" }\n"), "Shop API");
+  assert.equal(title("a.json", JSON.stringify({ openapi: "3.0.0", info: { version: "1", title: "Pay, fast" } }, null, 2)), "Pay, fast");
+  assert.equal(title("a.json", JSON.stringify({ openapi: "3.0.0", info: { title: "Pay" } })), "Pay");
+  assert.equal(title("api/pay-openapi.yaml", ""), "Pay openapi", "too large to be read");
+  assert.deepEqual([title("ci.yaml", ""), title("ci.yaml", "name: openapi\n"), title("openapi.yaml", "Pet:\n  type: object\n"), title("k8s.yaml", "kind: X\nspec:\n  openapi: 3.0.0\n")], [undefined, undefined, undefined, undefined]);
+  assert.deepEqual(["openapi.yaml", "docs/swagger.v2.json", "x/shop.openapi.yml", "openapi-generator.json", "openapitools.json", "swagger-config.yaml", "node_modules/x/openapi.yaml"].map(isNamedApi), [true, true, true, false, false, false, false]);
+  assert.deepEqual(["deploy/a.yaml", "shop-api.json", "package.json", "docker-compose.dev.yml", ".github/workflows/ci.yml", "data.json"].map(mayBeApi), [true, true, false, false, false, false]);
+});
+
 test("signing in for a product ends there, and never on another site", async () => {
   assert.equal((await signIn("slides")).back.headers.location, `http://slides.hub.localhost/app`);
   assert.equal((await signIn("https://evil.example")).back.headers.location, "/dashboard");

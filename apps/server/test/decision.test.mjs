@@ -81,7 +81,7 @@ test("decision: a part of its topic", () => {
   assert.deepEqual(decisionsIn(open("```decision\nstatus: accepted\n```").topics), [], "one without a title is only shown in its topic");
   assert.deepEqual(c.topics.flatMap((t) => t.parts).filter(isShown), []);
   assert.ok(!c.topics.some(onlyAsks), "a tour has something to say about it");
-  assert.deepEqual(countOf(c.topics), { docs: 2, arch: 0, db: 0, slides: 0 });
+  assert.deepEqual(countOf(c.topics), { docs: 2, arch: 0, db: 0, api: 0, slides: 0 });
   assert.ok(isSample("md", block));
   assert.equal(c.adr, undefined);
 });

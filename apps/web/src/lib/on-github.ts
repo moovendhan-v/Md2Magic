@@ -22,7 +22,7 @@ const VOICES = "md2magic-voice";
 const MOST = 2_000_000;
 const MOST_VOICE = 12_000_000;
 const REPO = /^[A-Za-z\d][A-Za-z\d-]*\/(?!\.{1,2}$)[\w.-]+$/;
-const FILE = /\.(md|markdown|arch|dbml)$/i;
+const FILE = /\.(md|markdown|arch|dbml|ya?ml|json)$/i;
 /** Neither can lead to another repository. */
 const isPath = (s: string) => s.length > 0 && s.length < 1000 && !/[\\\0-\x1f]/.test(s) && s.split("/").every((p) => p && p !== "." && p !== "..");
 const isRef = (s: string) => isPath(s) && !/[\s~^:?*[]/.test(s);

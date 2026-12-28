@@ -16,7 +16,32 @@ A link that always shows the newest version, for your README:
 [API docs](https://md2api.cybertechmind.com/?repo=you/project&file=openapi.yaml)
 ```
 
-md2api does not use the login of Md2Magic, so it can't open a file of a private repository by its address. Open that one from your computer.
+By its address, md2api only opens files of public repositories. A file of a private one opens in Md2Magic.
+
+## In Md2Magic
+
+An OpenAPI or Swagger file is in the list of your repository. Md2Magic finds it by its content, so it can have any name. The page shows its endpoints. Choose one, or press **Try it, and changes**, to open everything: each endpoint, code, a way to try it, and what changed in every commit.
+
+This also works for private repositories. Md2Magic reads the file with your login, and md2api only gets its text. It also gets the YAML and JSON files that the API is split into.
+
+A code block marked `openapi` or `swagger` shows an API beside your text, diagrams and slides:
+
+````md
+## Orders
+
+```openapi
+openapi: 3.1.0
+info: { title: Orders, version: "1" }
+paths:
+  /orders:
+    get:
+      summary: List your orders
+      responses:
+        "200": { description: A page of orders }
+```
+````
+
+Very large files are only found when they have `openapi` or `swagger` in their name. In VS Code, a block is shown as text for now.
 
 ## Try it
 

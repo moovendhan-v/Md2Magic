@@ -39,7 +39,7 @@ export function PartView({ part: p, place, present }: { part: Part; /** Which pa
   if (p.kind === "text") return <DocumentText md={p.md} preview={preview} />;
   if (p.kind === "quiz") return <QuizPart quiz={p} />;
   if (p.kind === "decision") return <DecisionCard block={p} place={place} />;
-  if (p.kind === "database") return <DatabasePart part={p} place={place} present={present} />;
+  if (p.kind === "database" || p.kind === "api") return <SitePart part={p} place={place} present={present} />;
   const app = p.kind === "slides" ? "slides" : p.app;
   const info = productInfo(app)!;
   const base = { app, name: p.name, md: p.md } as const;
@@ -58,24 +58,25 @@ export function PartView({ part: p, place, present }: { part: Part; /** Which pa
   );
 }
 
-/** A database is drawn by md2db. Where that is not there, its text is shown. */
-function DatabasePart({ part: { name, md }, place, present }: { part: Extract<Part, { kind: "database" }>; place?: number; present(s: Showing): void }) {
+/** A database is drawn by md2db, and an API by md2api. Where that is not there, its text is shown. */
+function SitePart({ part: { kind, name, md }, place, present }: { part: Extract<Part, { kind: "database" | "api" }>; place?: number; present(s: Showing): void }) {
   const products = useQuery(productsQuery);
-  const info = productInfo("db")!;
-  const there = products.data?.some((p) => p.id === "db");
-  if (!there && !products.isPending) return <div data-part={place}><DocumentText md={`\`\`\`\`dbml\n${md}\n\`\`\`\``} /></div>;
-  const show = { app: "db", name, md } as const;
-  // In VS Code, the extension of md2db opens the file. On the website, all of it is behind the other button.
-  const open = products.data?.find((p) => p.id === "db")?.startUrl;
+  const app = kind === "api" ? "api" : "db";
+  const info = productInfo(app)!;
+  const there = products.data?.some((p) => p.id === app);
+  if (!there && !products.isPending) return <div data-part={place}><DocumentText md={`\`\`\`\`${kind === "api" ? (/^\s*[{[]/.test(md) ? "json" : "yaml") : "dbml"}\n${md}\n\`\`\`\``} /></div>;
+  const show = { app, name, md } as const;
+  // In VS Code, the extension of the app opens the file. On the website, all of it is behind the other button.
+  const open = products.data?.find((p) => p.id === app)?.startUrl;
   return (
     <figure data-part={place} className="overflow-hidden rounded-xl border">
       <figcaption className="flex items-center gap-2 border-b bg-muted/40 py-1.5 pr-1.5 pl-3 text-xs text-muted-foreground">
         <info.icon className={`size-3.5 shrink-0 ${info.color}`} aria-hidden />
-        <span className="min-w-0 flex-1 truncate"><span className="max-sm:sr-only">Database</span></span>
-        <Button variant="ghost" size="sm" onClick={() => present({ ...show, mode: "present" })}><BookOpen /> Tables and changes</Button>
-        {open?.startsWith("md2magic-edit:") && <Button variant="ghost" size="sm" asChild><a href={open}><SquarePen /> Open in md2db</a></Button>}
+        <span className="min-w-0 flex-1 truncate"><span className="max-sm:sr-only">{info.makes}</span></span>
+        <Button variant="ghost" size="sm" onClick={() => present({ ...show, mode: "present" })}><BookOpen /> {kind === "api" ? "Try it, and changes" : "Tables and changes"}</Button>
+        {open?.startsWith("md2magic-edit:") && <Button variant="ghost" size="sm" asChild><a href={open}><SquarePen /> Open in {info.name}</a></Button>}
       </figcaption>
-      <Embed show={{ ...show, mode: "view" }} />
+      <Embed show={{ ...show, mode: "view" }} onOpen={(index) => present({ ...show, mode: "present", index })} />
     </figure>
   );
 }
