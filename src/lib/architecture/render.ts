@@ -222,7 +222,16 @@ export function renderArchitecture(source: string, width = 0, lenient = false): 
       const up = (edge.steps.length ? 14 : 6) + (look.wire.width > 2 ? 2 : 0);
       // beside a line that goes down, on the side where nothing stands
       const wide = textWidth(edge.label, FONT.small, true);
-      const taken = all.some((b) => b.type === "card" && b.x < x + up + wide && b.x + b.w > x + up && b.y < y + 8 && b.y + b.h > y - 8);
+      const card = (left: number) => all.some((b) => b.type === "card" && b.x < left + wide && b.x + b.w > left && b.y < y + 8 && b.y + b.h > y - 8);
+      // another line with its number there would run through the name
+      const wire = (left: number) => ways.some((o) => {
+        if (o === way) return false;
+        const m = o.edge.steps.length ? marks.get(o)?.at : undefined;
+        return o.points.slice(1).some((q, i) => Math.min(o.points[i][0], q[0]) < left + wide + 2 && Math.max(o.points[i][0], q[0]) > left - 2 && Math.min(o.points[i][1], q[1]) < y + 8 && Math.max(o.points[i][1], q[1]) > y - 8)
+          || Boolean(m && Math.abs(m[1] - y) < 18 && m[0] + 11 > left && m[0] - 11 < left + wide);
+      });
+      const [before, after] = [x - up - wide, x + up];
+      const taken = card(after) || (wire(after) && !card(before) && !wire(before));
       const above = !styled || !(groups.some((g) => g.x < x + wide / 2 && g.x + g.w > x - wide / 2 && [g.y, g.y + g.h].some((at) => at < y - up + 5 && at > y - up - 12)) || all.some((b) => b.type === "card" && b.x < x + wide / 2 && b.x + b.w > x - wide / 2 && b.y < y - up + 2 && b.y + b.h > y - up - 8));
       const name = (vertical ? text(taken ? x - up : x + up, y + 4, bold(edge.label), FONT.small, look.muted, taken ? "end" : "start") : text(x, above ? y - up : y + up + 7, bold(edge.label), FONT.small, look.muted, "middle"));
       // on one ground, a line or a border behind the name is taken away
