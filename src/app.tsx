@@ -1,5 +1,7 @@
 import { useMemo } from "react";
 import { addressOf, useHref } from "@/lib/address";
+import { useSmooth } from "@/lib/smooth";
+import { About } from "@/pages/about";
 import { ApiPage } from "@/pages/api";
 import { Docs } from "@/pages/docs";
 import { Embed } from "@/pages/embed";
@@ -9,7 +11,10 @@ import { keyOf } from "@/lib/use-api";
 export function App() {
   const href = useHref();
   const address = useMemo(() => { const u = new URL(href, location.origin); return addressOf(u.search, u.hash); }, [href]);
+  // In an API, what follows the # is not always a place on the page.
+  useSmooth(location.pathname !== "/embed", !address.place);
   if (location.pathname === "/embed") return <Embed />;
+  if (new URL(href, location.origin).pathname === "/about") return <About />;
   if (new URL(href, location.origin).pathname === "/docs") return <Docs />;
   return address.place ? <ApiPage key={keyOf(address.place)} address={address} place={address.place} /> : <Home wrong={address.wrong} />;
 }
