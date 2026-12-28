@@ -13,6 +13,14 @@ export function kindOfText(text: string): Kind {
   return /^\s*(?:create|alter|comment\s+on|insert|set|begin|drop|use)\b/im.test(text) && !/^\s*(?:table|project|ref|enum|tablegroup)\b[^;\n]*[{:]/im.test(text) ? "sql" : "dbml";
 }
 
+/** The line where a table is written. */
+export function lineOf(text: string, table: string): number | undefined {
+  const last = table.split(".").at(-1)!.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const start = new RegExp(`^\\s*(?:create\\s[^(]*\\btable\\s+(?:if\\s+not\\s+exists\\s+)?|table\\s+)(?:["\`[]?\\w+["\`\\]]?\\.)*["\`[]?${last}(?![\\w])`, "i");
+  const i = text.split("\n").findIndex((l) => start.test(l));
+  return i < 0 ? undefined : i + 1;
+}
+
 const FENCE = /^ {0,3}(`{3,}|~{3,})[ \t]*([\w-]*)[^\n]*$/;
 /** The `dbml` blocks of a Markdown file as one text with the same line numbers, and what is written around them. */
 export function fromMarkdown(md: string): { dbml: string; text: string; blocks: number; events: string; env: string } {

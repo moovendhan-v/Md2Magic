@@ -3,6 +3,7 @@ import example from "../../examples/shop.md?raw";
 import type { Place } from "./address.ts";
 import type { Past } from "./diff.ts";
 import { EXAMPLE_VERSIONS, exampleAt } from "./example.ts";
+import { askText, askVersions, NOW } from "./host.ts";
 import { askHub } from "./hub.ts";
 import { textOf, type Version, versionsOf } from "./github.ts";
 import { unpack } from "./link.ts";
@@ -24,12 +25,13 @@ export function keepDraft(d: Draft): boolean {
   try { localStorage.setItem(DRAFT, JSON.stringify(d)); return true; } catch { return false; }
 }
 
-export const keyOf = (p: Place) => (p.from === "github" ? `${p.at.repo}/${p.at.ref}/${p.at.file}` : p.from === "link" ? p.packed : p.from === "hub" ? `hub/${p.name}` : p.from);
+export const keyOf = (p: Place) => (p.from === "github" ? `${p.at.repo}/${p.at.ref}/${p.at.file}` : p.from === "link" ? p.packed : p.from === "hub" || p.from === "program" ? `${p.from}/${p.name}` : p.from);
 export const EXAMPLE: File = { name: "shop.md", kind: "md", text: example };
 async function fileOf(p: Place, version?: string): Promise<File> {
   if (p.from === "github") return { name: p.at.file, kind: kindOf(p.at.file), text: await textOf(p.at, version) };
   if (p.from === "example") return { ...EXAMPLE, text: version ? exampleAt(example, version) : example };
   if (p.from === "hub") return { name: p.name, kind: kindOf(p.name), text: await askHub("text", version) };
+  if (p.from === "program") return { name: p.name, kind: kindOf(p.name), text: await askText(version) };
   if (p.from === "draft") {
     const d = draft();
     if (!d) throw new Error("There is no draft in this browser.");
@@ -54,11 +56,13 @@ export const dbQuery = (p: Place, version?: string) => ({
 export const useDb = (p: Place, version?: string) => useQuery(dbQuery(p, version));
 
 export function useVersions(p: Place) {
-  return useQuery({ queryKey: ["versions", keyOf(p)], staleTime: 60_000, retry: false, queryFn: async (): Promise<Version[]> => (p.from === "github" ? versionsOf(p.at) : p.from === "example" ? EXAMPLE_VERSIONS : p.from === "hub" ? askHub("versions") : []) });
+  return useQuery({ queryKey: ["versions", keyOf(p)], staleTime: 60_000, retry: false, queryFn: async (): Promise<Version[]> => (p.from === "github" ? versionsOf(p.at) : p.from === "example" ? EXAMPLE_VERSIONS : p.from === "hub" ? askHub("versions") : p.from === "program" ? askVersions() : []) });
 }
 
 /** So many versions are read for the history. A large file has fewer. */
 const MOST = 60;
+/** While somebody writes, only the newest version is read again. */
+const known = new Map<string, Schema>();
 /** What was in each version, the oldest first. */
 export function usePast(p: Place, versions: Version[] | undefined, size: number) {
   const some = versions?.slice(0, size > 300_000 ? 12 : MOST) ?? [];
@@ -74,8 +78,11 @@ export function usePast(p: Place, versions: Version[] | undefined, size: number)
         for (let next = left.shift(); next; next = left.shift()) {
           const { version, i } = next;
           // A version with a mistake in it is left out.
-          const got = await fileOf(p, version.id).then((f) => read(f.text, f.kind)).catch(() => undefined);
-          if (got?.schema) out[i] = { version, schema: got.schema };
+          const key = p.from === "program" && version.id !== NOW ? `${keyOf(p)} ${version.id}` : "";
+          const schema = known.get(key) ?? (await fileOf(p, version.id).then((f) => read(f.text, f.kind)).catch(() => undefined))?.schema;
+          if (!schema) continue;
+          if (key) known.set(key, schema);
+          out[i] = { version, schema };
         }
       }));
       return out.filter((x) => !!x).reverse();

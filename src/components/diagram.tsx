@@ -5,6 +5,7 @@ import { To } from "@/components/bits";
 import { bestBy, colorOf, partOf } from "@/components/sidebar";
 import { useDark } from "@/components/theme";
 import { Button } from "@/components/ui/button";
+import { program, tell } from "@/lib/host";
 import { type Address, go } from "@/lib/address";
 import { refsOf, sentence, why } from "@/lib/explain";
 import { type Box, type Detail, draw, HEAD, type Line, lineOf, ROW } from "@/lib/layout";
@@ -157,7 +158,7 @@ export function Diagram({ schema, address, name, place }: { schema: Schema; addr
     const el = frame.current;
     if (!el) return;
     // The card of the chosen table needs its place.
-    const side = new URLSearchParams(location.search).has("table") && el.clientWidth > 900 ? 340 : 0;
+    const side = address.table !== undefined && el.clientWidth > 900 ? 340 : 0;
     const a = to ?? { x: 0, y: 0, w: plan.w, h: plan.h };
     const k = Math.min((el.clientWidth - side - 64) / a.w, (el.clientHeight - 96) / a.h, to ? 1 : 1.1);
     const zoom = Math.max(k, 0.06);
@@ -290,6 +291,7 @@ export function Diagram({ schema, address, name, place }: { schema: Schema; addr
 }
 
 export function download(what: Blob | string, name: string) {
+  if (program()) return void new Response(what).arrayBuffer().then((b) => tell({ type: "save", name, data: new Uint8Array(b) }));
   const url = URL.createObjectURL(typeof what === "string" ? new Blob([what], { type: "text/plain" }) : what);
   Object.assign(document.createElement("a"), { href: url, download: name }).click();
   setTimeout(() => URL.revokeObjectURL(url), 10_000);

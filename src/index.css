@@ -175,3 +175,12 @@
 .document hr { margin-block: 1.6rem; }
 .document img { max-width: 100%; border-radius: 0.6rem; }
 .document h2 { font-size: 1.25rem; }
+
+/* Also where a program around the page brings a look of its own. */
+html {
+  color-scheme: light;
+  scrollbar-color: color-mix(in oklab, var(--muted-foreground) 45%, transparent) transparent;
+}
+html.dark {
+  color-scheme: dark;
+}

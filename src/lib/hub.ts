@@ -7,7 +7,7 @@ let last = 0;
 const open = new Map<number, { ok: (v: never) => void; no: (e: Error) => void }>();
 const tell = (m: object) => { if (hub) parent.postMessage(m, hub); };
 
-/** Only the page around this one is heard. `frame-ancestors` says which page that can be. */
+/** Only the page around this one is heard, and only the first origin that writes. It can be any page: it gives the text itself. */
 export function listen(hear: (m: { type: string } & Record<string, unknown>) => void): () => void {
   const on = (e: MessageEvent) => {
     if (e.source !== parent || parent === window || typeof e.data?.type !== "string") return;

@@ -5,7 +5,7 @@ import { diff, isSame, since } from "../src/lib/diff.ts";
 import { readDbml } from "../src/lib/dbml.ts";
 import { askAi, coverage, facts, joins, many, one, sentence } from "../src/lib/explain.ts";
 import { firstSentence } from "../src/lib/schema.ts";
-import { fromMarkdown, kindOfText, read } from "../src/lib/source.ts";
+import { fromMarkdown, kindOfText, lineOf, read } from "../src/lib/source.ts";
 import { toSql } from "../src/lib/sql.ts";
 
 const shopFile = readFileSync(new URL("../examples/shop.md", import.meta.url), "utf8");
@@ -180,4 +180,10 @@ test("a change says what it can break", () => {
   const r = risks(was, is).map((x) => x.what);
   assert.deepEqual(r, ["name: varchar(20) becomes varchar(10)", "name must have a value now", "gone is gone", "n: int becomes text", "must is new and must have a value", "Table u is gone", "e has no b any more"]);
   assert.deepEqual(risks(was, was), []);
+});
+
+test("finds the line where a table is written", () => {
+  assert.equal(lineOf('x\n  CREATE TABLE IF NOT EXISTS public."orders" (', "public.orders"), 2);
+  assert.equal(lineOf("Table user_roles {\n}\nTable auth.user {", "auth.user"), 3);
+  assert.equal(lineOf("Table user_roles {", "user"), undefined);
 });

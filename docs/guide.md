@@ -245,6 +245,19 @@ npx -y https://md2db.cybertechmind.com/md2db.tgz utcp init
 
 `md2db utcp serve` gives them over HTTP instead, with the manual at `http://127.0.0.1:4012/utcp`. Only programs on your computer can ask there.
 
+## In VS Code
+
+The extension opens the `.dbml` or `.sql` file beside its text, with the same pages as the website. The page follows while you type, and the versions come from your local Git, with what you have not committed yet. Nothing is uploaded.
+
+Open the file and press the button at the top right, or `Ctrl+K Shift+D`. **Edit** goes to the line of what you look at.
+
+It is not in the Marketplace yet. Until then, build it from the repository:
+
+```bash
+npm ci && npm run vscode:package
+code --install-extension vscode-extension/md2db.vsix
+```
+
 ## Commands
 
 | Command | What it does |
@@ -254,6 +267,7 @@ npx -y https://md2db.cybertechmind.com/md2db.tgz utcp init
 | `md2db changes <from> [to]` | What changed between two commits |
 | `md2db table <name>` | One table in the terminal |
 | `md2db mcp [file]` | The MCP server |
+| `md2db utcp init` or `serve` | The tools for UTCP |
 
 ## Links
 

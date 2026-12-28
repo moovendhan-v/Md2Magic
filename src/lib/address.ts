@@ -1,10 +1,11 @@
 import { useSyncExternalStore } from "react";
+import { program } from "./host.ts";
 import { type OnGitHub, valid } from "./github.ts";
 
 /* What is shown is in the address, so that every table and every comparison has a link. */
 
 export type View = "wiki" | "diagram" | "changes" | "edit";
-export type Place = { from: "github"; at: OnGitHub } | { from: "example" } | { from: "link"; packed: string } | { from: "draft" } | { from: "hub"; name: string };
+export type Place = { from: "github"; at: OnGitHub } | { from: "example" } | { from: "link"; packed: string } | { from: "draft" } | { from: "hub"; name: string } | { from: "program"; name: string };
 export interface Address { place?: Place; wrong?: boolean; view: View; table?: string; version?: string; was?: string }
 
 const VIEWS: View[] = ["wiki", "diagram", "changes", "edit"];
@@ -32,7 +33,7 @@ export function urlOf(a: Address): string {
     add("file", a.place.at.file);
     if (a.place.at.ref !== "HEAD") add("ref", a.place.at.ref);
   } else if (a.place?.from === "hub") add("hub", a.place.name);
-  else if (a.place && a.place.from !== "link") q.push(a.place.from);
+  else if (a.place && a.place.from !== "link" && a.place.from !== "program") q.push(a.place.from);
   if (a.view !== "wiki") add("view", a.view);
   add("table", a.table);
   add("version", a.version);
@@ -48,8 +49,18 @@ const subscribe = (l: () => void) => {
   listeners.add(l);
   return () => void listeners.delete(l);
 };
-export const useHref = () => useSyncExternalStore(subscribe, () => location.pathname + location.search + location.hash);
+// A page inside of a program has no address of its own, so it remembers where it was.
+let been = ["/"];
+export const useHref = () => useSyncExternalStore(subscribe, () => (program() ? been[0] : location.pathname + location.search + location.hash));
+export const useBack = () => useSyncExternalStore(subscribe, () => program() !== undefined && been.length > 1);
+export function back() {
+  been = been.slice(1);
+  changed();
+}
 export function go(a: Address, replace = false) {
-  history[replace ? "replaceState" : "pushState"](null, "", urlOf(a));
+  if (program()) {
+    const url = urlOf(a);
+    if (url !== been[0]) been = [url, ...been.slice(replace ? 1 : 0, 100)];
+  } else history[replace ? "replaceState" : "pushState"](null, "", urlOf(a));
   changed();
 }

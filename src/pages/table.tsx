@@ -17,7 +17,7 @@ const When = ({ v }: { v: Version }) => <>{v.author}, <time dateTime={v.date} ti
 const Reason = ({ v }: { v: Version }) => (v.url ? <a href={v.url} target="_blank" rel="noreferrer" className="font-medium underline-offset-4 hover:underline">{v.title}</a> : <span className="font-medium">{v.title}</span>);
 
 /** One table: first why it is there, then what is in it. */
-export function TablePage({ schema, table: t, address, file, past }: { schema: Schema; table: Table; address: Address; file: string; past?: Past<Version>[] }) {
+export function TablePage({ schema, table: t, address, file, past, onWrite }: { onWrite?: () => void; schema: Schema; table: Table; address: Address; file: string; past?: Past<Version>[] }) {
   const { out, in: into } = refsOf(schema, t.id);
   const lists = schema.enums.filter((e) => t.columns.some((c) => c.enum === e.id));
   const events = schema.events?.filter((e) => e.tables.includes(t.id)) ?? [];
@@ -45,7 +45,7 @@ export function TablePage({ schema, table: t, address, file, past }: { schema: S
             <ul className="mt-3 list-disc space-y-1 pl-5">{facts(schema, t).map((f) => <li key={f}>{f}</li>)}{history?.table && history.table !== first && <li>It came with “{history.table.title}”.</li>}</ul>
             <div className="mt-4 flex flex-wrap gap-2">
               <CopyButton variant="outline" size="sm" text={() => askAi(schema, [t], file)}>Ask your AI</CopyButton>
-              {address.place?.from === "github" ? address.place.at.ref !== "HEAD" && <Button asChild variant="outline" size="sm"><a href={editUrl(address.place.at)} target="_blank" rel="noreferrer"><Pencil /> Write it on GitHub</a></Button> : <Button asChild variant="outline" size="sm"><To to={{ ...address, view: "edit", version: undefined }}><Pencil /> Write it</To></Button>}
+              {address.place?.from === "github" ? address.place.at.ref !== "HEAD" && <Button asChild variant="outline" size="sm"><a href={editUrl(address.place.at)} target="_blank" rel="noreferrer"><Pencil /> Write it on GitHub</a></Button> : onWrite ? <Button variant="outline" size="sm" onClick={onWrite}><Pencil /> Write it</Button> : <Button asChild variant="outline" size="sm"><To to={{ ...address, view: "edit", version: undefined }}><Pencil /> Write it</To></Button>}
             </div>
           </div>
         )}
