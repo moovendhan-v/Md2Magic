@@ -128,6 +128,27 @@
       }
     },
     {
+      "id": "community-api-keys-done-right",
+      "name": "API keys for your customers",
+      "description": "Your customers want to use your API. Make keys that can be recognised, limited, changed without downtime and blocked in a minute.",
+      "cat": "API",
+      "author": "Moovendhan V",
+      "authorGithub": "moovendhan-v",
+      "md": "^ API keys\n# A key is a password that lives in code\nMake it one you can live with\n\n---\n^ The shape\n# Let the key say what it is\n\n```text\nacme_test_7Kd93mXq2VbTzR8nLw5yHc4JpQ6s\n```\n\n| Part | Why |\n|---|---|\n| acme | Scanners and people know whose it is |\n| test | Nobody pays by mistake |\n| The rest | At least 128 random bits |\n\n---\n^ Saving\n# Show it once, keep only the hash\n\n```ts keys.ts {2|4-5|6}\nimport { createHash, randomBytes } from \"node:crypto\";\nconst key = `acme_test_${randomBytes(24).toString(\"base64url\")}`;\n\nawait db.keys.insert({\n  hash: createHash(\"sha256\").update(key).digest(\"hex\"),\n  last4: key.slice(-4), userId, scopes });\nreturn key; // the only time anybody sees it\n```\n\n---\n^ But we use bcrypt for passwords?\n# Fast is fine here\n\n:::cards style=iconLeft cols=2\n- user | A password | People choose it, so it can be guessed. It needs a slow hash\n- key | An API key | Random and long. Nobody guesses it, and it is checked at every request\n:::\n\n---\n^ Not one key for everything\n# As little as it needs\n\n| Limit | Example |\n|---|---|\n| What | Read orders, but not refund them |\n| How long | Ends after 90 days, with a mail before |\n| How much | 100 requests a minute |\n| From where | Only from these addresses, if they want |\n\n---\n^ Changing it without downtime\n# Two keys are allowed at once\n\n:::flow style=steps\n- plus | Make a new one | Both work now\n- swap | Use it | In every place\n- eye | Watch | Is the old one quiet?\n- trash | Delete the old | Nothing breaks\n:::\n\nShow “last used” beside each key. Without it, nobody dares to delete.\n\n---\n^ It is on GitHub\n# The first ten minutes\n\n:::timeline style=v\n- 0 min | A scanner reports the key\n- 1 min | The key is blocked, by a program\n- 2 min | The customer gets a mail with the place\n- 10 min | A new key is in use\n:::\n\n---\n^ On the page with the keys\n# What your customers look for\n\n:::list style=check\n- A name for each key, such as “Shop, production”\n- Who made it, and when it was last used\n- A button that blocks it at once\n- An example request to copy, with a test key\n:::\n",
+      "stars": 0,
+      "community": true,
+      "look": {
+        "theme": "zinc",
+        "mode": "dark",
+        "accent": "#c6f135",
+        "style": "frame",
+        "bgColor": "#0f1412",
+        "textColor": "#e8f5ee",
+        "headingFont": "Prompt",
+        "nums": false
+      }
+    },
+    {
       "id": "community-api-launch",
       "name": "API launch",
       "description": "Announce a developer API: what it does, a code sample, pricing and next steps.",
@@ -166,6 +187,27 @@
         "bgColor": "#f7f7ff",
         "textColor": "#1e1b4b",
         "headingFont": "IBM Plex Serif"
+      }
+    },
+    {
+      "id": "community-app-in-many-languages",
+      "name": "One app, many languages",
+      "description": "Prepare a web app for other languages before the first translator starts: whole sentences, plurals, dates, longer words and right to left.",
+      "cat": "Frontend",
+      "author": "Moovendhan V",
+      "authorGithub": "moovendhan-v",
+      "md": "^ Internationalization\n# Hallo, bonjour, مرحبا\nGet the app ready before the first translation\n\n---\n^ It looks harmless\n# Never glue a sentence together\n\n```tsx\n<p>{t(\"you_have\")} {count} {t(\"new\")} {t(count > 1 ? \"messages\" : \"message\")}</p>\n```\n\nOther languages put these words in another order. The translator can't fix that.\n\n---\n^ Instead\n# One sentence, with its cases inside\n\n```text messages/en: inbox {2-4}\n{count, plural,\n   =0    {No new messages}\n   one   {# new message}\n   other {# new messages}\n}\n```\n\nThis is ICU message format. Most libraries can read it.\n\n---\n^ Why “one” and “other” are not enough\n# How many plural forms?\n\n:::chart style=bar\n- Japanese | 1\n- English | 2\n- Polish | 4\n- Arabic | 6\n:::\n\nThe translator adds the forms, and your code stays the same.\n\n---\n^ Already in the browser\n# Dates and money for free\n\n```js {1-2|4-5}\nnew Intl.DateTimeFormat(\"de\", { dateStyle: \"long\" }).format(day);\n// 4. März 2027\n\nnew Intl.NumberFormat(\"en-IN\").format(1234567);\n// 12,34,567\n```\n\nThe country of the money is not the language. Keep the currency with the amount.\n\n---\n^ Design\n# Words grow, and lines turn round\n\n:::cards cols=3\n- arrows-out-line-horizontal | Longer | German needs about a third more room. No fixed widths\n- text-align-right | Right to left | Use margin-inline-start, not margin-left\n- translate | Not in pictures | Text in an image can't be translated\n:::\n\n---\n^ For the translator\n# Give the word its place\n\n| Key | Text | Note |\n|---|---|---|\n| order.verb | Order | On the button in the cart |\n| order.noun | Order | Title above order number |\n| save.discount | Save 10% | Money, not a file |\n\n---\n^ Try it today, without a translator\n# [!! Šéttîñgš !!]\n\n:::list style=check\n- Switch on a pretend language with accents and longer words\n- Plain text on the screen: it was forgotten in the code\n- Cut-off text: the box is too small\n- Missing brackets: a sentence was glued together\n:::\n",
+      "stars": 0,
+      "community": true,
+      "look": {
+        "theme": "zinc",
+        "mode": "light",
+        "accent": "#a21caf",
+        "style": "confetti",
+        "bgColor": "#fdf4ff",
+        "textColor": "#3a1046",
+        "headingFont": "Fredoka",
+        "nums": false
       }
     },
     {
@@ -1920,6 +1962,27 @@
       }
     },
     {
+      "id": "community-csrf-explained",
+      "name": "CSRF: the form you never sent",
+      "description": "Why another website can press buttons in your app, shown with one hidden form, and the three small defences that stop it.",
+      "cat": "Security",
+      "author": "Moovendhan V",
+      "authorGithub": "moovendhan-v",
+      "md": "^ Cross-site request forgery\n# You were logged in. That was enough\n\n---\n^ The page with the cute cats\n# Four lines you can't see\n\n```html cats.example {1|2|4}\n<form action=\"https://bank.example/transfer\" method=\"POST\">\n  <input name=\"to\" value=\"attacker\">\n  <input name=\"amount\" value=\"900\">\n</form><script>document.forms[0].submit()</script>\n```\n\n---\n^ What the bank receives\n# The browser adds the cookie by itself\n\n:::flow style=steps\n- user | You | Logged in this morning\n- cat | Cat page | Sends its form\n- cookie | Browser | Adds the bank's cookie\n- bank | Bank | “It's you, all right”\n:::\n\n---\n^ Two attacks that get mixed up\n# CSRF is not XSS\n\n| | CSRF | XSS |\n|---|---|---|\n| Runs code in your page | No | Yes |\n| Can read the answer | No | Yes |\n| Uses | Your cookie | Your whole page |\n| Stopped by | Knowing where it came from | Escaping what people type |\n\n---\n^ Defence 1\n# Tell the cookie to stay at home\n\n```http\nSet-Cookie: session=…; HttpOnly; Secure; SameSite=Lax; Path=/\n```\n\nWith Lax, other sites' forms arrive without it. A normal link to you still works.\n\n> [!WARNING] A GET must never change anything. Lax lets links through.\n\n---\n^ Defence 2\n# Ask where the request comes from\n\n```ts middleware.ts {1|2-3|4}\nif (![\"GET\", \"HEAD\", \"OPTIONS\"].includes(req.method)) {\n  const from = req.headers.get(\"origin\");\n  if (from !== \"https://bank.example\")\n    return new Response(\"Wrong origin\", { status: 403 });\n}\n```\n\nBrowsers send Origin with every POST, and a page can't fake it.\n\n---\n^ Defence 3\n# A secret that only your own form knows\n\n:::cards cols=3\n- key | Make it | Random, tied to the session\n- textbox | Put it in the form | As a hidden field or a header\n- scales | Compare | Missing or wrong: 403\n:::\n\nMost frameworks have it built in. Check that nobody switched it off.\n\n---\n^ Not a defence\n# These don't help\n\n:::cards cols=3\n- x-circle | CORS | The form is still sent. Only the answer is hidden\n- x-circle | POST, not GET | The cat page uses POST as well\n- x-circle | HTTPS | Safe on its way, and still not yours\n:::\n",
+      "stars": 0,
+      "community": true,
+      "look": {
+        "theme": "zinc",
+        "mode": "dark",
+        "accent": "#ff5c8a",
+        "style": "halftone",
+        "bgColor": "#2a0a18",
+        "textColor": "#ffe6ef",
+        "headingFont": "Anybody",
+        "nums": false
+      }
+    },
+    {
       "id": "community-css-grid-or-flex",
       "name": "CSS: grid or flexbox?",
       "description": "One question decides it. With small examples to try, the two lines worth knowing by heart, and the mistakes everybody makes once.",
@@ -2368,6 +2431,27 @@
           "items[title,text]"
         ],
         "description": "Disaster-recovery options compared, cost rising left to right. Strategy in the first cell, RTO/RPO in the second."
+      }
+    },
+    {
+      "id": "community-elasticsearch-first-search",
+      "name": "Search that forgives typing",
+      "description": "From LIKE to a real search box with Elasticsearch: how the index works, text or keyword, one query for a shop, and changing it without downtime.",
+      "cat": "Backend",
+      "author": "Moovendhan V",
+      "authorGithub": "moovendhan-v",
+      "md": "^ Elasticsearch\n# A search box that forgives typing\nFrom “no results” to the right shoe\n\n---\n^ Where it starts\n# LIKE can't do this\n\n| They type | LIKE finds | They wanted |\n|---|---|---|\n| runing shoes | Nothing | Running shoes |\n| shoes for running | Nothing | Running shoes |\n| shoe | 4,000, in any order | The popular ones first |\n\n---\n^ The trick\n# It looks things up like a book's index\n\n:::cards cols=3\n- article | The texts | 1: red running shoe. 2: red shirt\n- scissors | The words | red, running, shoe, shirt\n- book-bookmark | The index | red: 1 and 2. shoe: 1\n:::\n\nThe work is done when you save, so the search itself is quick.\n\n---\n^ The first decision\n# text or keyword?\n\n| | text | keyword |\n|---|---|---|\n| Is cut into words | Yes | No, stays whole |\n| Good for | Names, descriptions | Brand, status, SKU |\n| Search box | Yes | No |\n| Filter, sort, count | No | Yes |\n\n---\n^ Say it before the first document\n# Write the mapping yourself\n\n```json PUT /products-v1 {3|4|5}\n{ \"mappings\": { \"dynamic\": \"strict\",\n  \"properties\": {\n    \"name\":  { \"type\": \"text\", \"analyzer\": \"english\" },\n    \"brand\": { \"type\": \"keyword\" },\n    \"price\": { \"type\": \"scaled_float\", \"scaling_factor\": 100 }\n} } }\n```\n\nWith “strict”, a wrong field is an error, not a surprise.\n\n---\n^ One question for the shop\n# must ranks, filter only sorts out\n\n```json GET /products/_search {2-4|5-6}\n{ \"query\": { \"bool\": {\n  \"must\": { \"multi_match\": {\n    \"query\": \"runing shoes\", \"fuzziness\": \"AUTO\",\n    \"fields\": [\"name^3\", \"description\"] } },\n  \"filter\": [ { \"term\": { \"brand\": \"Peak\" } },\n              { \"range\": { \"price\": { \"lte\": 120 } } } ]\n} } }\n```\n\n---\n^ A field must change\n# Build the new one beside the old one\n\n:::flow style=steps\n- plus | products-v2 | With the new mapping\n- copy | _reindex | Copies everything\n- swap | Alias | products now means v2\n- trash | products-v1 | Delete it next week\n:::\n\nThe app only ever knows the alias, so nobody notices.\n\n---\n^ Keep in mind\n# It is a copy, not the truth\n\n:::list style=check\n- The database stays the source, the index can be rebuilt any time\n- New documents show up after about a second\n- Send changes through a queue, so that none is lost\n- Collect searches without results. They are your to-do list\n:::\n",
+      "stars": 0,
+      "community": true,
+      "look": {
+        "theme": "zinc",
+        "mode": "light",
+        "accent": "#b7791f",
+        "style": "honeycomb",
+        "bgColor": "#fffbe0",
+        "textColor": "#33290a",
+        "headingFont": "Maven Pro",
+        "nums": false
       }
     },
     {
@@ -3033,6 +3117,27 @@
       }
     },
     {
+      "id": "community-forms-people-finish",
+      "name": "Forms people finish",
+      "description": "When to show an error, how to word it, one schema for browser and server, and the attributes that let the phone do the typing.",
+      "cat": "Frontend",
+      "author": "Moovendhan V",
+      "authorGithub": "moovendhan-v",
+      "md": "^ Web forms\n# The form that people finish\nValidation that helps, and doesn't shout\n\n---\n^ While somebody types an address\n# Three moments, one is right\n\n| When | What they feel |\n|---|---|\n| At every key | “I'm not done yet!” |\n| When they leave the field | “Ah, right” |\n| Only after Send | “Where is it?” |\n\nOnce an error is shown, check at every key, so that it goes away as soon as it is fixed.\n\n---\n^ Words\n# Say what to do, not what is wrong\n\n:::cards style=iconLeft cols=2\n- x-circle | Invalid input | Which one, and why?\n- check-circle | Enter a date after today | Now I know\n- x-circle | Password too weak | How strong is strong?\n- check-circle | Use 12 characters or more | One rule, one number\n:::\n\n---\n^ Written once\n# One schema for both sides\n\n```ts signup.ts {3|4|7}\nimport { z } from \"zod\";\n\nexport const Signup = z.object({\n  email: z.email(\"Enter an address like name@example.com\"),\n  password: z.string().min(12, \"Use 12 characters or more\"),\n});\nexport type Signup = z.infer<typeof Signup>;\n```\n\n---\n^ The browser is polite, the server is strict\n# Check it again where it counts\n\n```ts route.ts {2|3-4}\nexport async function POST(req: Request) {\n  const form = Signup.safeParse(await req.json());\n  if (!form.success)\n    return Response.json(z.flattenError(form.error), { status: 422 });\n  await createUser(form.data);\n  return Response.json({ ok: true }, { status: 201 });\n}\n```\n\n---\n^ For everybody\n# The error belongs to its field\n\n```html {1|3|5}\n<label for=\"email\">Email</label>\n<input id=\"email\" type=\"email\"\n       aria-invalid=\"true\" aria-describedby=\"email-error\">\n\n<p id=\"email-error\">Enter an address like name@example.com</p>\n```\n\nA screen reader now reads both together. After Send, move the focus to the first error.\n\n---\n^ Free help\n# Let the phone do the typing\n\n| The field | Add this |\n|---|---|\n| Email | type=email, autocomplete=email |\n| Code from a text message | autocomplete=one-time-code |\n| Card number | inputmode=numeric, autocomplete=cc-number |\n| New password | autocomplete=new-password |\n\n---\n^ Before it goes live\n# Try it like a tired person\n\n:::list style=check\n- Only with the keyboard\n- With a password manager\n- On a phone, with one thumb\n- Send it twice: is there one order, or two?\n- Lose the connection: is the text still there?\n:::\n",
+      "stars": 0,
+      "community": true,
+      "look": {
+        "theme": "zinc",
+        "mode": "light",
+        "accent": "#1c6dd0",
+        "style": "gingham",
+        "bgColor": "#f0f7ff",
+        "textColor": "#0f2b4a",
+        "headingFont": "Hind",
+        "nums": false
+      }
+    },
+    {
       "id": "community-funnel-steps",
       "name": "Funnel",
       "description": "A conversion funnel whose bars narrow step by step. Put the number in the second cell.",
@@ -3084,6 +3189,27 @@
       }
     },
     {
+      "id": "community-git-rebase-without-fear",
+      "name": "Rebase without fear",
+      "description": "Clean up your commits before the review: squash, reword and move them, solve conflicts the right way round, and get everything back when it went wrong.",
+      "cat": "Developer",
+      "author": "Moovendhan V",
+      "authorGithub": "moovendhan-v",
+      "md": "^ Git rebase\n# Tidy your commits before others read them\nAnd how to undo it when it goes wrong\n\n---\n^ What the reviewer sees now\n# Four commits, one of them useful\n\n:::terminal git log --oneline\n$ git log --oneline main..\nf91c0aa fix fix\nc2207de works now\n88a1b3f wip\n41d9e07 Add invoice export\n:::\n\n---\n^ The picture\n# Merge ties a knot, rebase moves the line\n\n:::cards style=glass cols=2\n- git-merge | Merge | Both lines stay, and one more commit joins them. Nothing is rewritten\n- git-commit | Rebase | Your commits are made again, on top of the newest main. They get new ids\n:::\n\n---\n^ Interactive\n# Decide what happens to each commit\n\n```bash git rebase -i main {1|2-3|4}\npick   41d9e07 Add invoice export\nfixup  88a1b3f wip\nfixup  c2207de works now\nreword f91c0aa fix fix\n```\n\nSave and close the file. Git goes through it from top to bottom.\n\n---\n^ Even less work\n# Say where a fix belongs while you make it\n\n:::terminal zsh\n$ git commit --fixup 41d9e07\n$ git rebase -i --autosquash main\nSuccessfully rebased and updated refs/heads/export.\n:::\n\n---\n^ In a conflict\n# “Ours” is not yours\n\n| During a rebase | It means |\n|---|---|\n| ours | The branch you move onto, such as main |\n| theirs | Your own commit that is being replayed |\n| git rebase --continue | Solved, go on with the next one |\n| git rebase --abort | Put everything back as it was |\n\n---\n^ The one rule\n# Never rebase what others build on\n\n:::list style=check\n- My own branch, nobody else pushes to it: fine\n- Push with --force-with-lease, never with --force\n- main, or a branch we share: merge instead\n:::\n\n---\n^ It went wrong\n# The old commits are still there\n\n:::terminal zsh\n$ git reflog\n7be03d1 HEAD@{0}: rebase (finish)\nf91c0aa HEAD@{5}: commit: fix fix\n$ git reset --hard HEAD@{5}\nHEAD is now at f91c0aa fix fix\n:::\n\n> [!TIP] Git keeps them for weeks. Commit first, then try things out.\n",
+      "stars": 0,
+      "community": true,
+      "look": {
+        "theme": "zinc",
+        "mode": "light",
+        "accent": "#d9480f",
+        "style": "bricks",
+        "bgColor": "#fff4ec",
+        "textColor": "#3b1708",
+        "headingFont": "Red Rose",
+        "nums": false
+      }
+    },
+    {
       "id": "community-git-undo-guide",
       "name": "How to undo in Git",
       "description": "Calm help for the moment after a mistake: which undo is safe, by situation, with the commands and one rule about shared branches.",
@@ -3119,6 +3245,27 @@
         "bgColor": "#f1f7ec",
         "textColor": "#1d2f14",
         "headingFont": "Karla",
+        "nums": false
+      }
+    },
+    {
+      "id": "community-give-your-api-to-an-ai",
+      "name": "Give your API to an AI",
+      "description": "Let assistants use what you have already built. MCP and UTCP compared, one tool in a few lines, and descriptions that a model understands.",
+      "cat": "AI",
+      "author": "Moovendhan V",
+      "authorGithub": "moovendhan-v",
+      "md": "^ MCP and UTCP\n# Your API has a new kind of user\nIt reads your description, and decides alone\n\n---\n^ How it goes\n# The model asks, the app calls\n\n```mermaid\nsequenceDiagram\n  Person->>Assistant: Where is order 4711?\n  Assistant->>Your tool: find_order(4711)\n  Your tool-->>Assistant: sent, arrives Friday\n  Assistant-->>Person: It arrives on Friday\n```\n\n---\n^ Two ways to be found\n# A server, or only a description\n\n| | MCP | UTCP |\n|---|---|---|\n| What you make | A small server | A file that describes your API |\n| The call goes | Through your server | Straight to your API |\n| Good for | Many apps, local tools | An HTTP API you already have |\n\n---\n^ MCP\n# One tool in ten lines\n\n```ts server.ts {1-2|3-4|5-8}\nserver.registerTool(\"find_order\", {\n    description: \"Finds one order by its number. Read only.\",\n    inputSchema: { number: z.string().describe(\"Such as 4711\") },\n  },\n  async ({ number }) => {\n    const order = await api.orders.get(number);\n    return { content: [{ type: \"text\", text: JSON.stringify(order) }] };\n  });\n```\n\n---\n^ UTCP\n# The same tool, without a server\n\n```json utcp.json {2-3|5-7}\n{ \"tools\": [{\n  \"name\": \"find_order\",\n  \"description\": \"Finds one order by its number. Read only.\",\n  \"inputs\": { \"type\": \"object\", \"properties\": { \"number\": { \"type\": \"string\" } } },\n  \"tool_call_template\": {\n    \"call_template_type\": \"http\", \"http_method\": \"GET\",\n    \"url\": \"https://api.example.com/orders/{number}\" }\n}] }\n```\n\n---\n^ The most important line\n# The description is the interface\n\n:::cards style=iconLeft cols=2\n- x-circle | “Order endpoint” | Which one? When? It guesses\n- check-circle | “Finds one order by its number” | It knows when to use it, and when not\n:::\n\nSay what it does, what goes in, and what it does not do.\n\n---\n^ Less is more\n# Not one tool for each address\n\n:::cards cols=3\n- stack | Few | Ten good tools, not two hundred\n- target | Whole tasks | “Move the appointment”, not three calls\n- text-align-left | Short answers | Only the fields it needs\n:::\n\n---\n^ Before others use it\n# It will press every button\n\n:::list style=check\n- It has the rights of the person, never more\n- Paying, sending and deleting ask first\n- Errors say how to do it right\n- Calling twice does no harm\n- Each call is written down\n:::\n",
+      "stars": 0,
+      "community": true,
+      "look": {
+        "theme": "zinc",
+        "mode": "dark",
+        "accent": "#37e0ff",
+        "style": "neon",
+        "bgColor": "#0a0618",
+        "textColor": "#ece6ff",
+        "headingFont": "Michroma",
         "nums": false
       }
     },
@@ -5213,6 +5360,27 @@
       }
     },
     {
+      "id": "community-postgres-partitioning",
+      "name": "One table, many months",
+      "description": "The events table has 800 million rows, and deleting old ones takes all night. Partition it by month in Postgres, and drop a month in a blink.",
+      "cat": "Database",
+      "author": "Moovendhan V",
+      "authorGithub": "moovendhan-v",
+      "md": "^ Postgres\n# Cut the big table into months\nPartitioning, when it helps and when it doesn't\n\n---\n^ How you notice\n# Deleting is the first thing that hurts\n\n:::stats\n- 800 M | rows in events\n- 6 h | to delete one old month\n- 0 | bytes given back to the disk\n:::\n\nDELETE only marks rows as dead. The space comes back for new rows, not for the disk.\n\n---\n^ The idea\n# One name in front, many tables behind\n\n```mermaid\nflowchart LR\n  A[INSERT INTO events] --> P[events]\n  P --> J[events_2027_01]\n  P --> F[events_2027_02]\n  P --> M[events_2027_03]\n```\n\n---\n^ Making it\n# The key decides where a row goes\n\n```sql {3|5|8-9}\nCREATE TABLE events (\n  id bigint GENERATED ALWAYS AS IDENTITY,\n  created_at timestamptz NOT NULL,\n  payload jsonb,\n  PRIMARY KEY (id, created_at)\n) PARTITION BY RANGE (created_at);\n\nCREATE TABLE events_2027_03 PARTITION OF events\n  FOR VALUES FROM ('2027-03-01') TO ('2027-04-01');\n```\n\n---\n^ What you win\n# An old month goes in a blink\n\n```sql {1|2}\nALTER TABLE events DETACH PARTITION events_2026_03 CONCURRENTLY;\nDROP TABLE events_2026_03;\n```\n\nNo long delete, no dead rows, and the disk space is really free.\n\n---\n^ Only with the key in the question\n# Ask with the date, or read them all\n\n| The question has | Postgres reads |\n|---|---|\n| created_at of one day | One partition |\n| created_at of a quarter | Three partitions |\n| Only user_id | An index in every partition |\n\nLook for the partition names in EXPLAIN.\n\n---\n^ Be honest\n# You may not need it\n\n:::cards style=iconLeft cols=2\n- check-circle | Good reasons | Old data is dropped by date. Questions nearly always name the date\n- x-circle | Bad reasons | One slow query, a missing index, or a table of a few million rows\n:::\n\n---\n^ Before it is live\n# What people forget\n\n:::list style=check\n- Next month's partition is made by a job, not by hand\n- An alarm rings when it is missing\n- Unique constraints must contain the key\n- The old table moves over in small batches\n:::\n",
+      "stars": 0,
+      "community": true,
+      "look": {
+        "theme": "zinc",
+        "mode": "dark",
+        "accent": "#5aa9ff",
+        "style": "tiles",
+        "bgColor": "#101a2e",
+        "textColor": "#e3ecff",
+        "headingFont": "Encode Sans",
+        "nums": false
+      }
+    },
+    {
       "id": "community-postgres-restore-drill",
       "name": "The restore drill",
       "description": "A backup that nobody has restored is only a hope. Plan, run and time a Postgres restore with your team, including going back to a minute before the mistake.",
@@ -5652,6 +5820,27 @@
         "bgColor": "#0b1c2c",
         "textColor": "#e6f5ff",
         "headingFont": "Familjen Grotesk"
+      }
+    },
+    {
+      "id": "community-react-native-first-steps",
+      "name": "React Native: the first week",
+      "description": "You know React and want an app on a phone. What is the same, what is different, and what will cost you an afternoon if nobody tells you.",
+      "cat": "Mobile",
+      "author": "Moovendhan V",
+      "authorGithub": "moovendhan-v",
+      "md": "^ React Native\n# You know React. Now it's on a phone\nWhat is the same, and what isn't\n\n---\n^ From nothing\n# On your phone in five minutes\n\n:::terminal zsh\n$ npx create-expo-app@latest pocket\n$ cd pocket\n$ npx expo start\n› Scan the QR code to open the app\n:::\n\nSave a file, and the phone shows it. No Xcode needed for the first days.\n\n---\n^ No HTML\n# New names for old friends\n\n| On the web | On the phone |\n|---|---|\n| div | View |\n| p, span, h1 | Text |\n| button | Pressable |\n| img | Image, with a size |\n| A list with map | FlatList |\n\nAll text must be inside of Text. A loose word is an error.\n\n---\n^ Layout\n# Flexbox, but standing up\n\n```tsx Card.tsx {5-6}\n<View style={s.card}>\n  <Image source={{ uri: user.photo }} style={s.photo} />\n  <Text>{user.name}</Text>\n</View>\nconst s = StyleSheet.create({\n  card: { flexDirection: \"row\", gap: 12, padding: 16 },\n  photo: { width: 48, height: 48, borderRadius: 24 },\n});\n```\n\nThe direction is “column” from the start, and numbers have no px.\n\n---\n^ Long lists\n# Only draw what is on the screen\n\n```tsx Contacts.tsx {2|3|4}\n<FlatList\n  data={contacts}\n  keyExtractor={(c) => c.id}\n  renderItem={({ item }) => <Contact {...item} />}\n/>\n```\n\nWith map inside a ScrollView, a thousand rows are drawn at once.\n\n---\n^ An afternoon each, unless you know\n# Things a browser did for you\n\n:::cards style=iconLeft cols=2\n- keyboard | The keyboard | It covers your field. Use KeyboardAvoidingView\n- device-mobile | The notch | Keep out with safe areas\n- arrow-u-up-left | The back button | Android has one, iPhones swipe\n- wifi-slash | No network | Happens in every lift\n:::\n\n---\n^ How it reaches people\n# Two kinds of updates\n\n| | Through the store | Over the air |\n|---|---|---|\n| Changes | Everything | JavaScript and pictures |\n| Takes | Hours to days | Minutes |\n| For | New native parts | A bug on Friday |\n\n---\n^ By the end of the week\n# Small, but real\n\n:::list style=check\n- It runs on a real iPhone and a real Android phone\n- Text grows when the phone's letters are set large\n- It starts without a network, and says so\n- A friend has it, through TestFlight or a test track\n:::\n",
+      "stars": 0,
+      "community": true,
+      "look": {
+        "theme": "zinc",
+        "mode": "dark",
+        "accent": "#61dafb",
+        "style": "circle",
+        "bgColor": "#10142b",
+        "textColor": "#e7ecff",
+        "headingFont": "Ubuntu",
+        "nums": false
       }
     },
     {
@@ -8011,6 +8200,27 @@
       }
     },
     {
+      "id": "community-where-does-state-live",
+      "name": "Where does this state live?",
+      "description": "Four homes for state in a React app, and how to choose. Most of it needs no store at all, only the right place.",
+      "cat": "Frontend",
+      "author": "Moovendhan V",
+      "authorGithub": "moovendhan-v",
+      "md": "^ React\n# Where does this state live?\nBefore you install another store\n\n---\n^ Look at what is in the store\n# Most of it isn't yours\n\n:::chart style=donut\n- From the server | 62\n- Forms | 17\n- In the URL | 12\n- Really shared | 9\n:::\n\nAn example, in percent. Count your own: it takes ten minutes.\n\n---\n^ Four homes\n# Ask who needs it\n\n| Who needs it | Where it lives |\n|---|---|\n| Only this component | useState |\n| Somebody with the link | The URL |\n| It belongs to the server | A query cache |\n| Parts far away from each other | Context or a store |\n\n---\n^ Home 1: the URL\n# Send me the link to what you see\n\n```tsx Products.tsx {1|2|5}\nconst [params, setParams] = useSearchParams();\nconst color = params.get(\"color\") ?? \"all\";\n\nreturn (\n  <Filter value={color} onChange={(c) => setParams({ color: c })} />\n);\n```\n\nReload, back and bookmarks work, and you wrote nothing for them.\n\n---\n^ Home 2: a cache for the server's data\n# Not a copy in your store\n\n```tsx Orders.tsx {2|3|4}\nconst { data, isPending, error } = useQuery({\n  queryKey: [\"orders\", { page }],\n  queryFn: () => getOrders(page),\n  staleTime: 30_000,\n});\n```\n\nTwo components ask, one request goes out. After a change, call invalidateQueries.\n\n---\n^ Home 3: nowhere\n# Don't save what you can work out\n\n:::cards style=iconLeft cols=2\n- x-circle | Three states | items, count and total. One day they disagree\n- check-circle | One state | items. Count and total are worked out when you draw\n:::\n\n---\n^ Home 4: a store\n# What is left is small\n\n```ts useUi.ts {2|3-4}\nexport const useUi = create<Ui>((set) => ({\n  sidebar: true,\n  toggleSidebar: () =>\n    set((s) => ({ sidebar: !s.sidebar })),\n}));\n```\n\nThe theme, the open panel, the player that goes on playing. Not the orders.\n\n---\n^ In the next review\n# Four questions for new state\n\n:::list style=check\n- Can it be worked out from something else?\n- Should it survive a reload?\n- Who else has the right version of it?\n- What is the closest place that all users share?\n:::\n",
+      "stars": 0,
+      "community": true,
+      "look": {
+        "theme": "zinc",
+        "mode": "light",
+        "accent": "#0d9373",
+        "style": "peaks",
+        "bgColor": "#eefaf6",
+        "textColor": "#0b2f2a",
+        "headingFont": "Be Vietnam Pro",
+        "nums": false
+      }
+    },
+    {
       "id": "community-which-mobile-stack",
       "name": "How should we build the mobile app?",
       "description": "React Native, Flutter, native or just a better website? Compare them with your own needs, test the risky part first, and decide in two weeks.",
@@ -8120,6 +8330,27 @@
       }
     },
     {
+      "id": "community-write-down-why",
+      "name": "Write down why",
+      "description": "Architecture decision records: one short page for each decision, kept beside the code, so that nobody has to guess in two years.",
+      "cat": "Architecture",
+      "author": "Moovendhan V",
+      "authorGithub": "moovendhan-v",
+      "md": "^ Decision records\n# “Why on earth did we build it like this?”\nOne page for each decision ends the guessing\n\n---\n<!-- layout: statement -->\n# The code says how. Nobody wrote down why\n\n---\n^ An ADR\n# One page, five headings\n\n| Heading | It answers |\n|---|---|\n| Title | What did we decide, in one line? |\n| Status | Proposed, accepted, or replaced? |\n| Context | What was true on that day? |\n| Decision | We will … |\n| Consequences | What gets easier, and what gets harder? |\n\n---\n^ A real one is this short\n# Number 12\n\n```md docs/adr/0012-queue-in-postgres.md\n# 12. Keep the job queue in Postgres\nStatus: accepted, 4 March 2027\n\nWe run 2,000 jobs a day, and nobody here has run Kafka.\nWe will use a jobs table with SKIP LOCKED.\n\nEasier: one backup, one thing to watch.\nHarder: at about 500 jobs a second, we must look again.\n```\n\n---\n^ Is it worth a page?\n# Ask how hard it is to go back\n\n:::cards cols=3\n- file-text | Yes | Database, login, language, how services talk\n- chat-circle | Perhaps | A library that is used everywhere\n- x | No | Names, folders, what a formatter decides\n:::\n\n---\n^ Never edit an old one\n# A new page replaces it\n\n:::timeline\n- March 2027 | No. 12: queue in Postgres\n- Oct 2028 | No. 31: move to a message broker\n- Same day | No. 12: “replaced by 31”\n:::\n\nThe wrong turns are the most useful part for the next person.\n\n---\n^ As part of the work\n# It goes through the pull request\n\n:::flow style=steps\n- pencil | Write | Half an hour\n- git-pull-request | Open it | Alone, or with the code\n- chats | Talk | In the comments\n- check | Merge | Decided\n:::\n\n---\n^ Start on Monday\n# The first three pages\n\n:::list style=check\n- “We keep decision records”, that is number one\n- The decision that new people always ask about\n- The one you are arguing about right now\n:::\n",
+      "stars": 0,
+      "community": true,
+      "look": {
+        "theme": "zinc",
+        "mode": "light",
+        "accent": "#8a3b12",
+        "style": "magazine",
+        "bgColor": "#faf6ef",
+        "textColor": "#27201a",
+        "headingFont": "Instrument Serif",
+        "nums": false
+      }
+    },
+    {
       "id": "community-xss-explained",
       "name": "XSS: when a comment runs code",
       "description": "How a text field turns into a program, the three ways it happens, and the four habits that stop it. For everyone who builds pages.",
@@ -8189,6 +8420,7 @@
         "Title",
         "Design",
         "Closing",
+        "Security",
         "Text",
         "People",
         "Events",
@@ -8199,17 +8431,17 @@
         "Features",
         "Media",
         "Database",
-        "Security",
         "Nonprofit",
         "Plan",
         "Business",
         "Quote",
+        "Mobile",
         "Personal",
         "Timeline",
         "Structure",
         "Comparison"
       ],
-      "templates": 314,
+      "templates": 325,
       "github": "moovendhan-v",
       "name": "Moovendhan V",
       "role": "Creator & maintainer",

@@ -1,0 +1,19 @@
+{
+  "name": "CSRF: the form you never sent",
+  "description": "Why another website can press buttons in your app, shown with one hidden form, and the three small defences that stop it.",
+  "category": "Security",
+  "author": {
+    "github": "moovendhan-v",
+    "name": "Moovendhan V"
+  },
+  "look": {
+    "theme": "zinc",
+    "mode": "dark",
+    "accent": "#ff5c8a",
+    "style": "halftone",
+    "bgColor": "#2a0a18",
+    "textColor": "#ffe6ef",
+    "headingFont": "Anybody",
+    "nums": false
+  }
+}

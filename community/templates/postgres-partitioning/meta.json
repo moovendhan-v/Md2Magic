@@ -1,0 +1,19 @@
+{
+  "name": "One table, many months",
+  "description": "The events table has 800 million rows, and deleting old ones takes all night. Partition it by month in Postgres, and drop a month in a blink.",
+  "category": "Database",
+  "author": {
+    "github": "moovendhan-v",
+    "name": "Moovendhan V"
+  },
+  "look": {
+    "theme": "zinc",
+    "mode": "dark",
+    "accent": "#5aa9ff",
+    "style": "tiles",
+    "bgColor": "#101a2e",
+    "textColor": "#e3ecff",
+    "headingFont": "Encode Sans",
+    "nums": false
+  }
+}

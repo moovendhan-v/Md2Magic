@@ -1,0 +1,19 @@
+{
+  "name": "Forms people finish",
+  "description": "When to show an error, how to word it, one schema for browser and server, and the attributes that let the phone do the typing.",
+  "category": "Frontend",
+  "author": {
+    "github": "moovendhan-v",
+    "name": "Moovendhan V"
+  },
+  "look": {
+    "theme": "zinc",
+    "mode": "light",
+    "accent": "#1c6dd0",
+    "style": "gingham",
+    "bgColor": "#f0f7ff",
+    "textColor": "#0f2b4a",
+    "headingFont": "Hind",
+    "nums": false
+  }
+}
