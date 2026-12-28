@@ -2,14 +2,18 @@ import { Database, FileText, LayoutGrid, type LucideIcon, Network, Presentation,
 import { DropdownMenu } from "radix-ui";
 import { Button } from "@/components/ui/button";
 
+const HUB = "md2magic.cybertechmind.com";
+/** Whoever came from Md2Magic stays under its address, where one sign-in is enough for all apps. */
+const at = (id: string) => `https://${location.hostname.endsWith(`.${HUB}`) ? `${id}.${HUB}` : `md2${id}.cybertechmind.com`}`;
+
 /* The apps that belong together, in the same menu as in the others. md2db and md2api have the same file. */
 const APPS: [name: string, makes: string, url: string, icon: LucideIcon, tile: string][] = [
-  ["Md2Magic", "Dashboard", "https://md2magic.cybertechmind.com/dashboard", LayoutGrid, "bg-zinc-700 text-white"],
-  ["md2docs", "Documents", "https://md2docs.cybertechmind.com/app", FileText, "bg-amber-500 text-zinc-950"],
-  ["md2slides", "Decks", "https://md2slides.cybertechmind.com/app", Presentation, "bg-blue-600 text-white"],
-  ["md2arch", "Diagrams", "https://md2arch.cybertechmind.com/app", Network, "bg-violet-600 text-white"],
-  ["md2db", "Databases", "https://md2db.cybertechmind.com", Database, "bg-emerald-700 text-white"],
-  ["md2api", "APIs", "https://md2api.cybertechmind.com", Webhook, "bg-cyan-700 text-white"],
+  ["Md2Magic", "Dashboard", `https://${HUB}/dashboard`, LayoutGrid, "bg-zinc-700 text-white"],
+  ["md2docs", "Documents", `${at("docs")}/app`, FileText, "bg-amber-500 text-zinc-950"],
+  ["md2slides", "Decks", `${at("slides")}/app`, Presentation, "bg-blue-600 text-white"],
+  ["md2arch", "Diagrams", `${at("arch")}/app`, Network, "bg-violet-600 text-white"],
+  ["md2db", "Databases", at("db"), Database, "bg-emerald-700 text-white"],
+  ["md2api", "APIs", at("api"), Webhook, "bg-cyan-700 text-white"],
 ];
 
 export function AppSwitcher({ here }: { here: "md2db" | "md2api" }) {
