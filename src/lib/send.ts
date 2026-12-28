@@ -1,4 +1,5 @@
-import type { Request } from "./request.ts";
+import { program, sendThere } from "./host.ts";
+import type { Request as Asked } from "./request.ts";
 
 /* Sends a request from the browser, straight to the API. Nothing goes through a server of ours. */
 
@@ -6,14 +7,31 @@ export interface Reply { status: number; words: string; ms: number; headers: [st
 export const MOST_SHOWN = 1_000_000;
 
 /** What a browser never lets a page send. */
-export function cannot(r: Request): string | undefined {
-  if (/^(TRACE|CONNECT|TRACK)$/i.test(r.method)) return `A browser does not send ${r.method}. Copy the cURL command instead.`;
+export function cannot(r: Asked): string | undefined {
+  const inside = program() !== undefined;
+  if (/^(TRACE|CONNECT|TRACK)$/i.test(r.method)) return `${inside ? "This" : "A browser"} does not send ${r.method}. Copy the cURL command instead.`;
   if (!/^https?:\/\//i.test(r.url)) return "This API does not say where its server is. Write its address into “Server”.";
-  if (r.body && /^(GET|HEAD)$/i.test(r.method)) return `A browser does not send a body with ${r.method}. Copy the cURL command instead.`;
-  if (typeof location !== "undefined" && location.protocol === "https:" && /^http:\/\//i.test(r.url) && !/^http:\/\/(localhost|127\.0\.0\.1|\[::1\])([:/?#]|$)/i.test(r.url)) return "This server has no https, and a browser does not allow that from a secure page. Copy the cURL command instead.";
+  if (r.body && /^(GET|HEAD)$/i.test(r.method)) return `${inside ? "This" : "A browser"} does not send a body with ${r.method}. Copy the cURL command instead.`;
+  if (!inside && typeof location !== "undefined" && location.protocol === "https:" && /^http:\/\//i.test(r.url) && !/^http:\/\/(localhost|127\.0\.0\.1|\[::1\])([:/?#]|$)/i.test(r.url)) return "This server has no https, and a browser does not allow that from a secure page. Copy the cURL command instead.";
   return undefined;
 }
-export async function send(r: Request, files: Record<string, File>, signal: AbortSignal, onPart?: (text: string) => void): Promise<Reply> {
+type Came = Pick<Reply, "status" | "words" | "headers" | "type" | "from"> & { body: ReadableStream<Uint8Array> | null };
+async function fromBrowser(r: Asked, headers: Headers, body: BodyInit | undefined, signal: AbortSignal): Promise<Came> {
+  // Without the cookies that this browser has for the server: nobody expects a page like this one to use them.
+  const res = await fetch(r.url, { method: r.method, headers, body, signal, credentials: "omit", referrerPolicy: "no-referrer", cache: "no-store" });
+  return { status: res.status, words: res.statusText, headers: [...res.headers], type: res.headers.get("content-type") ?? "", from: res.redirected ? res.url : undefined, body: res.body };
+}
+/** From a program nothing is left out, also not the cookies that somebody typed. */
+async function fromProgram(r: Asked, headers: Headers, body: BodyInit | undefined, signal: AbortSignal): Promise<Came> {
+  const packed = body === undefined ? undefined : new Response(body, { headers: headers.has("content-type") ? { "Content-Type": headers.get("content-type")! } : {} });
+  const all: [string, string][] = r.headers.filter(([k]) => !/^content-type$/i.test(k));
+  // For a form with files, only this one knows how its parts are separated.
+  const type = packed?.headers.get("content-type") ?? headers.get("content-type");
+  if (type) all.push(["Content-Type", type]);
+  const res = await sendThere({ url: r.url, method: r.method, headers: all, body: packed && new Uint8Array(await packed.arrayBuffer()) }, signal);
+  return { ...res, type: res.headers.find(([k]) => /^content-type$/i.test(k))?.[1] ?? "", from: res.url };
+}
+export async function send(r: Asked, files: Record<string, File>, signal: AbortSignal, onPart?: (text: string) => void): Promise<Reply> {
   const headers = new Headers();
   for (const [k, v] of r.headers) {
     if (/^cookie$/i.test(k)) continue;
@@ -32,27 +50,27 @@ export async function send(r: Request, files: Record<string, File>, signal: Abor
     body = form;
   }
   const start = performance.now();
-  // Without the cookies that this browser has for the server: nobody expects a page like this one to use them.
-  const res = await fetch(r.url, { method: r.method, headers, body, signal, credentials: "omit", referrerPolicy: "no-referrer", cache: "no-store" });
-  const type = res.headers.get("content-type") ?? "";
-  const reply: Reply = { status: res.status, words: res.statusText, ms: Math.round(performance.now() - start), headers: [...res.headers], type, size: 0, from: res.redirected ? res.url : undefined };
+  const reply = program() ? await fromProgram(r, headers, body, signal) : await fromBrowser(r, headers, body, signal);
+  const { type } = reply;
+  const { body: got, ...head } = reply;
+  const done: Reply = { ...head, ms: Math.round(performance.now() - start), size: 0 };
   if (/^(text\/|application\/([\w.-]+\+)?(json|xml|yaml|x-ndjson|jsonl|problem|graphql|javascript|x-www-form-urlencoded))|event-stream/i.test(type) || !type) {
-    const reader = res.body?.getReader();
-    if (!reader) return { ...reply, text: "" };
+    const reader = got?.getReader();
+    if (!reader) return { ...done, text: "" };
     const words = new TextDecoder();
     let text = "";
     for (;;) {
-      const { done, value } = await reader.read().catch((e) => { if (signal.aborted && text) return { done: true, value: undefined }; throw e; });
-      if (done || !value) break;
-      reply.size += value.length;
+      const { done: ended, value } = await reader.read().catch((e) => { if (signal.aborted && text) return { done: true as const, value: undefined }; throw e; });
+      if (ended || !value) break;
+      done.size += value.length;
       text += words.decode(value, { stream: true });
       if (/event-stream|ndjson|jsonl/i.test(type)) onPart?.(text);
-      if (text.length > MOST_SHOWN) { reply.cut = true; void reader.cancel(); break; }
+      if (text.length > MOST_SHOWN) { done.cut = true; void reader.cancel(); break; }
     }
-    return { ...reply, text };
+    return { ...done, text };
   }
-  const blob = await res.blob();
-  return { ...reply, blob, size: blob.size };
+  const blob = await new Response(got, { headers: { "Content-Type": type } }).blob();
+  return { ...done, blob, size: blob.size };
 }
 export const sizeWords = (n: number) => (n < 1000 ? `${n} bytes` : n < 1_000_000 ? `${(n / 1000).toFixed(1)} kB` : `${(n / 1_000_000).toFixed(1)} MB`);
 export function pretty(text: string, type: string): string {

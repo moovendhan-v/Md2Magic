@@ -7,7 +7,7 @@ import { diff, historyOf, isSame } from "../src/lib/diff.ts";
 import { build, inPath, login, pairs, payload, serverUrl, shownRequest } from "../src/lib/request.ts";
 import { asText, sampleOf, samplesOf } from "../src/lib/sample.ts";
 import { opens, shapeOf } from "../src/lib/shape.ts";
-import { fromMarkdown, intoMarkdown, kindOf, kindOfText, read } from "../src/lib/source.ts";
+import { fromMarkdown, intoMarkdown, kindOf, kindOfText, lineOf, read } from "../src/lib/source.ts";
 import { endpoint, model, overview, partsOf, search, unexplained, usesOf } from "../src/lib/words.ts";
 
 const text = readFileSync(new URL("../examples/parcels.yaml", import.meta.url), "utf8");
@@ -233,4 +233,14 @@ test("text from somebody else can't do harm", async () => {
   shapeOf(a.root, a.models.constructor);
   const bomb = `openapi: 3.0.0\na: &a [1,1,1,1,1,1,1,1,1]\n${"bcdefghi".split("").map((c, i) => `${c}: &${c} [${Array(9).fill(`*${"abcdefgh"[i]}`)}]`).join("\n")}`;
   assert.equal((await read(bomb, "yaml")).problems.length, 1);
+});
+
+test("finds the line where something is written", () => {
+  const text = ["openapi: 3.1.0", "paths:", "  /a:", "    get: {}", "  /a/{id}:", "    get: {}", "    delete: {}", "components:", "  schemas:", "    A: {}"].join("\n");
+  assert.equal(lineOf(text, { method: "DELETE", path: "/a/{id}" }), 7);
+  // A method that is not under its path belongs to the next one.
+  assert.equal(lineOf(text, { method: "DELETE", path: "/a" }), 3);
+  assert.equal(lineOf(text, { model: "A" }), 10);
+  assert.equal(lineOf(text, { model: "B" }), undefined);
+  assert.equal(lineOf(JSON.stringify({ paths: { "/a": { get: {} } } }, null, 2), { method: "GET", path: "/a" }), 4);
 });

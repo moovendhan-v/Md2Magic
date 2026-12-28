@@ -1,5 +1,5 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { BookOpen, ChevronDown, ExternalLink, History, Menu as MenuIcon, MoreHorizontal, Pencil, TriangleAlert, X } from "lucide-react";
+import { ArrowLeft, BookOpen, ChevronDown, ExternalLink, History, Menu as MenuIcon, MoreHorizontal, Pencil, TriangleAlert, X } from "lucide-react";
 import { DropdownMenu } from "radix-ui";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { stringify } from "yaml";
@@ -10,15 +10,16 @@ import { Resize } from "@/components/resize";
 import { Sidebar } from "@/components/sidebar";
 import { ThemeToggle } from "@/components/theme";
 import { Button } from "@/components/ui/button";
-import { type Address, go, type Place, type View } from "@/lib/address";
+import { type Address, back, go, type Place, useBack, type View } from "@/lib/address";
 import { operationIn, serversOf } from "@/lib/api";
 import { diff, historyOf } from "@/lib/diff";
 import { lastDifferent, newsOf } from "@/lib/news";
 import { plan } from "@/lib/plan";
 import { blobUrl } from "@/lib/github";
+import { logo, program, tell } from "@/lib/host";
 import { useServer } from "@/lib/keep";
 import { pack } from "@/lib/link";
-import { fromMarkdown, parse } from "@/lib/source";
+import { fromMarkdown, lineOf, parse } from "@/lib/source";
 import { type File, keepDraft, keyOf, NotRead, useApi, useOld, usePast, useVersions } from "@/lib/use-api";
 import { endpoint, model, overview, partsOf } from "@/lib/words";
 import { EndpointNews, WhatsNew } from "@/pages/news";
@@ -71,8 +72,11 @@ export function ApiPage({ address, place }: { address: Address; place: Place }) 
   useEffect(() => { if (!said) return; const t = setTimeout(() => setSaid(undefined), 4000); return () => clearTimeout(t); }, [said]);
   useEffect(() => { if (!side) return; const k = (e: KeyboardEvent) => e.key === "Escape" && setSide(false); addEventListener("keydown", k); return () => removeEventListener("keydown", k); }, [side]);
 
-  const edit = () => {
+  const inside = place.from === "program";
+  const goBack = useBack();
+  const edit = (line?: number) => {
     if (!file) return;
+    if (inside) return tell({ type: "edit", line: line ?? (op ? lineOf(file.text, op) : hasModel ? lineOf(file.text, { model: address.model! }) : undefined) });
     if (place.from !== "draft") keepDraft(file);
     cache.removeQueries({ queryKey: ["api", "draft"] });
     go({ place: { from: "draft" }, view: "edit", op: address.op, model: address.model });
@@ -95,24 +99,25 @@ export function ApiPage({ address, place }: { address: Address; place: Place }) 
     <div className="grid h-dvh grid-rows-[auto_1fr]">
       <header className="flex h-14 items-center gap-1 border-b px-2 sm:gap-2 sm:px-3">
         {api && address.view === "docs" && <Button variant="ghost" size="icon" className="lg:hidden" aria-label="Endpoints" aria-expanded={side} onClick={() => setSide(true)}><MenuIcon /></Button>}
-        <a href="/" onClick={(e) => { if (e.metaKey || e.ctrlKey) return; e.preventDefault(); go({ view: "docs" }); }} aria-label="md2api, start page" className="shrink-0"><img src="/logo.svg" alt="" className="size-7" /></a>
+        {inside ? <img src={logo()} alt="" className="size-7 shrink-0" /> : <a href="/" onClick={(e) => { if (e.metaKey || e.ctrlKey) return; e.preventDefault(); go({ view: "docs" }); }} aria-label="md2api, start page" className="shrink-0"><img src="/logo.svg" alt="" className="size-7" /></a>}
+        {inside && <Button variant="ghost" size="icon" aria-label="Back" title="Back" disabled={!goBack} onClick={back}><ArrowLeft /></Button>}
         <To to={{ place, view: "docs", version: address.version }} className="min-w-0 truncate px-1 font-semibold max-sm:hidden">{title}</To>
         {!!list?.length && address.view === "docs" && <DropdownMenu.Root>
           <DropdownMenu.Trigger asChild><Button variant={version ? "secondary" : "ghost"} size="sm" className="max-w-44 min-w-0 text-muted-foreground max-md:hidden" aria-label="Version"><span className="truncate">{shown ? (shown.number ? `#${shown.number} ${shown.title}` : shown.title) : version ? version.slice(0, 7) : api?.version ? `Version ${api.version}` : "Latest version"}</span> <ChevronDown /></Button></DropdownMenu.Trigger>
           <DropdownMenu.Portal><DropdownMenu.Content align="start" sideOffset={6} className="z-50 max-h-96 w-80 max-w-[90vw] overflow-y-auto rounded-xl border bg-popover p-1 text-sm shadow-lg">{list.slice(0, 50).map((v, i) => <DropdownMenu.Item key={v.id} onSelect={() => go({ ...address, version: i ? v.id : undefined })} className="cursor-default rounded-lg px-2.5 py-1.5 outline-none data-highlighted:bg-muted"><span className="block truncate font-medium">{v.title}</span><span className="text-xs text-muted-foreground">{v.number ? `#${v.number}, ` : ""}{new Date(v.date).toLocaleDateString("en", { dateStyle: "medium" })}{i ? "" : ", latest"}</span></DropdownMenu.Item>)}</DropdownMenu.Content></DropdownMenu.Portal>
         </DropdownMenu.Root>}
-        <nav aria-label="Pages" className="mx-auto flex gap-1">{TABS.map(({ id, label, icon: Icon }) => { const on = address.view === id; return <Button key={id} asChild variant="ghost" className={on ? "bg-muted" : "text-muted-foreground"}><To to={{ ...address, view: id, was: undefined, version: id === "changes" ? undefined : address.version }} aria-current={on ? "page" : undefined}><Icon className={on ? "text-api" : ""} /><span>{label}</span></To></Button>; })}</nav>
-        {file && !version && <Button variant="ghost" className={address.view === "edit" ? "bg-muted" : "text-muted-foreground"} onClick={edit}><Pencil /><span className="max-md:sr-only">Edit</span></Button>}
+        <nav aria-label="Pages" className="mx-auto flex gap-1">{TABS.map(({ id, label, icon: Icon }) => { const on = address.view === id; return <Button key={id} asChild variant="ghost" className={on ? "bg-muted" : "text-muted-foreground"}><To to={{ ...address, view: id, was: undefined, version: id === "changes" ? undefined : address.version }} aria-current={on ? "page" : undefined}><Icon className={on ? "text-api" : ""} /><span className="max-[400px]:sr-only">{label}</span></To></Button>; })}</nav>
+        {file && !version && <Button variant="ghost" className={address.view === "edit" ? "bg-muted" : "text-muted-foreground"} onClick={() => edit()}><Pencil /><span className="max-md:sr-only">Edit</span></Button>}
         {file && <Menu label="More" button={<Button variant="ghost" size="icon" aria-label="More"><MoreHorizontal /></Button>} items={[
-          ["Copy a link", () => void share()],
+          ...(inside ? [] : [["Copy a link", () => void share()] as [string, () => void]]),
           ...(api ? [["Copy this page for AI", forAi] as [string, () => void]] : []),
           ["Copy the file", () => copy(file.text, "The text is copied.")],
-          [`Save ${file.name.split("/").at(-1)}`, () => download(file.text, file.name.split("/").at(-1)!)],
+          ...(inside ? [] : [[`Save ${file.name.split("/").at(-1)}`, () => download(file.text, file.name.split("/").at(-1)!)] as [string, () => void]]),
           ...(api && file.kind !== "json" ? [["Save as JSON", () => convert("json")] as [string, () => void]] : []),
           ...(api && file.kind !== "yaml" ? [["Save as YAML", () => convert("yaml")] as [string, () => void]] : []),
           ...(place.from === "github" ? [["See the file on GitHub", () => void open(blobUrl(place.at, version ?? place.at.ref), "_blank", "noreferrer")] as [string, () => void]] : []),
         ]} />}
-        <ThemeToggle />
+        {!inside && <ThemeToggle />}
       </header>
 
       <div className="grid min-h-0 lg:grid-cols-[auto_1fr]">
@@ -126,13 +131,14 @@ export function ApiPage({ address, place }: { address: Address; place: Place }) 
         </>}
         <main ref={main} className="relative flex min-h-0 min-w-0 flex-col overflow-y-auto *:shrink-0 lg:col-start-2">
           {version && <p className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b bg-changed/10 px-5 py-2 text-sm">You see an old version{shown && `, from ${new Date(shown.date).toLocaleDateString("en", { dateStyle: "medium" })}`}. <To to={{ ...address, version: undefined }} className="font-medium underline underline-offset-4">Go to the latest</To></p>}
+          {inside && wrong && api && <button type="button" onClick={() => edit(wrong.problems[0].line)} className="flex items-baseline gap-2 border-b bg-removed/10 px-5 py-2 text-left text-sm hover:bg-removed/15"><span className="shrink-0 font-medium">Line {wrong.problems[0].line}.</span> <span className="[overflow-wrap:anywhere]">{wrong.problems[0].message}</span></button>}
           {place.from === "draft" && address.view !== "edit" && file && <p className="border-b px-5 py-2 text-sm text-muted-foreground">This draft is only in your browser.<span className="max-sm:hidden"> Save the file, and commit it to your repository.</span></p>}
           {address.view === "edit" && file ? <Edit key={file.name} name={file.name} kind={file.kind} text={file.text} onChange={() => void cache.invalidateQueries({ queryKey: ["api", "draft"], refetchType: "none" })} />
             : address.view === "changes" && list ? <div className="mx-auto w-full max-w-4xl p-5 sm:p-10"><Changes key={list[0]?.id} address={address} versions={list} past={past.data} diffs={diffs} loading={past.isPending && list.length > 0} /></div>
             : address.view === "changes" && versions.error ? <Message title="The versions can't be read" text={versions.error.message} to={{ ...address, view: "docs" }} />
             : got.isPending ? <Waiting />
-            : wrong ? <Wrong e={wrong} onEdit={edit} canEdit={!version} />
-            : got.error ? <Message title="This can't be opened" text={got.error.message} />
+            : wrong && !api ? <Wrong e={wrong} onEdit={edit} canEdit={!version} />
+            : got.error && !api ? <Message title="This can't be opened" text={got.error.message} />
             : api && (address.op ? op ? <Endpoint key={op.id} api={api} op={op} address={address} place={keyOf(place)} from={from} server={addressFor(serversOf(api, op), server.index === -1 ? { ...server, index: 0 } : server, from)} history={history} news={fresh && <EndpointNews news={fresh} id={op.id} from={was!.name} task={() => task([op.id])} />} before={order[order.indexOf(op) - 1]} after={order[order.indexOf(op) + 1]} /> : <Message title={`There is no endpoint “${address.op}”`} text="It may have another path in this version." to={{ ...address, op: undefined }} />
               : address.model ? hasModel ? <Model key={address.model} api={api} name={address.model} address={address} /> : <Message title={`There is no model “${address.model}”`} text="It may have another name in this version." to={{ ...address, model: undefined }} />
               : address.since !== undefined ? <WhatsNew key={keyOf(place)} api={api} address={address} place={place} news={news} was={was} olds={olds.map((p) => p.version)} loading={versions.isPending || (past.isPending && !!list?.length)} error={versions.error?.message} task={() => task()} />
@@ -147,12 +153,12 @@ export function ApiPage({ address, place }: { address: Address; place: Place }) 
 function Message({ title, text, to }: { title: string; text: string; to?: Address }) {
   return <div className="mx-auto max-w-xl px-5 py-20 text-center"><h1 className="text-xl font-semibold text-balance [overflow-wrap:anywhere]">{title}</h1><p className="mt-2 text-muted-foreground">{text}</p><Button asChild variant="outline" className="mt-5"><To to={to ?? { view: "docs" }}>{to ? "See the whole API" : "Go to the start page"}</To></Button></div>;
 }
-function Wrong({ e, onEdit, canEdit }: { e: NotRead; onEdit: () => void; canEdit: boolean }) {
+function Wrong({ e, onEdit, canEdit }: { e: NotRead; onEdit: (line?: number) => void; canEdit: boolean }) {
   return (
     <div className="mx-auto max-w-2xl px-5 py-16">
       <h1 className="text-xl font-semibold">This file has {e.problems.length === 1 ? "a mistake" : `${e.problems.length} mistakes`} in it</h1>
       <ul className="mt-4 divide-y rounded-xl border text-sm">{e.problems.slice(0, 10).map((p, i) => <li key={i} className="flex gap-2.5 px-4 py-3"><TriangleAlert className="mt-0.5 size-4 shrink-0 text-removed" /><span className="[overflow-wrap:anywhere]"><span className="font-medium">Line {p.line}.</span> {p.message}</span></li>)}</ul>
-      {canEdit && <Button className="mt-5" onClick={onEdit}><Pencil /> Correct it here</Button>}
+      {canEdit && <Button className="mt-5" onClick={() => onEdit(e.problems[0].line)}><Pencil /> {program() ? "Correct it" : "Correct it here"}</Button>}
       <Button asChild variant="ghost" className="mt-5 ml-2"><a href="https://learn.openapis.org" target="_blank" rel="noreferrer">How OpenAPI is written <ExternalLink /></a></Button>
     </div>
   );

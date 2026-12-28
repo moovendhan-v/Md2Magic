@@ -193,6 +193,19 @@ npx -y https://md2api.cybertechmind.com/md2api.tgz utcp init
 
 `md2api utcp serve` gives them over HTTP instead, with the manual at `http://127.0.0.1:4011/utcp`. Only programs on your computer can ask there.
 
+## In VS Code
+
+The extension opens the OpenAPI or Swagger file beside its text, with the same pages as the website. The page follows while you type, and the versions come from your local Git, with what you have not committed yet. Nothing is uploaded.
+
+Open the file and press the button at the top right, or `Ctrl+K Shift+A`. **Edit** goes to the line of what you look at. **Try it** has no CORS there, because VS Code sends the request.
+
+It is not in the Marketplace yet. Until then, build it from the repository:
+
+```bash
+npm ci && npm run vscode:package
+code --install-extension vscode-extension/md2api.vsix
+```
+
 ## Commands
 
 The website has the package, so nothing has to be installed. Write this in place of `md2api`: `npx -y https://md2api.cybertechmind.com/md2api.tgz`

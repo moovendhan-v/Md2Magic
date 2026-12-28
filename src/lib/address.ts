@@ -1,10 +1,11 @@
 import { useSyncExternalStore } from "react";
+import { program } from "./host.ts";
 import { type OnGitHub, valid } from "./github.ts";
 
 /* What is shown is in the address, so that every endpoint and every comparison has a link. */
 
 export type View = "docs" | "changes" | "edit";
-export type Place = { from: "github"; at: OnGitHub } | { from: "url"; url: string } | { from: "link"; packed: string } | { from: "draft" };
+export type Place = { from: "github"; at: OnGitHub } | { from: "url"; url: string } | { from: "link"; packed: string } | { from: "draft" } | { from: "program"; name: string };
 export interface Address { place?: Place; wrong?: boolean; view: View; op?: string; model?: string; part?: string; version?: string; was?: string; /** Show only what is new since this version. "" is the last version that was different. */ since?: string }
 
 export const EXAMPLE: Place = { from: "github", at: { repo: "moovendhan-v/md2api", file: "examples/parcels.yaml", ref: "main" } };
@@ -53,8 +54,18 @@ const subscribe = (l: () => void) => {
   listeners.add(l);
   return () => void listeners.delete(l);
 };
-export const useHref = () => useSyncExternalStore(subscribe, () => location.pathname + location.search + location.hash);
+// A page inside of a program has no address of its own, so it remembers where it was.
+let been = ["/"];
+export const useHref = () => useSyncExternalStore(subscribe, () => (program() ? been[0] : location.pathname + location.search + location.hash));
+export const useBack = () => useSyncExternalStore(subscribe, () => program() !== undefined && been.length > 1);
+export function back() {
+  been = been.slice(1);
+  changed();
+}
 export function go(a: Address, replace = false) {
-  history[replace ? "replaceState" : "pushState"](null, "", urlOf(a));
+  if (program()) {
+    const url = urlOf(a);
+    if (url !== been[0]) been = [url, ...been.slice(replace ? 1 : 0, 100)];
+  } else history[replace ? "replaceState" : "pushState"](null, "", urlOf(a));
   changed();
 }

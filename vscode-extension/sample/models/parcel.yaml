@@ -1,0 +1,5 @@
+type: object
+required: [id, status]
+properties:
+  id: { type: string, description: Its number., examples: [p_1] }
+  status: { type: string, enum: [waiting, moving, delivered] }

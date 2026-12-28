@@ -37,6 +37,12 @@ The command is not on npm yet, so write `npx https://md2api.cybertechmind.com/md
 
 All of it is explained in [the documentation](docs/guide.md), which is also [on the website](https://md2api.cybertechmind.com/docs).
 
+## In VS Code
+
+![The file and its page beside each other in VS Code](.github/media/vscode.png)
+
+The [extension](vscode-extension) shows the same pages beside the text, and follows while you type. [How to get it](docs/guide.md#in-vs-code).
+
 ## Work on it
 
 ```bash
@@ -50,6 +56,8 @@ npm test
 | `src` | The website. Files only, no code on a server |
 | `src/lib` | Reading, comparing and explaining an API. The website and the command use the same |
 | `cli` | The command `md2api`, which is published from `packages/md2api` |
+| `src/hosted` | The same page inside of a program, such as VS Code |
+| `vscode-extension` | The extension for VS Code |
 | `examples` | The example of the website. The API in it is invented |
 
 ## Put it online

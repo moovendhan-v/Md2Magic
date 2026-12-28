@@ -1,6 +1,7 @@
 import { FileUp, TriangleAlert, X } from "lucide-react";
 import { useRef, useState } from "react";
 import { CopyButton, Heading, Method, Path, To } from "@/components/bits";
+import { program } from "@/lib/host";
 import { Button } from "@/components/ui/button";
 import { type Address, go, type Place } from "@/lib/address";
 import { type Api, type Operation, operationIn } from "@/lib/api";
@@ -42,6 +43,7 @@ function OldFile({ place }: { place: Place }) {
 
 /** Only what is new since a version: what to update in an app, and what it can use now. */
 export function WhatsNew({ api, address, place, news, was, olds, loading, error, task }: { api: Api; address: Address; place: Place; news?: News; was?: { id: string; name: string }; olds: Version[]; loading: boolean; error?: string; task: () => string }) {
+  const git = place.from === "github" || (place.from === "program" && olds.length > 0);
   const ops = news?.d.ops ?? [];
   const risks = (id: string) => news!.d.risks.filter((r) => r.op === id);
   const [gone, fresh, changed] = [ops.filter((o) => o.kind === "removed"), ops.filter((o) => o.kind === "added"), ops.filter((o) => o.kind === "changed").sort((a, b) => Number(!risks(a.id).length) - Number(!risks(b.id).length))];
@@ -53,13 +55,13 @@ export function WhatsNew({ api, address, place, news, was, olds, loading, error,
       <p className="mt-2 max-w-[68ch] text-muted-foreground">What to update in an app that uses this API, and what it can use now.</p>
       <div className="mt-6 flex flex-wrap items-center gap-2">
         {olds.length > 0 && <select aria-label="Since this version" className={`${select} basis-60`} value={address.since || was?.id || ""} onChange={(e) => go({ ...address, since: e.target.value }, true)}>{!was && <option value={address.since || ""}>Choose a version…</option>}{olds.map((v) => <option key={v.id} value={v.id}>Since {label(v)}</option>)}</select>}
-        {place.from !== "github" && was && <p className="min-w-0 flex-1 text-sm [overflow-wrap:anywhere]">Since {was.name}</p>}
-        {place.from !== "github" && was && <OldFile place={place} />}
+        {!git && was && <p className="min-w-0 flex-1 text-sm [overflow-wrap:anywhere]">Since {was.name}</p>}
+        {!git && was && <OldFile place={place} />}
         {news && <CopyButton className="h-9" text={task}>Copy the plan for AI</CopyButton>}
       </div>
 
       {!news ? <div className="mt-6 rounded-xl border border-dashed p-5 text-sm text-muted-foreground">
-        {loading ? "Reading the versions…" : error ? error : place.from === "github" ? address.since ? "This version can't be read. It has a mistake in it, or it is too old to be shown here." : "There is no older version of this file yet." : <div className="flex flex-wrap items-center gap-3"><p className="basis-full">This file has no versions, because it does not come from GitHub. Choose the file that your app was written for, and you see what is new since then. It stays in your browser.</p><OldFile place={place} /></div>}
+        {loading ? "Reading the versions…" : error ? error : git ? address.since ? "This version can't be read. It has a mistake in it, or it is too old to be shown here." : "There is no older version of this file yet." : <div className="flex flex-wrap items-center gap-3"><p className="basis-full">This file has no versions, because it {place.from === "program" ? "is not in Git yet" : "does not come from GitHub"}. Choose the file that your app was written for, and you see what is new since then. It stays in {program() ?? "your browser"}.</p><OldFile place={place} /></div>}
       </div> : <>
         <p className="mt-4 text-sm text-muted-foreground">{[[fresh.length, "new"], [changed.length, "to update"], [gone.length, "gone"]].filter(([n]) => n).map(([n, w]) => `${n} ${w}`).join(", ") || "No endpoint is new or changed."}</p>
         {wide.length > 0 && <ul className="mt-4 space-y-1.5 rounded-xl bg-changed/10 p-4 text-sm">{wide.map((r, i) => <li key={i}><span className="font-medium">{r.what}.</span> <span className="text-muted-foreground">{r.why}</span></li>)}</ul>}

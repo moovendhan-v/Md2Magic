@@ -3,6 +3,7 @@ import type { Place } from "./address.ts";
 import type { Api, Problem } from "./api.ts";
 import type { Past } from "./diff.ts";
 import { beside, MOST, textOf, type Version, versionsOf } from "./github.ts";
+import { askText, askVersions, NOW } from "./host.ts";
 import { store } from "./keep.ts";
 import { unpack } from "./link.ts";
 import { FILES, type Kind, kindOf, kindOfText, type Load, read } from "./source.ts";
@@ -44,7 +45,7 @@ async function fromWeb(url: string): Promise<string> {
   if (/^\s*<(!doctype|html)/i.test(text)) throw new Error("This is a web page, not the file. Look on it for a link to openapi.json or swagger.json.");
   return text;
 }
-export const keyOf = (p: Place) => (p.from === "github" ? `${p.at.repo}/${p.at.ref}/${p.at.file}` : p.from === "link" ? p.packed : p.from === "url" ? p.url : p.from);
+export const keyOf = (p: Place) => (p.from === "github" ? `${p.at.repo}/${p.at.ref}/${p.at.file}` : p.from === "link" ? p.packed : p.from === "url" ? p.url : p.from === "program" ? `program/${p.name}` : p.from);
 async function fileOf(p: Place, version?: string): Promise<{ file: File; load?: Load }> {
   if (p.from === "github") return { file: { name: p.at.file, kind: kindOf(p.at.file), text: await textOf(p.at, version) }, load: beside(p.at, version) };
   if (p.from === "url") {
@@ -52,6 +53,7 @@ async function fileOf(p: Place, version?: string): Promise<{ file: File; load?: 
     const name = new URL(p.url).pathname.split("/").at(-1) || "openapi";
     return { file: { name: FILES.test(name) ? name : `${name}.${kindOfText(text) === "json" ? "json" : "yaml"}`, kind: kindOfText(text), text }, load: (path) => fromWeb(new URL(path, p.url).href) };
   }
+  if (p.from === "program") return { file: { name: p.name, kind: kindOf(p.name), text: await askText(version) }, load: (path) => askText(version, path) };
   if (p.from === "draft") {
     const d = draft();
     if (!d) throw new Error("There is no draft in this browser.");
@@ -71,15 +73,17 @@ export function useApi(p: Place, version?: string) {
       return { file, api: got.api };
     },
     // A version never changes. What is on a branch does.
-    staleTime: version || p.from === "link" ? Infinity : 60_000,
+    staleTime: version || p.from === "link" || p.from === "program" ? Infinity : 60_000,
     retry: false,
     // It has schemas that contain themselves, which can't be compared piece by piece.
     structuralSharing: false,
   });
 }
 export function useVersions(p: Place) {
-  return useQuery({ queryKey: ["versions", keyOf(p)], staleTime: 60_000, retry: false, queryFn: async (): Promise<Version[]> => (p.from === "github" ? versionsOf(p.at) : []) });
+  return useQuery({ queryKey: ["versions", keyOf(p)], staleTime: 60_000, retry: false, queryFn: async (): Promise<Version[]> => (p.from === "github" ? versionsOf(p.at) : p.from === "program" ? askVersions() : []) });
 }
+/** While somebody writes, only the newest version is read again. */
+const known = new Map<string, Api>();
 /** What was in each version, the oldest first. A large file has fewer, because each one is read whole. */
 export function usePast(p: Place, versions: Version[] | undefined, got: Got | undefined) {
   const size = got?.file.text.length ?? 0;
@@ -97,8 +101,11 @@ export function usePast(p: Place, versions: Version[] | undefined, got: Got | un
         for (let next = left.shift(); next; next = left.shift()) {
           const { version, i } = next;
           // A version with a mistake in it is left out.
-          const r = await fileOf(p, version.id).then((f) => read(f.file.text, f.file.kind, f.load)).catch(() => undefined);
-          if (r?.api) out[i] = { version, api: r.api };
+          const key = p.from === "program" && version.id !== NOW ? `${keyOf(p)} ${version.id}` : "";
+          const api = known.get(key) ?? (await fileOf(p, version.id).then((f) => read(f.file.text, f.file.kind, f.load)).catch(() => undefined))?.api;
+          if (!api) continue;
+          if (key) known.set(key, api);
+          out[i] = { version, api };
         }
       }));
       return out.filter((x) => !!x).reverse();

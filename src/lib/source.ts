@@ -23,6 +23,25 @@ export function fromMarkdown(text: string): { spec: string; found: boolean } {
   }
   return { spec: "", found: false };
 }
+/** The line where an endpoint or a model is written, when it is in this file. */
+export function lineOf(text: string, what: { method: string; path: string } | { model: string }): number | undefined {
+  const lines = text.split(/\r?\n/);
+  const named = (key: string) => { const k = key.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); return new RegExp(`^\\s+(["']?)${k}\\1\\s*:`); };
+  if ("model" in what) {
+    const from = lines.findIndex((l) => /^\s*["']?(schemas|definitions)["']?\s*:/.test(l));
+    const i = from < 0 ? -1 : lines.findIndex((l, n) => n > from && named(what.model).test(l));
+    return i < 0 ? undefined : i + 1;
+  }
+  const at = lines.findIndex((l) => named(what.path).test(l));
+  if (at < 0) return undefined;
+  const deep = /^\s*/.exec(lines[at])![0].length;
+  const method = new RegExp(`^\\s+["']?${what.method}["']?\\s*:`, "i");
+  for (let i = at + 1; i < lines.length; i++) {
+    if (lines[i].trim() && /^\s*/.exec(lines[i])![0].length <= deep) break;
+    if (method.test(lines[i])) return i + 1;
+  }
+  return at + 1;
+}
 /** The same file with another block in it. */
 export function intoMarkdown(text: string, spec: string): string {
   const lines = text.split(/\r?\n/);

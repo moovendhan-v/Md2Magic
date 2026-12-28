@@ -11,7 +11,10 @@
     "typecheck": "tsc --noEmit",
     "test": "npm run -s build:cli && node --test test/*.test.mjs",
     "deploy": "wrangler deploy",
-    "build:cli": "vite build --config vite.cli.config.ts"
+    "build:cli": "vite build --config vite.cli.config.ts",
+    "vscode:build": "tsc -p vscode-extension && node vscode-extension/scripts/build.mjs",
+    "vscode:test": "npm run vscode:build && node vscode-extension/test/run.mjs",
+    "vscode:package": "npm run vscode:build && cd vscode-extension && npx --yes @vscode/vsce@4.1.1 package --no-dependencies --baseContentUrl https://github.com/moovendhan-v/md2api/blob/main/vscode-extension --out md2api.vsix"
   },
   "dependencies": {
     "@fontsource-variable/archivo": "^5.3.1",
@@ -33,7 +36,9 @@
     "@types/node": "^22.20.8",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
+    "@types/vscode": "~1.90.0",
     "@vitejs/plugin-react": "^6.4.0",
+    "@vscode/test-electron": "^3.1.0",
     "shadcn": "^4.24.1",
     "tailwindcss": "^4.3.5",
     "tw-animate-css": "^1.5.0",

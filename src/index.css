@@ -191,3 +191,12 @@
 .document.small :is(p, ul, ol) { margin-block: 0.4em; }
 .document.small > :first-child { margin-top: 0; }
 .document.small > :last-child { margin-bottom: 0; }
+
+/* Also where a program around the page brings a look of its own. */
+html {
+  color-scheme: light;
+  scrollbar-color: color-mix(in oklab, var(--muted-foreground) 45%, transparent) transparent;
+}
+html.dark {
+  color-scheme: dark;
+}
