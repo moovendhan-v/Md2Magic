@@ -74,7 +74,7 @@ export function Home({ wrong }: { wrong?: boolean }) {
   const write = () => { keepDraft({ name: "schema.dbml", kind: "dbml", text: START }); go({ place: { from: "draft" }, view: "edit" }); };
   return (
     <div className={`min-h-dvh bg-zinc-950 text-base text-zinc-50 selection:bg-emerald-300 selection:text-zinc-950 ${over ? "outline-4 -outline-offset-8 outline-db outline-dashed" : ""}`} onDragOver={(e) => { e.preventDefault(); setOver(true); }} onDragLeave={(e) => { if (!e.relatedTarget) setOver(false); }} onDrop={drop}>
-      <Nav name="md2db" github={REPO} links={[["#versions", "Versions"], ["#ai", "Your AI"], ["#vscode", "VS Code"], ["/docs", "Documentation"]]}><To to={EXAMPLE} className="flex h-10 items-center rounded-lg border border-zinc-800 px-4 text-sm font-medium outline-none hover:bg-zinc-900 focus-visible:ring-3 focus-visible:ring-zinc-50">Example</To></Nav>
+      <Nav name="md2db" github={REPO} links={[["#versions", "Versions"], ["#ai", "Your AI"], ["#vscode", "VS Code"], ["/docs", "Documentation"], ["/about", "About"]]}><To to={EXAMPLE} className="flex h-10 items-center rounded-lg border border-zinc-800 px-4 text-sm font-medium outline-none hover:bg-zinc-900 focus-visible:ring-3 focus-visible:ring-zinc-50">Example</To></Nav>
       <main>
         <Hero title="Know why every table is there" text="Open the file that describes your database. You get the reason for each table, a diagram, and what every commit changed.">
           <div className="space-y-3">
