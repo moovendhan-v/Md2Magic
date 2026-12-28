@@ -126,6 +126,11 @@
 }
 
 @layer base {
+  /* The hand over everything that can be clicked. */
+  button:not(:disabled),
+  summary {
+    cursor: pointer;
+  }
   * {
     @apply border-border outline-ring/50;
   }
