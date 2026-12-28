@@ -93,7 +93,7 @@ export function Home({ wrong }: { wrong?: boolean }) {
         <Questions items={FAQ} />
         <Closing title="Start with the file you have"><To to={EXAMPLE} className={MAIN_BUTTON}>See the example <ArrowRight className="size-4" /></To></Closing>
       </main>
-      <Footer name="md2db" links={[["/docs", "Documentation"], ["/llms.txt", "For AI"], [VSCODE, "VS Code"], [REPO, "GitHub"]]} />
+      <Footer name="md2db" links={[["https://youtu.be/2PVrCLR6hVQ", "Watch the film"], ["/docs", "Documentation"], ["/llms.txt", "For AI"], [VSCODE, "VS Code"], [REPO, "GitHub"]]} />
     </div>
   );
 }
