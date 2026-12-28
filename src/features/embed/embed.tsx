@@ -58,6 +58,8 @@ export function Embed() {
       const { md, mode, dark, turn } = e.data;
       // Only here: it is not the theme someone chose for md2arch.
       document.documentElement.classList.toggle("dark", !!dark);
+      // Scroll bars and fields of the browser follow this one.
+      document.documentElement.style.colorScheme = dark ? "dark" : "light";
       setShow({ md, mode: mode === "present" || mode === "live" || mode === "failure" || mode === "edit" ? mode : "view", dark: !!dark, turn: Number(turn) || 0 });
     };
     // The voice is chosen in the presenter, which Md2Magic opens in a frame of its own.
