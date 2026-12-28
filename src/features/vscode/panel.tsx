@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { parse } from "@/domain/dsl/parse";
 import type { Scene } from "@/domain/layout";
 import { hasTraffic, planOf } from "@/domain/present/traffic";
+import { paletteOf } from "@/domain/looks/palette";
 import { PALETTES, type Palette } from "@/domain/render/palette";
 import { blocksIn } from "@/domain/workspace/markdown";
 import { useDrag, ZoomBar } from "@/features/present/canvas";
@@ -122,7 +123,7 @@ function Drawn({ name, scene, palette, onLine, lineOf }: Omit<ViewerProps, "sour
         aria-label={`Diagram: ${name}`}
         data-viewer=""
         className="absolute inset-0 size-full cursor-grab touch-none select-none active:cursor-grabbing"
-        style={{ background: palette.background }}
+        style={{ background: paletteOf(scene.style, palette).background }}
         {...drag}
         onPointerDown={(e) => {
           pressed.current = { x: e.clientX, y: e.clientY, line: lineAt(e.target) };

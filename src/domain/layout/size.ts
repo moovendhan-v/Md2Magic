@@ -13,6 +13,8 @@ export const HEADER = 44;
 /** In an architecture, services are drawn the way the vendors do: a tile with the name beside it. */
 export const isCard = (n: Pick<DiagramNode, "icon" | "shape" | "fields">, kind: DiagramKind) => kind === "architecture" && !!n.icon && (n.shape === "box" || n.shape === "cylinder") && !n.fields;
 export const TILE = 64;
+/** The side of the square of this tile. */
+export const sideOf = (tile: { size?: number }) => tile.size ?? TILE;
 
 const NAME = 14;
 const NOTE = 12.5;

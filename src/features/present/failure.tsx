@@ -5,10 +5,10 @@ import { type KeyboardEvent as Key, type PointerEvent, useEffect, useMemo, useRe
 import { DiagramScene, EdgeText } from "@/components/diagram/diagram-scene";
 import { useView } from "@/components/diagram/use-view";
 import { Button } from "@/components/ui/button";
-import { groupHeader, TILE } from "@/domain/layout/size";
+import { groupHeader, sideOf } from "@/domain/layout/size";
 import type { Point, Scene, SceneNode } from "@/domain/layout/types";
 import { type Effect, effectsOf, type Needs, type State, weakest } from "@/domain/present/failure";
-import { PALETTES, type Palette } from "@/domain/render/palette";
+import type { Palette } from "@/domain/render/palette";
 import { roundedPath } from "@/domain/render/path";
 import { fullScreen, useDrag, ZoomBar } from "./canvas";
 
@@ -51,22 +51,23 @@ function styleOf(scene: Scene, boxes: Record<string, Effect>, arrows: Record<num
   scene.edges.forEach((_, i) => {
     const state = arrows[i]?.state ?? "works";
     // These lines are drawn again above, in another colour.
-    if (state === "stopped" || state === "degraded") css.push(`[data-failure] path[data-edge="${i}"] { opacity: 0 }`);
+    if (state === "stopped" || state === "degraded") css.push(`[data-failure] :is(path[data-edge="${i}"], [data-wire="${i}"]) { opacity: 0 }`);
     else if (state === "idle") css.push(`[data-failure] [data-edge="${i}"] { opacity: 0.3 }`);
   });
   return css.join("\n");
 }
 
 /** The diagram, where boxes can be switched off to see what the others do then. */
-export function Failure({ name, palette, scene, needs, modes }: { name: string; palette: Palette; scene: Scene; needs: Needs; modes: React.ReactNode }) {
+export function Failure({ name, palette, darkPage, scene, needs, modes }: { name: string; palette: Palette; /** What is around the drawing can be light when that is dark. */ darkPage: boolean; scene: Scene; needs: Needs; modes: React.ReactNode }) {
   const [off, setOff] = useState<ReadonlySet<string>>(new Set());
   const { boxes, arrows } = useMemo(() => effectsOf(needs, off), [needs, off]);
   const most = useMemo(() => weakest(needs), [needs]);
   const panel = useRef<HTMLDivElement>(null);
   const { svg, view, fit, pan, zoom } = useView(scene, 60);
   const click = useClicks(useDrag(pan));
-  const dark = palette.background === PALETTES.dark.background;
+  const dark = palette.dark;
   const color = (s: State) => LOOKS[s].color[dark ? 1 : 0];
+  const beside = (s: State) => LOOKS[s].color[darkPage ? 1 : 0];
   const label = new Map(needs.boxes.map((b) => [b.id, b.label]));
 
   /** Several at once are the boxes of a group: all off, or all on again. */
@@ -144,7 +145,7 @@ export function Failure({ name, palette, scene, needs, modes }: { name: string; 
               })}
             </g>
             {/* Numbers and labels stay readable where such a line passes. */}
-            <g aria-hidden>{scene.edges.map((e, i) => e.labelAt && ["stopped", "degraded"].includes(arrows[i]?.state) && <EdgeText key={i} index={i} e={e} at={e.labelAt} p={palette} />)}</g>
+            <g aria-hidden>{scene.edges.map((e, i) => e.labelAt && ["stopped", "degraded"].includes(arrows[i]?.state) && <EdgeText key={i} index={i} scene={scene} at={e.labelAt} p={palette} />)}</g>
             {scene.groups.map((g) => {
               const ids = needs.inside.get(g.id) ?? [];
               const box = { x: g.x + 14, y: g.y + 13, width: groupHeader(g) - 10, height: 18 };
@@ -159,7 +160,7 @@ export function Failure({ name, palette, scene, needs, modes }: { name: string; 
         </svg>
         {modes}
         {off.size > 0 && (
-          <ul aria-label="What the signs mean" className="absolute bottom-3 left-3 flex max-w-[calc(100%-11rem)] flex-wrap gap-x-3 gap-y-1 rounded-lg bg-background/80 px-2 py-1 text-xs text-muted-foreground max-sm:hidden">
+          <ul aria-label="What the signs mean" className="absolute bottom-3 left-3 flex max-w-[calc(100%-11rem)] flex-wrap gap-x-3 gap-y-1 rounded-lg px-2 py-1 text-xs max-sm:hidden" style={{ background: palette.background, color: palette.muted }}>
             {by.map(({ state }) => <li key={state} className="flex items-center gap-1.5"><Sign state={state} color={color(state)} />{LOOKS[state].word}</li>)}
           </ul>
         )}
@@ -180,7 +181,7 @@ export function Failure({ name, palette, scene, needs, modes }: { name: string; 
                 const rest = all.filter((b) => !told.includes(b));
                 return (
                   <section key={state} aria-label={LOOKS[state].word}>
-                    <h3 className="flex items-center gap-1.5 text-xs font-medium" style={{ color: color(state) }}><Sign state={state} color={color(state)} /> {LOOKS[state].word} <span className="font-normal text-muted-foreground tabular-nums">{all.length}</span></h3>
+                    <h3 className="flex items-center gap-1.5 text-xs font-medium" style={{ color: beside(state) }}><Sign state={state} color={beside(state)} /> {LOOKS[state].word} <span className="font-normal text-muted-foreground tabular-nums">{all.length}</span></h3>
                     <ul className="mt-1.5 space-y-2">
                       {told.map((b) => (
                         <li key={b.id} className="flex items-start gap-2 text-sm">
@@ -233,7 +234,7 @@ const Sign = ({ state, color }: { state: State; color: string }) => (
 /** The state of a box: its sign and its word above it, or only the sign in its corner where all is well, or where words would be too small. */
 function Badge({ n, state, color, palette, size, words }: { n: SceneNode; state: State; color: string; palette: Palette; size: number; words: boolean }) {
   const text = state === "works" || !words ? "" : short(state);
-  const [left, width] = n.tile ? [n.x + n.tile.x, TILE] : [n.x, n.width];
+  const [left, width] = n.tile ? [n.x + n.tile.x, sideOf(n.tile)] : [n.x, n.width];
   const cx = left + (text ? width / 2 : width);
   const top = (n.tile ? n.y + n.tile.y : n.y) + 4;
   const wide = text ? text.length * 6.6 + 31 : 20;

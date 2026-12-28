@@ -1,4 +1,4 @@
-import { TILE } from "@/domain/layout/size";
+import { sideOf } from "@/domain/layout/size";
 import type { Scene } from "@/domain/layout/types";
 import type { Plan, World } from "@/domain/present/traffic";
 import { roundedPath } from "@/domain/render/path";
@@ -126,7 +126,7 @@ export class Glow {
       if (!s || !p || (s.in < 0.05 && !s.waiting)) continue;
       const hurt = s.failed > 0.1 || (p.role === "queue" && s.full);
       const strength = Math.min(1, 0.4 + s.load * 0.6) * (hurt ? 0.8 + 0.2 * Math.sin(beat * 5) : 1);
-      const [x, y, width, height] = n.tile ? [n.x + n.tile.x, n.y + n.tile.y, TILE, TILE] : [n.x, n.y, n.width, n.height];
+      const [x, y, width, height] = n.tile ? [n.x + n.tile.x, n.y + n.tile.y, sideOf(n.tile), sideOf(n.tile)] : [n.x, n.y, n.width, n.height];
       g.strokeStyle = hurt ? colors.failed : s.load >= 0.9 ? colors.busy : colors.request;
       for (const [out, line, alpha] of [[9, 10, 0.08], [6, 6, 0.14], [3.5, 2, 0.8]]) {
         g.lineWidth = line;

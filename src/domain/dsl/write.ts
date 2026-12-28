@@ -13,7 +13,9 @@ export const toId = (s: string) => {
 export function write(d: Diagram): string {
   const out = [`diagram ${d.kind}`];
   if (d.title) out.push(`title ${clean(d.title)}`);
-  out.push(`direction ${d.direction}`, "");
+  if (!d.style || d.directed) out.push(`direction ${d.direction}`);
+  if (d.style) out.push(`style: ${d.style}`);
+  out.push("");
 
   const declare = (n: DiagramGroup & { shape?: string; note?: string; traffic?: Traffic }) => {
     const attrs = [n.icon && `icon: ${n.icon}`, n.shape && n.shape !== "box" && `shape: ${n.shape}`, n.color && `color: ${n.color}`, n.move && `move: ${writeMove(n.move)}`, ...writeTraffic(n.traffic)].filter(Boolean).join(", ");

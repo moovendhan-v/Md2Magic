@@ -12,7 +12,8 @@ export function useDiagram(source: string, direction?: Direction) {
   // The drawing can be turned to suit the screen without touching the text.
   const diagram = useMemo(() => {
     const d = parsed.diagram;
-    if (!direction || direction === d.direction) return d;
+    // A style has a layout of its own.
+    if (!direction || direction === d.direction || d.style) return d;
     // What was moved by hand was moved in the direction it is written in.
     return { ...d, direction, nodes: d.nodes.map((n) => ({ ...n, move: undefined })), groups: d.groups.map((g) => ({ ...g, move: undefined })) };
   }, [parsed, direction]);

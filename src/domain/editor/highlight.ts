@@ -1,3 +1,4 @@
+import { lookIn } from "@/domain/looks/looks";
 import { stripComment } from "@/domain/dsl/parse";
 
 export type TokenType = "plain" | "keyword" | "string" | "arrow" | "attr" | "value" | "comment" | "punct" | "label" | "step" | "heading" | "bold";
@@ -13,6 +14,14 @@ export function highlightLine(line: string): Token[] {
   const code = stripComment(line);
   const tokens: Token[] = [];
   const push = (type: TokenType, text: string) => void (text && tokens.push({ type, text }));
+  // `style: dark-glow`, also without the colon.
+  const style = lookIn(code) && /^(\s*)(style)(\s*:?\s*)(.+?)(\s*)$/.exec(code);
+  if (style) {
+    (["plain", "keyword", "punct", "value", "plain"] as const).forEach((type, i) => push(type, style[i + 1]));
+    push("comment", line.slice(code.length));
+    return tokens;
+  }
+
   let attrs = false;
   let value = false;
   let seenArrow = false;

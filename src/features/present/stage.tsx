@@ -13,6 +13,7 @@ import { StepList, StepsMenu } from "./step-list";
 import { canFail, needsOf } from "@/domain/present/failure";
 import { hasTraffic, planOf, usualRate } from "@/domain/present/traffic";
 import type { Box, Point, Scene } from "@/domain/layout/types";
+import { paletteOf } from "@/domain/looks/palette";
 import type { Palette } from "@/domain/render/palette";
 import { roundedPath } from "@/domain/render/path";
 import { useDiagram } from "@/hooks/use-diagram";
@@ -72,7 +73,7 @@ function stageStyle(scene: Scene, moments: Moment[], at: number, accent: string)
   for (const n of scene.nodes) if (!active.has(n.id)) css.push(`[data-stage] [data-node=${q(n.id)}] { opacity: ${seen.has(n.id) ? 0.7 : 0.25} }`);
   scene.edges.forEach((_, i) => {
     // The line itself is drawn above, over time.
-    if (now.includes(i)) css.push(`[data-stage] path[data-edge="${i}"] { opacity: 0; transition: none }`);
+    if (now.includes(i)) css.push(`[data-stage] :is(path[data-edge="${i}"], [data-wire="${i}"]) { opacity: 0; transition: none }`);
     else css.push(`[data-stage] [data-edge="${i}"] { opacity: ${later.includes(i) ? 0.1 : 0.5} }`);
   });
   for (const id of active) css.push(`[data-stage] :is([data-node=${q(id)}], [data-group=${q(id)}]) > [data-outline] { stroke: ${accent}; stroke-width: 2.4; stroke-opacity: 1 }`);
@@ -83,21 +84,22 @@ function stageStyle(scene: Scene, moments: Moment[], at: number, accent: string)
 const sizeOf = (scene: Scene) => Math.min(window.innerWidth / scene.width, window.innerHeight / scene.height);
 
 /** A diagram that stays where it is while its arrows draw themselves, one step after the other. */
-export function Stage({ name, source, notes, palette, onNext, onPrevious, start = "steps", asWritten }: Props) {
+export function Stage({ name, source, notes, palette: page, onNext, onPrevious, start = "steps", asWritten }: Props) {
   const phone = useMedia("(max-width: 767px)");
   const { scene: written, error, diagram } = useDiagram(source, phone && !asWritten ? "down" : undefined);
   /** A video for phones is not wide, so a wide diagram goes down in it where that makes it clearly larger. */
   const narrow = useHost((s) => s.film === "plain");
   const turned = useDiagram(narrow ? source : "", "down");
   const scene = !narrow || !written || turned.error ? written : turned.scene && (sizeOf(turned.scene) > sizeOf(written) * 1.2 ? turned.scene : written);
+  const palette = paletteOf(scene?.style, page);
   const plan = useMemo(() => planOf(diagram), [diagram]);
   const needs = useMemo(() => needsOf(diagram, notes), [diagram, notes]);
   const [mode, setMode] = useState(start);
   const tour = useHost((s) => s.play !== undefined);
   const has: Mode[] = ["steps", ...(hasTraffic(plan) ? ["live" as const] : []), ...(canFail(needs) ? ["failure" as const] : [])];
   const modes = has.length > 1 && !tour && <ModeSwitch mode={has.includes(mode) ? mode : "steps"} has={has} onChange={setMode} />;
-  if (scene && modes && mode === "failure" && canFail(needs)) return <Failure key={source} {...{ name, palette, scene, needs, modes }} />;
-  if (scene && modes && mode === "live" && hasTraffic(plan)) return <Live key={source} {...{ name, palette, scene, plan, modes }} usual={usualRate(diagram)} />;
+  if (scene && modes && mode === "failure" && canFail(needs)) return <Failure key={source} {...{ name, palette, scene, needs, modes }} darkPage={page.dark} />;
+  if (scene && modes && mode === "live" && hasTraffic(plan)) return <Live key={source} {...{ name, palette, scene, plan, modes }} darkPage={page.dark} usual={usualRate(diagram)} />;
   if (scene) return <Steps key={source} {...{ name, source, notes, palette, onNext, onPrevious, scene, modes }} />;
   return <div role="status" className="flex flex-1 items-center justify-center p-8 text-sm text-muted-foreground">{error ? `This diagram cannot be drawn: ${error}` : "Drawing…"}</div>;
 }
@@ -259,7 +261,7 @@ function Steps({ name, source, notes, palette, onNext, onPrevious, scene, modes 
             })}
             {/* Numbers and labels stay readable where the arrow passes. */}
             <g fontFamily="ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif">
-              {moment?.edges.map((i) => { const e = scene.edges[i]; return e?.labelAt && <EdgeText key={i} index={i} e={e} at={e.labelAt} p={palette} />; })}
+              {moment?.edges.map((i) => { const e = scene.edges[i]; return e?.labelAt && <EdgeText key={i} index={i} scene={scene} at={e.labelAt} p={palette} />; })}
             </g>
           </g>
         </svg>

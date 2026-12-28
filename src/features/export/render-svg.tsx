@@ -3,12 +3,13 @@ import { DiagramScene } from "@/components/diagram/diagram-scene";
 import { viewBox } from "@/domain/layout/types";
 import { parse } from "@/domain/dsl/parse";
 import { layout } from "@/domain/layout";
+import { paletteOf } from "@/domain/looks/palette";
 import { PALETTES } from "@/domain/render/palette";
 
 /** A light-theme SVG of the source, independent of what is on screen. */
 export async function renderSvg(source: string): Promise<string> {
   const scene = await layout(parse(source).diagram);
-  const palette = PALETTES.light;
+  const palette = paletteOf(scene.style, PALETTES.light);
   return (
     renderToStaticMarkup(
       <svg xmlns="http://www.w3.org/2000/svg" width={scene.width} height={scene.height} viewBox={viewBox(scene)}>

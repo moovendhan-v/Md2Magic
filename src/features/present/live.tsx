@@ -6,10 +6,10 @@ import { DiagramScene } from "@/components/diagram/diagram-scene";
 import { calm } from "@/components/diagram/use-tween";
 import { useView } from "@/components/diagram/use-view";
 import { Button } from "@/components/ui/button";
-import { TILE } from "@/domain/layout/size";
+import { sideOf } from "@/domain/layout/size";
 import type { Scene, SceneNode } from "@/domain/layout/types";
 import { advance, newWorld, type Part, type PartState, type Plan, type Settings, START, totals, type World } from "@/domain/present/traffic";
-import { PALETTES, type Palette } from "@/domain/render/palette";
+import type { Palette } from "@/domain/render/palette";
 import { fullScreen, useDrag, ZoomBar } from "./canvas";
 import { type Colors, Glow } from "./glow";
 
@@ -49,7 +49,7 @@ const RUSH = 16;
 const rush = (t: number) => (t < 3 ? t / 3 : t < 10 ? 1 : Math.max(0, 1 - (t - 10) / 3));
 
 /** The diagram while requests go through it. */
-export function Live({ name, palette, scene, plan: written, usual, modes }: { name: string; palette: Palette; scene: Scene; plan: Plan; usual: number; modes: React.ReactNode }) {
+export function Live({ name, palette, darkPage, scene, plan: written, usual, modes }: { name: string; palette: Palette; darkPage: boolean; scene: Scene; plan: Plan; usual: number; modes: React.ReactNode }) {
   const [changed, setChanged] = useState<Record<string, Partial<Settings>>>({});
   const plan = useMemo(() => ({ ...written, parts: written.parts.map((p) => ({ ...p, ...changed[p.id] })) }), [written, changed]);
   const [rate, setRate] = useState(usual);
@@ -61,7 +61,8 @@ export function Live({ name, palette, scene, plan: written, usual, modes }: { na
   const { svg, view, fit, pan, zoom } = useView(scene, 60);
   const drag = useDrag(pan);
   const canvas = useRef<HTMLCanvasElement>(null);
-  const colors = COLORS[palette.background === PALETTES.dark.background ? "dark" : "light"];
+  const colors = COLORS[palette.dark ? "dark" : "light"];
+  const beside = COLORS[darkPage ? "dark" : "light"];
 
   /** What runs between two frames. What is on the screen as text follows a few times a second. */
   const engine = useRef<{ world: World; glow: Glow; rushing: number | null; shown: number } | null>(null);
@@ -147,7 +148,7 @@ export function Live({ name, palette, scene, plan: written, usual, modes }: { na
             </g>
           </svg>
           {modes}
-          <ul className="absolute bottom-3 left-3 flex flex-wrap gap-x-3 gap-y-1 rounded-lg bg-background/80 px-2 py-1 text-xs text-muted-foreground max-sm:hidden">
+          <ul className="absolute bottom-3 left-3 flex flex-wrap gap-x-3 gap-y-1 rounded-lg px-2 py-1 text-xs  max-sm:hidden" style={{ background: palette.background, color: palette.muted }}>
             {([["Request", colors.request], ["Answer", colors.answer], ["Turned away", colors.failed]] as const).map(([text, color]) => <li key={text} className="flex items-center gap-1.5"><span className="size-2 rounded-full" style={{ background: color }} />{text}</li>)}
           </ul>
           <ZoomBar z={view.z} zoom={zoom} fit={fit} />
@@ -156,14 +157,14 @@ export function Live({ name, palette, scene, plan: written, usual, modes }: { na
           <div className="min-h-0 flex-1 overflow-y-auto p-3">
             {shown.length ? (
               <ul className="space-y-2">
-                {shown.map((p) => <Meter key={p.id} part={p} state={world.parts[p.id]} colors={colors} onChange={(c) => setChanged((all) => ({ ...all, [p.id]: { ...all[p.id], ...c } }))} />)}
+                {shown.map((p) => <Meter key={p.id} part={p} state={world.parts[p.id]} colors={beside} onChange={(c) => setChanged((all) => ({ ...all, [p.id]: { ...all[p.id], ...c } }))} />)}
               </ul>
             ) : <p className="text-sm text-muted-foreground">Nothing here has a limit yet. Write what one copy takes, and how many there may be: <code className="font-mono text-foreground">[handles: 50/s, scale: 1-10]</code></p>}
           </div>
           <ol aria-label="What happened" className="h-36 shrink-0 space-y-1 overflow-y-auto border-t p-3 text-xs max-lg:hidden">
             {world.events.length ? world.events.toReversed().map((e) => (
               <li key={e.id} className="flex gap-2 text-muted-foreground first:text-foreground">
-                <span aria-hidden className="mt-1.25 size-1.5 shrink-0 rounded-full" style={{ background: { up: colors.request, down: "currentColor", bad: colors.failed, good: colors.answer }[e.kind] }} />
+                <span aria-hidden className="mt-1.25 size-1.5 shrink-0 rounded-full" style={{ background: { up: beside.request, down: "currentColor", bad: beside.failed, good: beside.answer }[e.kind] }} />
                 {e.text}
               </li>
             )) : <li className="text-muted-foreground">What starts, stops or fills up is listed here.</li>}
@@ -179,7 +180,7 @@ export function Live({ name, palette, scene, plan: written, usual, modes }: { na
           <input type="range" min={0} max={1} step={0.005} value={toSlider(now)} aria-label="Requests a second" aria-valuetext={`${number(now)} requests a second`} onChange={(e) => { if (engine.current) engine.current.rushing = null; setRushing(null); setRate(fromSlider(Number(e.target.value))); }} className="h-6 min-w-0 flex-1 cursor-pointer accent-primary" />
         </label>
         <dl className="flex gap-5 text-xs">
-          {([["Turned away", failed, colors.failed, "/s"], ["Waiting", waiting, colors.busy, ""]] as const).map(([text, n, color, unit]) => (
+          {([["Turned away", failed, beside.failed, "/s"], ["Waiting", waiting, beside.busy, ""]] as const).map(([text, n, color, unit]) => (
             <div key={text} className="flex w-20 flex-col-reverse leading-tight"><dt className="text-muted-foreground">{text}</dt><dd className="text-xl font-semibold tabular-nums" style={n >= 0.5 ? { color } : undefined}>{number(n < 0.5 ? 0 : n)}{unit}</dd></div>
           ))}
         </dl>
@@ -203,7 +204,7 @@ const MANY = 8;
 
 /** Above a service: one small box for each copy, filled as far as it is busy. Above a queue: how much waits. */
 function Badge({ n, part, state: s, palette, colors }: { n: SceneNode; part: Part; state: PartState; palette: Palette; colors: Colors }) {
-  const cx = n.tile ? n.x + n.tile.x + TILE / 2 : n.x + n.width / 2;
+  const cx = n.tile ? n.x + n.tile.x + sideOf(n.tile) / 2 : n.x + n.width / 2;
   const top = (n.tile ? n.y + n.tile.y : n.y) - 13;
   const color = colorOf(part, s, colors);
   const queue = part.role === "queue";

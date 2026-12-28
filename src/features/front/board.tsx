@@ -4,8 +4,9 @@ import { ArrowRight, Download, Redo2, RotateCcw, Undo2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Canvas } from "@/components/diagram/canvas";
 import type { CanvasTool } from "@/components/shell/canvas-bar";
-import { setDirection, tidy } from "@/domain/editor/node-edit";
+import { setDirection, setStyle, tidy } from "@/domain/editor/node-edit";
 import { isMoved } from "@/domain/layout/moved";
+import { paletteOf } from "@/domain/looks/palette";
 import { PALETTES } from "@/domain/render/palette";
 import { Highlighted } from "@/features/editor/highlighted";
 import { useCanvasEdit } from "@/features/editor/use-canvas-edit";
@@ -34,7 +35,7 @@ export default function Board({ demo, onTouch }: { demo: (typeof DEMOS)[number];
   const redo = () => setSteps((s) => (s.future.length ? { source: s.future.at(-1)!, past: [...s.past, s.source], future: s.future.slice(0, -1) } : s));
   const { selection, choose, actions, naming, setNaming } = useCanvasEdit({ id: "", source, asSeen: source, diagram, scene, off: false, latest: () => now.current, change });
   const save = async () => {
-    if (scene && content.current) download(`${demo.file}.png`, await toPng(toSvg(content.current, scene, palette.background), scene));
+    if (scene && content.current) download(`${demo.file}.png`, await toPng(toSvg(content.current, scene, paletteOf(scene.style, palette).background), scene));
   };
   const text = "col-start-1 row-start-1 m-0 px-5 pb-6 font-mono text-base leading-6 whitespace-pre sm:text-[13px] sm:leading-6";
   return (
@@ -57,6 +58,7 @@ export default function Board({ demo, onTouch }: { demo: (typeof DEMOS)[number];
         <div role="region" aria-label="The diagram" onPointerDownCapture={onTouch} className="dark relative min-w-0 overflow-hidden rounded-xl bg-[#0b0d12] text-foreground max-lg:h-[24rem]">
           {scene ? (
             <Canvas inPage scene={scene} kind={diagram.kind} palette={palette} contentRef={content} direction={diagram.direction} onDirection={diagram.kind === "sequence" ? undefined : (d) => change(setDirection(source, d))}
+              style={diagram.style} onStyle={(s) => change(setStyle(source, s))}
               selection={selection} onSelect={choose} naming={naming} onNaming={setNaming} actions={actions} history={{}} onTidy={isMoved(diagram) ? () => change(tidy(source)) : undefined} tool={tool} onTool={setTool} />
           ) : <p role="status" className="grid h-full place-items-center p-6 text-zinc-400">{error ?? "Drawing"}</p>}
         </div>

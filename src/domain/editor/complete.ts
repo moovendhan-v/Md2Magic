@@ -1,5 +1,6 @@
 import { parse, stripComment } from "@/domain/dsl/parse";
 import { KINDS, SHAPES } from "@/domain/dsl/types";
+import { LOOK_NAMES } from "@/domain/looks/looks";
 import { ICON_NAMES } from "@/domain/icons/registry";
 
 export type ItemKind = "keyword" | "node" | "group" | "icon" | "shape" | "attribute" | "value";
@@ -37,6 +38,7 @@ export function complete(source: string, caret: number, force = false): Completi
     else if (key === "shape") options = items("shape", SHAPES);
     else if (!key) options = items("attribute", ["icon", "shape", "color", "handles", "scale", "limit", "sends", "size"], ": ");
   } else if (/^\s*diagram\s+$/.test(head)) options = items("value", KINDS);
+  else if (/^\s*style\s*:?\s*$/.test(head) && head.trim()) options = items("value", LOOK_NAMES);
   else if (/^\s*direction\s+$/.test(head)) options = items("value", ["right", "down"]);
   else if (/(<->|-->|->)\s*$/.test(head) || /^\s*(\d{1,3}[a-z]?[.)]\s+)?$/.test(head)) {
     // Inside an entity block a line is a column, not a node.
@@ -47,7 +49,7 @@ export function complete(source: string, caret: number, force = false): Completi
       ...items("group", diagram.groups.map((g) => g.id)),
     ];
     if (!head.trim()) {
-      options.push(...items("keyword", ["group", "entity", "title", "direction", "diagram"], " "));
+      options.push(...items("keyword", ["group", "entity", "title", "direction", "diagram"], " "), ...items("keyword", ["style"], ": "));
       needsWord = true;
     }
   }

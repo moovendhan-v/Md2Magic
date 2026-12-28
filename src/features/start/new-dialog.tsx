@@ -11,6 +11,7 @@ import { Input } from "@/components/ui/input";
 import { TEMPLATE_GROUPS, TEMPLATES, type Template } from "@/data/templates";
 import { parse } from "@/domain/dsl/parse";
 import { layout } from "@/domain/layout";
+import { paletteOf } from "@/domain/looks/palette";
 import { PALETTES } from "@/domain/render/palette";
 import { repoOf, selectSpace, useDocuments } from "@/stores/documents";
 import { useUi } from "@/stores/ui";
@@ -25,7 +26,7 @@ function Thumbnail({ source }: { source: string }) {
   const { resolvedTheme } = useTheme();
   const palette = PALETTES[resolvedTheme === "dark" ? "dark" : "light"];
   return (
-    <span aria-hidden className="flex h-40 items-center justify-center border-b p-2" style={{ background: palette.background }}>
+    <span aria-hidden className="flex h-40 items-center justify-center border-b p-2" style={{ background: paletteOf(scene?.style, palette).background }}>
       {scene ? (
         <svg className="size-full animate-in fade-in-0" viewBox={viewBox(scene)}>
           <DiagramScene scene={{ ...scene, title: undefined }} palette={palette} />

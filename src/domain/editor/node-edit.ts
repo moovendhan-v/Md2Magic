@@ -1,4 +1,5 @@
-import { readMove, stepAfter, stripComment, writeMove, writeStyle, type EdgeStyle } from "@/domain/dsl/parse";
+import { lookIn } from "@/domain/looks/looks";
+import { parse, readMove, stepAfter, stripComment, writeMove, writeStyle, type EdgeStyle } from "@/domain/dsl/parse";
 import type { Anchor, DiagramKind, Move, Shape } from "@/domain/dsl/types";
 import { scan, type Line } from "./scan";
 
@@ -98,7 +99,7 @@ function freeId(taken: Set<string>, label: string): string {
   const words = label.split("|")[0].toLowerCase().normalize("NFKD").replace(/[^a-z0-9\s_-]/g, "").trim().split(/[\s-]+/).filter(Boolean);
   let base = words.join("_") || "node";
   // Words that start a line mean something else, and an id cannot start with a digit.
-  if (/^\d/.test(base) || /^(group|entity|title|diagram|direction)$/.test(base)) base = `n_${base}`;
+  if (/^\d/.test(base) || /^(group|entity|title|diagram|direction|style)$/.test(base)) base = `n_${base}`;
   let id = base;
   for (let i = 2; taken.has(id); i++) id = `${base}_${i}`;
   return id;
@@ -356,6 +357,17 @@ export function setTitle(source: string, title: string): string {
   if (at >= 0) lines[at] = `title ${clean(title)}`;
   else lines.splice(lines.findIndex((l) => /^\s*diagram\s/.test(l)) + 1, 0, `title ${clean(title)}`);
   return lines.join("\n");
+}
+
+/** Set the `style` line, or take it away. A style lays things out its own way, so what was moved by hand goes back. */
+export function setStyle(source: string, style: string | null): string {
+  const styled = !!parse(source).diagram.style;
+  const lines = tidy(source).split("\n").filter((l) => !lookIn(stripComment(l)));
+  if (!style) return lines.join("\n");
+  // To the right is what every diagram starts with. Without that line, the style chooses.
+  const kept = styled ? lines : lines.filter((l) => !/^\s*direction\s+right\s*$/.test(stripComment(l)));
+  const header = kept.findLastIndex((l) => /^\s*(diagram|title|direction)\s/.test(l) && !l.includes("->"));
+  return kept.toSpliced(header + 1, 0, `style: ${style}`).join("\n");
 }
 
 /** Set the `direction` line, adding one after the header if there is none. */

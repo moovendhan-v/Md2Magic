@@ -9,6 +9,7 @@
 - **It finds the places.** You never have to line up a box by hand, and you still can.
 - **Icons** of AWS, Azure, Google Cloud, Kubernetes and many tools
 - **Steps** on the arrows, to go through a diagram one at a time
+- **Ten styles**, from AWS frames to a hand-drawn sketch: `style: hand-sketch`
 - **Flowcharts, data models and sequences** from the same kind of text
 - **PNG and SVG**, and an MCP server so that an AI can change the diagram you have open
 
@@ -189,6 +190,7 @@ Diagrams are kept in this browser until you save them to a repository of yours.
 diagram architecture          # architecture | flowchart | erd | sequence
 title My app
 direction right               # right | down
+style: aws-frames             # one of ten named looks, or leave it out
 
 group app "Application" [color: #6366f1] {
   web "Web app" [icon: nextjs]
