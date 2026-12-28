@@ -26,7 +26,7 @@ function remove(space: Space) {
   });
 }
 
-const ROW = "flex h-8 min-w-0 flex-1 items-center gap-2 rounded-md px-2 text-left text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring";
+const ROW = "flex h-9 min-w-0 flex-1 items-center gap-2 rounded-lg px-2 text-left text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring";
 const QUIET = "opacity-0 group-hover:opacity-100 focus-visible:opacity-100 data-[state=open]:opacity-100 pointer-coarse:opacity-100";
 
 function SpaceRow({ space, onDone }: { space: Space; onDone(): void }) {
@@ -36,7 +36,7 @@ function SpaceRow({ space, onDone }: { space: Space; onDone(): void }) {
   const open = active.space === space.id;
   return (
     <li>
-      <div className={`group flex items-center rounded-md ${open ? "bg-accent font-medium" : "hover:bg-accent/60"}`}>
+      <div className={`group flex items-center rounded-lg ${open ? "bg-accent font-medium" : "hover:bg-accent/60"}`}>
         <button
           type="button"
           aria-current={open}
@@ -47,7 +47,7 @@ function SpaceRow({ space, onDone }: { space: Space; onDone(): void }) {
             onDone();
           }}
         >
-          <FileText className={`size-4 shrink-0 ${open ? "text-primary" : "text-muted-foreground"}`} />
+          <FileText className={`size-4 shrink-0 ${open ? "text-link" : "text-muted-foreground"}`} />
           <span className="truncate">{space.name || "Untitled"}</span>
           {isDirty(space, docs) && <span title="Changes not saved to GitHub" aria-label="Changes not saved to GitHub" role="img" className="size-1.5 shrink-0 rounded-full bg-amber-500" />}
           {repoOf(space) && !space.link && <span className="shrink-0 rounded bg-amber-500/15 px-1 text-[10px] font-medium text-amber-700 dark:text-amber-300">Draft</span>}
@@ -126,7 +126,7 @@ export function WorkspaceList({ signedIn, configured, onNew, onAddRepo, onDone }
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <div className="min-h-0 flex-1 overflow-auto p-2">
+      <div className="min-h-0 flex-1 overflow-auto px-3 pb-2">
         {repos.map((repo) => {
           const own = spaces.filter((s) => repoOf(s) === repo);
           return (
@@ -162,11 +162,11 @@ export function WorkspaceList({ signedIn, configured, onNew, onAddRepo, onDone }
           </Section>
         )}
       </div>
-      <div className="flex flex-col gap-2 border-t p-2">
+      <div className="flex flex-col gap-2 border-t p-3">
         {signedIn ? (
-          <Button variant="outline" size="sm" onClick={onAddRepo}><FolderGit2 /> Add a repository</Button>
+          <Button variant="outline" className="h-9" onClick={onAddRepo}><FolderGit2 /> Add a repository</Button>
         ) : (
-          configured && <Button size="sm" asChild><a href="/api/auth/github/login"><FolderGit2 /> Sign in with GitHub</a></Button>
+          configured && <Button className="h-9" asChild><a href="/api/auth/github/login"><FolderGit2 /> Sign in with GitHub</a></Button>
         )}
         <p className="px-1 text-xs text-muted-foreground">{signedIn ? "Each workspace is one Markdown file in your repository." : "Sign in to keep workspaces as Markdown files in your own repositories."}</p>
       </div>

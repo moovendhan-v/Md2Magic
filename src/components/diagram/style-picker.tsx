@@ -42,7 +42,7 @@ export function StylePicker({ style = "", onStyle }: { style?: string; onStyle(s
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="icon-sm" aria-label="Style" title="Style: how the diagram looks" className={style ? "text-primary" : ""}><PaletteIcon /></Button>
+        <Button variant="ghost" size="icon-sm" aria-label="Style" title="Style: how the diagram looks" className={style ? "text-link" : ""}><PaletteIcon /></Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="start" side="top" className="max-h-(--radix-dropdown-menu-content-available-height) w-[min(34rem,calc(100vw-1.5rem))] overflow-y-auto p-2">
         <DropdownMenuRadioGroup value={style} onValueChange={onStyle} className="grid grid-cols-2 gap-1 sm:grid-cols-3">

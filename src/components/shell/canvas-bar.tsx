@@ -35,7 +35,7 @@ export function CanvasBar({ tool, onTool, grouped, off, onAdd, handy, onPick, op
     <div role="toolbar" aria-label="Add to the diagram" className="flex shrink-0 items-center gap-1.5 border-b bg-background px-2 py-1.5">
       <Button size="sm" className="h-8 px-3" title="Search and add (/)" disabled={off} onClick={onAdd}><Plus /> Add</Button>
       {TOOLS.filter(([id]) => grouped || id === "connect").map(([id, name, does, key, Icon]) => (
-        <Button key={id} variant="outline" size="sm" className="h-8 aria-pressed:border-primary aria-pressed:bg-primary/10 aria-pressed:text-primary" aria-pressed={tool === id} title={`${does} (${key})`} disabled={off} onClick={() => onTool(tool === id ? "select" : id)}>
+        <Button key={id} variant="outline" size="sm" className="h-8 aria-pressed:border-primary aria-pressed:bg-primary/10 aria-pressed:text-link" aria-pressed={tool === id} title={`${does} (${key})`} disabled={off} onClick={() => onTool(tool === id ? "select" : id)}>
           <Icon /> {name}
         </Button>
       ))}

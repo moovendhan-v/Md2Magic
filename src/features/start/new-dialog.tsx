@@ -1,7 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { FileText, Search, Sparkles } from "lucide-react";
+import { FolderGit2, Plus, Search } from "lucide-react";
 import { useTheme } from "next-themes";
 import { useState } from "react";
 import { DiagramScene } from "@/components/diagram/diagram-scene";
@@ -19,7 +19,7 @@ import { useUi } from "@/stores/ui";
 const BLANK = "diagram architecture\n";
 const PROVIDER = { AWS: "aws", Azure: "azure", "Google Cloud": "gcp", Kubernetes: "k8s", Workflows: undefined, Documents: undefined, General: undefined } as const;
 
-const CARD = "flex flex-col overflow-hidden rounded-xl border bg-card text-left shadow-sm outline-none transition hover:-translate-y-0.5 hover:border-ring hover:shadow-md focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transform-none";
+const CARD = "flex flex-col overflow-hidden rounded-[14px] border bg-card text-left outline-none transition-colors hover:border-ring focus-visible:ring-2 focus-visible:ring-ring";
 
 function Thumbnail({ source }: { source: string }) {
   const { data: scene } = useQuery({ queryKey: ["scene", source], queryFn: () => layout(parse(source).diagram), staleTime: Infinity, gcTime: Infinity });
@@ -108,9 +108,9 @@ export function NewDialog({ open, onOpenChange, onFromRepo, welcome, target, onT
         // On a touch screen, focus in the search box would open the keyboard over the samples.
         onOpenAutoFocus={(e) => matchMedia("(pointer: coarse)").matches && e.preventDefault()}
         className="flex h-[min(88dvh,860px)] flex-col gap-0 overflow-hidden p-0 sm:max-w-5xl">
-        <div className="flex flex-col gap-3 border-b p-4">
+        <div className="flex flex-col gap-4 border-b p-4 sm:p-6">
           <DialogHeader>
-            <DialogTitle className="text-lg">{welcome ? "What are you building?" : target.page ? "New page" : "New workspace"}</DialogTitle>
+            <DialogTitle className="display text-[26px] sm:text-[34px]">{welcome ? "What are you building?" : target.page ? "New page" : "New workspace"}</DialogTitle>
             <DialogDescription>Pick the closest architecture and change it to match yours.</DialogDescription>
           </DialogHeader>
           {!welcome && <TargetPicker target={target} onTarget={onTarget} />}
@@ -137,7 +137,17 @@ export function NewDialog({ open, onOpenChange, onFromRepo, welcome, target, onT
             </div>
           </div>
         </div>
-        <ul className="grid min-h-0 flex-1 auto-rows-min grid-cols-1 gap-3 overflow-auto bg-muted/40 p-4 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="grid min-h-0 flex-1 auto-rows-min grid-cols-1 gap-3 overflow-auto bg-background p-4 sm:grid-cols-2 sm:gap-4 sm:p-6 lg:grid-cols-3">
+          <li className="grid min-h-40 grid-cols-2 gap-3 sm:gap-4">
+            <button type="button" className="flex flex-col justify-between rounded-[14px] bg-arch-field p-4 text-left text-white outline-none transition hover:brightness-110 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background" onClick={() => create("Untitled", BLANK)}>
+              <Plus className="size-6" />
+              <span className="display text-[23px]">Blank canvas</span>
+            </button>
+            <button type="button" className={`${CARD} justify-between p-4`} onClick={onFromRepo}>
+              <FolderGit2 className="size-6 text-link" />
+              <span><span className="block text-[15px] font-semibold">From a repository</span><span className="block text-xs text-muted-foreground">Read its code and draw it</span></span>
+            </button>
+          </li>
           {shown.map((t) => (
             <li key={t.id} className="flex">
               <button type="button" className={`${CARD} w-full`} onClick={() => create(t.name, t.source, t.group, t.document)}>
@@ -153,16 +163,6 @@ export function NewDialog({ open, onOpenChange, onFromRepo, welcome, target, onT
           ))}
           {!shown.length && <li className="col-span-full py-12 text-center text-muted-foreground">No samples match “{query}”. Start blank and add services instead.</li>}
         </ul>
-        <div className="grid grid-cols-2 gap-2 border-t p-3">
-          <button type="button" className={`${CARD} flex-row! items-center gap-2.5 px-3 py-2`} onClick={() => create("Untitled", BLANK)}>
-            <FileText className="size-5 shrink-0 text-muted-foreground" />
-            <span><span className="font-medium">Blank</span><span className="block text-xs text-muted-foreground max-sm:hidden">Start from an empty canvas</span></span>
-          </button>
-          <button type="button" className={`${CARD} flex-row! items-center gap-2.5 px-3 py-2`} onClick={onFromRepo}>
-            <Sparkles className="size-5 shrink-0 text-muted-foreground" />
-            <span><span className="font-medium">From a repository</span><span className="block text-xs text-muted-foreground max-sm:hidden">Read Terraform, Kubernetes or app code and draw it</span></span>
-          </button>
-        </div>
       </DialogContent>
     </Dialog>
   );

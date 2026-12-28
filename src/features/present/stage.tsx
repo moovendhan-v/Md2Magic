@@ -295,7 +295,7 @@ function Steps({ name, source, notes, palette, onNext, onPrevious, scene, modes 
               <StepsMenu listed={listed} canRight={wide} onSide={(side) => set({ steps: side })} />
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" size="icon" aria-label="Read aloud" title={aloud ? "Voice (V to mute)" : "Read each step aloud (V)"} className={aloud ? "text-primary" : "text-muted-foreground"}>{aloud ? <Volume2 /> : <VolumeX />}</Button>
+                  <Button variant="ghost" size="icon" aria-label="Read aloud" title={aloud ? "Voice (V to mute)" : "Read each step aloud (V)"} className={aloud ? "text-link" : "text-muted-foreground"}>{aloud ? <Volume2 /> : <VolumeX />}</Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent side="top" align="end" className="w-64">
                   <DropdownMenuRadioGroup value={voice} onValueChange={(v) => choose(v as Voice)}>

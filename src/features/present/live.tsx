@@ -174,7 +174,7 @@ export function Live({ name, palette, darkPage, scene, plan: written, usual, mod
       <div className="flex shrink-0 flex-wrap items-center gap-x-6 gap-y-2 border-t bg-card px-3 py-3 sm:px-5">
         <label className="flex min-w-56 flex-1 items-center gap-3">
           <span className="w-28 shrink-0 leading-tight">
-            <span className={`block text-xl font-semibold tabular-nums ${rushing !== null ? "text-primary" : ""}`}>{number(now)}</span>
+            <span className={`block text-xl font-semibold tabular-nums ${rushing !== null ? "text-link" : ""}`}>{number(now)}</span>
             <span className="block text-xs text-muted-foreground">requests a second</span>
           </span>
           <input type="range" min={0} max={1} step={0.005} value={toSlider(now)} aria-label="Requests a second" aria-valuetext={`${number(now)} requests a second`} onChange={(e) => { if (engine.current) engine.current.rushing = null; setRushing(null); setRate(fromSlider(Number(e.target.value))); }} className="h-6 min-w-0 flex-1 cursor-pointer accent-primary" />

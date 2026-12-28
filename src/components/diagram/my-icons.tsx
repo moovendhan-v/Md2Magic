@@ -62,7 +62,7 @@ export function MyIcons({ onPick, draggable, search }: { onPick(s: Service): voi
         }}
       >
         <Upload className="size-5" />
-        <span className="text-sm"><span className="font-medium text-primary underline underline-offset-2">Upload icons</span> or drop files here</span>
+        <span className="text-sm"><span className="font-medium text-link underline underline-offset-2">Upload icons</span> or drop files here</span>
         SVG, PNG or WebP
         <input
           type="file"

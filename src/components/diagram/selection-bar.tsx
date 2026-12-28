@@ -82,7 +82,7 @@ export function Anchored({ box, label, plain, children }: { box: Box; label: str
 
 function Tool({ name, danger, pressed, onClick, children }: { name: string; danger?: boolean; pressed?: boolean; onClick?(): void; children: ReactNode }) {
   return (
-    <Button variant="ghost" size="icon-sm" aria-label={name} title={name} aria-pressed={pressed} className={`${danger ? "hover:bg-destructive/10 hover:text-destructive" : ""} ${pressed ? "bg-primary/10 text-primary" : ""}`} onClick={onClick}>
+    <Button variant="ghost" size="icon-sm" aria-label={name} title={name} aria-pressed={pressed} className={`${danger ? "hover:bg-destructive/10 hover:text-destructive" : ""} ${pressed ? "bg-primary/10 text-link" : ""}`} onClick={onClick}>
       {children}
     </Button>
   );

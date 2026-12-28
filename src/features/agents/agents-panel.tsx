@@ -151,7 +151,7 @@ export function AgentsPanel({ onClose, review, onReview, onAccept, onReject, onC
             ["Review", "See the change on the canvas, then apply or reject it."],
           ].map(([title, text], i) => (
             <li key={title} className="flex gap-3">
-              <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-semibold text-primary">{i + 1}</span>
+              <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-semibold text-link">{i + 1}</span>
               <span><span className="font-medium">{title}</span><span className="block text-muted-foreground">{text}</span></span>
             </li>
           ))}
@@ -254,7 +254,7 @@ export function WaitingBar({ proposals, onReview }: { proposals: Proposal[]; onR
   const [p] = proposals;
   return (
     <button type="button" className="absolute top-3 left-1/2 z-10 flex max-w-[min(440px,calc(100%-200px))] -translate-x-1/2 animate-in items-center gap-2 rounded-xl border border-primary/40 bg-popover py-1.5 pr-1.5 pl-3 text-sm shadow-lg outline-none fade-in-0 slide-in-from-top-2 focus-visible:ring-2 focus-visible:ring-ring max-sm:top-14 max-sm:max-w-[calc(100%-24px)] motion-reduce:animate-none" onClick={() => onReview(p)}>
-      <Pencil className="size-4 shrink-0 text-primary" />
+      <Pencil className="size-4 shrink-0 text-link" />
       <span className="min-w-0 truncate"><span className="font-medium">{p.client}:</span> {p.summary}</span>
       <span className="shrink-0 rounded-lg bg-primary px-2.5 py-1 text-xs font-medium text-primary-foreground">Review{proposals.length > 1 ? ` ${proposals.length}` : ""}</span>
     </button>
