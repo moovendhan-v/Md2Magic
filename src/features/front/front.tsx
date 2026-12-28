@@ -4,20 +4,33 @@ import "@fontsource-variable/geist-mono/index.css";
 import { ArrowUpRight } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { AppSwitcher } from "@/components/shell/app-switcher";
 import { Logo } from "@/components/shell/logo";
 import { DEMOS, DOCS, FAQ, FEATURES, PAINS, REPO, VSCODE } from "./content";
 import { Demo } from "./demo";
 import { DISPLAY, FOCUS, Heading, MAIN_BUTTON, Section, SIDE_BUTTON, WIDE } from "./parts";
 import { Player } from "./player";
 import { Shelves } from "./shelves";
+import { Smooth } from "./smooth";
 import { Styles } from "./styles";
 import { Drawn, IconWall, Question, YourAi } from "./small";
+
+/** What every page outside of the app has. */
+export function Frame({ children }: { children: ReactNode }) {
+  return (
+    <div className="min-h-dvh bg-zinc-950 text-base text-zinc-50 [--font-mono:'Geist_Mono_Variable',ui-monospace,monospace] [font-family:'Geist_Variable',ui-sans-serif,system-ui,sans-serif] selection:bg-violet-400 selection:text-zinc-950">
+      <Smooth />
+      <Nav />
+      {children}
+      <Footer />
+    </div>
+  );
+}
 
 /** The front page. It has the look of all Md2Magic sites. The app is at /app. */
 export function Front() {
   return (
-    <div className="min-h-dvh bg-zinc-950 text-base text-zinc-50 [--font-mono:'Geist_Mono_Variable',ui-monospace,monospace] [font-family:'Geist_Variable',ui-sans-serif,system-ui,sans-serif] selection:bg-violet-400 selection:text-zinc-950">
-      <Nav />
+    <Frame>
       <main>
         <section className={`${WIDE} grid gap-6 pt-24 pb-10 sm:pt-32 lg:grid-cols-[minmax(0,7fr)_minmax(0,4fr)] lg:items-end lg:gap-12 lg:pb-14`}>
           <h1 className={`${DISPLAY} text-[clamp(2.4rem,5.6vw,4.6rem)] leading-[1.03] tracking-[-0.022em]`}>Write the arrows. Get the diagram.</h1>
@@ -74,18 +87,18 @@ export function Front() {
           <Link href="/app" className={MAIN_BUTTON}>Draw a diagram</Link>
         </section>
       </main>
-      <Footer />
-    </div>
+    </Frame>
   );
 }
 
 const Name = () => <span className="flex items-center gap-2.5 text-zinc-50"><Logo /><span className="font-display text-[17px] font-extrabold tracking-tight">md2arch</span></span>;
 
 function Nav() {
-  const links = [["#play", "Play it"], ["#styles", "Styles"], ["#samples", "Samples"], ["#ai", "Your AI"], ["#vscode", "VS Code"], [DOCS, "Documentation"]];
+  const links = [["/#play", "Play it"], ["/#styles", "Styles"], ["/#samples", "Samples"], ["/#ai", "Your AI"], ["/#vscode", "VS Code"], [DOCS, "Documentation"], ["/about", "About"]];
   return (
     <nav aria-label="Main" className="absolute inset-x-0 top-0 z-30">
-      <div className={`${WIDE} flex h-14 items-center gap-2 sm:h-16`}>
+      <div className="flex h-14 items-center gap-1.5 px-3">
+        <AppSwitcher />
         <Link href="/" aria-label="md2arch home" className={`rounded-md ${FOCUS}`}><Name /></Link>
         <div className="ml-6 flex gap-6 text-sm text-zinc-400 max-lg:hidden">{links.map(([href, name]) => <a key={href} href={href} className={`rounded hover:text-zinc-50 ${FOCUS}`}>{name}</a>)}</div>
         <div className="flex-1" />
@@ -145,7 +158,7 @@ function Footer() {
       <div className={`${WIDE} flex flex-wrap items-center justify-between gap-x-12 gap-y-6 py-8 text-sm text-zinc-400`}>
         <div className="space-y-2">
           <Name />
-          <p>Built by <a href="https://profile.cybertechmind.com" className="text-zinc-50 underline underline-offset-4">Moovendhan V</a></p>
+          <p>Built by <a href="/about" className="text-zinc-50 underline underline-offset-4">Moovendhan V</a></p>
         </div>
         <div className="space-y-1">
           {([["md2arch", own], ["Md2Magic apps", suite]] as const).map(([name, links]) => (
