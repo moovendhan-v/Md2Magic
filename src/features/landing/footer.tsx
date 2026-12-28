@@ -34,7 +34,7 @@ export function LandingFooter() {
       <div className={`${WIDE} flex flex-wrap items-center justify-between gap-x-12 gap-y-6 py-8 text-sm text-zinc-400`}>
         <div className="space-y-2">
           <Logo size={28} wordmark />
-          <p>Built by <a href={BRAND.author.url} className="text-zinc-50 underline underline-offset-4">{BRAND.author.name}</a></p>
+          <p>Built by <Link href="/about" className="text-zinc-50 underline underline-offset-4">{BRAND.author.name}</Link></p>
         </div>
         <div className="max-w-3xl space-y-1">
           <Links name="md2slides" links={LINKS} />
