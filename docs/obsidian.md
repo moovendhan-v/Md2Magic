@@ -4,11 +4,7 @@ The Md2Magic plugin opens the files in your vault as finished pages. The files s
 
 ## Install it
 
-Until it is in Obsidian's plugin list:
-
-1. Download `main.js`, `manifest.json` and `styles.css` from the [latest release](https://github.com/moovendhan-v/md2magic-obsidian/releases/latest).
-2. Put them into `.obsidian/plugins/md-to-magic/` in your vault. The folder `.obsidian` is hidden, so show hidden files first.
-3. In Obsidian, open **Settings → Community plugins**, reload the list and turn on **Md2Magic**.
+In Obsidian, open **Settings → Community plugins → Browse**, search for **Md2Magic**, install it and turn it on. Or start from [its page in the directory](https://community.obsidian.md/plugins/md-to-magic).
 
 It runs on desktop and mobile. On iPhone and iPad it needs iOS 16.4 or later.
 
