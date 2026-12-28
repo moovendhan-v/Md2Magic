@@ -44,5 +44,14 @@ export async function findProblems(root: Element): Promise<Problem[]> {
   for (const el of Array.from(root.querySelectorAll(".katex-error"))) {
     add(`Formula has an error: ${el.textContent!.slice(0, 60)}`, el.textContent!);
   }
+  // columns, panels and drawings can't be split over two pages
+  document.querySelectorAll(".page-content-wrapper").forEach((page, i) => {
+    const text = page.querySelector(".preview-interactive");
+    const last = text?.lastElementChild;
+    if (!last) return;
+    const { bottom } = last.getBoundingClientRect();
+    const box = page.getBoundingClientRect();
+    if (bottom > box.bottom - (box.height * 12) / 1123) add(`Page ${i + 1} is too full: its last part is cut off. Shorten it, or start a new page inside it`);
+  });
   return [...found.values()];
 }

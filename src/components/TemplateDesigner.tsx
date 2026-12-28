@@ -101,7 +101,7 @@ export default function TemplateDesigner({ open, onOpenChange, template, onSaved
     setScale(Math.min(1, Math.max(0.35, (window.innerHeight * 0.92 - 110) / PAGE.height)));
   }, [open, template]);
 
-  const geom = getPageGeometry(styles.page.margin || "normal");
+  const geom = getPageGeometry(styles.page);
   const content = { x: geom.marginLeft, y: geom.marginTop, w: geom.contentWidth, h: geom.contentHeight };
   const element = elements.find((el) => el.id === selected);
 

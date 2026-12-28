@@ -7,6 +7,8 @@ export interface FrontMatter {
   meta: Partial<Record<(typeof FIELDS)[number], string>>;
   template?: string;
   cover?: boolean;
+  /* how the pages are: turned, how wide the margins, what stands at the top and bottom */
+  page?: { orientation?: "landscape" | "portrait"; margin?: "narrow" | "normal" | "wide"; header?: string; footer?: string };
 }
 
 /* Where the block ends, or -1 when the file doesn't start with one. */
@@ -28,6 +30,11 @@ export function parseFrontMatter(markdown = ""): FrontMatter {
     if (!value) continue;
     if (name === "template") out.template = value;
     else if (name === "cover") out.cover = /^(true|yes|on)$/i.test(value);
+    else if (name === "page" || name === "orientation") {
+      if (/^(landscape|portrait)$/i.test(value)) out.page = { ...out.page, orientation: value.toLowerCase() as "landscape" };
+    } else if (name === "margin") {
+      if (/^(narrow|normal|wide)$/i.test(value)) out.page = { ...out.page, margin: value.toLowerCase() as "narrow" };
+    } else if (name === "header" || name === "footer") out.page = { ...out.page, [name]: value };
     else if ((FIELDS as readonly string[]).includes(name)) out.meta[name as (typeof FIELDS)[number]] = value;
   }
   return out;

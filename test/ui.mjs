@@ -368,6 +368,20 @@ const tests = {
     assert.deepEqual(page.errors, []);
   },
 
+  "the insert menu adds a drawing, and opens the example for clients": async () => {
+    const page = await open();
+    await editor(page).fill("# Mine\n\n");
+    await page.getByRole("button", { name: /^Insert/ }).click();
+    await page.getByRole("menuitem", { name: "Architecture diagram" }).click();
+    await page.locator(".page-content-wrapper [data-arch] svg").first().waitFor();
+    await page.getByRole("button", { name: /^Insert/ }).click();
+    await page.getByRole("menuitem", { name: /client proposal/ }).click();
+    await page.locator(".page-content-wrapper", { hasText: "Approvals needed" }).first().waitFor();
+    const { width, height } = await page.locator(".page-content-wrapper").first().boundingBox();
+    assert.ok(width > height, "its pages lie on their side");
+    assert.deepEqual(page.errors, []);
+  },
+
   "the front page can be read without JavaScript, and leads to the editor": async () => {
     const html = await (await fetch(`${origin}/`)).text();
     assert.match(html, /<h1[^>]*>Transform Markdown into/);

@@ -15,13 +15,20 @@ import {
   Code2,
   Layers,
   Search,
+  Boxes,
+  ListOrdered,
+  ArrowRightLeft,
+  Columns2,
+  BadgeDollarSign,
+  PanelTop,
 } from "lucide-react";
+import { SNIPPETS } from "@/lib/snippets";
 
 export interface SlashItem {
   id: string;
   title: string;
   description: string;
-  category: "Callouts" | "Math & Tech" | "Diagrams" | "Structure";
+  category: "Callouts" | "Math & Tech" | "Diagrams" | "Layout" | "Structure";
   icon: React.ComponentType<{ className?: string }>;
   snippet: string;
 }
@@ -89,6 +96,14 @@ export const SLASH_ITEMS: SlashItem[] = [
 
   // Diagrams
   {
+    id: "architecture",
+    title: "Architecture Diagram",
+    description: "Cards, cloud icons, groups and numbered lines",
+    category: "Diagrams",
+    icon: Boxes,
+    snippet: SNIPPETS.architecture,
+  },
+  {
     id: "mermaid-flow",
     title: "Flowchart Diagram",
     description: "Mermaid horizontal workflow diagram",
@@ -98,12 +113,19 @@ export const SLASH_ITEMS: SlashItem[] = [
   },
   {
     id: "mermaid-arch",
-    title: "System Architecture",
+    title: "Mermaid Architecture",
     description: "Mermaid 3-tier cloud architecture",
     category: "Diagrams",
     icon: Layers,
     snippet: "\n```mermaid\ngraph TD\n    Client[🌐 Client] --> ALB[⚖️ Load Balancer]\n    ALB --> App[🚀 Application]\n    App --> DB[(🗄️ Database)]\n```\n\n",
   },
+
+  // Layout
+  { id: "steps", title: "Numbered Steps", description: "Cards with a number and a short text", category: "Layout", icon: ListOrdered, snippet: SNIPPETS.steps },
+  { id: "flow", title: "Steps with Arrows", description: "One thing after another", category: "Layout", icon: ArrowRightLeft, snippet: SNIPPETS.flow },
+  { id: "columns", title: "Columns", description: "Text, tables or panels side by side", category: "Layout", icon: Columns2, snippet: SNIPPETS.columns },
+  { id: "figures", title: "Big Figures", description: "Prices and other numbers in a row", category: "Layout", icon: BadgeDollarSign, snippet: SNIPPETS.figures },
+  { id: "panel", title: "Panel", description: "A box with a title, plain or tinted", category: "Layout", icon: PanelTop, snippet: SNIPPETS.panel },
 
   // Structure
   {

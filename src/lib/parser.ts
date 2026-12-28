@@ -3,6 +3,7 @@ import { frontMatterEnd } from "./frontMatter";
    One parser feeds three renderers: HTML preview, .docx export, PDF export. */
 
 import { MarkdownBlock, MarkdownRun } from "../types";
+import { colorOf } from "./architecture/parse";
 
 /* Inline alternatives, in priority order. Named groups keep this readable. */
 const URL_PART = String.raw`(?:[^()\s]|\([^()\s]*\))+`;
@@ -104,17 +105,63 @@ const splitRow = (l: string) =>
 // HTML block-level tags that should be passed through verbatim
 const BLOCK_HTML_RE = /^<(div|img|table|thead|tbody|tr|td|th|section|article|header|footer|figure|figcaption|details|summary|br|hr|p|ul|ol|li|blockquote|pre|h[1-6]|sub|sup)[\s>\/]/i;
 
-export function parseMarkdown(md: string): MarkdownBlock[] {
+/* ── ::: blocks ::: ── */
+
+const OPEN_RE = /^:{3,}\s*([a-z]+)\s*(.*)$/i;
+const CLOSE_RE = /^:{3,}\s*$/;
+const LAYOUTS = ["columns", "steps", "flow", "figures", "panel", "lead", "small", "center"];
+const ALERTS: Record<string, string> = { note: "note", info: "note", tip: "tip", important: "important", warning: "warning", caution: "caution", danger: "caution" };
+const isOpening = (line: string) => {
+  const name = line.trim().match(OPEN_RE)?.[1].toLowerCase() || "";
+  return LAYOUTS.includes(name) || Object.hasOwn(ALERTS, name);
+};
+
+/* The line that closes the block opened at `from`, or -1. Fenced code is passed over. */
+function closing(lines: string[], from: number) {
+  let depth = 0;
+  let fence = "";
+  for (let i = from; i < lines.length; i++) {
+    const t = lines[i].trim();
+    const mark = t.match(/^(`{3,}|~{3,})/)?.[1];
+    if (fence) { if (mark && t === mark && mark.startsWith(fence)) fence = ""; continue; }
+    if (mark) { fence = mark; continue; }
+    if (isOpening(t)) depth++;
+    else if (CLOSE_RE.test(t) && --depth === 0) return i;
+  }
+  return -1;
+}
+
+/* Lists inside steps, flow and figures: "**Title** text", and "**$40** Name | small text". */
+function cards(body: string[]) {
+  const items: Array<{ number?: number; raw: string }> = [];
+  for (const line of body) {
+    const m = line.match(LIST_RE);
+    if (m && m[1].length < 2) items.push({ raw: m[3], ...(/\d/.test(m[2]) && { number: parseInt(m[2], 10) }) });
+    else if (items.length && line.trim()) items[items.length - 1].raw += ` ${line.trim()}`;
+  }
+  return items.map(({ raw, number }) => {
+    const [, title = "", rest = raw] = raw.match(/^\*\*(.+?)\*\*:?\s*([\s\S]*)$/) || [];
+    const [text, ...small] = rest.split(/\s+\|\s+/);
+    return { number, title: parseInline(title), text: parseInline(text), small: parseInline(small.join(" ")) };
+  });
+}
+
+interface Shared { slugs: Set<string>; firstH1: boolean; footnotes: Array<{ id: string; text: string; runs: MarkdownRun[] }> }
+
+/* Every block, also those inside columns and panels. */
+export const allBlocks = (blocks: MarkdownBlock[]): MarkdownBlock[] =>
+  blocks.flatMap((b) => (b.type === "container" ? [b, ...(b.columns || []).flatMap(allBlocks)] : [b]));
+
+export function parseMarkdown(md: string, shared?: Shared): MarkdownBlock[] {
+  const doc: Shared = shared || { slugs: new Set(), firstH1: true, footnotes: [] };
   const lines = md.replace(/\r\n/g, "\n").split("\n");
   const blocks: MarkdownBlock[] = [];
-  const slugs = new Set<string>();
-  const footnoteDefs: Array<{ id: string; text: string; runs: MarkdownRun[] }> = [];
+  const { slugs, footnotes: footnoteDefs } = doc;
   let i = 0;
-  let firstH1 = true;
   let lastWasEmpty = false;
 
   // YAML front matter is metadata, not document content
-  const frontEnd = frontMatterEnd(lines);
+  const frontEnd = shared ? -1 : frontMatterEnd(lines);
   if (frontEnd > 0) i = frontEnd + 1;
 
   while (i < lines.length) {
@@ -210,6 +257,46 @@ export function parseMarkdown(md: string): MarkdownBlock[] {
       continue;
     }
 
+    // ::: columns, steps, flow, figures, panel, lead, small, center, and callouts
+    const end = isOpening(line) ? closing(lines, i) : -1;
+    if (end > 0) {
+      const [, word, head] = line.trim().match(OPEN_RE)!;
+      const kind = word.toLowerCase();
+      const body = lines.slice(i + 1, end);
+      i = end + 1;
+      if (Object.hasOwn(ALERTS, kind)) {
+        const alertType = ALERTS[kind] as "note";
+        const text = body.join("\n").trim().split("\n");
+        blocks.push({ type: "callout", alertType, alertTitle: head || alertType[0].toUpperCase() + alertType.slice(1), lines: text.map((l) => parseInline(l)) });
+        continue;
+      }
+      const [, title, tint] = head.match(/^(.*?)\s*(?:\[([#\w]+)\])?$/)!;
+      const [name, ...small] = title.split(/\s*\|\s*/);
+      const block: MarkdownBlock = { type: "container", kind, color: colorOf(tint) };
+      if (["steps", "flow", "figures"].includes(kind)) block.cards = cards(body);
+      if (!block.cards?.length) {
+        delete block.cards;
+        const parts: string[][] = [[]];
+        let depth = 0;
+        for (const l of body) {
+          if (isOpening(l)) depth++;
+          else if (CLOSE_RE.test(l.trim())) depth--;
+          if (kind === "columns" && !depth && /^\+{3,}\s*$/.test(l.trim())) parts.push([]);
+          else parts[parts.length - 1].push(l);
+        }
+        block.columns = parts.map((p) => parseMarkdown(p.join("\n").trim(), doc));
+      }
+      if (kind === "columns") {
+        const share = name.split(":").map(Number);
+        block.widths = block.columns!.map((_, n) => (share[n] > 0 ? share[n] : 1));
+      } else {
+        block.title = parseInline(name);
+        block.small = parseInline(small.join(" "));
+      }
+      blocks.push(block);
+      continue;
+    }
+
     // fenced code block
     const fence = line.trim().match(FENCE_RE);
     if (fence) {
@@ -229,6 +316,9 @@ export function parseMarkdown(md: string): MarkdownBlock[] {
       i++;
       if (lang === "mermaid") {
         blocks.push({ type: "mermaid", text: buf.join("\n") });
+      } else if (lang === "architecture" || (lang === "md2arch" && !/^\s*(diagram\s+(erd|sequence)\b|entity\s)/m.test(buf.join("\n")))) {
+        // a block of md2arch may hold what only md2arch knows, so what can't be read is left out
+        blocks.push({ type: "architecture", text: buf.join("\n"), lenient: lang === "md2arch" });
       } else {
         blocks.push({ type: "code", text: buf.join("\n"), lang });
       }
@@ -239,8 +329,8 @@ export function parseMarkdown(md: string): MarkdownBlock[] {
     const h = line.match(/^ {0,3}(#{1,6})\s+(.*?)(?:\s+#+)?\s*$/);
     if (h) {
       const level = h[1].length;
-      const isTitle = level === 1 && firstH1;
-      if (isTitle) firstH1 = false;
+      const isTitle = level === 1 && doc.firstH1;
+      if (isTitle) doc.firstH1 = false;
       const inline = parseInline(h[2]);
       blocks.push({ type: "heading", level, isTitle, id: slugify(plainText(inline), slugs), inline });
       i++;
@@ -297,12 +387,16 @@ export function parseMarkdown(md: string): MarkdownBlock[] {
       });
       i += 2;
       const rows = [];
+      const marked: number[] = [];
       while (i < lines.length && lines[i].includes("|") && lines[i].trim() !== "") {
         const cells = splitRow(lines[i]);
+        // ==first cell== lifts the row out
+        const lifted = cells[0]?.match(/^==(.+)==$/);
+        if (lifted) { cells[0] = lifted[1]; marked.push(rows.length); }
         rows.push(headers.map((_, c) => parseInline(cells[c] || "")));
         i++;
       }
-      blocks.push({ type: "table", headers, rows, alignments });
+      blocks.push({ type: "table", headers, rows, alignments, ...(marked.length && { marked }) });
       continue;
     }
 
@@ -379,14 +473,15 @@ export function parseMarkdown(md: string): MarkdownBlock[] {
       !HR_RE.test(lines[i]) &&
       !isTableStart(lines, i) &&
       !BLOCK_HTML_RE.test(lines[i].trim()) &&
-      !FOOTNOTE_DEF_RE.test(lines[i])
+      !FOOTNOTE_DEF_RE.test(lines[i]) &&
+      !(isOpening(lines[i]) && closing(lines, i) > 0)
     ) { buf.push(lines[i]); i++; }
     // trailing two spaces / backslash are explicit breaks; newlines are kept either way
     blocks.push({ type: "paragraph", inline: parseInline(buf.map((l) => l.replace(/(\\|\s+)$/, "")).join("\n")) });
   }
 
   // Append footnotes section at the end if any were defined
-  if (footnoteDefs.length > 0) {
+  if (!shared && footnoteDefs.length > 0) {
     blocks.push({
       type: "footnotes",
       notes: footnoteDefs,

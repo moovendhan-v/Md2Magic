@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { CheckSquare, ChevronDown, Code2, GitBranch, MessageSquare, Network, Plus, Quote, Sigma, Split, Table2 } from "lucide-react";
+import { ArrowRightLeft, BadgeDollarSign, Boxes, CheckSquare, ChevronDown, Code2, Columns2, FileText, GitBranch, ListOrdered, MessageSquare, Network, PanelTop, Plus, Quote, Sigma, Split, Table2 } from "lucide-react";
 import { useGitStore } from "@/store/useGitStore";
 import { getVsCodeApi } from "@/lib/vscode";
 
@@ -10,12 +10,18 @@ const ITEMS = [
   ["quote", "Quote", Quote],
   ["codeblock", "Code block", Code2],
   ["math", "Formula", Sigma],
+  ["architecture", "Architecture diagram", Boxes],
   ["mermaid", "Mermaid diagram", GitBranch],
+  ["steps", "Numbered steps", ListOrdered],
+  ["flow", "Steps with arrows", ArrowRightLeft],
+  ["columns", "Columns", Columns2],
+  ["figures", "Big figures", BadgeDollarSign],
+  ["panel", "Panel", PanelTop],
   ["hr", "Page break", Split],
 ] as const;
 
 /* In the editor's toolbar: everything that goes on a line of its own, by name. */
-export default function InsertMenu({ onInsert }: { onInsert: (syntax: string) => void }) {
+export default function InsertMenu({ onInsert, onExample }: { onInsert: (syntax: string) => void; onExample?: () => void }) {
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const { user, set } = useGitStore() as { user: unknown; set: (s: object) => void };
@@ -59,6 +65,11 @@ export default function InsertMenu({ onInsert }: { onInsert: (syntax: string) =>
               <Icon className="h-3.5 w-3.5 text-muted-foreground" /> {name}
             </button>
           ))}
+          {onExample && !getVsCodeApi() && (
+            <button type="button" role="menuitem" tabIndex={-1} className={`${row} mt-1 border-t pt-2`} onClick={choose(onExample)} title="Replaces the text; undo brings it back">
+              <FileText className="h-3.5 w-3.5 text-primary" /> Example: client proposal
+            </button>
+          )}
           {!!user && !getVsCodeApi() && (
             <button type="button" role="menuitem" tabIndex={-1} className={row} onClick={choose(() => set({ dialog: "diagram" }))}>
               <Network className="h-3.5 w-3.5 text-violet-500" /> Diagram from md2arch

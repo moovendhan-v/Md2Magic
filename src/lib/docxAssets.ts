@@ -2,6 +2,7 @@
 /* Browser side of the Word export: turns images, diagrams and the watermark
    into PNG bytes that can be embedded in the .docx. */
 import { mermaidSvg } from "./mermaid";
+import { drawArchitecture } from "./architecture";
 import { fetchAsDataUrl } from "./images";
 import { resolveSrc } from "./renderHtml";
 
@@ -64,6 +65,13 @@ export function browserAssets({ assetBase = "", contentWidth = 628 } = {}) {
       const xml = new XMLSerializer().serializeToString(el);
       const img = await loadImage("data:image/svg+xml;charset=utf-8," + encodeURIComponent(xml));
       return raster(img, Math.round(width), Math.round(height));
+    },
+
+    async architecture(code, room, lenient) {
+      const { svg, width, height } = await drawArchitecture(code, room, lenient);
+      // drawn large at once: enlarging a small picture would blur it
+      const large = svg.replace(/ width="[^"]*" height="[^"]*"/, ` width="${width * 2}" height="${height * 2}"`);
+      return raster(await loadImage("data:image/svg+xml;charset=utf-8," + encodeURIComponent(large)), width, height);
     },
 
     async watermark(cfg, fontFamily) {

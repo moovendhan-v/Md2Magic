@@ -4,7 +4,9 @@
    write per-element inline-style overrides that only affect that one block. */
 import katex from "katex";
 import { pictures } from "./pictures";
-import { codeFontSize } from "./parser";
+import { allBlocks, codeFontSize } from "./parser";
+import { getPageGeometry } from "./page";
+import { accentOf, columnWidths, COLUMN_GAP, DOTS, DOT_RE, inRows, isDark, mix, mutedOf, onAccent, PANEL_PAD, paperOf, perRow } from "./blocks";
 import DOMPurify from "dompurify";
 
 export const esc = (s) =>
@@ -33,6 +35,10 @@ function sanitizeHtml(raw, base) {
   return doc.body.innerHTML;
 }
 
+/* Text with its line breaks, and 🟢 as a drawn dot. */
+const plain = (s) => esc(s).split(DOT_RE).map((part) => (Object.hasOwn(DOTS, part)
+  ? `<span style="display:inline-block;width:0.78em;height:0.78em;border-radius:50%;background:${DOTS[part]};margin-right:0.15em;vertical-align:-0.05em;"></span>` : part)).join("").replace(/\n/g, "<br/>");
+
 function wrapFlags(html, r) {
   if (r.italic) html = `<em>${html}</em>`;
   if (r.bold) html = `<strong>${html}</strong>`;
@@ -44,7 +50,7 @@ function inlineHtml(runs, st, base = "") {
   if (!runs || (runs.length === 1 && runs[0].text === "")) return "&nbsp;";
   return runs
     .map((r) => {
-      const text = esc(r.text || "").replace(/\n/g, "<br/>");
+      const text = plain(r.text || "");
       switch (r.t) {
         case "code":
           return wrapFlags(
@@ -77,7 +83,7 @@ function headingStyle(block, st) {
   const fontFam = st.heading.fontFamily && st.heading.fontFamily !== "default"
     ? `font-family:${st.heading.fontFamily};` : "";
   const letterSpacing = st.heading.letterSpacing ? `letter-spacing:${st.heading.letterSpacing}px;` : "";
-  if (block.isTitle) {
+  if (block.isTitle || (st.title.everyH1 && block.level === 1)) {
     const titleFontFam = st.title.fontFamily && st.title.fontFamily !== "default"
       ? `font-family:${st.title.fontFamily};` : fontFam;
     const titleLetterSpacing = st.title.letterSpacing ? `letter-spacing:${st.title.letterSpacing}px;` : "";
@@ -295,12 +301,95 @@ export function buildTocHtml(headings, st, tocOptions = {}, pageMap = {}, eidAtt
 }
 
 
+/* ── ::: blocks ── */
+
+/* The blocks inside a column or a panel. They fill it from its very top. */
+function nested(blocks, st, opts, width) {
+  return blocks.map((b, i) => {
+    const html = blockToHtml(b, st, { ...opts, width });
+    if (i && i < blocks.length - 1) return html;
+    return html.replace(/^(<\w+[^>]*? style="[^"]*)"/, (m, tag) => `${tag};${i ? "" : "margin-top:0;"}${i === blocks.length - 1 ? "margin-bottom:0;" : ""}"`);
+  }).join("");
+}
+
+function containerHtml(b, st, opts, room, attrs, ov) {
+  const accent = accentOf(b, st);
+  const paper = paperOf(st);
+  const muted = mutedOf(st);
+  const pt = st.page.fontSize;
+  const inline = (runs) => (runs?.length ? inlineHtml(runs, st, opts.assetBase) : "");
+  const box = (style, inner) => `<div${attrs} class="layout-${b.kind}" style="${mergeStyle(`margin:10pt 0;${style}`, ov)}">${inner}</div>`;
+  const small = (runs, style = "") => (runs?.length ? `<div style="font-size:${pt - 1.5}pt;line-height:1.4;color:${muted};${style}">${inline(runs)}</div>` : "");
+  const row = (cells, last) => `<div style="display:flex;align-items:stretch;gap:9px;${last ? "" : "margin-bottom:9px;"}">${cells}</div>`;
+  const cell = (n, gap) => `flex:none;box-sizing:border-box;width:${Math.floor(((room - gap * (n - 1)) / n) * 10) / 10}px;`; // all rows share one width
+
+  switch (b.kind) {
+    case "columns": {
+      const widths = columnWidths(b.widths, room);
+      // panels side by side are equally tall
+      const panels = b.columns.every((c) => c.length === 1 && c[0].kind === "panel");
+      return box(`display:flex;align-items:${panels ? "stretch" : "flex-start"};gap:${COLUMN_GAP}px;`,
+        b.columns.map((c, i) => {
+          const html = nested(c, st, opts, widths[i]);
+          return `<div style="width:${widths[i]}px;flex:none;min-width:0;">${panels ? html.replace('style="', 'style="height:100%;box-sizing:border-box;') : html}</div>`;
+        }).join(""));
+    }
+    case "steps": {
+      const n = perRow(b.cards.length, room);
+      const rows = inRows(b.cards, n);
+      return box("page-break-inside:avoid;", rows.map((cards, r) => row(cards.map((c) =>
+        `<div style="${cell(n, 9)}padding:10px 11px;border-radius:7px;border:1px solid ${mix(accent, paper, 0.16)};background:${mix(accent, paper, 0.045)};">` +
+        `<div style="display:flex;align-items:center;gap:7px;margin-bottom:5px;">` +
+        (c.number === undefined ? "" : `<span style="flex:none;width:19px;height:19px;line-height:19px;border-radius:50%;background:${accent};color:${onAccent(accent)};font-size:10px;font-weight:bold;text-align:center;">${c.number}</span>`) +
+        `<span style="font-weight:bold;line-height:1.25;">${inline(c.title)}</span></div>${small(c.text)}${small(c.small, "opacity:0.85;")}</div>`).join(""), r === rows.length - 1)).join(""));
+    }
+    case "flow": {
+      const n = perRow(b.cards.length, room, 155);
+      const rows = inRows(b.cards, n);
+      const arrow = `<div style="flex:none;width:14px;display:flex;align-items:center;justify-content:center;color:${muted};font-size:${pt + 5}pt;line-height:1;">›</div>`;
+      return box("page-break-inside:avoid;", rows.map((cards, r) => row(cards.map((c, i) =>
+        (i ? arrow : "") + `<div style="${cell(n, 32)}padding:10px 13px;border-radius:9px;background:${mix(accent, paper, 0.08)};">` +
+        `<div style="font-weight:bold;line-height:1.35;">${c.number === undefined ? "" : `${c.number}. `}${inline(c.title)}</div><div style="line-height:1.4;">${inline(c.text)}</div>${small(c.small)}</div>`).join(""), r === rows.length - 1)).join(""));
+    }
+    case "figures": {
+      const n = perRow(b.cards.length, room, 95);
+      const rows = inRows(b.cards, n);
+      return box("page-break-inside:avoid;", rows.map((cards, r) => row(cards.map((c) =>
+        `<div style="${cell(n, 9)}padding:3px 0;"><div style="font-size:${pt + 7}pt;line-height:1.2;font-weight:bold;color:${accent};">${inline(c.title)}</div>` +
+        `<div style="font-weight:bold;line-height:1.35;">${inline(c.text)}</div>${small(c.small)}</div>`).join(""), r === rows.length - 1)).join(""));
+    }
+    case "panel": {
+      const look = b.color ? `background:${mix(b.color, paper, 0.08)};` : `border:1px solid ${st.table.borderColor};`;
+      const head = b.title?.length && b.title[0].text
+        ? `<div style="margin-bottom:7px;line-height:1.35;"><span style="font-weight:bold;font-size:${pt + 1.5}pt;color:${st.heading.color};">${inline(b.title)}</span>${b.small?.length ? ` <span style="font-size:${pt - 1.5}pt;color:${muted};">${inline(b.small)}</span>` : ""}</div>` : "";
+      return box(`padding:12px ${PANEL_PAD}px;border-radius:9px;${look}`, head + b.columns.map((c) => nested(c, st, opts, room - PANEL_PAD * 2 - 2)).join(""));
+    }
+    default: {
+      const size = { lead: pt + 0.5, small: Math.max(7, pt - 2.5), center: pt }[b.kind];
+      const text = { ...st, page: { ...st.page, fontSize: size, textColor: muted } };
+      return box(`font-size:${size}pt;color:${muted};line-height:1.45;${b.kind === "center" ? "text-align:center;" : ""}${b.kind === "lead" ? "margin:-9pt 0 13pt 0;" : ""}`,
+        nested([...(b.title?.[0]?.text ? [{ type: "paragraph", inline: b.title }] : []), ...b.columns.flat()], text, opts, room));
+    }
+  }
+}
+
 export function blockToHtml(block, st, opts = {}, overrides = {}) {
   const eid = block._eid ?? "";
   const eidAttr = eid !== "" ? ` data-eid="${eid}"` : "";
   const ov = overrides[eid] || "";  // extra inline CSS for this specific element
 
+  // the room there is, in px
+  const geom = getPageGeometry(st.page);
+  const room = opts.width || geom.contentWidth;
+
   switch (block.type) {
+    case "container":
+      return containerHtml(block, st, opts, room, eidAttr, ov);
+    case "architecture": {
+      const dark = isDark(st.page.bg);
+      const width = dark ? room - 28 : room;
+      return `<div class="mermaid-diagram"${eidAttr} data-arch="${width}x${geom.contentHeight}${block.lenient ? "l" : ""}" data-mermaid="${esc(block.text)}" style="margin:12pt 0;page-break-inside:avoid;break-inside:avoid;${dark ? "background:#ffffff;border-radius:8px;padding:14px;" : ""}"></div>`;
+    }
     case "toc": {
       // TOC rendered via buildTocHtml, called from blocksToHtml with heading context
       // This placeholder is replaced by the full TOC in blocksToHtml
@@ -337,20 +426,24 @@ export function blockToHtml(block, st, opts = {}, overrides = {}) {
       return `<blockquote${eidAttr} style="${style}">${block.lines.map((l) => inlineHtml(l, st, opts.assetBase)).join("<br/>")}</blockquote>`;
     }
     case "table": {
+      // `lines: rows` draws only the lines between rows, as printed tables have them
+      const lines = st.table.lines === "rows" ? `border:none;border-bottom:1px solid ${st.table.borderColor};` : `border:1px solid ${st.table.borderColor};`;
       const cellPad = "padding:5pt 8pt;";
       const headerAlign = st.table.headerAlign || "left";
       const th = block.headers
         .map((c, ci) => {
           const align = block.alignments?.[ci] || headerAlign;
-          return `<th style="${cellPad}background:${st.table.headerBg};color:${st.table.headerColor};border:1px solid ${st.table.borderColor};text-align:${align};font-weight:bold;">${inlineHtml(c, st, opts.assetBase)}</th>`;
+          return `<th style="${cellPad}background:${st.table.headerBg};color:${st.table.headerColor};${lines}text-align:${align};font-weight:bold;">${inlineHtml(c, st, opts.assetBase)}</th>`;
         })
         .join("");
       const trs = block.rows
         .map((r, ri) => {
-          const bg = st.table.striped && ri % 2 === 1 ? `background:${st.table.stripeColor};` : "";
+          const lifted = block.marked?.includes(ri);
+          const bg = lifted ? `background:${mix(accentOf({}, st), paperOf(st), 0.1)};font-weight:bold;` : st.table.striped && ri % 2 === 1 ? `background:${st.table.stripeColor};` : "";
           return `<tr>${r.map((c, ci) => {
             const align = block.alignments?.[ci] || "left";
-            return `<td style="${cellPad}border:1px solid ${st.table.borderColor};text-align:${align};${bg}">${inlineHtml(c, st, opts.assetBase)}</td>`;
+            const strong = !ci && st.table.boldFirst ? "font-weight:bold;" : "";
+            return `<td style="${cellPad}${lines}text-align:${align};${st.table.lines === "rows" ? "vertical-align:top;" : ""}${bg}${strong}">${inlineHtml(c, st, opts.assetBase)}</td>`;
           }).join("")}</tr>`;
         })
         .join("");
@@ -411,7 +504,7 @@ export function blockToHtml(block, st, opts = {}, overrides = {}) {
 
 export function blocksToHtml(blocks, st, opts = {}, overrides = {}) {
   // Collect all heading blocks for TOC generation
-  const headings = blocks.filter((b) => b.type === "heading");
+  const headings = allBlocks(blocks).filter((b) => b.type === "heading");
   const pageMap  = opts.pageMap  || {};
   const tocOpts  = opts.tocOptions || {};
 

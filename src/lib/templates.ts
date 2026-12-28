@@ -12,6 +12,19 @@ export const TEMPLATES = {
       link: { color: "#1d4ed8", underline: true },
     },
   },
+  proposal: {
+    name: "Client Proposal",
+    styles: {
+      page: { fontFamily: "Arial, Helvetica, sans-serif", fontSize: 10, textColor: "#1f2937", lineHeight: 1.5, margin: { top: 50, bottom: 58, left: 52, right: 52 }, showPageNumbers: false, pageNumberAlign: "right", pageNumberFormat: "Page X of Y", pageNumberColor: "#6b7280", pageNumberSize: 8, borderStyle: "none", borderColor: "#d1d5db", borderWidth: 1, borderInset: 8 },
+      title: { fontSize: 21, color: "#0b2265", align: "left", uppercase: false, rule: false, ruleColor: "#0b2265", ruleWidth: 2, letterSpacing: 0, everyH1: true },
+      heading: { fontSize: 13, color: "#0b2265", uppercase: false, rule: false, ruleColor: "#0b2265", letterSpacing: 0 },
+      table: { headerBg: "#0b2265", headerColor: "#ffffff", borderColor: "#d1d5db", striped: false, stripeColor: "#f8fafc", headerAlign: "left", lines: "rows", boldFirst: true },
+      code: { bg: "#f3f4f6", color: "#111827", borderRadius: 6, border: false, borderColor: "#e5e7eb" },
+      blockquote: { borderColor: "#0b2265", italic: false, color: "#475569", borderWidth: 3, bg: "transparent" },
+      link: { color: "#1d4ed8", underline: true },
+      footer: { enabled: true, layout: "split", leftText: "{{title}} · {{date}}", rightText: "Page {{page}}", showRule: false },
+    },
+  },
   editorial: {
     name: "Editorial",
     styles: {
@@ -123,9 +136,9 @@ export const TEMPLATES = {
   cyberpunk: {
     name: "Cyber Tech",
     styles: {
-      page: { fontFamily: "monospace", fontSize: 10, textColor: "#e2e8f0", lineHeight: 1.5, showPageNumbers: true, pageNumberAlign: "right", pageNumberFormat: "X / Y", pageNumberColor: "#db2777", pageNumberSize: 8, borderStyle: "solid", borderColor: "#db2777", borderWidth: 1, borderInset: 8 },
+      page: { bg: "#0b1020", fontFamily: "monospace", fontSize: 10, textColor: "#e2e8f0", lineHeight: 1.5, showPageNumbers: true, pageNumberAlign: "right", pageNumberFormat: "X / Y", pageNumberColor: "#db2777", pageNumberSize: 8, borderStyle: "solid", borderColor: "#db2777", borderWidth: 1, borderInset: 8 },
       title: { fontSize: 24, color: "#db2777", align: "left", uppercase: true, rule: true, ruleColor: "#db2777", ruleWidth: 1, letterSpacing: 2 },
-      heading: { fontSize: 14, color: "#7c3aed", uppercase: true, rule: true, ruleColor: "#4b5563", letterSpacing: 1 },
+      heading: { fontSize: 14, color: "#a78bfa", uppercase: true, rule: true, ruleColor: "#4b5563", letterSpacing: 1 },
       table: { headerBg: "#7c3aed", headerColor: "#ffffff", borderColor: "#4b5563", striped: true, stripeColor: "#1f1a3a", headerAlign: "left" },
       code: { bg: "#0f172a", color: "#10b981", borderRadius: 0, border: true, borderColor: "#10b981" },
       blockquote: { borderColor: "#db2777", italic: false, color: "#94a3b8", borderWidth: 2, bg: "transparent" },
