@@ -25,7 +25,7 @@ export interface Product {
 const PRODUCTS: Record<ProductId, Pick<Product, "start" | "cookie"> & { binding: "DOCS" | "SLIDES" | "ARCH" }> = {
   docs: { binding: "DOCS", start: "/app?github=1", cookie: { name: "md_session", format: "webcrypto" } },
   slides: { binding: "SLIDES", start: "/app", cookie: { name: "sw_session", format: "node" } },
-  arch: { binding: "ARCH", start: "/", cookie: { name: "md2arch_session", format: "node" } },
+  arch: { binding: "ARCH", start: "/app", cookie: { name: "md2arch_session", format: "node" } },
 };
 
 export class Config {
