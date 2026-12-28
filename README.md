@@ -65,6 +65,10 @@ npm ci && npm run setup && npm run pages && npm run build
 
 The pages come from the sources of [Md2Magic](https://github.com/moovendhan-v/Md2Magic), [md2db](https://github.com/moovendhan-v/md2db) and [md2api](https://github.com/moovendhan-v/md2api), which are submodules in `products/`. `npm run test:obsidian` uses the plugin in the real Obsidian; set `OBSIDIAN` to the path of the program.
 
+## Updates
+
+Every day, a [GitHub job](.github/workflows/update.yml) takes the newest Md2Magic, md2db and md2api. When that changes the plugin, it is tested in Obsidian and released with the next version.
+
 ## Licence
 
 [MIT](LICENSE)
