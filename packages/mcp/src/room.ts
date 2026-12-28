@@ -18,6 +18,10 @@ interface Meta {
   icons: { icon: string; name: string }[];
 }
 
+/** What needs nothing from the browser, so that agents can write and check a diagram on their own. */
+const ALONE = new Set<ToolName>(["get_syntax", "list_icons", "list_templates", "validate_diagram"]);
+const NO_TAB: Meta = { access: "read", active: "", icons: [] };
+
 const MAX_PENDING = 20;
 /** Decided proposals that agents can still ask about. */
 const MAX_KEPT = 50;
@@ -41,6 +45,8 @@ export class Room {
   ) {}
 
   exists = () => !!this.meta;
+  /** Whether this call has to wait for a tab. */
+  needsTab = (tool: ToolName) => !this.meta && !ALONE.has(tool);
 
   /** The user turned agents off. */
   forget() {
@@ -114,8 +120,8 @@ export class Room {
   }
 
   async call(tool: ToolName, args: unknown, client: string): Promise<Result> {
-    const meta = this.meta;
-    if (!meta) return { ok: false, error: "md2arch is not connected. Ask the user to open md2arch in a browser on this computer, turn on Agents and look at that tab, then try again." };
+    const meta = this.meta ?? (ALONE.has(tool) ? NO_TAB : undefined);
+    if (!meta) return { ok: false, error: "md2arch is not connected. Ask the user to open md2arch in a browser on this computer, turn on Agents and look at that tab, then try again. Without it you can still write a diagram and check it with validate_diagram." };
     const parsed = TOOLS[tool].input.safeParse(args ?? {});
     if (!parsed.success) return { ok: false, error: `Invalid arguments. ${z.prettifyError(parsed.error)}` };
     if (!TOOLS[tool].reads && meta.access === "read") return { ok: false, error: "The user gave agents read-only access. They can change that under Agents in md2arch." };

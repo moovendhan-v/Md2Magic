@@ -37,7 +37,7 @@ export const TOOLS = {
     reads: true,
   },
   validate_diagram: {
-    description: "Check source text without proposing it: syntax problems and unknown icons.",
+    description: "Check source text without proposing it: syntax problems and unknown icons. Works without an md2arch tab.",
     input: z.strictObject({ source }),
     reads: true,
   },
