@@ -32,7 +32,6 @@ export function bundleUi({ entry, outdir, entryNames = "main", format = "esm", s
     alias: stubs,
     define: {
       "process.env.NODE_ENV": JSON.stringify(dev ? "development" : "production"),
-      "process.env.NEXT_PUBLIC_TEMPLATE_SOURCE": '""',
     },
     sourcemap: dev,
     minify: !dev,
