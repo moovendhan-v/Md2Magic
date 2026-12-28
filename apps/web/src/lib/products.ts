@@ -87,6 +87,16 @@ export const API: ProductInfo<"api"> = {
   accent: "text-cyan-400",
 };
 
+/** All of the suite, in the order in which it is shown. */
+export const SUITE = [...PRODUCTS, DB, API];
+export type SuiteId = (typeof SUITE)[number]["id"];
+
+/** These need no login here, so they are only links. */
+export const SITES = [
+  { info: DB, href: "https://md2db.cybertechmind.com", open: "See a database", start: "Database docs", from: "from DBML or SQL" },
+  { info: API, href: "https://md2api.cybertechmind.com", open: "See an API", start: "API docs", from: "from Swagger or OpenAPI" },
+];
+
 /** Which apps can open a file, by its name. */
 export const appsFor = (path: string): ProductInfo[] =>
   /\.dbml$/i.test(path) ? [] : PRODUCTS.filter((p) => (/\.arch$/i.test(path) ? p.id === "arch" : /\.markdown$/i.test(path) ? p.id === "docs" : true));

@@ -37,7 +37,7 @@ The page shows the diagram. Choose a table there to see why it exists. **Tables 
 
 This also works for private repositories. Md2Magic reads the file with your login, and md2db only gets its text.
 
-A tour does not explain databases yet, and in VS Code they are shown as text.
+A tour does not explain databases yet, and in VS Code they are drawn from version 0.3 on.
 
 ## Say why
 

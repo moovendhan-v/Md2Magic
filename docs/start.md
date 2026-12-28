@@ -1,12 +1,14 @@
 # Getting started
 
-Write one Markdown file. Md2Magic shows it as a document, with its architecture diagrams and its slides. The file stays in your own GitHub repository.
+Write one Markdown file. Md2Magic shows it as a document, with its architecture diagrams, its slides and its databases. The file stays in your own GitHub repository.
 
 | App | Makes | |
 | --- | --- | --- |
 | md2docs | Word, PDF and HTML documents | [Open](https://docs.md2magic.cybertechmind.com) |
 | md2slides | Slides, with a presenter view | [Open](https://slides.md2magic.cybertechmind.com) |
 | md2arch | Architecture diagrams, flowcharts, data models and sequences | [Open](https://arch.md2magic.cybertechmind.com) |
+| md2db | Database docs: why each table is there, and what changed | [Open](https://md2db.cybertechmind.com) |
+| md2api | API docs from OpenAPI and Swagger, with what is new | [Open](https://md2api.cybertechmind.com) |
 | Md2Magic | All of it on one page, by topic, in every version | [Open](https://md2magic.cybertechmind.com) |
 
 ## Your first file

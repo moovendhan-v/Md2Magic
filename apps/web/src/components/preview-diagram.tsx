@@ -33,7 +33,7 @@ function parse(text: string) {
 }
 
 const narrow = matchMedia("(max-width: 639px)");
-const useNarrow = () => useSyncExternalStore((done) => (narrow.addEventListener("change", done), () => narrow.removeEventListener("change", done)), () => narrow.matches);
+export const useNarrow = () => useSyncExternalStore((done) => (narrow.addEventListener("change", done), () => narrow.removeEventListener("change", done)), () => narrow.matches);
 
 const W = 128, H = 88;
 

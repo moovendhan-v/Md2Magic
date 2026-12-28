@@ -8,7 +8,11 @@
     docs: ["md2docs", "Documents", "#f5a81c", '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/>'],
     slides: ["md2slides", "Decks", "#2a5cf0", '<path d="M2 3h20M21 3v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3M7 21l5-5 5 5"/>'],
     arch: ["md2arch", "Diagrams", "#7443e6", '<rect x="16" y="16" width="6" height="6" rx="1"/><rect x="2" y="16" width="6" height="6" rx="1"/><rect x="9" y="2" width="6" height="6" rx="1"/><path d="M5 16v-3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3M12 12V8"/>'],
+    db: ["md2db", "Databases", "#047857", '<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5M3 12a9 3 0 0 0 18 0"/>'],
+    api: ["md2api", "APIs", "#0e7490", '<path d="M8 3H7a2 2 0 0 0-2 2v5a2 2 0 0 1-2 2 2 2 0 0 1 2 2v5a2 2 0 0 0 2 2h1M16 21h1a2 2 0 0 0 2-2v-5a2 2 0 0 1 2-2 2 2 0 0 1-2-2V5a2 2 0 0 0-2-2h-1"/>'],
   };
+  // These need no login, so the gateway does not know them.
+  const SITES = { db: "https://md2db.cybertechmind.com", api: "https://md2api.cybertechmind.com" };
   const icon = (paths) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
   const inkOn = (id) => (id === "docs" ? "#09090b" : "#fff");
   const CSS = `
@@ -55,7 +59,7 @@
   function add() {
     const host = document.createElement("md2magic-switcher");
     const root = host.attachShadow({ mode: "open" });
-    const links = Object.entries(apps).filter(([id]) => INFO[id]).map(([id, url]) => {
+    const links = Object.entries({ ...apps, ...SITES }).filter(([id]) => INFO[id]).map(([id, url]) => {
       const [name, makes, color, paths] = INFO[id];
       return `<a href="${url}"${id === current ? ' aria-current="true"' : ""}><span style="background:${color};color:${inkOn(id)}">${icon(paths)}</span><span><b>${name}</b><small>${id === current ? "You are here" : makes}</small></span></a>`;
     });

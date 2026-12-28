@@ -1,6 +1,6 @@
 # Md2Magic
 
-**One Markdown file becomes a document, slides and architecture diagrams, and explains itself aloud.** Free and open source. The file stays in your own GitHub repository.
+**Plain text files become documents, slides, architecture diagrams, database docs and API docs.** One Markdown file can hold a whole system, and explain itself aloud. Free and open source. The files stay in your own GitHub repository.
 
 [![One page with text, diagrams and slides. A tour explains a diagram step by step, and live traffic runs through another.](.github/media/demo.gif)](https://md2magic.cybertechmind.com/view?example=https)
 
