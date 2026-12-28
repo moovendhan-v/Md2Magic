@@ -9,7 +9,7 @@ own look, set in the deck's front matter.
 npm i @cybertechmind/md2slides-react @tanstack/react-query
 ```
 
-It needs React 19 and comes with TypeScript types. The files are marked `"use client"`, so in Next.js you can import it from a server component.
+It needs React 19 and comes with TypeScript types. In Next.js, use it in a client component (`"use client"`), because `onChange` is a function.
 
 ```tsx
 import { SlideStudio } from "@cybertechmind/md2slides-react";
