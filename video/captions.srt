@@ -1,0 +1,139 @@
+1
+00:00:00,468 --> 00:00:03,290
+Is this doc still right? Nobody knows.
+
+2
+00:00:03,281 --> 00:00:05,038
+Keep it next to your code.
+
+3
+00:00:05,625 --> 00:00:07,835
+The diagram is six months old.
+
+4
+00:00:07,968 --> 00:00:10,253
+Write three lines. Get a new one.
+
+5
+00:00:10,781 --> 00:00:13,482
+Slides by ten? There goes your evening.
+
+6
+00:00:13,593 --> 00:00:15,785
+Same file. Slides done.
+
+7
+00:00:15,937 --> 00:00:18,064
+Why is this table even here?
+
+8
+00:00:18,281 --> 00:00:20,519
+Now every table says why.
+
+9
+00:00:21,093 --> 00:00:25,091
+The API docs describe an API you no longer have.
+
+10
+00:00:25,312 --> 00:00:27,291
+Make them from the real one.
+
+11
+00:00:27,656 --> 00:00:29,941
+One text file. Five apps.
+
+12
+00:00:30,000 --> 00:00:31,914
+This is Md2Magic.
+
+13
+00:00:32,812 --> 00:00:34,569
+Write it like a readme.
+
+14
+00:00:34,687 --> 00:00:36,972
+A few lines become a diagram.
+
+15
+00:00:37,500 --> 00:00:39,692
+A few more, and you have slides.
+
+16
+00:00:40,312 --> 00:00:42,828
+Change it once. Everything follows.
+
+17
+00:00:44,062 --> 00:00:47,597
+Press Take a tour, and it explains itself. Out loud.
+
+18
+00:00:48,281 --> 00:00:50,816
+Press Rush, and see what gives way first.
+
+19
+00:00:52,500 --> 00:00:56,525
+md2docs. Markdown in, Word and PDF out.
+
+20
+00:00:56,718 --> 00:01:00,207
+md2slides. Decks that export to PowerPoint.
+
+21
+00:01:00,468 --> 00:01:04,123
+md2arch. Diagrams that play, step by step.
+
+22
+00:01:04,218 --> 00:01:08,151
+md2db. Every table, and what each commit changed.
+
+23
+00:01:08,437 --> 00:01:14,453
+md2api. Docs that people can try. And a warning, before a change breaks an app.
+
+24
+00:01:15,000 --> 00:01:16,840
+So, where does it all live?
+
+25
+00:01:16,875 --> 00:01:20,039
+In your own GitHub. Every version is a commit.
+
+26
+00:01:20,156 --> 00:01:22,811
+Your key stays on the server, encrypted.
+
+27
+00:01:22,968 --> 00:01:25,901
+And nothing changes, until you press commit.
+
+28
+00:01:26,718 --> 00:01:29,373
+One command gives your AI every tool.
+
+29
+00:01:30,000 --> 00:01:33,581
+Use it in VS Code, in Obsidian, or right in your browser.
+
+30
+00:01:33,750 --> 00:01:37,932
+And your team's tasks? TaskFlow has Md2Magic built in.
+
+31
+00:01:38,437 --> 00:01:41,092
+No lock-in. It is only plain text.
+
+32
+00:01:41,250 --> 00:01:43,164
+Free. And open source.
+
+33
+00:01:44,062 --> 00:01:46,069
+So. Is this doc still right?
+
+34
+00:01:46,406 --> 00:01:47,626
+Yes.
+
+35
+00:01:47,812 --> 00:01:50,282
+Md2Magic. Write it once.
