@@ -12,14 +12,13 @@ export interface AppLink {
 /** Behind Md2Magic the links stay there, where one sign-in is enough for all of them. */
 export function appLinks(host: string): AppLink[] {
   const together = host.endsWith(`.${HUB}`);
-  const at = (id: "docs" | "slides" | "arch", start: string) => `https://${together ? `${id}.${HUB}` : `md2${id}.cybertechmind.com`}${start}`;
+  const at = (id: Exclude<AppId, "hub">, start = "") => `https://${together ? `${id}.${HUB}` : `md2${id}.cybertechmind.com`}${start}`;
   return [
     { id: "hub", name: "Md2Magic", makes: "Dashboard", url: `https://${HUB}/dashboard` },
     { id: "docs", name: "md2docs", makes: "Documents", url: at("docs", "/app") },
     { id: "slides", name: "md2slides", makes: "Decks", url: at("slides", "/app") },
     { id: "arch", name: "md2arch", makes: "Diagrams", url: at("arch", "/app") },
-    // These two need no sign-in and are not behind Md2Magic.
-    { id: "db", name: "md2db", makes: "Databases", url: "https://md2db.cybertechmind.com" },
-    { id: "api", name: "md2api", makes: "APIs", url: "https://md2api.cybertechmind.com" },
+    { id: "db", name: "md2db", makes: "Databases", url: at("db") },
+    { id: "api", name: "md2api", makes: "APIs", url: at("api") },
   ];
 }
