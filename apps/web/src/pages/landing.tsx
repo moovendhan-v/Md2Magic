@@ -11,12 +11,13 @@ import { Film } from "@/components/film";
 import { Intro } from "@/components/intro";
 import { Learn } from "@/components/learn";
 import { Pains } from "@/components/pains";
+import { TaskFlow } from "@/components/taskflow";
 import { Playground } from "@/components/playground";
 import { Together } from "@/components/together";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
 import { meQuery, productsQuery } from "@/lib/api";
-import { PRODUCTS, SITES, type SuiteId } from "@/lib/products";
+import { PRODUCTS, SITES, TASKFLOW, type SuiteId } from "@/lib/products";
 
 const STEPS = [
   ["Write it, or let an AI write it", "Plain Markdown in your repository. Your AI tool learns the format from one text file, llms.txt."],
@@ -69,6 +70,7 @@ export function Landing() {
           <a href="#how" className="hover:text-foreground">How it works</a>
           <a href="#yours" className="hover:text-foreground">No lock-in</a>
           <a href="#apps" className="hover:text-foreground">Apps</a>
+          <a href="#tasks" className="hover:text-foreground max-lg:hidden">Tasks</a>
           <Link to="/docs" className="hover:text-foreground">Documentation</Link>
         </nav>
         <span className="flex-1" />
@@ -207,6 +209,10 @@ export function Landing() {
           </div>
         </section>
 
+        <section id="tasks" className="scroll-mt-4">
+          <TaskFlow />
+        </section>
+
         <section id="yours" className="mx-auto max-w-7xl scroll-mt-4 px-4 pt-20 sm:px-8 sm:pt-28">
           <div className="mb-10 grid gap-4 lg:grid-cols-2 lg:items-end lg:gap-12">
             <h2 className="font-display text-3xl font-extrabold tracking-tight text-balance sm:text-5xl">No lock-in. Your GitHub is the database.</h2>
@@ -249,6 +255,7 @@ export function Landing() {
             <Link to="/docs" className="py-2 hover:text-foreground">Documentation</Link>
             {PRODUCTS.map((p) => linkTo(p.id) && <a key={p.id} href={linkTo(p.id)} className="py-2 hover:text-foreground">{p.name}</a>)}
             {SITES.map(({ info, href }) => <a key={info.id} href={href} className="py-2 hover:text-foreground">{info.name}</a>)}
+            <a href={TASKFLOW} className="py-2 hover:text-foreground">TaskFlow</a>
           </nav>
         </div>
       </footer>

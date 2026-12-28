@@ -56,6 +56,8 @@ Each part has an editor of its own, which also works alone. Md2Magic is one plac
 | [md2db](https://github.com/moovendhan-v/md2db) | Pages that say why each table of a database is there |
 | [md2api](https://github.com/moovendhan-v/md2api) | API docs from an OpenAPI or Swagger file, with a warning when a change can break apps |
 
+To plan the work itself, there is [TaskFlow](https://taskflow.cybertechmind.com/): boards, sprints and docs for a team, which you host yourself. [How to run it](docs/taskflow.md).
+
 ## One file, one canvas
 
 Opening a Markdown file from the dashboard shows all of it on one page: its text, its diagrams, its slides and its quizzes, by topic.

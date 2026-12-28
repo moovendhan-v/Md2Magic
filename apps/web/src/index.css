@@ -20,6 +20,7 @@
   --color-arch-field: #7443e6;
   --color-db-field: #047857;
   --color-api-field: #0e7490;
+  --color-taskflow-field: #f97316;
   /* One colour per product, the same everywhere. */
   --color-docs: var(--docs);
   --color-slides: var(--slides);

@@ -97,6 +97,9 @@ export const SITES = [
   { info: API, href: "https://api.md2magic.cybertechmind.com", open: "See an API", start: "API docs", from: "from Swagger or OpenAPI" },
 ];
 
+/** The task app beside the suite. It opens no files, so it is no product here. */
+export const TASKFLOW = "https://taskflow.cybertechmind.com/";
+
 /** Which apps can open a file, by its name. */
 export const appsFor = (path: string): ProductInfo[] =>
   /\.(dbml|ya?ml|json)$/i.test(path) ? [] : PRODUCTS.filter((p) => (/\.arch$/i.test(path) ? p.id === "arch" : /\.markdown$/i.test(path) ? p.id === "docs" : true));

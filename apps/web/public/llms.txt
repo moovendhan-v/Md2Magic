@@ -30,6 +30,7 @@
 - [AI tools](https://md2magic.cybertechmind.com/docs/ai-tools.md): MCP, UTCP and `AGENTS.md`
 - [Command line, CI and React](https://md2magic.cybertechmind.com/docs/command-line.md)
 - [VS Code](https://md2magic.cybertechmind.com/docs/vscode.md)
+- [Tasks with TaskFlow](https://md2magic.cybertechmind.com/docs/taskflow.md): boards, sprints and docs for a team, hosted on their own server, with an MCP server
 - [Run an app yourself](https://md2magic.cybertechmind.com/docs/self-hosting.md)
 
 ## Tools
