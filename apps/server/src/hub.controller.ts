@@ -15,7 +15,7 @@ function repoOf(owner: string, name: string) {
 
 /** A path inside a repository, as Git writes it. */
 export function pathOf(path: unknown) {
-  if (typeof path !== "string" || path.length > 1000 || !/\.(md|markdown|arch|dbml|ya?ml|json)$/i.test(path) || path.split("/").some((p) => !p || p === "." || p === "..")) throw new BadRequestException("That is not a file to open");
+  if (typeof path !== "string" || path.length > 1000 || !/\.(md|markdown|arch|dbml|ya?ml|json)$/i.test(path) || /^\.github\/workflows\//i.test(path) || path.split("/").some((p) => !p || p === "." || p === "..")) throw new BadRequestException("That is not a file to open");
   return path;
 }
 

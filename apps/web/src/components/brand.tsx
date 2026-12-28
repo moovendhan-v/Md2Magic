@@ -5,7 +5,7 @@ export function Logo({ short }: { short?: boolean }) {
   return (
     <Link to="/" className="flex shrink-0 items-center gap-2 rounded-md font-semibold tracking-tight outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
       <img src="/logo.svg" alt="" width={28} height={28} />
-      <span className={short ? "max-sm:sr-only" : undefined}>Md2Magic</span>
+      <span className={`font-display text-[17px] font-extrabold tracking-tight ${short ? "max-sm:sr-only" : ""}`}>Md2Magic</span>
     </Link>
   );
 }
