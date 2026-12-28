@@ -1,0 +1,19 @@
+{
+  "name": "Give your API to an AI",
+  "description": "Let assistants use what you have already built. MCP and UTCP compared, one tool in a few lines, and descriptions that a model understands.",
+  "category": "AI",
+  "author": {
+    "github": "moovendhan-v",
+    "name": "Moovendhan V"
+  },
+  "look": {
+    "theme": "zinc",
+    "mode": "dark",
+    "accent": "#37e0ff",
+    "style": "neon",
+    "bgColor": "#0a0618",
+    "textColor": "#ece6ff",
+    "headingFont": "Michroma",
+    "nums": false
+  }
+}

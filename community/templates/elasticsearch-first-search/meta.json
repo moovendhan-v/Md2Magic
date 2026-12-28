@@ -1,0 +1,19 @@
+{
+  "name": "Search that forgives typing",
+  "description": "From LIKE to a real search box with Elasticsearch: how the index works, text or keyword, one query for a shop, and changing it without downtime.",
+  "category": "Backend",
+  "author": {
+    "github": "moovendhan-v",
+    "name": "Moovendhan V"
+  },
+  "look": {
+    "theme": "zinc",
+    "mode": "light",
+    "accent": "#b7791f",
+    "style": "honeycomb",
+    "bgColor": "#fffbe0",
+    "textColor": "#33290a",
+    "headingFont": "Maven Pro",
+    "nums": false
+  }
+}
