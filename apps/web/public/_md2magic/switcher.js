@@ -12,7 +12,7 @@
     api: ["md2api", "APIs", "#0e7490", '<path d="M8 3H7a2 2 0 0 0-2 2v5a2 2 0 0 1-2 2 2 2 0 0 1 2 2v5a2 2 0 0 0 2 2h1M16 21h1a2 2 0 0 0 2-2v-5a2 2 0 0 1 2-2 2 2 0 0 1-2-2V5a2 2 0 0 0-2-2h-1"/>'],
   };
   // These need no login, so the gateway does not know them.
-  const SITES = { db: "https://md2db.cybertechmind.com", api: "https://md2api.cybertechmind.com" };
+  const SITES = { db: "https://db.md2magic.cybertechmind.com", api: "https://api.md2magic.cybertechmind.com" };
   const icon = (paths) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
   const inkOn = (id) => (id === "docs" ? "#09090b" : "#fff");
   const CSS = `

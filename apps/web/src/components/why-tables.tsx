@@ -55,7 +55,7 @@ export function WhyTables() {
         <dl className="space-y-6">
           {FACTS.map(([title, text]) => <div key={title}><dt className="text-lg font-semibold tracking-tight">{title}</dt><dd className="mt-1.5 leading-relaxed text-muted-foreground">{text}</dd></div>)}
         </dl>
-        <Button size="lg" className="mt-8 h-12 self-start px-5 text-base lg:mt-auto" asChild><a href="https://md2db.cybertechmind.com/?example">Open a real one <ArrowRight /></a></Button>
+        <Button size="lg" className="mt-8 h-12 self-start px-5 text-base lg:mt-auto" asChild><a href="https://db.md2magic.cybertechmind.com/?example">Open a real one <ArrowRight /></a></Button>
       </div>
     </div>
   );
