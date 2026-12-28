@@ -801,7 +801,7 @@ export function Canvas({ scene: target, kind, palette: page, contentRef, directi
             {numbered ? (
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" size="icon-sm" aria-label="Steps" title="Steps" className="text-primary"><ListOrdered /></Button>
+                  <Button variant="ghost" size="icon-sm" aria-label="Steps" title="Steps" className="text-link"><ListOrdered /></Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent
                   align="start"

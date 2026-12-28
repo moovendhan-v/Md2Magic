@@ -45,7 +45,7 @@ export function Breadcrumb({ onNew, onPage, onFiles }: { onNew(): void; onPage()
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="sm" aria-label={`${space.name}, ${active.name}. Pages and workspaces`} className="min-w-0 shrink gap-2 font-medium">
+        <Button variant="ghost" aria-label={`${space.name}, ${active.name}. Pages and workspaces`} className="min-w-0 shrink gap-2 font-medium">
           <Folder className="shrink-0 text-muted-foreground" />
           <span className="min-w-0 truncate">{space.name || "Untitled"}{active.name !== space.name && <> <span className="text-muted-foreground">/</span> {active.name}</>}</span>
           <ChevronDown className="shrink-0 text-muted-foreground" />

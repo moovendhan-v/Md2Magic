@@ -33,7 +33,7 @@ export function ServiceIcon({ service: s, size = 24 }: { service: Pick<Service, 
   }
   const inner = CLOUD[s.icon] || isCustom(s.icon) ? size : size * 0.84;
   return (
-    <svg width={size} height={size} aria-hidden className={BRANDS[s.icon] || CLOUD[s.icon] ? "" : "text-primary"}>
+    <svg width={size} height={size} aria-hidden className={BRANDS[s.icon] || CLOUD[s.icon] ? "" : "text-link"}>
       <NodeIcon name={s.icon} x={(size - inner) / 2} y={(size - inner) / 2} size={inner} color="currentColor" />
     </svg>
   );

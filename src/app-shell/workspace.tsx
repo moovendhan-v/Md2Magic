@@ -10,6 +10,8 @@ import { ServicePalette } from "@/components/diagram/service-picker";
 import { MyIcons } from "@/components/diagram/my-icons";
 import { handy, type Service } from "@/data/services";
 import { EXPORTS, Header, type ExportFormat } from "@/components/shell/header";
+import { AppSwitcher } from "@/components/shell/app-switcher";
+import { Logo } from "@/components/shell/logo";
 import { PageTabs } from "@/components/shell/page-tabs";
 import { FilesDrawer } from "@/components/shell/files-drawer";
 import { CanvasBar, type CanvasTool } from "@/components/shell/canvas-bar";
@@ -72,12 +74,17 @@ export function Workspace() {
 /** The layout's outline while saved diagrams load. */
 function Skeleton() {
   return (
-    <div role="status" aria-label="Loading" className="flex h-dvh animate-pulse flex-col motion-reduce:animate-none">
-      <div className="h-12 border-b bg-muted/40" />
-      <div className="flex flex-1">
-        <div className="w-56 border-r bg-muted/40 max-md:hidden" />
-        <div className="w-1/3 border-r max-md:hidden" />
-        <div className="flex flex-1 items-center justify-center text-sm text-muted-foreground">Loading your diagrams…</div>
+    <div className="flex h-dvh flex-col">
+      <div className="flex shrink-0 items-center gap-1.5 border-b p-3">
+        <AppSwitcher />
+        <Logo />
+        <span className="display pl-1 text-[17px]">md2arch</span>
+      </div>
+      <div className="grid flex-1 place-items-center">
+        <span role="status" className="block h-[3px] w-28 overflow-hidden rounded-full bg-muted">
+          <span aria-hidden className="boot-bar block h-full w-2/5 rounded-full bg-primary" />
+          <span className="sr-only">Loading your diagrams…</span>
+        </span>
       </div>
     </div>
   );

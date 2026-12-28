@@ -36,7 +36,7 @@ export function AppSwitcher() {
     <span data-md2magic-slot="" className="flex shrink-0 items-center has-[md2magic-switcher]:[&>button]:hidden">
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button variant="ghost" size="icon-sm" aria-label="Switch app" title="Switch app"><LayoutGrid /></Button>
+          <Button variant="ghost" size="icon" aria-label="Switch app" title="Switch app"><LayoutGrid /></Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="start" className="w-64"><AppItems /></DropdownMenuContent>
       </DropdownMenu>

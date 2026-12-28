@@ -11,7 +11,7 @@ type Side = "right" | "bottom";
 export function StepsMenu({ listed, canRight, onSide }: { listed: Side | "off"; canRight: boolean; onSide(side: Side | "off"): void }) {
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger asChild><Button variant="ghost" size="icon" aria-label="List of steps" title="List of steps, with what is said" className={listed === "off" ? "text-muted-foreground" : "text-primary"}><ListOrdered /></Button></DropdownMenuTrigger>
+      <DropdownMenuTrigger asChild><Button variant="ghost" size="icon" aria-label="List of steps" title="List of steps, with what is said" className={listed === "off" ? "text-muted-foreground" : "text-link"}><ListOrdered /></Button></DropdownMenuTrigger>
       <DropdownMenuContent side="top" align="end">
         <DropdownMenuLabel className="text-xs font-normal text-muted-foreground">Steps, and what is said in each</DropdownMenuLabel>
         <DropdownMenuRadioGroup value={listed} onValueChange={(v) => onSide(v as Side | "off")}>

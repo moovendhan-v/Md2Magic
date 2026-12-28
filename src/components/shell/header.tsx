@@ -2,6 +2,7 @@
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { CircleHelp, Download, FolderGit2, GitCommitHorizontal, LogOut, Menu, Moon, MoreVertical, Play, Plug, Plus, Search, Share2, Sparkles, Sun } from "lucide-react";
+import Link from "next/link";
 import { useTheme } from "next-themes";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuShortcut, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
@@ -46,31 +47,31 @@ export function Header({ onMenu, onSearch, onNew, onPage, onAnalyze, onOpen, onC
   const signOut = () => void api.logout().then(() => client.resetQueries());
 
   return (
-    <header className="flex flex-wrap items-center gap-2 border-b bg-background px-2 py-2 sm:px-3 lg:grid lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
+    <header className="flex flex-wrap items-center gap-x-2 gap-y-3 border-b bg-background px-3 py-3 lg:grid lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
       <div className="flex min-w-0 flex-1 items-center gap-1.5">
       <AppSwitcher />
-      <strong className="flex items-center gap-2 pr-1 text-base max-sm:hidden">
+      <Link href="/" aria-label="md2arch home" title="md2arch home" className="flex shrink-0 items-center gap-2.5 rounded-lg pr-1 outline-none focus-visible:ring-2 focus-visible:ring-ring max-sm:hidden">
         <Logo />
-        <span className="max-lg:hidden">md2arch</span>
-      </strong>
+        <span className="display text-[17px] max-lg:hidden">md2arch</span>
+      </Link>
       <span aria-hidden className="h-5 w-px bg-border max-sm:hidden" />
-      <Button variant="ghost" size="icon-sm" aria-label="Workspaces" title="Workspaces" onClick={onMenu}><Menu /></Button>
+      <Button variant="ghost" size="icon" aria-label="Workspaces" title="Workspaces" onClick={onMenu}><Menu /></Button>
       <Breadcrumb onNew={onNew} onPage={onPage} onFiles={onMenu} />
       </div>
 
       <ViewSwitch className="max-md:order-last max-md:w-full" />
 
       <div className="flex items-center justify-end gap-1.5">
-        <Button variant="outline" size="sm" className="relative max-lg:hidden" onClick={onAgents}>
+        <Button variant="outline" className="relative max-lg:hidden" onClick={onAgents}>
           <Plug /> Agents
           {waiting === 0 && <span aria-label="on" className="size-1.5 rounded-full bg-emerald-500" />}
           {!!waiting && <span aria-label={`${waiting} waiting`} className="min-w-4 rounded-full bg-primary px-1 text-center text-[10px] leading-4 text-primary-foreground">{waiting}</span>}
         </Button>
-        <Button variant="outline" size="sm" aria-label="Present" title="Present: the arrows draw themselves, step by step" onClick={onPresent}><Play /> <span className="max-lg:hidden">Present</span></Button>
-        <Button variant="outline" size="sm" aria-label="Share" title="Share a link" className="max-sm:hidden" onClick={onShare}><Share2 /> <span className="max-xl:hidden">Share</span></Button>
+        <Button variant="outline" aria-label="Present" title="Present: the arrows draw themselves, step by step" onClick={onPresent}><Play /> <span className="max-lg:hidden">Present</span></Button>
+        <Button variant="outline" aria-label="Share" title="Share a link" className="max-sm:hidden" onClick={onShare}><Share2 /> <span className="max-xl:hidden">Share</span></Button>
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button variant="outline" size="icon-sm" aria-label="Export" title="Export" className="max-sm:hidden"><Download /></Button>
+            <Button variant="outline" size="icon" aria-label="Export" title="Export" className="max-sm:hidden"><Download /></Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
             {EXPORTS.map(([format, name]) => (
@@ -78,10 +79,10 @@ export function Header({ onMenu, onSearch, onNew, onPage, onAnalyze, onOpen, onC
             ))}
           </DropdownMenuContent>
         </DropdownMenu>
-        <Button size="sm" title="Commit to GitHub (Ctrl+S)" onClick={onCommit}><GitCommitHorizontal /> Commit</Button>
+        <Button title="Commit to GitHub (Ctrl+S)" onClick={onCommit}><GitCommitHorizontal /> <span className="max-sm:sr-only">Commit</span></Button>
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button variant="ghost" size="icon-sm" aria-label="More actions" title="More"><MoreVertical /></Button>
+            <Button variant="ghost" size="icon" aria-label="More actions" title="More"><MoreVertical /></Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="w-64">
             <DropdownMenuItem onSelect={onSearch}><Search /> Search <DropdownMenuShortcut>Ctrl K</DropdownMenuShortcut></DropdownMenuItem>
