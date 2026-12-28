@@ -45,6 +45,7 @@ A line break inside a paragraph is kept. Write each paragraph on one line if you
 | `[TOC]` on its own line | A table of contents |
 | `<!-- pagebreak -->` on its own line | A new page |
 | `$E = mc^2$` in a sentence, `$$ … $$` on its own | Formulas, in LaTeX |
+| A code block marked `architecture` | An architecture diagram with cloud icons |
 | A code block marked `mermaid` | A Mermaid diagram |
 | `> [!NOTE] Title`, then lines with `>` | A callout |
 
@@ -55,9 +56,98 @@ Callouts can be `NOTE`, `TIP`, `IMPORTANT`, `WARNING` or `CAUTION`:
 > A second attempt can charge the customer twice.
 ```
 
+## Pages for clients
+
+These lines at the top of the file set up the pages:
+
+```yaml
+template: Client Proposal
+page: landscape
+margin: narrow
+footer: "{{title}} · {{date}} | Confidential · Page {{page}}"
+```
+
+`page` is `landscape` or `portrait`, `margin` is `narrow`, `normal` or `wide`. `header` and `footer` take what stands left and right, with `|` between, or `none`. They know `{{title}}`, `{{date}}`, `{{author}}`, `{{organization}}`, `{{version}}`, `{{page}}` and `{{totalPages}}`.
+
+## Layout blocks
+
+A block starts with `:::` and its name, and ends with `:::` on its own line. Blocks can stand inside `columns` and `panel`.
+
+| Write | Get |
+| --- | --- |
+| `::: lead` | The grey line under a title |
+| `::: steps` | Numbered cards, from a list: `1. **Ask** What happens first.` |
+| `::: flow` | The same, with arrows between |
+| `::: figures` | Big numbers, from a list: `- **$40** Storage \| per month` |
+| `::: columns` | Columns, with `+++` on its own line between them. `::: columns 2:1` sets their widths |
+| `::: panel Title \| small text` | A box. `[blue]` at the end of the line tints it |
+| `::: small`, `::: center` | Small print, and a centred caption |
+
+`[blue]`, `[green]`, `[teal]`, `[orange]`, `[red]`, `[purple]`, `[gray]` or a colour such as `[#0f766e]` also works for `steps`, `flow` and `figures`. Leave out the backslash when you write `|`.
+
+In a table, `==first cell==` lifts the whole row out. 🟢 🔵 🟠 🔴 are drawn as coloured dots.
+
+```md
+::: columns
+::: panel What you pay for | per month
+::: figures
+- **$24** Safety | checks
+- **$18** Chat | and memory
+:::
+:::
++++
+### Please note
+
+- These are examples.
+:::
+```
+
+The app has a whole example to start from: **Insert → Example: client proposal**.
+
+## Architecture diagrams
+
+A code block marked `architecture` is drawn as a picture, in the preview and in every export. Nothing else is needed for it, and nothing is sent anywhere.
+
+````md
+```architecture
+staff "Staff | signed in" [icon: users]
+
+group app "Our system | keeps the data" [color: blue] {
+  row {
+    chat "Chat panel | in the app" [icon: chat]
+    api "Backend | login, permission" [icon: aws-fargate, style: new]
+  }
+  row {
+    audit "Audit record" [icon: aws-dynamodb]
+    live "Live data" [icon: aws-aurora, style: planned, badge: "Release 2"]
+  }
+}
+
+1. staff <-> chat
+2. chat <-> api
+3. api -> audit
+3. api -> live
+
+legend "New or changed" [style: new]
+legend "**1** Ask   **2** Check   **3** Record"
+```
+````
+
+It is the language of [md2arch](diagrams.md), and a diagram can move between the two. A block marked `md2arch` is drawn as well, unless it is an ERD or a sequence diagram.
+
+**Boxes.** `id "Name | small text | next line" [icon: …]`. The small text takes `**bold**`. `style: new` gives a thick green border, `style: planned` a dashed orange one, and `badge: "…"` a label on the border. `shape` is `box`, `pill`, `diamond`, `cylinder`, `text` or `person`. `width`, `under: other` and `beside: other` place a box exactly.
+
+**Icons.** The names of [md2arch](https://md2arch.cybertechmind.com/icons.txt), such as `aws-lambda` or `postgres`, and `chat`, `git`, `browser`, `search`, `bell`, `chart`, `settings`, `calendar`, `card`, `folder`, `bot`, `code`, `phone`, `cart`, `document`.
+
+**Groups.** `group id "Name | small text" [color: blue] { … }`. `style` is `panel`, `outline`, `frame`, `dashed` or `band`. `kind: aws`, `region`, `vpc`, `public` or `private` draws the frame and the corner sign that AWS diagrams have.
+
+**Places.** Boxes follow the way the lines go. Put them into `row { … }` and `column { … }` to say it yourself; `row [align: start]` moves a row to one side.
+
+**Lines.** `->`, `-->` (dashed) and `<->`, with a number in front and a text after a colon: `2. api -> db : SQL`. `4, 6.` puts two numbers into one mark, and `1+6.` puts two marks beside each other. `[color: #16a34a, from: right, to: top]` at the end changes a line.
+
 ## Templates
 
-There are 33 built-in templates, such as `boardroom`, `editorial`, `technical`, `modern` and `academic`. Name one with `template:` in the file, or choose it in the app.
+There are 34 built-in templates, such as `proposal`, `boardroom`, `editorial`, `technical`, `modern` and `academic`. Name one with `template:` in the file, or choose it in the app.
 
 To use your own design:
 
