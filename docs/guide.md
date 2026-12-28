@@ -199,11 +199,10 @@ The extension opens the OpenAPI or Swagger file beside its text, with the same p
 
 Open the file and press the button at the top right, or `Ctrl+K Shift+A`. **Edit** goes to the line of what you look at. **Try it** has no CORS there, because VS Code sends the request.
 
-It is not in the Marketplace yet. Until then, build it from the repository:
+Search for `md2api` in the extensions of VS Code, or [get it from the Marketplace](https://marketplace.visualstudio.com/items?itemName=moovendhan-the-cybertechmind.md2api). In a terminal:
 
 ```bash
-npm ci && npm run vscode:package
-code --install-extension vscode-extension/md2api.vsix
+code --install-extension moovendhan-the-cybertechmind.md2api
 ```
 
 ## Commands

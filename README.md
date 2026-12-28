@@ -39,6 +39,8 @@ All of it is explained in [the documentation](docs/guide.md), which is also [on 
 
 ## In VS Code
 
+[Get the extension](https://marketplace.visualstudio.com/items?itemName=moovendhan-the-cybertechmind.md2api).
+
 ![The file and its page beside each other in VS Code](.github/media/vscode.png)
 
 The [extension](vscode-extension) shows the same pages beside the text, and follows while you type. [How to get it](docs/guide.md#in-vs-code).
