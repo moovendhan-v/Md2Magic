@@ -23,11 +23,10 @@ const PLAN = [
   ["New", "GET /lockers"],
   ["New", "GET /parcels/{parcel_id}/events"],
 ];
-const PACKAGE = "https://md2magic.cybertechmind.com/md2magic-mcp.tgz";
 const WAYS = [
-  { id: "mcp", name: "MCP", say: "One server for all apps. Your AI finds the tool it needs. In Claude Code:", copy: `claude mcp add md2magic-all -- npx -y ${PACKAGE}` },
-  { id: "utcp", name: "UTCP", say: "Your agent calls the same tools itself. Run this in your project:", copy: `npx -y ${PACKAGE} utcp init` },
-  { id: "command", name: "Terminal", say: "No AI tool that connects? Print the plan, and paste it into any chat.", copy: "npx -y https://md2api.cybertechmind.com/md2api.tgz plan" },
+  { id: "mcp", name: "MCP", say: "One server for all apps. Your AI finds the tool it needs. In Claude Code:", copy: "claude mcp add md2magic-all -- npx -y md2magic-mcp" },
+  { id: "utcp", name: "UTCP", say: "Your agent calls the same tools itself. Run this in your project:", copy: "npx -y md2magic-mcp utcp init" },
+  { id: "command", name: "Terminal", say: "No AI tool that connects? Print the plan, and paste it into any chat.", copy: "npx -y md2api plan" },
 ];
 
 /** Only what is new in an API, for people and for their AI. */

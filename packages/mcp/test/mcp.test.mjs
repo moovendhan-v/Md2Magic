@@ -59,7 +59,7 @@ test("two tools reach all the others", { timeout: 20_000 }, async () => {
   assert.match(first.run.join(" "), /^-y md2slides-mcp@\d+\.\d+\.\d+$/);
   assert.deepEqual([first.name, first.arguments, first.folder.roots[0].uri], ["create_deck", { markdown: "# A" }, "file:///shop"]);
   assert.equal(JSON.parse((await use("use_tool", { name: "slides.read_deck" })).content[0].text).pid, first.pid, "it stays started");
-  assert.deepEqual(JSON.parse((await use("use_tool", { name: "api.integration_plan" })).content[0].text).run, ["-y", "https://md2api.cybertechmind.com/md2api.tgz", "mcp"]);
+  assert.deepEqual(JSON.parse((await use("use_tool", { name: "api.integration_plan" })).content[0].text).run, ["-y", "md2api", "mcp"]);
   // One that ends says so, and the next time it is started again.
   const ended = await use("use_tool", { name: "slides.get_example" });
   assert.equal(ended.isError, true);
