@@ -13,6 +13,11 @@ export type FromPage =
   | { type: "edit"; line?: number }
   | { type: "save"; name: string; data: Uint8Array }
   | { type: "open"; url: string }
+  | { type: "copy"; text: string }
+  /** A key with Ctrl or Cmd, which the page has no use for. */
+  | { type: "key"; key: string; code: string; ctrlKey: boolean; metaKey: boolean; shiftKey: boolean; altKey: boolean }
+  /** How high a page is that is only a part of another one. */
+  | { type: "size"; height: number }
   /** What the page shows now, for the tests. */
   | { type: "shown"; title: string; error?: string };
 export type ToPage =
@@ -28,7 +33,13 @@ export type ToPage =
 export interface Sent { url: string; method: string; headers: [string, string][]; body?: Uint8Array }
 export interface Head { status: number; words: string; headers: [string, string][]; url?: string }
 /** What the page is told when it is made. */
-export interface Start { program: string; file: string; logo: string; dark: boolean }
+export interface Start {
+  program: string; file: string; logo: string; dark: boolean;
+  /** Only the drawing, as a part of another page. */
+  still?: boolean;
+  /** The part that reads and writes SQL is large, and not everywhere. */
+  noSql?: boolean;
+}
 
 /** The version that is not in a commit yet. */
 export const NOW = "now";
@@ -39,6 +50,7 @@ const open = new Map<number, { ok: (v: never) => void; no: (e: Error) => void }>
 const pieces = new Map<number, ReadableStreamDefaultController<Uint8Array>>();
 const DEAD = "That took too long. Try again.";
 
+export const hasSql = () => !start?.noSql;
 export const program = () => start?.program;
 export const logo = () => start?.logo ?? "/logo.svg";
 export function connect(s: Start, send: (m: FromPage) => void) { start = s; post = send; }

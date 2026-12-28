@@ -1,10 +1,11 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { createRoot } from "react-dom/client";
+import { Still } from "@/components/diagram";
 import { setDark } from "@/components/theme";
 import { addressOf, type Place, useHref } from "@/lib/address";
 import { connect, type FromPage, hear, type Start, tell, type ToPage } from "@/lib/host";
-import { keyOf } from "@/lib/use-db";
+import { keyOf, NotRead, useDb } from "@/lib/use-db";
 import { Database } from "@/pages/database";
 import "../index.css";
 
@@ -29,6 +30,17 @@ addEventListener("message", ({ data, source, origin }: MessageEvent<ToPage>) => 
   if (data.type === "versions") void client.invalidateQueries({ queryKey: ["versions", keyOf(place)] });
 });
 
+// A page in a frame may not use the clipboard, and the keys of the program do not reach it.
+if (!vscode) {
+  Object.defineProperty(navigator, "clipboard", { value: { writeText: async (text: string) => tell({ type: "copy", text }) } });
+  addEventListener("keydown", (e) => {
+    if (!(e.ctrlKey || e.metaKey) || e.defaultPrevented || /^[acvxyz]$/i.test(e.key)) return;
+    const { key, code, ctrlKey, metaKey, shiftKey, altKey } = e;
+    e.preventDefault();
+    tell({ type: "key", key, code, ctrlKey, metaKey, shiftKey, altKey });
+  });
+}
+
 // VS Code follows every link it sees. Those that this page has followed are not for it.
 document.body.addEventListener("click", (e) => {
   const a = (e.target as Element).closest?.("a");
@@ -48,7 +60,18 @@ function Page() {
   useEffect(() => tell({ type: "ready" }), []);
   return <Database address={address} place={place} />;
 }
-createRoot(box).render(<QueryClientProvider client={client}><Page /></QueryClientProvider>);
+/** Only the drawing. While somebody writes, the last one without a mistake stays. */
+function Part() {
+  const { data, error } = useDb(place);
+  const el = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const watch = new ResizeObserver(() => tell({ type: "size", height: Math.ceil(el.current!.getBoundingClientRect().height) }));
+    watch.observe(el.current!);
+    return () => watch.disconnect();
+  }, []);
+  return <div ref={el}>{error && <p className="px-4 py-3 text-sm">{error instanceof NotRead && <span className="font-medium">Line {error.problems[0].line}. </span>}{error.message}</p>}{data && <Still schema={data.schema} />}</div>;
+}
+createRoot(box).render(<QueryClientProvider client={client}>{start.still ? <Part /> : <Page />}</QueryClientProvider>);
 
 let last = "";
 new MutationObserver(() => {

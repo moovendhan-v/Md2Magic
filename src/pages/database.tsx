@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import { type Address, back, go, type Place, useBack, type View } from "@/lib/address";
 import { diff } from "@/lib/diff";
 import { blobUrl } from "@/lib/github";
-import { logo, program, tell } from "@/lib/host";
+import { hasSql, logo, program, tell } from "@/lib/host";
 import { closeHub } from "@/lib/hub";
 import { pack } from "@/lib/link";
 import { fromMarkdown, lineOf } from "@/lib/source";
@@ -89,13 +89,13 @@ export function Database({ address, place }: { address: Address; place: Place })
           <DropdownMenu.Trigger asChild><Button variant={version ? "secondary" : "ghost"} size="sm" className="max-w-44 min-w-0 text-muted-foreground max-md:hidden" aria-label="Version"><span className="truncate">{shown ? (shown.number ? `#${shown.number} ${shown.title}` : shown.title) : version ? version.slice(0, 7) : "Latest version"}</span> <ChevronDown /></Button></DropdownMenu.Trigger>
           <DropdownMenu.Portal><DropdownMenu.Content align="start" sideOffset={6} className="z-50 max-h-96 w-80 max-w-[90vw] overflow-y-auto rounded-xl border bg-popover p-1 text-sm shadow-lg">{list.slice(0, 50).map((v, i) => <DropdownMenu.Item key={v.id} onSelect={() => go({ ...address, version: i ? v.id : undefined })} className="cursor-default rounded-lg px-2.5 py-1.5 outline-none data-highlighted:bg-muted"><span className="block truncate font-medium">{v.title}</span><span className="text-xs text-muted-foreground">{v.number ? `#${v.number}, ` : ""}{new Date(v.date).toLocaleDateString("en", { dateStyle: "medium" })}{i ? "" : ", latest"}</span></DropdownMenu.Item>)}</DropdownMenu.Content></DropdownMenu.Portal>
         </DropdownMenu.Root>}
-        <nav aria-label="Pages" className="mx-auto flex gap-1">{TABS.map(({ id, label, icon: Icon }) => { const on = address.view === id; return <Button key={id} asChild variant="ghost" className={on ? "bg-muted" : "text-muted-foreground"}><To to={{ ...address, view: id, was: undefined, version: id === "changes" ? undefined : address.version }} aria-current={on ? "page" : undefined}><Icon className={on ? "text-db" : ""} /><span className="max-sm:sr-only">{label}</span></To></Button>; })}</nav>
+        <nav aria-label="Pages" className="mx-auto flex gap-1">{TABS.filter((t) => t.id !== "changes" || !inside || !versions.data || !!list?.length).map(({ id, label, icon: Icon }) => { const on = address.view === id; return <Button key={id} asChild variant="ghost" className={on ? "bg-muted" : "text-muted-foreground"}><To to={{ ...address, view: id, was: undefined, version: id === "changes" ? undefined : address.version }} aria-current={on ? "page" : undefined}><Icon className={on ? "text-db" : ""} /><span className="max-sm:sr-only">{label}</span></To></Button>; })}</nav>
         {file && !version && !inHub && <Button variant="ghost" className={address.view === "edit" ? "bg-muted" : "text-muted-foreground"} onClick={() => edit()}><Pencil /><span className="max-md:sr-only">Edit</span></Button>}
         {file && <Menu label="More" button={<Button variant="ghost" size="icon" aria-label="More"><MoreHorizontal /></Button>} items={[
           ...(inHub || inside ? [] : [["Copy a link", () => void share()] as [string, () => void]]),
           ["Copy the text", () => void navigator.clipboard.writeText(file.text).then(() => setSaid("The text is copied."), () => setSaid("The browser did not allow it."))],
           ...(inside ? [] : [[`Save ${file.name.split("/").at(-1)}`, () => download(file.text, file.name.split("/").at(-1)!)] as [string, () => void]]),
-          ...(db ? [...(file.kind !== "dbml" ? [["Save as DBML", () => void dbml().then((t) => download(t, `${base}.dbml`))] as [string, () => void]] : []), ...DIALECTS.map((d) => [`Save as SQL for ${d[1]}`, () => void saveSql(d)] as [string, () => void])] : []),
+          ...(db ? [...(file.kind !== "dbml" ? [["Save as DBML", () => void dbml().then((t) => download(t, `${base}.dbml`))] as [string, () => void]] : []), ...(hasSql() ? DIALECTS : []).map((d) => [`Save as SQL for ${d[1]}`, () => void saveSql(d)] as [string, () => void])] : []),
           ...(place.from === "github" ? [["See the file on GitHub", () => void open(blobUrl(place.at, version ?? place.at.ref), "_blank", "noreferrer")] as [string, () => void]] : []),
         ]} />}
         {inHub ? <Button variant="ghost" onClick={closeHub}><X /> Close</Button> : !inside && <ThemeToggle />}
