@@ -1,4 +1,4 @@
-import { program, sendThere } from "./host.ts";
+import { helper, sendThere } from "./host.ts";
 import type { Request as Asked } from "./request.ts";
 
 /* Sends a request from the browser, straight to the API. Nothing goes through a server of ours. */
@@ -8,7 +8,7 @@ export const MOST_SHOWN = 1_000_000;
 
 /** What a browser never lets a page send. */
 export function cannot(r: Asked): string | undefined {
-  const inside = program() !== undefined;
+  const inside = helper() !== undefined;
   if (/^(TRACE|CONNECT|TRACK)$/i.test(r.method)) return `${inside ? "This" : "A browser"} does not send ${r.method}. Copy the cURL command instead.`;
   if (!/^https?:\/\//i.test(r.url)) return "This API does not say where its server is. Write its address into “Server”.";
   if (r.body && /^(GET|HEAD)$/i.test(r.method)) return `${inside ? "This" : "A browser"} does not send a body with ${r.method}. Copy the cURL command instead.`;
@@ -50,7 +50,7 @@ export async function send(r: Asked, files: Record<string, File>, signal: AbortS
     body = form;
   }
   const start = performance.now();
-  const reply = program() ? await fromProgram(r, headers, body, signal) : await fromBrowser(r, headers, body, signal);
+  const reply = helper() ? await fromProgram(r, headers, body, signal) : await fromBrowser(r, headers, body, signal);
   const { type } = reply;
   const { body: got, ...head } = reply;
   const done: Reply = { ...head, ms: Math.round(performance.now() - start), size: 0 };

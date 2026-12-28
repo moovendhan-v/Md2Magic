@@ -35,6 +35,8 @@ export interface Head { status: number; words: string; headers: [string, string]
 /** What the page is told when it is made. */
 export interface Start {
   program: string; file: string; logo: string; dark: boolean;
+  /** A website is around this page, not a program: this page sends, saves and copies by itself. */
+  web?: boolean;
   /** Only the drawing, as a part of another page. */
   still?: boolean;
   /** The part that reads and writes SQL is large, and not everywhere. */
@@ -52,6 +54,8 @@ const DEAD = "That took too long. Try again.";
 
 export const hasSql = () => !start?.noSql;
 export const program = () => start?.program;
+/** The program that does what a page may not. */
+export const helper = () => (start?.web ? undefined : start?.program);
 export const logo = () => start?.logo ?? "/logo.svg";
 export function connect(s: Start, send: (m: FromPage) => void) { start = s; post = send; }
 export const tell = (m: FromPage) => post?.(m);

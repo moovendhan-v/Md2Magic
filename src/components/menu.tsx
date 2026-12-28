@@ -1,6 +1,6 @@
 import { DropdownMenu } from "radix-ui";
 import type { ReactNode } from "react";
-import { program, tell } from "@/lib/host";
+import { helper, tell } from "@/lib/host";
 
 export function Menu({ button, items, label }: { button: ReactNode; items: [string, () => void][]; label: string }) {
   return (
@@ -11,7 +11,7 @@ export function Menu({ button, items, label }: { button: ReactNode; items: [stri
   );
 }
 export function download(data: string | Blob, name: string) {
-  if (program()) return void new Response(data).arrayBuffer().then((b) => tell({ type: "save", name, data: new Uint8Array(b) }));
+  if (helper()) return void new Response(data).arrayBuffer().then((b) => tell({ type: "save", name, data: new Uint8Array(b) }));
   const url = URL.createObjectURL(typeof data === "string" ? new Blob([data], { type: "text/plain" }) : data);
   Object.assign(document.createElement("a"), { href: url, download: name }).click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
