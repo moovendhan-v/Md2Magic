@@ -1,6 +1,7 @@
 // node record.mjs dark | light | both   [--4k] [--fps 30] [--from 10 --to 20]   records the film into out/
 // node record.mjs preview               shows it in your browser
 // node record.mjs look dark 1.5 3 12    single pictures, to check a change
+// Add --film launch for the film in the folder launch (in the browser: ?film=launch).
 import { chromium } from "playwright";
 import { spawn } from "node:child_process";
 import { createReadStream, readdirSync, existsSync, statSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
@@ -8,9 +9,9 @@ import { createServer } from "node:http";
 import { cpus } from "node:os";
 import { extname, join, normalize } from "node:path";
 import { fileURLToPath } from "node:url";
-import { END } from "./story.js";
 
 const here = fileURLToPath(new URL(".", import.meta.url)), [mode = "both", ...rest] = process.argv.slice(2);
+const film = rest.includes("--film") ? rest.splice(rest.indexOf("--film"), 2)[1] : "", { END } = await import(film ? `./${film}/story.js` : "./story.js"); // --film launch: the film in the folder launch
 const opt = (n, d) => (rest.includes(`--${n}`) ? Number(rest[rest.indexOf(`--${n}`) + 1]) : d);
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".svg": "image/svg+xml", ".woff2": "font/woff2", ".mp3": "audio/mpeg", ".webm": "video/webm", ".webp": "image/webp", ".jpg": "image/jpeg", ".json": "application/json" };
 const server = createServer((q, r) => {
@@ -31,7 +32,7 @@ else {
   const open = async (theme) => {
     const p = await browser.newPage({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: big ? 2 : 1 });
     p.on("pageerror", (e) => { console.error(e.message); process.exitCode = 1; });
-    await p.goto(`${url}?record&theme=${theme}`); await p.waitForFunction("window.ready"); return p;
+    await p.goto(`${url}?record&theme=${theme}${film && `&film=${film}`}`); await p.waitForFunction("window.ready"); return p;
   };
   const shot = async (p, t, quality) => { await p.evaluate((x) => seek(x), t); return p.screenshot({ type: "jpeg", quality }); };
   mkdirSync(join(here, "work"), { recursive: true });
@@ -55,9 +56,9 @@ else {
       }
       await p.close();
     }));
-    const list = join(here, "work", `${theme}.txt`), film = join(here, "out", `md2magic-${theme}.mp4`); writeFileSync(list, parts.map((i) => `file '${name(i)}'`).join("\n"));
-    await run(["-f", "concat", "-safe", "0", "-i", list, "-ss", `${from}`, "-t", `${to - from}`, "-i", join(here, "sound.mp3"), "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", film]).done;
-    for (const i of parts) rmSync(name(i)); rmSync(list); console.log(film);
+    const list = join(here, "work", `${theme}.txt`), file = join(here, "out", `md2magic-${film && `${film}-`}${theme}.mp4`); writeFileSync(list, parts.map((i) => `file '${name(i)}'`).join("\n"));
+    await run(["-f", "concat", "-safe", "0", "-i", list, "-ss", `${from}`, "-t", `${to - from}`, "-i", join(here, film, "sound.mp3"), "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-af", "volume=-0.5dB,aresample=192000,alimiter=limit=0.75:level=0:attack=2:release=60,aresample=48000", "-c:a", "aac", "-b:a", "256k", "-movflags", "+faststart", file]).done;
+    for (const i of parts) rmSync(name(i)); rmSync(list); console.log(file);
   }
   await browser.close(); server.close();
 }

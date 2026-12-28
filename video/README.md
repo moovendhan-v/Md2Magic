@@ -10,6 +10,10 @@ cd video && npm install && npx playwright install chromium && npm start
 
 Open http://127.0.0.1:5199/. Space plays, `T` switches between light and dark, `F` is full screen, `H` hides the bar. Add `?theme=light` to start in light.
 
+## The launch film
+
+The folder `launch/` holds a second film of four minutes with its own story, sound and captions. It uses the same `lib.js`, `clips/` and look. Open http://127.0.0.1:5199/?film=launch, or add `--film launch` to a command below. Its music and sounds were made in code, from sine waves and noise, and its pictures follow the sound: the times are in `launch/story.js`.
+
 ## Record it
 
 You need [ffmpeg](https://ffmpeg.org). The films land in `video/out/`.

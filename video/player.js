@@ -1,9 +1,10 @@
 // Shows the film in a browser, and lets record.mjs step through it picture by picture.
-import { END } from "./story.js";
 const $ = (id) => document.getElementById(id), ask = new URLSearchParams(location.search);
 document.documentElement.dataset.theme = ask.get("theme") ?? "dark";
-const { seek, onTheme } = await import("./film.js");
+// ?film=launch shows the film in the folder launch.
+const dir = /^[a-z0-9-]+$/.test(ask.get("film") ?? "") ? `./${ask.get("film")}/` : "./", { END } = await import(`${dir}story.js`), { seek, onTheme } = await import(`${dir}film.js`);
 window.seek = (t) => seek(t, "record");
+$("sound").src = `${dir}sound.mp3`;
 if (ask.has("record")) $("ui").remove();
 else {
   const sound = $("sound"), stage = $("stage"), at = $("at");

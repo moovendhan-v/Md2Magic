@@ -1,0 +1,171 @@
+1
+00:00:02,300 --> 00:00:04,325
+You know this message.
+
+2
+00:00:04,625 --> 00:00:06,900
+And you know the honest answer.
+
+3
+00:00:13,633 --> 00:00:16,258
+The document is in one place.
+
+4
+00:00:16,408 --> 00:00:18,833
+The diagram is in another.
+
+5
+00:00:18,983 --> 00:00:21,458
+The slides are from last quarter.
+
+6
+00:00:21,608 --> 00:00:24,808
+The database lives in somebody's head.
+
+7
+00:00:24,958 --> 00:00:29,633
+And the API docs describe an API you no longer have.
+
+8
+00:00:30,283 --> 00:00:32,658
+Then, you change one thing.
+
+9
+00:00:34,808 --> 00:00:36,808
+And all of it is wrong.
+
+10
+00:00:38,167 --> 00:00:43,792
+You became a developer to build things. Not to fix the same page, five times.
+
+11
+00:00:45,433 --> 00:00:48,208
+So, what if all of it was one file?
+
+12
+00:00:50,958 --> 00:00:53,208
+This is Md2Magic.
+
+13
+00:00:57,367 --> 00:01:01,016
+One plain text file. You write it like a README.
+
+14
+00:01:01,767 --> 00:01:05,317
+A few lines become an architecture diagram.
+
+15
+00:01:06,467 --> 00:01:08,917
+A few more become your slides.
+
+16
+00:01:09,967 --> 00:01:14,267
+The words, the pictures, and the talk. Together, in one place.
+
+17
+00:01:14,917 --> 00:01:17,867
+Change the file, and all of it follows.
+
+18
+00:01:21,200 --> 00:01:24,850
+Open it, and it is a page your whole team can read.
+
+19
+00:01:26,000 --> 00:01:30,000
+Press Take a tour, and it explains itself. Out loud.
+
+20
+00:01:30,450 --> 00:01:36,650
+“Your browser says hello, and sends one half of a key exchange. That half is no secret.”
+
+21
+00:01:37,500 --> 00:01:43,325
+Send traffic through your design. Press Rush. And see what gives way, before it is real.
+
+22
+00:01:45,667 --> 00:01:49,817
+Inside are five apps. Each one is made for one job.
+
+23
+00:01:51,067 --> 00:01:56,192
+md2docs. Write Markdown, and hand over Word or PDF.
+
+24
+00:01:57,933 --> 00:02:05,233
+md2slides. Decks that live next to your code. Present them in the browser, or export to PowerPoint.
+
+25
+00:02:06,867 --> 00:02:10,692
+md2arch. Write the arrows. Get the diagram.
+
+26
+00:02:13,433 --> 00:02:17,733
+md2db. Every table, and the reason it is there.
+
+27
+00:02:20,167 --> 00:02:28,967
+md2api. Your OpenAPI file, as docs that people can try. With a warning, when a change can break an app.
+
+28
+00:02:30,533 --> 00:02:34,383
+Now, the part that matters most. Where does all of it live?
+
+29
+00:02:34,733 --> 00:02:39,583
+In your GitHub. In your own repositories, right where your code already is.
+
+30
+00:02:40,533 --> 00:02:47,183
+Every version is a commit. Md2Magic keeps no copy, unless you share a page with a link.
+
+31
+00:02:48,133 --> 00:02:53,283
+Your GitHub key is encrypted on the server. It never reaches the browser.
+
+32
+00:02:54,333 --> 00:02:58,783
+And nothing in your repository changes, until you say so.
+
+33
+00:03:00,433 --> 00:03:04,383
+Working with AI? It only has to write a text file.
+
+34
+00:03:04,733 --> 00:03:08,383
+One command, and your assistant has every tool.
+
+35
+00:03:09,933 --> 00:03:14,508
+Use it in VS Code, in Obsidian, or right in your browser.
+
+36
+00:03:15,667 --> 00:03:18,642
+And the work itself? Meet TaskFlow.
+
+37
+00:03:19,400 --> 00:03:23,575
+Boards, sprints and docs for your team. On your own server.
+
+38
+00:03:24,433 --> 00:03:30,108
+Md2Magic is built in. So when a task moves, the document already knows.
+
+39
+00:03:32,067 --> 00:03:37,842
+No lock-in. Take Md2Magic away, and your files are still plain text.
+
+40
+00:03:39,000 --> 00:03:41,250
+Free. And open source.
+
+41
+00:03:43,700 --> 00:03:46,450
+So, the next time somebody asks...
+
+42
+00:03:48,200 --> 00:03:50,125
+You can say yes.
+
+43
+00:03:51,475 --> 00:03:54,350
+Md2Magic. Write it once.
