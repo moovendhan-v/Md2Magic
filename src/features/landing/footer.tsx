@@ -4,6 +4,7 @@ import { BRAND } from "@/lib/brand";
 import { WIDE } from "./parts";
 
 const LINKS = [
+  ["https://youtu.be/2PVrCLR6hVQ", "Watch the film"],
   ["https://md2magic.cybertechmind.com/docs/slides", "Documentation"],
   ["/playground", "Diagram playground"],
   ["/contributors", "Contributors"],
