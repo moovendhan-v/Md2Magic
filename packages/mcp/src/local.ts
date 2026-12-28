@@ -86,7 +86,7 @@ class Hub {
 
   /** The browser looks for this process every few seconds, so the first call may come a little too soon. */
   async call(tool: ToolName, args: unknown, client: string): Promise<Result> {
-    if (!this.room.exists())
+    if (this.room.needsTab(tool))
       await new Promise<void>((go) => {
         const timer = setTimeout(go, Math.min(8000, this.options.patience ?? 8000));
         this.waiting.push(() => {

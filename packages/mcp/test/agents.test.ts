@@ -201,6 +201,11 @@ describe("agents", () => {
     const call = await overMcp();
     await tab.close(OFF);
     expect((await call("list_diagrams")).error).toContain("not connected");
+    // Writing and checking a diagram needs no tab.
+    expect((await call("get_syntax")).value).toContain("md2arch");
+    expect((await call("validate_diagram", { source: RELEASE })).value).toEqual({ ok: true, problems: [] });
+    expect((await call("validate_diagram", { source: 'diagram architecture\na "A" [icon: nope-nope]\n' })).value).toMatchObject({ ok: false });
+    expect((await call("create_diagram", { name: "A", source: RELEASE, summary: "A" })).error).toContain("not connected");
     const soon = call("get_diagram");
     await new Tab().connect("propose");
     expect((await soon).value).toMatchObject({ source: RELEASE });

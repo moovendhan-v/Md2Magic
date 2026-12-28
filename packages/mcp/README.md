@@ -38,6 +38,9 @@ The manual is at `http://127.0.0.1:4127/utcp`.
 `get_syntax`, `list_diagrams`, `get_diagram`, `list_icons`, `list_templates`, `validate_diagram`, `create_diagram`,
 `patch_diagram`, `rewrite_diagram`, `get_proposal`, `export_diagram`, `request_commit`
 
+`get_syntax`, `list_icons`, `list_templates` and `validate_diagram` also work when no md2arch tab is open, so an agent
+can write a diagram and check it on its own.
+
 In md2arch you choose whether agents may only read, propose changes for you to accept, or edit at once. They can
 never commit to GitHub.
 

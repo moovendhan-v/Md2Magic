@@ -36,7 +36,7 @@ export function mcpSession(backend: Backend) {
           protocolVersion: VERSIONS.includes(asked) ? asked : VERSIONS[0],
           capabilities: { tools: {} },
           serverInfo: { name: "md2arch", title: "md2arch", version: VERSION },
-          instructions: "Reads and edits the user's architecture diagrams in md2arch, which is open in their browser. Read get_syntax before writing a diagram. Look at a diagram with get_diagram before changing it, and change it with patch_diagram. Changes are usually proposals: tell the user to review them in md2arch, and never say that something was saved to GitHub.",
+          instructions: "Reads and edits the user's architecture diagrams in md2arch, which is open in their browser. Read get_syntax before writing a diagram. Check what you wrote with validate_diagram; both work without an open tab. Look at a diagram with get_diagram before changing it, and change it with patch_diagram. Changes are usually proposals: tell the user to review them in md2arch, and never say that something was saved to GitHub.",
         });
       }
       case "ping":
