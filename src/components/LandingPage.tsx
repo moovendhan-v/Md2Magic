@@ -1,19 +1,32 @@
-import { useId, useState } from "react";
+import { useId, useState, type ReactNode } from "react";
 import { ArrowRight, ArrowUpRight, Check, Copy, FileText, Github, Plus } from "lucide-react";
 import { STARTERS, starterText } from "@/lib/starters";
 import { TEMPLATES } from "@/lib/templates";
+import { useSmooth } from "@/lib/smooth";
+import { AppSwitcher } from "./AppSwitcher";
 import { AI, AI_PROMPT, AI_RESULT, DEMOS, DOCS, FAQ, FEATURES, LOOKS, LOOK_TEXT, PAINS, REPO, STEPS, VSCODE } from "./front/content";
 import { Demo } from "./front/demo";
 import { DiagramStyles } from "./front/diagram-styles";
 import { DocPage } from "./front/doc-page";
 import { FIELD, FOCUS, Heading, MAIN_BUTTON, Section, SIDE_BUTTON, WIDE } from "./front/parts";
 
+/** What every page outside of the app has. */
+export function Frame({ onStart, children }: { onStart: () => void; children: ReactNode }) {
+  useSmooth();
+  return (
+    <div className="min-h-[100dvh] bg-zinc-950 font-sans text-base text-zinc-50 selection:bg-amber-300 selection:text-zinc-950">
+      <Nav onStart={onStart} />
+      {children}
+      <Footer />
+    </div>
+  );
+}
+
 /** The front page. It has the look of all Md2Magic sites. `onLaunchEditor` opens the app, with a text if it gets one. */
 export default function LandingPage({ onLaunchEditor }: { onLaunchEditor: (text?: string) => void }) {
   const start = () => onLaunchEditor();
   return (
-    <div className="min-h-[100dvh] bg-zinc-950 font-sans text-base text-zinc-50 selection:bg-amber-300 selection:text-zinc-950">
-      <Nav onStart={start} />
+    <Frame onStart={start}>
       <main>
         <section className={`${WIDE} grid gap-6 pb-10 pt-24 sm:pt-32 lg:grid-cols-[minmax(0,7fr)_minmax(0,4fr)] lg:items-end lg:gap-12 lg:pb-14`}>
           <h1 className="display text-balance text-[clamp(2.4rem,5.6vw,4.6rem)] !leading-[1.03]">Write Markdown. Send documents.</h1>
@@ -52,8 +65,7 @@ export default function LandingPage({ onLaunchEditor }: { onLaunchEditor: (text?
           <button type="button" onClick={start} className={MAIN_BUTTON}>Start writing</button>
         </section>
       </main>
-      <Footer />
-    </div>
+    </Frame>
   );
 }
 
@@ -65,10 +77,12 @@ const Name = () => (
 );
 
 function Nav({ onStart }: { onStart: () => void }) {
-  const links = [["#how", "How it works"], ["#designs", "Designs"], ["#ai", "Your AI"], ["#vscode", "VS Code"], [DOCS, "Documentation"]];
+  const links = [["/#how", "How it works"], ["/#designs", "Designs"], ["/#ai", "Your AI"], ["/#vscode", "VS Code"], [DOCS, "Documentation"], ["/about", "About"]];
   return (
     <nav aria-label="Main" className="absolute inset-x-0 top-0 z-30">
-      <div className={`${WIDE} flex h-14 items-center gap-2 sm:h-16`}>
+      <div className="flex h-14 items-center gap-1.5 px-3">
+        {/* The menu has the dark colours of this page. */}
+        <span className="dark"><AppSwitcher /></span>
         <a href="/" aria-label="md2docs home" className={`rounded-md ${FOCUS}`}><Name /></a>
         <div className="ml-6 flex gap-6 text-sm text-zinc-400 max-lg:hidden">
           {links.map(([href, name]) => <a key={href} href={href} className={`rounded hover:text-zinc-50 ${FOCUS}`}>{name}</a>)}
@@ -264,7 +278,7 @@ function Question({ title, text }: { title: string; text: string }) {
 }
 
 function Footer() {
-  const own = [[DOCS, "Documentation"], ["/llms-full.txt", "Syntax reference"], ["https://md2magic.cybertechmind.com/docs/command-line", "GitHub Action"], [VSCODE, "VS Code"], [REPO, "GitHub"]];
+  const own = [["/about", "About"], [DOCS, "Documentation"], ["/llms-full.txt", "Syntax reference"], ["https://md2magic.cybertechmind.com/docs/command-line", "GitHub Action"], [VSCODE, "VS Code"], [REPO, "GitHub"]];
   const suite = [["https://md2magic.cybertechmind.com", "Md2Magic"], ["https://md2slides.cybertechmind.com", "md2slides"], ["https://md2arch.cybertechmind.com", "md2arch"], ["https://md2db.cybertechmind.com", "md2db"], ["https://md2api.cybertechmind.com", "md2api"]];
   return (
     <footer className="border-t border-zinc-800">
