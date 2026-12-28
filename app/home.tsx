@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import LandingPage from "../src/components/LandingPage";
+import { handOver } from "../src/lib/handover";
 import { readShareToken } from "../src/lib/share";
 import App from "./editor";
 
@@ -32,7 +33,7 @@ export default function Home() {
   if (app) return <App />;
   return (
     <div className="front-page">
-      <LandingPage onLaunchEditor={() => { window.history.pushState(null, "", "/app"); setApp(true); }} />
+      <LandingPage onLaunchEditor={(text = "") => { handOver(text); window.history.pushState(null, "", "/app"); setApp(true); }} />
     </div>
   );
 }
