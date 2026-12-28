@@ -1,6 +1,6 @@
 """Puts voice, music and sounds together: sound.mp3 and captions.srt. Needs numpy and ffmpeg.
 
-The music is "Funky House" by Of Far Different Nature (CC0). It is muffled while a pain is told, and opens with the answer.
+The music is "Elevate" by Fupi (CC0). Its calm parts lie under the pains and the tour, its full parts under the demos.
 The small sounds are made here, from sine waves and noise.
 """
 import json, subprocess, numpy as np
@@ -17,21 +17,22 @@ def add(b, t, x, g=1.0, pan=0.0):
 # ---- voice
 voice = np.zeros((N, 2)); talk = np.zeros(len(T))
 for l in story["TIMES"]:
-    x = read(f"voice/{l['id']}.ogg", "-af", f"atempo={story['SPEED']},highpass=75,acompressor=threshold=-22dB:ratio=3:attack=5:release=120")
+    x = read(f"voice/{l['id']}.ogg", "-af", f"highpass=75,treble=g=3.5:f=5000,acompressor=threshold=-22dB:ratio=3:attack=5:release=120")
     x *= 0.1 / np.sqrt((x[np.abs(x[:, 0]) > 0.01] ** 2).mean()); add(voice, l["start"], x); talk[(T > l["start"] - 0.05) & (T < l["end"])] = 1
-# ---- music: 36 bars again and again, in time with the film
-raw = read("music.ogg"); L = int(round(36 * 4 * BEAT * SR)); f = int(0.02 * SR); loop = raw[:L].copy()
-if len(raw) >= L + f: k = np.linspace(0, 1, f)[:, None]; loop[:f] = loop[:f] * k + raw[L:L + f] * (1 - k)
-m = np.concatenate([raw[:L]] + [loop] * 2)[:N]
-F = np.fft.rfft(m, axis=0); q = np.fft.rfftfreq(N, 1 / SR)[:, None]; low = np.fft.irfft(F / (1 + (q / 260) ** 4), N, axis=0)
-opened, level = np.ones(len(T)), np.ones(len(T))
-def part(a, b, o, v): s = (T >= a) & (T < b); opened[s] = o; level[s] = v
-for i in range(1, 6): part(0 if i == 1 else A[f"h{i}p"] - 0.3, A[f"h{i}s"] - 0.02, 0.10, 0.8)
-part(A["r2"] - 2 * BEAT, A["r2"] - 0.02, 0.0, 0.35); part(A["s1"] - 0.3, A["s2"] - 0.02, 0.08, 0.8); part(A["s4"] + 1.5, A["s4"] + 1.95, 0.0, 0.5)
-part(A["n2"] - BEAT, A["n2"] - 0.02, 0.0, 0.3); part(A["e1"] - 0.3, A["e2"] - 0.02, 0.05, 0.5); part(A["e2"] - 0.02, A["e3"] - 0.02, 0.0, 0.0)
-opened, level = smooth(opened, 0.03), smooth(level, 0.03); m = (low * (1 - up(opened)) * 1.15 + m * up(opened)) * up(level)
-m *= 0.125 / np.sqrt((m ** 2).mean()); m *= up(smooth(1 - 0.62 * talk, 0.09)); m *= up(np.clip((END - T) / 1.6, 0, 1))
-F = np.fft.rfft(m, axis=0); mid = np.fft.irfft(F * np.exp(-(np.log2(np.maximum(q, 1) / 1500) / 1.5) ** 2), N, axis=0); m -= mid * 0.5 * up(smooth(talk, 0.09))  # room for the voice
+# ---- music: calm parts and full parts of the song, put together in time with the film. [line, seconds before it, bar of the song]
+BAR = story["BAR"]; raw = read("music.ogg")
+PARTS = [[0, 0, None], ["r2", 0, 38], ["q1", 0.35, 72], ["q3", 0.35, 54], ["q4", 0.35, 20], ["w1", 0, 88], ["x3", 0.7, 72], ["u1", 0.4, 24], ["u2", 0, 90], ["d2", 0, 38], ["p1", 0.4, 22], ["p2", 0.4, 38], ["h4p", 0, 72], ["b1", 0.4, 90], ["b2", 0.4, 54], ["h5p", 0.4, 72], ["g1", 0, 38], ["k1", 0.4, 54], ["v1", 0.4, 90], ["s3", 0.4, 72], ["i2", 0.4, 44], ["t1", 0.4, 58], ["n1", 0.4, 72], ["n2", 0.4, 90], ["e1", 0.4, 72], ["e3", 0, 38]]
+marks = [[0, 38 - round(A["r2"] / BAR)]] + [[round((A[k] - before) / BAR), bar] for k, before, bar in PARTS[1:]]
+m = np.zeros((N, 2)); f = int(0.03 * SR)
+for i, (at, bar) in enumerate(marks):
+    a, b = int(at * BAR * SR), int(marks[i + 1][0] * BAR * SR) if i + 1 < len(marks) else N
+    x = raw[int(bar * BAR * SR):int(bar * BAR * SR) + b - a + f][: N - a].copy(); k = min(f, len(x) // 2)
+    x[:k] *= np.linspace(0, 1, k)[:, None] if i else 1; x[-k:] *= np.linspace(1, 0, k)[:, None]; m[a:a + len(x)] += x
+q = np.fft.rfftfreq(N, 1 / SR)[:, None]; lvl = np.sqrt(smooth((m[: len(T) * 240] ** 2).mean(1).reshape(-1, 240).mean(1), 0.7) + 1e-9)
+m *= up(smooth(np.clip((0.11 / lvl) ** 0.62, 0.4, 3.2), 0.5))  # the calm parts are far quieter than the full ones
+m = np.fft.irfft(np.fft.rfft(m, axis=0) * (1 + 0.6 * q ** 2 / (q ** 2 + 3500 ** 2)) * (1 - 0.25 / (1 + (q / 110) ** 4)), N, axis=0)  # a little brighter
+m *= 0.125 / np.sqrt((m ** 2).mean()); m *= up(smooth(1 - 0.76 * talk, 0.12)); m *= up(np.clip((END - T) / 2.2, 0, 1))
+F = np.fft.rfft(m, axis=0); mid = np.fft.irfft(F * np.exp(-(np.log2(np.maximum(q, 1) / 1500) / 1.5) ** 2), N, axis=0); m -= mid * 0.68 * up(smooth(talk, 0.12))  # room for the voice
 # ---- sounds
 tt = lambda d: np.arange(int(d * SR)) / SR; hz = lambda n: 440 * 2 ** ((n - 69) / 12)
 def noise(d, lo, hi):
@@ -43,26 +44,20 @@ def click(): t = tt(0.05); return noise(0.05, 1500, 9000) * np.exp(-t * 120)
 def hit(): t = tt(1.3); return np.sin(2 * np.pi * (42 * t + 7 * (1 - np.exp(-t * 22)))) * np.exp(-t * 4.5) + 0.3 * noise(1.3, 200, 5000) * np.exp(-t * 14)
 fx = np.zeros((N, 2)); pops = lambda t, ns, gap, g=0.1: [add(fx, t + i * gap, blip(n), g, (i - (len(ns) - 1) / 2) * 0.25) for i, n in enumerate(ns)]
 def keys(a, b, n): [add(fx, x + rng.random() * 0.02, click(), 0.03 + 0.02 * rng.random(), -0.25) for x in np.linspace(a, b, n)]
-for k, a in A.items():
-    if k in ("h1p", "r2", "f2", "f3", "f4", "o2", "s2", "s3", "s4", "i2", "n2", "e2", "e3"): continue
-    add(fx, a - 0.5, whoosh(), 0.13)
-for i in range(1, 6): add(fx, A[f"h{i}s"], hit(), 0.2)
-for k in ("r2", "n2", "e3"): add(fx, A[k], hit(), 0.32)
+for k in ("h1s", "h2p", "h2s", "h3p", "h3s", "r1", "q1", "q3", "q4", "w1", "u1", "d1", "p1", "p2", "h4p", "b1", "h5p", "g1", "k1", "v1", "s3", "i2", "t1", "n1", "e1"): add(fx, A[k] - 0.5, whoosh(), 0.12)
+for k in ("h1s", "h2s", "h3s", "b1", "g1"): add(fx, A[k], hit(), 0.18)
+for k in ("r2", "u2", "n2", "e3"): add(fx, A[k], hit(), 0.3)
 pops(0.04, [74], 0, 0.16); pops(A["h1p"] + 1.5, [67], 0, 0.16); pops(A["h1p"] + 1.75, [72, 75, 79, 82, 84], 0.12, 0.09); pops(A["h1s"] + 0.6, [84], 0, 0.14)
 pops(A["h2p"] + 1.05, [63, 60, 57], 0.16, 0.13); keys(A["h2s"] + 0.05, A["h2s"] + 1.2, 26); pops(A["h2s"] + 0.3, [72, 76, 79, 84], 0.3, 0.11)
 for i in range(18): add(fx, A["h3p"] + i * 0.12, click(), 0.07)
-pops(A["h3s"] + 0.05, [72, 76, 79], 0.09, 0.12); pops(A["h4p"] + 0.85, [58], 0, 0.18); keys(A["h4s"] + 0.15, A["h4s"] + 1.4, 26); pops(A["h4s"] + 0.75, [79, 84], 0.09, 0.14)
-pops(A["h5p"] + 1.95, [52, 51], 0.09, 0.22); pops(A["r1"] + 0.55, [72, 74, 76, 79, 81], 0.12, 0.12)
-for c in (A["h5s"] + 0.62, A["f4"] + 0.57, A["o1"] + 0.34, A["o2"] + 0.4, A["a5"] + 1.15, A["t1"] + 1.85): add(fx, c, click(), 0.22); add(fx, c + 0.03, blip(84), 0.09)
-f1, f2, f3, f4 = (A[f"f{i}"] for i in (1, 2, 3, 4)); keys(f1 + 0.05, f1 + 1.2, 26); keys(f2 + 0.1, f2 + 1.3, 30); keys(f3 + 0.05, f3 + 1.1, 26); keys(f4 + 0.67, f4 + 1.1, 12)
-pops(f2 + 0.35, [72, 76, 79, 84], 0.32, 0.1); pops(f3 + 0.45, [74, 77, 81], 0.12, 0.1); pops(f4 + 1.07, [88], 0, 0.14); pops(f4 + 1.37, [83], 0, 0.1)
-for i in range(4): add(fx, A["o1"] + 0.34 + (i + 1) * 0.68, blip(74 + 3 * i), 0.09)
-pops(A["o2"] + 1.45, [60, 57], 0.1, 0.2); pops(A["a1"] + 1.95, [76, 81], 0.2, 0.13); [add(fx, A["a2"] + x, whoosh(0.5), 0.06) for x in (0.7, 1.4)]; pops(A["a2"] + 2.15, [81], 0, 0.14)
-pops(A["a3"] + 0.5, [72, 74, 76, 79, 84], 0.5, 0.1); pops(A["a4"] + 0.7, [74], 0, 0.11); pops(A["a4"] + 1.75, [81], 0, 0.13); pops(A["a5"] + 3.25, [64, 60], 0.12, 0.2)
-pops(A["s2"] + 0.5, [72, 76, 79, 84], 0.28, 0.1); pops(A["s3"] + 1.55, [79, 84], 0.09, 0.14); add(fx, A["s4"] + 1.95, hit(), 0.3); add(fx, A["s4"] + 1.95, click(), 0.25); pops(A["s4"] + 1.98, [84, 88, 91], 0.07, 0.12)
-keys(A["i1"] + 0.1, A["i1"] + 1.25, 34); pops(A["i1"] + 1.45, [72, 74, 76, 79, 81], 0.1, 0.11); pops(A["i2"] + 0.45, [72, 76, 79], 0.7, 0.12); pops(A["t1"] + 2.7, [79, 84], 0.09, 0.15)
+pops(A["h3s"] + 0.05, [72, 76, 79], 0.09, 0.12); pops(A["h4p"] + 0.85, [58], 0, 0.18); pops(A["h5p"] + 1.95, [52, 51], 0.09, 0.22); pops(A["r1"] + 0.55, [72, 74, 76, 79, 81], 0.12, 0.12)
+keys(A["q1"] + 1.7, A["q1"] + 3.6, 30); keys(A["q2"] + 0.55, A["q2"] + 2.9, 44); pops(A["q2"] + 3.1, [79, 84], 0.09, 0.15); keys(A["d1"] + 2.2, A["d1"] + 4.6, 44); keys(A["p1"] + 0.9, A["p1"] + 2.3, 24); pops(A["p1"] + 3.0, [79, 84], 0.09, 0.14)
+keys(A["p2"] + 2.0, A["p2"] + 4.1, 27); keys(A["p3"] + 4.05, A["p3"] + 5.1, 19); keys(A["k1"] - 0.2, A["k1"] + 2.5, 40)
+for c in (A["w1"] + 1.5, A["u1"] + 2.4, A["u1"] + 4.1, A["p3"] + 1.7, A["p3"] + 3.7, A["b1"] + 1.9, A["b1"] + 6.7, A["b2"] + 1.5, A["g1"] + 1.5, A["g1"] + 3.4, A["g1"] + 4.9, A["g2"] + 1.3, A["k1"] + 6.1, A["v2"] + 0.9, A["v2"] + 2.5, A["t1"] + 1.85): add(fx, c, click(), 0.22); add(fx, c + 0.03, blip(84), 0.08)
+[add(fx, A["d2"] + 0.55 + i * 2 * BEAT, blip(n), 0.13, (i - 4.5) * 0.12) for i, n in enumerate([72, 74, 76, 79, 81, 84, 86, 88, 91, 96])]
+pops(A["s3"] + 0.2, [72], 0, 0.12); pops(A["s3"] + 1.9, [81], 0, 0.14); pops(A["i2"] + 0.45, [72, 76, 79], 0.9, 0.12); pops(A["t1"] + 2.7, [79, 84], 0.09, 0.15)
 [add(fx, A["n1"] + 0.3 + i * 0.09, whoosh(0.6), 0.05) for i in range(5)]; pops(A["e1"] - 0.05, [74], 0, 0.16); pops(A["e2"] - 0.05, [79, 84, 88], 0.06, 0.18); pops(A["e3"] + 1.5, [72, 74, 76, 79, 81], 0.07, 0.1)
-fx *= up(smooth(0.95 - 0.4 * talk, 0.05))
+fx *= up(smooth(0.95 - 0.5 * talk, 0.05))
 db = lambda x: 20 * np.log10(np.sqrt((x ** 2).mean()) + 1e-9)
 def speech(x): X = np.fft.rfft(x, axis=0); w = np.fft.rfftfreq(len(x), 1 / SR)[:, None]; return np.fft.irfft(X * ((w > 300) & (w < 5000)), len(x), axis=0)
 VO, REST = speech(voice), speech(m + fx)

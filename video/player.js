@@ -2,8 +2,8 @@
 import { END } from "./story.js";
 const $ = (id) => document.getElementById(id), ask = new URLSearchParams(location.search);
 document.documentElement.dataset.theme = ask.get("theme") ?? "dark";
-const { seek } = await import("./film.js");
-window.seek = seek;
+const { seek, onTheme } = await import("./film.js");
+window.seek = (t) => seek(t, "record");
 if (ask.has("record")) $("ui").remove();
 else {
   const sound = $("sound"), stage = $("stage"), at = $("at");
@@ -13,9 +13,9 @@ else {
   // The clock of the sound moves in steps, so the time between two steps is counted here.
   let last = 0, since = 0;
   const now = () => { if (sound.currentTime !== last) { last = sound.currentTime; since = performance.now(); } return sound.paused ? last : last + Math.min(0.2, (performance.now() - since) / 1000); };
-  const draw = () => { const t = now(); seek(t); if (document.activeElement !== at) at.value = t; $("play").textContent = sound.paused ? "Play" : "Pause"; requestAnimationFrame(draw); };
+  const draw = () => { const t = now(); seek(t, sound.paused ? "" : "play"); if (document.activeElement !== at) at.value = t; $("play").textContent = sound.paused ? "Play" : "Pause"; requestAnimationFrame(draw); };
   const play = () => (sound.paused ? sound.play() : sound.pause());
-  const theme = () => { const r = document.documentElement; r.dataset.theme = r.dataset.theme === "dark" ? "light" : "dark"; };
+  const theme = () => { const r = document.documentElement; r.dataset.theme = r.dataset.theme === "dark" ? "light" : "dark"; onTheme(); };
   $("play").onclick = play; $("theme").onclick = theme; $("full").onclick = () => document.documentElement.requestFullscreen();
   at.oninput = () => { sound.currentTime = +at.value; }; at.onchange = () => at.blur();
   addEventListener("keydown", (e) => { if (e.key === " ") { e.preventDefault(); play(); } if (e.key === "h") $("ui").hidden = $("ui").style.display = $("ui").style.display ? "" : "none"; if (e.key === "t") theme(); if (e.key === "f") document.documentElement.requestFullscreen(); });

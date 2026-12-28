@@ -1,139 +1,163 @@
 1
-00:00:00,468 --> 00:00:03,290
+00:00:00,689 --> 00:00:03,739
 Is this doc still right? Nobody knows.
 
 2
-00:00:03,281 --> 00:00:05,038
+00:00:04,137 --> 00:00:06,037
 Keep it next to your code.
 
 3
-00:00:05,625 --> 00:00:07,835
+00:00:06,896 --> 00:00:09,286
 The diagram is six months old.
 
 4
-00:00:07,968 --> 00:00:10,253
+00:00:09,655 --> 00:00:12,125
 Write three lines. Get a new one.
 
 5
-00:00:10,781 --> 00:00:13,482
+00:00:13,103 --> 00:00:16,023
 Slides by ten? There goes your evening.
 
 6
-00:00:13,593 --> 00:00:15,785
+00:00:16,551 --> 00:00:18,921
 Same file. Slides done.
 
 7
-00:00:15,937 --> 00:00:18,064
-Why is this table even here?
-
-8
-00:00:18,281 --> 00:00:20,519
-Now every table says why.
-
-9
-00:00:21,093 --> 00:00:25,091
-The API docs describe an API you no longer have.
-
-10
-00:00:25,312 --> 00:00:27,291
-Make them from the real one.
-
-11
-00:00:27,656 --> 00:00:29,941
+00:00:20,000 --> 00:00:22,470
 One text file. Five apps.
 
-12
-00:00:30,000 --> 00:00:31,914
+8
+00:00:23,448 --> 00:00:25,518
 This is Md2Magic.
 
+9
+00:00:27,241 --> 00:00:32,461
+Let's try it for real. Ask Claude Code to explain your notification system.
+
+10
+00:00:33,103 --> 00:00:37,273
+Under the hood it writes one small text file, and gives you a link.
+
+11
+00:00:37,931 --> 00:00:44,076
+Open it. This is not a wall of text. It is a page, with words, diagrams, and slides.
+
+12
+00:00:44,827 --> 00:00:51,072
+And a whole diagram is only a few lines. So your AI writes less, and you save tokens.
+
 13
-00:00:32,812 --> 00:00:34,569
-Write it like a readme.
+00:00:52,413 --> 00:00:55,183
+Now press Take a tour, and just watch.
 
 14
-00:00:34,687 --> 00:00:36,972
-A few lines become a diagram.
+00:00:56,206 --> 00:00:59,376
+A team calls one address, whatever the channel.
 
 15
-00:00:37,500 --> 00:00:39,692
-A few more, and you have slides.
+00:01:00,000 --> 00:01:03,995
+The gateway knows the team, and stops one that sends too much.
 
 16
-00:00:40,312 --> 00:00:42,828
-Change it once. Everything follows.
+00:01:04,482 --> 00:01:12,777
+The message goes into a log, and the caller has its answer. Three logs, so that a campaign never stands in front of a login code.
 
 17
-00:00:44,062 --> 00:00:47,597
-Press Take a tour, and it explains itself. Out loud.
+00:01:13,448 --> 00:01:17,943
+It zooms in by itself, follows every step, and reads it to you.
 
 18
-00:00:48,281 --> 00:00:50,816
-Press Rush, and see what gives way first.
+00:01:18,965 --> 00:01:23,410
+But will it survive a big sale? Turn on live traffic, and press Rush.
 
 19
-00:00:52,500 --> 00:00:56,525
-md2docs. Markdown in, Word and PDF out.
+00:01:25,517 --> 00:01:30,862
+Queues fill up. New servers start. And you see what holds, before your customers do.
 
 20
-00:00:56,718 --> 00:01:00,207
-md2slides. Decks that export to PowerPoint.
+00:01:32,413 --> 00:01:37,308
+Need a change? It is only text. Type a line, and the picture changes.
 
 21
-00:01:00,468 --> 00:01:04,123
-md2arch. Diagrams that play, step by step.
+00:01:39,310 --> 00:01:43,205
+Same diagram. Ten styles. Pick the one that fits.
 
 22
-00:01:04,218 --> 00:01:08,151
-md2db. Every table, and what each commit changed.
+00:01:47,931 --> 00:01:51,051
+Need to present it? Ask Claude for slides.
 
 23
-00:01:08,437 --> 00:01:14,453
-md2api. Docs that people can try. And a warning, before a change breaks an app.
+00:01:52,068 --> 00:01:56,988
+Same file, and your talk is ready. Change the text, and the slide follows.
 
 24
-00:01:15,000 --> 00:01:16,840
-So, where does it all live?
+00:01:58,620 --> 00:02:03,890
+Then export it to PowerPoint. Every word is still text, so your team can edit it.
 
 25
-00:01:16,875 --> 00:01:20,039
-In your own GitHub. Every version is a commit.
+00:02:05,517 --> 00:02:07,817
+Why is this table even here?
 
 26
-00:01:20,156 --> 00:01:22,811
-Your key stays on the server, encrypted.
+00:02:08,620 --> 00:02:15,765
+md2db is the brain of your application. Every table, and every column, says why it exists.
 
 27
-00:01:22,968 --> 00:01:25,901
-And nothing changes, until you press commit.
+00:02:16,551 --> 00:02:22,521
+And it lives in version control. So you see which commit changed it, and the reason behind it.
 
 28
-00:01:26,718 --> 00:01:29,373
-One command gives your AI every tool.
+00:02:23,793 --> 00:02:28,113
+The API docs describe an API you no longer have.
 
 29
-00:01:30,000 --> 00:01:33,581
-Use it in VS Code, in Obsidian, or right in your browser.
+00:02:28,965 --> 00:02:34,960
+md2api builds the docs from your real one. Try a request, right on the page.
 
 30
-00:01:33,750 --> 00:01:37,932
-And your team's tasks? TaskFlow has Md2Magic built in.
+00:02:35,862 --> 00:02:38,757
+And after a release, see only what is new.
 
 31
-00:01:38,437 --> 00:01:41,092
-No lock-in. It is only plain text.
+00:02:40,000 --> 00:02:46,920
+Someone wants a Word file? md2docs turns your Markdown into a clean Word file, or a PDF.
 
 32
-00:01:41,250 --> 00:01:43,164
-Free. And open source.
+00:02:48,275 --> 00:02:51,370
+So, where does it all live? In your own GitHub.
 
 33
-00:01:44,062 --> 00:01:46,069
-So. Is this doc still right?
+00:02:52,068 --> 00:02:56,113
+Every version is a commit. Click one, and see what changed.
 
 34
-00:01:46,406 --> 00:01:47,626
-Yes.
+00:02:57,241 --> 00:03:00,111
+Your key stays on the server, encrypted.
 
 35
-00:01:47,812 --> 00:01:50,282
+00:03:01,034 --> 00:03:04,904
+Use it in VS Code, in Obsidian, or right in your browser.
+
+36
+00:03:05,862 --> 00:03:10,382
+And your team's tasks? TaskFlow has Md2Magic built in.
+
+37
+00:03:11,034 --> 00:03:13,904
+No lock-in. It is only plain text.
+
+38
+00:03:14,482 --> 00:03:16,552
+Free. And open source.
+
+39
+00:03:17,931 --> 00:03:20,101
+So. Is this doc still right?
+
+40
+00:03:20,689 --> 00:03:22,009
+Yes.
+
+41
+00:03:22,758 --> 00:03:25,428
 Md2Magic. Write it once.

@@ -3,7 +3,7 @@
 // node record.mjs look dark 1.5 3 12    single pictures, to check a change
 import { chromium } from "playwright";
 import { spawn } from "node:child_process";
-import { createReadStream, existsSync, statSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { createReadStream, readdirSync, existsSync, statSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { cpus } from "node:os";
 import { extname, join, normalize } from "node:path";
@@ -12,7 +12,7 @@ import { END } from "./story.js";
 
 const here = fileURLToPath(new URL(".", import.meta.url)), [mode = "both", ...rest] = process.argv.slice(2);
 const opt = (n, d) => (rest.includes(`--${n}`) ? Number(rest[rest.indexOf(`--${n}`) + 1]) : d);
-const TYPES = { ".html": "text/html", ".js": "text/javascript", ".svg": "image/svg+xml", ".woff2": "font/woff2", ".mp3": "audio/mpeg" };
+const TYPES = { ".html": "text/html", ".js": "text/javascript", ".svg": "image/svg+xml", ".woff2": "font/woff2", ".mp3": "audio/mpeg", ".webm": "video/webm", ".webp": "image/webp", ".jpg": "image/jpeg", ".json": "application/json" };
 const server = createServer((q, r) => {
   const f = join(here, normalize(decodeURIComponent(new URL(q.url, "http://x").pathname)).replace(/^\/$/, "/film.html"));
   if (!f.startsWith(here) || !TYPES[extname(f)] || !existsSync(f)) return r.writeHead(404).end();
@@ -34,9 +34,16 @@ else {
     await p.goto(`${url}?record&theme=${theme}`); await p.waitForFunction("window.ready"); return p;
   };
   const shot = async (p, t, quality) => { await p.evaluate((x) => seek(x), t); return p.screenshot({ type: "jpeg", quality }); };
-  mkdirSync(join(here, "work"), { recursive: true }); mkdirSync(join(here, "out"), { recursive: true });
-  if (mode === "look") { const p = await open(rest[0]); for (const [i, t] of rest.slice(1).entries()) writeFileSync(join(here, "work", `${rest[0]}-${String(i).padStart(2, "0")}.jpg`), await shot(p, Number(t), 88)); }
+  mkdirSync(join(here, "work"), { recursive: true });
+  // The recordings of the apps, as single pictures: a browser can not jump to an exact picture of a video quickly.
+  const unpack = async (theme) => { for (const dir of [theme, "."]) for (const f of readdirSync(join(here, "clips", dir)).filter((x) => x.endsWith(".webm"))) {
+    const to = join(here, "work", "frames", dir, f.slice(0, -5)), list = join(to, "list.json"), from = join(here, "clips", dir, f); if (existsSync(list) && statSync(list).mtimeMs > statSync(from).mtimeMs) continue;
+    rmSync(to, { recursive: true, force: true }); mkdirSync(to, { recursive: true }); await run(["-i", from, "-vf", "mpdecimate=hi=256:lo=128:frac=0.02", "-fps_mode", "passthrough", "-enc_time_base", "1/60", "-frame_pts", "1", "-q:v", "3", join(to, "%d.jpg")]).done;
+    writeFileSync(list, JSON.stringify(readdirSync(to).filter((x) => x.endsWith(".jpg")).map((x) => parseInt(x)).sort((a, b) => a - b)));
+  } }; mkdirSync(join(here, "out"), { recursive: true });
+  if (mode === "look") { await unpack(rest[0]); const p = await open(rest[0]); for (const [i, t] of rest.slice(1).entries()) writeFileSync(join(here, "work", `${rest[0]}-${String(i).padStart(2, "0")}.jpg`), await shot(p, Number(t), 88)); }
   else for (const theme of mode === "both" ? ["dark", "light"] : [mode]) {
+    await unpack(theme);
     const fps = opt("fps", 60), from = opt("from", 0), to = Math.min(END, opt("to", END)), n = Math.round((to - from) * fps), W = Math.max(1, Math.min(8, cpus().length)), size = Math.ceil(n / W / 4);
     const parts = Array.from({ length: Math.ceil(n / size) }, (_, i) => i), name = (i) => join(here, "work", `${theme}-${i}.mp4`), todo = [...parts]; let count = 0;
     await Promise.all(Array.from({ length: W }, async () => {
