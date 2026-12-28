@@ -9,12 +9,15 @@ import templates from "../../../src/data/templates.json";
 import community from "../../../src/data/community.generated.json";
 import spec from "../../../public/llms-full.txt";
 import codeTemplates from "../../../src/data/code-templates.json";
+import phrases from "../../../src/data/search/phrases.json";
 import { createLibrary, example, libraryItems, LIBRARY_KINDS } from "../../../src/domain/search/library";
+import { readModel } from "../../../src/domain/search/meaning";
 import { syntaxFor } from "../../../src/domain/search/syntax";
-import { EXAMPLE_ABOUT, SEARCH_ABOUT, SEARCH_KIND, SEARCH_QUERY, TOPICS_ABOUT, utcpConfig } from "../../../src/domain/utcp/manual";
+import { EXAMPLE_ABOUT, SEARCH_ABOUT, SEARCH_KIND, SEARCH_QUERY, SLIDE_ABOUT, TOPICS_ABOUT, utcpConfig } from "../../../src/domain/utcp/manual";
 import { loadNodeEngine } from "../../../src/engine/node";
 import { BRAND } from "../../../src/lib/brand";
-import { previewLink, readData, readDeck, validateDeck, writeDeck, type Context } from "./handlers";
+import { checkDeck } from "./mermaid-check";
+import { previewLink, readData, readDeck, writeDeck, type Context } from "./handlers";
 
 import { startLocalSlideServer } from "./local-server";
 import { initUtcp } from "./utcp";
@@ -88,22 +91,39 @@ server.registerTool("get_syntax", { title: "md2slides syntax", description: "The
   content: [{ type: "text", text: syntaxFor(spec, topics) }],
 }));
 
-const library = createLibrary(libraryItems({ templates: [...templates, ...community.templates], layouts: codeTemplates, blocks: snippets }));
+const library = createLibrary(libraryItems({ templates: [...templates, ...community.templates], layouts: codeTemplates, blocks: snippets, phrases }));
+/** The search by meaning needs a file of some megabytes and a moment, so it starts with the first question. */
+let understands = false;
+function search(...ask: Parameters<typeof library.search>) {
+  if (!understands) {
+    understands = true;
+    try {
+      const file = readFileSync(fileURLToPath(new URL("./search-model.bin", import.meta.url)));
+      library.understand(readModel(file.buffer.slice(file.byteOffset, file.byteOffset + file.byteLength) as ArrayBuffer));
+    } catch (e) {
+      console.error(`md2slides: searching by words only (${(e as Error).message})`);
+    }
+  }
+  return library.search(...ask);
+}
 
 server.registerTool(
   "search_library",
   {
     title: "Search decks, layouts and blocks",
     description: SEARCH_ABOUT,
-    inputSchema: { query: z.string().describe(SEARCH_QUERY), kind: z.enum(LIBRARY_KINDS as [string, ...string[]]).optional().describe(SEARCH_KIND), limit: z.number().int().min(1).max(20).optional().describe("Default 5") },
+    inputSchema: { query: z.string().describe(SEARCH_QUERY), kind: z.enum(LIBRARY_KINDS as [string, ...string[]]).optional().describe(SEARCH_KIND), limit: z.number().int().min(1).max(20).optional().describe("Default 8") },
     annotations: { readOnlyHint: true },
   },
-  async ({ query, kind, limit }) => json(library.search(query, { kind: kind as (typeof LIBRARY_KINDS)[number] | undefined, limit })),
+  async ({ query, kind, limit = 8 }) => {
+    const hits = search(query, { kind: kind as (typeof LIBRARY_KINDS)[number] | undefined, limit });
+    return hits.length ? json(hits) : { content: [{ type: "text" as const, text: "[]\nNothing fits. Ask again with what the slide shows, such as: two things side by side, steps with arrows, one big number. Or write it with plain blocks, see get_syntax." }] };
+  },
 );
 
-server.registerTool("get_example", { title: "Get an example", description: EXAMPLE_ABOUT, inputSchema: { id: z.string().describe("An id from search_library") }, annotations: { readOnlyHint: true } }, async ({ id }) => {
-  const found = example(library, id);
-  return found ? json(found) : fail(new Error("There is no example with this id. Use search_library to find one."));
+server.registerTool("get_example", { title: "Get an example", description: EXAMPLE_ABOUT, inputSchema: { id: z.string().describe("An id from search_library"), slide: z.number().int().min(1).optional().describe(SLIDE_ABOUT) }, annotations: { readOnlyHint: true } }, async ({ id, slide }) => {
+  const found = example(library, id, slide);
+  return found ? json(found) : fail(new Error("There is no example with this id, or no such slide in it. Use search_library to find one."));
 });
 
 server.registerTool(
@@ -133,7 +153,7 @@ server.registerTool(
 server.registerTool(
   "validate_deck",
   { title: "Validate deck", description: "Parse deck Markdown with the md2slides engine and report slide count, titles and problems (line, severity, message).", inputSchema: { markdown: z.string() } },
-  async ({ markdown }) => json(validateDeck(ctx, markdown)),
+  async ({ markdown }) => checkDeck(ctx, markdown).then(json, fail),
 );
 
 const writeSchema = {

@@ -1,3 +1,4 @@
+import type { Meaning } from "@/domain/search/meaning";
 import type { TemplateFilter, TemplatePage, TemplateRecord, TemplateSource } from "@/engine/types";
 
 /**
@@ -5,7 +6,8 @@ import type { TemplateFilter, TemplatePage, TemplateRecord, TemplateSource } fro
  * (IndexedDB-persisted) and the HTTP client for the Wasm-backed server API.
  */
 export interface TemplateRepository {
-  query(filter: TemplateFilter): Promise<TemplatePage>;
+  /** With `q`, the ones that fit best come first; `meaning` also finds what is said in other words. */
+  query(filter: TemplateFilter, meaning?: Meaning): Promise<TemplatePage>;
   get(id: string): Promise<TemplateRecord | undefined>;
   save(t: TemplateRecord): Promise<TemplateRecord>;
   remove(id: string): Promise<boolean>;

@@ -1,0 +1,107 @@
+# What people ask for in their own words | the entries that fit. Written before the search was tuned.
+# Every third question is held out: it is never used to choose a setting or to write a phrase.
+show why customers leave | customer-journey leaky-bucket funnel-steps ux-research-findings block-funnel d-funnel
+our website was down yesterday, tell the team what happened | incident-review postmortem case-file-incident a-incident log-timeline a-rca
+ask investors for money | startup-pitch pitch tam-sam-som
+what will we build next year | product-roadmap roadmap-as-a-journey roadmap-rail now-next-later engineering-strategy departure-board
+the page loads too slowly | web-vitals-report load-waterfall make-it-fast react-rendering-tuning caching-deep-dive a-perf
+say goodbye and tell people how to reach me | contact-thanks next-steps
+introduce the people I work with | team-grid org-chart block-team
+is it worth paying for a tool or should we make it ourselves | build-vs-buy
+teach beginners how to pack their app so it runs everywhere | containers-from-zero docker-compose-local-setup
+stop spending so much on servers | cloud-cost-savings cloud-cost-breakdown
+two people want different things | merge-conflict venn-overlap versus balance-scale
+what could go wrong with this project | risk-register
+first day of a new colleague | employee-onboarding codebase-tour
+convince my boss to clean up old code | tech-debt-proposal refactor-in-small-steps
+which of these two options is better | versus balance-scale compare feature-comparison a-tradeoff one-big-decision
+someone stole our password file | storing-passwords the-key-in-the-repo
+my computer science homework about sorting speed | big-o-lesson
+how much does each plan cost | pricing-tiers block-pricing-table
+a funny game to keep people awake in a long meeting | bingo-card quiz-question board-game
+thank the people who gave us money and show what it did | nonprofit-impact
+plan for a holiday with friends | trip-itinerary passport-stamps
+save work before switching to an urgent fix | git-worktrees-not-stash
+I deleted my commits by accident | git-undo-guide
+how computers find each other on the internet | dns-explained one-http-request
+a phone call wakes me at night because the system broke | first-time-on-call a-oncall
+the customer was charged two times | paid-twice
+things people say about our product | testimonial-cards quote-spotlight block-testimonials block-testimonials-lines
+how big is the market | tam-sam-som
+who is our typical user | user-persona empathy-map
+the good and bad sides of our company | swot-grid
+show progress in percent | progress-bars stat-rings c-rings block-progress-rings
+steps one after the other with arrows | chevron-process block-steps block-pipeline service-flow board-game
+what we do now, soon and much later | now-next-later
+an idea that fits on one napkin about how the business makes money | business-model-canvas
+show a mobile app screen | phone-mockup device-mockup
+make the program faster when many users read the same data | caching-deep-dive redis-more-than-a-cache http-caching-headers a-perf
+let users sign in with their Google account | login-with-oauth a-auth sessions-or-tokens
+the test sometimes passes and sometimes fails | flaky-tests-report
+split one huge program into small ones | microservices-or-monolith strangler-fig-migration a-micro
+apply for a job as a programmer | hire-this-developer coding-interview-plan system-design-interview open-roles
+prepare for a hard technical interview | coding-interview-plan system-design-interview
+explain a chatbot that answers from our own files | rag-explained arch-rag-app block-architecture-ai-app
+how do I know the AI gives good answers | llm-evaluation ml-experiment-report
+trick an assistant into doing something bad | prompt-injection
+sell our new product to the world | product launch-like-an-album campaign-plan newspaper-front
+advertise on social media | campaign-plan
+what did the team finish in the last two weeks | sprint-review sprint-demo-night
+short daily meeting | c-standup
+goals for the next three months | okr c-kpi
+tell a story with pictures and speech bubbles | comic-strip explain-it-as-a-comic chat-thread
+the hidden part of the problem | iceberg
+one tiny mistake caused everything else to break | domino-chain timeouts-and-retries case-file-incident fishbone
+find the reason for a failure | fishbone a-rca evidence-board five-forces a-incident bisect-the-bug
+too many people asking the server at once | rate-limiting-explained load-balancing-explained leaky-bucket a-scale waiting-line
+get the message even if the other side is offline | message-queue-patterns kafka-from-the-start webhook-integration-guide timeouts-and-retries
+change the database without stopping the shop | zero-downtime-schema
+what if the building burns down, can we restore the data | dr-strategy postgres-restore-drill
+make the site usable for blind people | accessibility-audit
+translate the app | app-in-many-languages
+why my mails land in spam | emails-that-arrive
+let people upload big videos | file-uploads-that-work
+draw a map of the parts of our system | architecture-stack c4-model-tour arch block-architecture-services a-layers building-floors block-architecture-web-app chip-pinout
+the same button for all our apps | design-system-launch
+colours and logo of our brand | color-palette
+people drop out while filling in the form | forms-people-finish funnel-steps
+where do I put my data in a React app | where-does-state-live
+write a program for iPhone and Android at once | which-mobile-stack react-native-first-steps
+which programming tools do we use | tech-stack-grid tech-radar block-architecture-tool-stack a-sdk
+a graph that goes up over time | c-line block-line-chart block-mermaid-xy-chart block-chart-from-a-csv-file
+show parts of a whole | c-donut block-donut-chart block-mermaid-pie cloud-cost-breakdown
+numbers from my Excel file | spreadsheet-grid block-csv-table-chart block-chart-from-a-csv-file
+one huge number on the slide | big-number metric-wall block-stats-big metrics c-kpi
+questions people often ask | faq-grid
+what is on the programme today | numbered-agenda event-schedule departure-board workshop vinyl-tracklist
+invite people to a party | event-ticket postcard
+award for finishing the course | certificate high-score
+introduce the person who gives the talk | speaker-profile
+who reports to whom | org-chart
+who wins, a ranking | high-score
+before and after we changed it | results-before-after block-before-after split-diff
+a cooking recipe | recipe-card
+new job openings | open-roles
+start a new chapter of the talk | section-divider
+end with what everyone must do now | next-steps contact-thanks
+is everything ready before we go live | launch-checklist a-ci block-checklist
+release to a few users first | progressive-delivery feature-flags
+turn features on and off | feature-flags switch-panel
+the server gets slower every day until we restart it | node-memory-leak-hunt
+two users click at the same moment and the result is wrong | race-conditions who-holds-the-lock
+hackers can run code on our page | xss-explained secure-code-review csrf-explained a-security
+the clock is wrong for users in another country | time-zones-for-developers
+rounding errors with prices | money-in-code
+how do I search text with strange symbols | regex-without-fear pattern-dissected
+connect my lights and sensors at home | arch-smart-home
+defend my PhD | thesis-defense c-paper
+tell my class about a novel I read | book-summary
+raise the alarm when response is slow | slo-error-budget a-obs logs-metrics-traces opentelemetry-first-trace
+other companies want to use our data in their programs | api-launch api-keys-done-right webhook-integration-guide api rest-api-design
+how long until it is finished | how-long-will-it-take project-gantt block-mermaid-gantt
+write down why we chose this | write-down-why a-adr c-rfc
+work together at one keyboard | pair-programming-guide
+move from our own servers to the cloud | migration-waves
+mountain with a goal on top | summit-trail
+show a letter or note from a customer | postcard testimonial-cards quote-spotlight
+give our project away for free to everybody | open-source-launch

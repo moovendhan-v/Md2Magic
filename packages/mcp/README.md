@@ -47,11 +47,11 @@ Claude reads the syntax, writes `decks/q3.md` with `create_deck`, fixes anything
 | Tool | What it does |
 | --- | --- |
 | `get_syntax` | The md2slides Markdown spec, or only the parts you name (`basics, chart`) |
-| `search_library` | The decks, layouts and blocks that fit a topic: a short list, without Markdown |
-| `get_example` | The Markdown of one of them |
+| `search_library` | The decks, layouts and blocks that fit what a slide should show, in plain words ("show why customers leave"): a short list, without Markdown. It searches by meaning, on your computer, with a small model that comes with the package |
+| `get_example` | The Markdown of one of them, or of one slide of a deck |
 | `list_blocks` | Ready-made blocks (cards, stats, flows, code, charts, architecture, Mermaid…) |
 | `list_templates` | Browse all templates by category, with author GitHub profiles |
-| `validate_deck` | Parse with the engine: slide count, titles, problems |
+| `validate_deck` | Parse with the engine: slide count, titles, problems. Mermaid diagrams are checked too |
 | `create_deck` / `update_deck` | Validate, then write the `.md` inside the workspace (never outside it, never overwriting by accident) |
 | `read_deck` | Read an existing deck |
 | `preview_link` | A view-only link; the deck travels inside the link and nothing is uploaded |

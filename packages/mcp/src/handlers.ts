@@ -2,6 +2,7 @@ import { existsSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from
 import { dirname, isAbsolute, relative, resolve } from "node:path";
 import { isDataFile } from "../../../src/domain/deck/csv";
 import type { SlideEngine } from "../../../src/engine/engine";
+import { checkDeck } from "./mermaid-check";
 import { previewLink, validateDeck, type Validation } from "../../../src/engine/deck-tools";
 
 /**
@@ -44,7 +45,7 @@ export async function writeDeck(ctx: Context, args: WriteArgs, mode: "create" | 
   if (mode === "create" && exists && !args.overwrite) throw new Error(`${args.path} already exists: use update_deck, or overwrite: true`);
   if (mode === "update" && !exists) throw new Error(`${args.path} does not exist: use create_deck`);
   const markdown = args.markdown.endsWith("\n") ? args.markdown : args.markdown + "\n";
-  const validation = validateDeck(ctx, markdown);
+  const validation = await checkDeck(ctx, markdown);
   if (!validation.ok && !args.force) return { written: false as const, path: args.path, validation };
   mkdirSync(dirname(full), { recursive: true });
   writeFileSync(full, markdown);

@@ -6,6 +6,7 @@
  */
 
 import { withFrontMatter } from "@/domain/source/frontmatter";
+import { alike, mix, type Meaning } from "./meaning";
 
 export type LibraryKind = "deck" | "layout" | "block";
 export const LIBRARY_KINDS: LibraryKind[] = ["deck", "layout", "block"];
@@ -21,6 +22,8 @@ export interface LibraryItem {
   look?: Record<string, string>;
   /** Layouts: what the slide can hold, e.g. `items[icon,title,text]`. */
   slots?: string[];
+  /** What people call it in everyday words, from phrases.json. */
+  phrases?: string[];
 }
 
 export interface LibraryHit {
@@ -30,6 +33,8 @@ export interface LibraryHit {
   category: string;
   description?: string;
   slides?: number;
+  /** The slide of the deck that fits best, when one stands out. */
+  best_slide?: { number: number; title: string };
 }
 
 interface TemplateLike {
@@ -49,7 +54,10 @@ export function libraryItems(src: {
   templates: TemplateLike[];
   layouts: { id: string; config: { name: string; category: string; slots: string[]; description: string }; sample: string }[];
   blocks: { label: string; cat: string; md: string }[];
+  /** From phrases.json: `id: "words; words"`. A new template works without; add some when people look for it by other words. */
+  phrases?: Record<string, string>;
 }): LibraryItem[] {
+  const said = src.phrases ?? {};
   const used = new Set<string>();
   const own = (id: string) => {
     let free = id;
@@ -70,8 +78,18 @@ export function libraryItems(src: {
     })),
     ...src.layouts.map((l) => ({ id: own(l.id), kind: "layout" as const, name: l.config.name, category: l.config.category, description: l.config.description, markdown: l.sample, slots: l.config.slots })),
     ...src.blocks.map((b) => ({ id: own(`block-${slug(b.label)}`), kind: "block" as const, name: b.label, category: b.cat, description: "", markdown: b.md })),
-  ];
+  ].map((item) => (said[item.id] ? { ...item, phrases: said[item.id].split(";").map((w) => w.trim()) } : item));
 }
+
+/** The slides of a deck, as they are written. */
+export const slidesOf = (markdown: string) => markdown.split(/^---\s*$/m).filter((s) => s.trim());
+
+/** How much each sign counts, chosen with questions.txt. */
+export const TUNE = { about: 0.5, phrase: 0.5, words: 0.1, fewWords: 0.3, named: 0.2, least: 0.3 };
+/** What every request for slides says, so it tells nothing apart. */
+const FILLER = /\b(?:(?:please|can you|could you|i (?:want|need)|we (?:want|need)|give me|find me|show me|make|create|generate|build|write|design)\b\s*)*(?:(?:a|an|the|me|us|some|one|single|nice|good)\s+)*(?:slides?|decks?|presentations?|templates?|talks?)(?:\s+(?:about|on|for|that|which|where|to|with|of|showing|explaining))?\b/gi;
+/** From here on, a slide is about the question itself. */
+const SAME_SLIDE = 0.45;
 
 /** Words that say the same thing to a developer. A search for one also finds the others, a little lower. */
 const SAME = [
@@ -119,6 +137,22 @@ export interface SearchOptions {
   limit?: number;
 }
 
+const plainWords = (text: string) => text.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+
+/** What a slide says, without how it is drawn. */
+const plain = (md: string) => md.replace(/<!--[^]*?-->|^```\w*.*$|^:::.*$|https?:\/\/\S+|\{[^}]*\}/gm, " ").replace(/[|*_`#>^=-]+/g, " ");
+const titleOf = (slide: string) => /^#{1,3}\s+(.+)$/m.exec(slide)?.[1].replace(/[*_`=]|\{[^}]*\}/g, "").trim() ?? "";
+
+interface Directions { about: Float32Array; phrases: Float32Array[]; slides: { number: number; title: string; at: Float32Array }[] }
+function directionsOf(item: LibraryItem, meaning: Meaning): Directions {
+  const slides = item.kind === "deck" ? slidesOf(item.markdown) : [];
+  return {
+    about: mix([[meaning(item.name), 1], [meaning(item.description), 1], [meaning(headings(item.markdown).split("\n").slice(0, 10).join(" ")), 0.25]]),
+    phrases: (item.phrases ?? [item.name]).map(meaning),
+    slides: slides.map((s, i) => ({ number: i + 1, title: titleOf(s), at: mix([[meaning(titleOf(s)), 1], [meaning(plain(s).slice(0, 400)), 1]]) })).filter((s) => s.title),
+  };
+}
+
 export function createLibrary(items: LibraryItem[]) {
   const docs = items.map((item) => {
     const weight = new Map<string, number>();
@@ -128,7 +162,10 @@ export function createLibrary(items: LibraryItem[]) {
     add(item.description, 2);
     add(item.category, 1);
     add(headings(item.markdown), 1);
-    return { item, weight };
+    add((item.phrases ?? []).join(" "), 2);
+    // Said word for word in a request, such as "sequence diagram", a name of two words or more is meant.
+    const names = [item.name, ...(item.phrases ?? [])].map(plainWords).filter((n) => n.includes(" "));
+    return { item, weight, names };
   });
   const seenIn = new Map<string, number>();
   for (const d of docs) for (const w of d.weight.keys()) seenIn.set(w, (seenIn.get(w) ?? 0) + 1);
@@ -143,29 +180,61 @@ export function createLibrary(items: LibraryItem[]) {
     return best;
   };
 
+  /** Set once the model is there. Until then, and without it, the search goes by words. */
+  let meaning: Meaning | undefined;
+  let directions: Directions[] = [];
+
+  /** How well each entry fits, by the words it shares with the question. The best one has 1. */
+  const byWords = (query: string) => {
+    const asked = [...new Set(words(query))];
+    const scores = docs.map((d) => {
+      const each = asked.map((w) => score(d.weight, w));
+      return (each.reduce((a, b) => a + b, 0) * each.filter((s) => s > 0).length) / Math.max(1, asked.length);
+    });
+    const most = Math.max(...scores, 1e-9);
+    return { asked, scores: scores.map((s) => s / most) };
+  };
+
   return {
     size: items.length,
     get: (id: string) => items.find((i) => i.id === id.trim().toLowerCase().replace(/^(?:community|custom)[-:]/, "")),
-    search(query: string, { kind, limit = 5 }: SearchOptions = {}): LibraryHit[] {
-      const asked = [...new Set(words(query))];
-      const most = Math.min(20, Math.max(1, Math.floor(limit) || 5));
+    /** From now on, also find what says the same in other words. */
+    understand(model: Meaning) {
+      directions = docs.map((d) => directionsOf(d.item, model));
+      meaning = model;
+    },
+    /** All entries that fit, best first. */
+    rank(query: string) {
+      const { asked, scores } = byWords(query);
+      const to = asked.length ? meaning?.(query.replace(FILLER, " ").trim() || query) : undefined;
+      const known = to?.some((x) => x !== 0);
+      // One or two words are often a name, such as k8s, and then the word itself says the most.
+      const wordy = asked.length <= 2 ? TUNE.fewWords : TUNE.words;
+      const spoken = ` ${plainWords(query)} `;
       return docs
-        .filter((d) => !kind || d.item.kind === kind)
-        .map((d) => {
-          const scores = asked.map((w) => score(d.weight, w));
-          const found = scores.filter((s) => s > 0).length;
-          return { item: d.item, score: (scores.reduce((a, b) => a + b, 0) * found) / Math.max(1, asked.length) };
+        .map((d, i) => {
+          if (!known) return { item: d.item, score: scores[i], slide: undefined };
+          const { about, phrases, slides } = directions[i];
+          const slide = slides.map((s) => ({ ...s, fit: alike(s.at, to!) })).sort((a, b) => b.fit - a.fit)[0];
+          const fit = TUNE.about * alike(about, to!) + TUNE.phrase * Math.max(...phrases.map((p) => alike(p, to!)));
+          return { item: d.item, score: fit + wordy * scores[i] + (d.names.some((n) => spoken.includes(` ${n} `)) ? TUNE.named : 0), slide: slide?.fit >= SAME_SLIDE ? slide : undefined };
         })
-        .filter((d) => d.score > 0)
-        .sort((a, b) => b.score - a.score || a.item.id.localeCompare(b.item.id))
+        .filter((d) => d.score > (known ? TUNE.least : 0))
+        .sort((a, b) => b.score - a.score || a.item.id.localeCompare(b.item.id));
+    },
+    search(query: string, { kind, limit = 5 }: SearchOptions = {}): LibraryHit[] {
+      const most = Math.min(20, Math.max(1, Math.floor(limit) || 5));
+      return this.rank(query)
+        .filter((d) => !kind || d.item.kind === kind)
         .slice(0, most)
-        .map(({ item }) => ({
+        .map(({ item, slide }) => ({
           id: item.id,
           kind: item.kind,
           name: item.name,
           category: item.category,
           ...(item.description ? { description: item.description } : {}),
-          ...(item.kind === "deck" ? { slides: item.markdown.split(/^---\s*$/m).filter((s) => s.trim()).length } : {}),
+          ...(item.kind === "deck" ? { slides: slidesOf(item.markdown).length } : {}),
+          ...(slide ? { best_slide: { number: slide.number, title: slide.title } } : {}),
         }));
     },
   };
@@ -173,10 +242,16 @@ export function createLibrary(items: LibraryItem[]) {
 
 export type Library = ReturnType<typeof createLibrary>;
 
-/** One entry in full, with how to use it. */
-export function example(library: Library, id: string) {
+/** One entry in full, or one slide of a deck, with how to use it. */
+export function example(library: Library, id: string, slide?: number) {
   const item = library.get(id);
   if (!item) return null;
+  if (slide && item.kind === "deck") {
+    const all = slidesOf(item.markdown);
+    const one = all[slide - 1];
+    if (!one) return null;
+    return { id: item.id, kind: item.kind, name: item.name, slide, slides: all.length, use: "One slide of this deck. Put it into yours between two lines with ---, and replace every text and number. Leave slide out for the whole deck.", markdown: one.trim() };
+  }
   const use = {
     deck: "A whole deck. Keep the structure that fits, and replace every text and number with the user's own. The front matter holds its design: change `style`, `bgColor`, `textColor`, `accent` and `headingFont` for another one.",
     layout: `One slide. Keep the line <!-- layout: custom:${item.id} --> and replace the content.`,
