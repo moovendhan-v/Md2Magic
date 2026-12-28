@@ -100,8 +100,8 @@ export function Landing() {
 
         <section className="mx-auto max-w-7xl px-4 pt-20 sm:px-8 sm:pt-28">
           <div id="film" className="mb-8 grid scroll-mt-6 gap-4 lg:grid-cols-2 lg:items-end lg:gap-12">
-            <h2 className="font-display text-3xl font-extrabold tracking-tight text-balance sm:text-5xl">See all of it in two minutes</h2>
-            <p className="text-lg leading-relaxed text-muted-foreground">One file, documents, slides and diagrams, export to Word and PowerPoint, and a page that Claude Code writes for you.</p>
+            <h2 className="font-display text-3xl font-extrabold tracking-tight text-balance sm:text-5xl">See all of it in one film</h2>
+            <p className="text-lg leading-relaxed text-muted-foreground">Ask Claude Code for a page, take the tour, change a diagram, export the slides to PowerPoint, and see why every table exists.</p>
           </div>
           <Intro />
         </section>
