@@ -1,6 +1,6 @@
 # md2docs
 
-**Write Markdown, get a designed Word or PDF document.** Choose one of 33 templates, click any part of the page to restyle it, and download a real `.docx`, a PDF or HTML. It works in the browser, in VS Code, in a terminal and in GitHub Actions.
+**Write Markdown, get a designed Word or PDF document.** Choose one of 34 templates, click any part of the page to restyle it, and download a real `.docx`, a PDF or HTML. It works in the browser, in VS Code, in a terminal and in GitHub Actions.
 
 [![The editor: Markdown on the left, the finished page in the middle, and templates on the right](.github/media/editor.webp)](https://md2docs.cybertechmind.com/app)
 
@@ -10,10 +10,11 @@
 
 - **Word that stays Word.** Headings, tables, lists and footnotes can be edited in Word.
 - **Your own design.** Start from a template, click what you want to change, or take the design of a Word file you have.
+- **Documents for clients.** Architecture diagrams with cloud icons, columns, numbered steps, big figures and landscape pages, all written as text.
 - **More than Markdown.** Formulas, Mermaid diagrams, callouts, a table of contents, a cover, headers and footers.
 - **It stays with you.** The document is made in your browser. Signing in with GitHub is only needed to open and commit files there.
 
-[A longer example of a document](examples/profile.md)
+[A solution design for a client](public/examples/solution-design.md), and [a longer example of a document](examples/profile.md)
 
 ## Compact Mode
 
@@ -37,7 +38,7 @@ npx -y github:moovendhan-v/md2Docs input.md -t modern -o output.docx
 
 Keep the `github:` part: the package called `md2docs` on npm is by somebody else, and does something different.
 
-The CLI embeds PNG, JPEG and GIF images. Mermaid diagrams need a browser, so they appear as source code; use the web app or the VS Code extension to export them as pictures.
+The CLI embeds PNG, JPEG and GIF images and architecture diagrams. Mermaid diagrams need a browser, so they appear as source code; use the web app or the VS Code extension to export them as pictures.
 
 ## Documentation
 

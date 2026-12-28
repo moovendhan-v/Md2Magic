@@ -4,6 +4,7 @@
 import html2canvas from "html2canvas";
 import { jsPDF } from "jspdf";
 import { fetchAsDataUrl } from "./images";
+import { isLandscape } from "./page";
 import { addTextLayer } from "./pdfText";
 
 /* Copies of the preview's page nodes, parked off screen. */
@@ -49,7 +50,13 @@ export async function freezeSvgs(root) {
     img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(new XMLSerializer().serializeToString(copy));
     img.style.cssText = `display:block;margin:0 auto;width:${width}px;height:${height}px;`;
     await img.decode().catch(() => {});
-    svg.replaceWith(img);
+    const frame = document.createElement("div");
+    frame.style.cssText = `position:relative;margin:0 auto;width:${width}px;height:${height}px;`;
+    svg.replaceWith(frame);
+    // the drawing itself stays, unseen, for the words that can be searched and copied
+    svg.setAttribute("data-html2canvas-ignore", "");
+    svg.style.cssText = `position:absolute;inset:0;opacity:0;max-width:none;width:${width}px;height:${height}px;`;
+    frame.append(img, svg);
   }));
 }
 
@@ -80,7 +87,7 @@ export async function renderPdf(styles) {
     await inlineImages(host);
     await freezeSvgs(host);
 
-    const pdf = new jsPDF({ unit: "pt", format: "a4", compress: true });
+    const pdf = new jsPDF({ unit: "pt", format: "a4", orientation: isLandscape(styles.page) ? "landscape" : "portrait", compress: true });
     const pw = pdf.internal.pageSize.getWidth();
     const ph = pdf.internal.pageSize.getHeight();
 

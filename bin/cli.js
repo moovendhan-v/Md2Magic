@@ -12,6 +12,7 @@ const { exportDocx } = await import("../src/lib/exportDocx.ts");
 const { TEMPLATES } = await import("../src/lib/templates.ts");
 const { parseFrontMatter, findTemplate } = await import("../src/lib/frontMatter.ts");
 const { nodeImage } = await import("./images.js");
+const { fileStyles } = await import("../src/lib/styles.ts");
 const { parseTemplate } = await import("../src/lib/templateFile.ts");
 const { findTemplate: templateFileFor } = await import("../tools/templateFiles.mjs");
 
@@ -43,7 +44,7 @@ program
       const template = key === own?.id ? own : TEMPLATES[key];
       if (template.styles.elements?.length) console.warn("Note: designed logos, borders and watermarks are left out here. The GitHub Action and VS Code draw them.");
       const blocks = parseMarkdown(markdown);
-      const doc = await exportDocx(blocks, template.styles, path.basename(outputPath, ".docx"), {
+      const doc = await exportDocx(blocks, fileStyles(template.styles, front.page), path.basename(outputPath, ".docx"), {
         hrPageBreak: options.hrPageBreak,
         documentMeta: front.meta,
         assets: { image: (src) => nodeImage(src, path.dirname(inputPath)) },

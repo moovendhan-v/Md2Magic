@@ -8,6 +8,7 @@ import { TEMPLATES } from "@/lib/templates";
 import { parseMarkdown } from "@/lib/parser";
 import { blocksToHtml } from "@/lib/renderHtml";
 import { buildDocxBlob, buildPdfBlob, buildHtmlBlob, downloadBlob, printDocument, waitForPreview } from "@/lib/exportActions";
+import { SNIPPETS } from "@/lib/snippets";
 import { headingPages } from "@/lib/paginate";
 import { getVsCodeApi } from "@/lib/vscode";
 
@@ -370,6 +371,7 @@ function Editor({ embedded }) {
     else if (syntax === "math") replacement = `\n$$\n${selected || "\\text{Formula} = \\frac{a}{b}"}\n$$\n\n`;
     else if (syntax === "mermaid") replacement = `\n\`\`\`mermaid\ngraph LR\n    A[Start] --> B[Process] --> C[Done]\n\`\`\`\n\n`;
     else if (syntax === "checklist") replacement = `\n- [x] ${selected || "Completed task"}\n- [ ] Pending item\n\n`;
+    else if (Object.hasOwn(SNIPPETS, syntax)) replacement = SNIPPETS[syntax];
     else if (syntax === "hr") replacement = `\n---\n`;
     const newText = before + replacement + after;
     setMarkdown(newText);
@@ -378,6 +380,15 @@ function Editor({ embedded }) {
       textarea.focus();
       textarea.setSelectionRange(start + replacement.length, start + replacement.length);
     }, 50);
+  };
+
+  // a whole document to start from; undo brings the old text back
+  const openExample = async () => {
+    const res = await fetch("/examples/solution-design.md").catch(() => null);
+    if (!res?.ok) return;
+    const text = await res.text();
+    setMarkdown(text);
+    pushHistory(text);
   };
 
   const handleTemplateSelectChange = (val) => {
@@ -654,7 +665,7 @@ function Editor({ embedded }) {
             <Button variant="ghost" size="icon" className="h-7 w-7 rounded hover:bg-secondary/80" onClick={() => insertMarkdown("italic")} title="Italic"><Italic className="h-3.5 w-3.5" /></Button>
             <Button variant="ghost" size="icon" className="h-7 w-7 rounded hover:bg-secondary/80" onClick={() => insertMarkdown("code")} title="Inline code"><Code className="h-3.5 w-3.5" /></Button>
             <Button variant="ghost" size="icon" className="h-7 w-7 rounded hover:bg-secondary/80" onClick={() => insertMarkdown("link")} title="Link"><Link2 className="h-3.5 w-3.5" /></Button>
-            <InsertMenu onInsert={insertMarkdown} />
+            <InsertMenu onInsert={insertMarkdown} onExample={openExample} />
           </div>
 
           {/* Syntax-Highlighted Markdown Editor */}

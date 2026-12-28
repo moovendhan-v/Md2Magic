@@ -100,7 +100,7 @@ export default function PagedPreview({ html: source, readOnly = false }) {
   const [inspectedEid, setInspectedEid] = useState(null);
   const [inspectedImage, setInspectedImage] = useState("");
 
-  const geom = getPageGeometry(styles.page.margin || "normal");
+  const geom = getPageGeometry(styles.page);
 
   // Page number settings
   const showPageNumbers = styles.page.showPageNumbers !== false;
@@ -428,7 +428,7 @@ export default function PagedPreview({ html: source, readOnly = false }) {
                       <div style={{ fontSize: "7.5pt", color: styles.footer.bannerColor ? styles.footer.textColor || "#ffffff" : "#888888", maxWidth: "45%", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                         {chromeText(styles.footer.leftText ?? "Confidential", i)}
                       </div>
-                      <div style={{ marginLeft: styles.footer.layout === "center" ? 0 : "auto", letterSpacing: "0.04em", ...(styles.footer.bannerColor ? { color: styles.footer.textColor || "#ffffff" } : {}) }}>
+                      <div style={{ marginLeft: styles.footer.layout === "center" ? 0 : "auto", ...(showPageNumbers ? { letterSpacing: "0.04em" } : { fontSize: "7.5pt", color: "#888888" }), ...(styles.footer.bannerColor ? { color: styles.footer.textColor || "#ffffff" } : {}) }}>
                         {showPageNumbers ? getPageLabel(i) : chromeText(styles.footer.rightText || "", i)}
                       </div>
                     </div>

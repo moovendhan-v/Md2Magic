@@ -39,7 +39,7 @@ async function katexCss() {
   return rules.join("\n");
 }
 
-export async function exportStandaloneHtml(title = "document") {
+export async function exportStandaloneHtml(title = "document", landscape = false) {
   const host = offscreenHost();
   let body;
   try {
@@ -67,7 +67,7 @@ export async function exportStandaloneHtml(title = "document") {
   ul,ol { padding:0; }
   table { border-collapse:collapse; }
   img,svg { max-width:100%; }
-  @page { size:A4; margin:0; }
+  @page { size:A4${landscape ? " landscape" : ""}; margin:0; }
   @media print {
     body { padding:0; background:none; }
     .page-content-wrapper { margin:0; box-shadow:none; break-after:page; -webkit-print-color-adjust:exact; print-color-adjust:exact; }

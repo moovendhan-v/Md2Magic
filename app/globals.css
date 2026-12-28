@@ -62,7 +62,7 @@
   page-break-inside: avoid !important;
 }
 
-.mermaid-diagram svg, .mermaid svg, [class*="mermaid"] svg {
+.mermaid-diagram:not([data-arch]) svg, .mermaid svg {
   max-width: 100% !important;
   max-height: 420px !important;
   height: auto !important;

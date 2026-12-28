@@ -23,7 +23,7 @@ export const COMPACT = { space: 0.5, image: 0.7 };
 
 export function compactStyles(source: any) {
   const st = JSON.parse(JSON.stringify(source));
-  const margin = getPageGeometry(st.page.margin || "normal");
+  const margin = getPageGeometry(st.page);
   st.page.compact = true;
   // a designed page keeps its margins, or the text would run into what was placed
   if (!st.elements?.length) st.page.margin = {
@@ -46,3 +46,24 @@ export const compactHtml = (html: string) =>
     .replace(/max-height:480px/g, "max-height:330px")
     .replace(/max-height: 360px/g, "max-height: 250px")
     .replace(/min-height:180px/g, "min-height:0");
+
+/* What the file itself asks for: `page: landscape`, `margin:`, `header:` and `footer:`. */
+export function fileStyles(st: any, page: any) {
+  if (!page) return st;
+  const { orientation, margin, header, footer } = page;
+  const line = (text: string, was: any) => {
+    if (/^(none|off|false)$/i.test(text)) return { ...was, enabled: false };
+    const [left, right = ""] = text.split("|").map((t) => t.trim());
+    return { layout: "split", ...was, enabled: true, leftText: left, rightText: right };
+  };
+  return {
+    ...st,
+    page: {
+      ...st.page, ...(orientation && { orientation }), ...(margin && { margin }),
+      // the footer says itself where the page number stands
+      ...(footer && { showPageNumbers: false }),
+    },
+    ...(header && { header: line(header, st.header) }),
+    ...(footer && { footer: line(footer, st.footer) }),
+  };
+}

@@ -36,6 +36,16 @@ export interface MarkdownBlock {
   alertTitle?: string;
   math?: string;
   notes?: Array<{ id: string; text: string; runs: MarkdownRun[] }>;
+  /* ::: blocks */
+  kind?: string;
+  color?: string;
+  title?: any;
+  small?: MarkdownRun[];
+  columns?: MarkdownBlock[][];
+  widths?: number[];
+  cards?: Array<{ number?: number; title: MarkdownRun[]; text: MarkdownRun[]; small: MarkdownRun[] }>;
+  marked?: number[]; // rows of a table that are lifted out
+  lenient?: boolean;
   _eid?: number | string;
 }
 

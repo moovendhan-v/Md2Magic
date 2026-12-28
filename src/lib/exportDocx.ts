@@ -8,10 +8,13 @@ import {
   Document, Paragraph, TextRun, Table, TableRow, TableCell, ImageRun,
   WidthType, TableLayoutType, BorderStyle, AlignmentType, ExternalHyperlink, InternalHyperlink,
   Bookmark, LevelFormat, Header, Footer, PageNumber, HeadingLevel, TabStopType, ShadingType,
-  LineRuleType, HorizontalPositionRelativeFrom, VerticalPositionRelativeFrom, HorizontalPositionAlign, VerticalPositionAlign,
+  LineRuleType, PageOrientation, VerticalAlignTable, TableBorders, HorizontalPositionRelativeFrom, VerticalPositionRelativeFrom, HorizontalPositionAlign, VerticalPositionAlign,
 } from "docx";
-import { codeFontSize, plainText } from "./parser";
-import { getPageGeometry } from "./page";
+import { allBlocks, codeFontSize, plainText } from "./parser";
+import { accentOf, columnWidths, COLUMN_GAP, DOTS, DOT_RE, inRows, isDark, mix, mutedOf, onAccent, PANEL_PAD, paperOf, perRow } from "./blocks";
+import { drawArchitecture } from "./architecture";
+import { textWidth } from "./architecture/text";
+import { getPageGeometry, isLandscape } from "./page";
 import { COMPACT } from "./styles";
 import { interpolate } from "./chrome";
 import { latexToDocx } from "./math";
@@ -52,6 +55,8 @@ const ALIGN = { left: AlignmentType.LEFT, center: AlignmentType.CENTER, right: A
 const HEADINGS = [HeadingLevel.HEADING_1, HeadingLevel.HEADING_2, HeadingLevel.HEADING_3, HeadingLevel.HEADING_4, HeadingLevel.HEADING_5, HeadingLevel.HEADING_6];
 const ALERT_COLORS = { note: "0284C7", tip: "059669", important: "7C3AED", warning: "D97706", caution: "DC2626" };
 
+const BLANK = Uint8Array.from(atob("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg=="), (c) => c.charCodeAt(0));
+
 /* Per-element overrides from the inspector: "color:#f00;font-size:18pt" */
 function overrideStyle(css = "") {
   const map = Object.fromEntries(
@@ -70,6 +75,7 @@ function overrideStyle(css = "") {
 export interface DocxAssets {
   image?: (src: string) => Promise<any>;       // → { data, type, width, height } | null
   mermaid?: (code: string) => Promise<any>;
+  architecture?: (code: string, room: { width: number; height: number }, lenient?: boolean) => Promise<any>;
   watermark?: (cfg: any, fontFamily: string) => Promise<any>;
   /* a template's placed elements as full-page pictures */
   layers?: { first?: any; rest?: any };
@@ -89,14 +95,16 @@ export interface ExportDocxOptions {
 export async function exportDocx(blocks: any[], st: any, fileName = "document", opts: ExportDocxOptions = {}) {
   const assets = opts.assets || {};
   const meta = { title: fileName, ...(opts.documentMeta || {}) };
-  const geom = getPageGeometry(st.page.margin || "normal");
-  const contentPx = geom.contentWidth;
-  const contentTw = pxTw(contentPx);
+  const geom = getPageGeometry(st.page);
+  // narrower while a column or a panel is written
+  let contentPx = geom.contentWidth;
+  let contentTw = pxTw(contentPx);
 
+  const paper = paperOf(st);
   const bodyFont = wordFont(st.page.fontFamily);
-  const bodyPt = st.page.fontSize;
+  let bodyPt = st.page.fontSize;
   const bodyColor = hex(st.page.textColor);
-  const bodyRun = { font: bodyFont, size: half(bodyPt), color: bodyColor };
+  let bodyRun = { font: bodyFont, size: half(bodyPt), color: bodyColor };
   const headingFont = st.heading.fontFamily && st.heading.fontFamily !== "default" ? wordFont(st.heading.fontFamily) : bodyFont;
   const titleFont = st.title.fontFamily && st.title.fontFamily !== "default" ? wordFont(st.title.fontFamily) : headingFont;
   const linkColor = hex(st.link.color);
@@ -127,7 +135,7 @@ export async function exportDocx(blocks: any[], st: any, fileName = "document", 
     width = Math.max(1, Math.round(width * scale));
     height = Math.max(1, Math.round(height * scale));
     return new ImageRun({
-      data: img.data, type: img.type, transformation: { width, height },
+      data: img.data, type: img.type, transformation: { width, height }, ...(img.fallback && { fallback: img.fallback }),
       altText: { title: alt || "image", description: alt || "image", name: alt || "image" },
     });
   };
@@ -154,7 +162,8 @@ export async function exportDocx(blocks: any[], st: any, fileName = "document", 
       };
       const lines = (extra) => String(r.text ?? "").split("\n").flatMap((part, i) => [
         ...(i ? [new TextRun({ ...common, break: 1 })] : []),
-        ...(part ? [new TextRun({ ...common, ...extra, text: part })] : []),
+        ...part.split(DOT_RE).filter(Boolean).map((piece) => (Object.hasOwn(DOTS, piece)
+          ? new TextRun({ ...common, text: "● ", color: hex(DOTS[piece]) }) : new TextRun({ ...common, ...extra, text: piece }))),
       ]);
 
       switch (r.t) {
@@ -196,7 +205,7 @@ export async function exportDocx(blocks: any[], st: any, fileName = "document", 
     return out;
   }
 
-  const children = [];
+  let children = [];
   const tighten = (s) => ({ ...s, ...(s.before ? { before: Math.round(s.before * space) } : {}), ...(s.after ? { after: Math.round(s.after * space) } : {}) });
   const para = (p) => children.push(new Paragraph(p.spacing && space !== 1 ? { ...p, spacing: tighten(p.spacing) } : p));
   // Word merges touching borders/shading of adjacent paragraphs; a tiny spacer keeps blocks apart.
@@ -243,21 +252,34 @@ export async function exportDocx(blocks: any[], st: any, fileName = "document", 
   }
 
   /* ── tables ─────────────────────────────────────────────────────────────── */
-  async function table(headers, rows, alignments = [], ov = { run: {} }) {
+  async function table(headers, rows, alignments = [], ov = { run: {} }, marked = []) {
     const n = Math.max(1, headers.length);
     // weight columns by their longest text, like the browser's auto layout does
     const weights = Array.from({ length: n }, (_, c) =>
       Math.min(60, Math.max(6, ...[headers, ...rows].map((r) => plainText(r[c] || []).length))));
     const total = weights.reduce((a, b) => a + b, 0);
     const widths = weights.map((w) => Math.floor((w / total) * contentTw));
+    // no column narrower than its longest word or short cell: the wide ones give way
+    const least = weights.map((_, c) => Math.min(contentTw / n, Math.max(...[headers, ...rows].flatMap((r) => plainText(r[c] || []).split(plainText(r[c] || []).length > 14 ? /\s+/ : /$^/).map((word) => textWidth(word, bodyPt, true)))) * 20 + tw(17)));
+    for (let pass = 0; pass < n; pass++) {
+      const short = widths.map((w, c) => Math.max(0, least[c] - w));
+      const missing = short.reduce((a, b) => a + b, 0);
+      if (missing < 1) break;
+      const spare = widths.map((w, c) => Math.max(0, w - least[c]));
+      const give = Math.min(1, missing / Math.max(1, spare.reduce((a, b) => a + b, 0)));
+      widths.forEach((w, c) => { widths[c] = Math.floor(w + short[c] - spare[c] * give); });
+    }
     const border = { style: BorderStyle.SINGLE, size: 6, color: borderColor };
+    const onlyRows = st.table.lines === "rows";
+    const lift = hex(mix(accentOf({}, st), paper, 0.1));
 
-    const row = async (cells, isHeader, striped) => new TableRow({
+    const row = async (cells, isHeader, striped, lifted) => new TableRow({
       tableHeader: isHeader,
       cantSplit: true,
       children: await Promise.all(Array.from({ length: n }, async (_, c) => new TableCell({
         width: { size: widths[c], type: WidthType.DXA },
         shading: isHeader ? { type: ShadingType.CLEAR, fill: hex(st.table.headerBg) }
+          : lifted ? { type: ShadingType.CLEAR, fill: lift }
           : striped ? { type: ShadingType.CLEAR, fill: hex(st.table.stripeColor, "F9FAFB") } : undefined,
         margins: { top: tw(st.page.compact ? 3 : 5), bottom: tw(st.page.compact ? 3 : 5), left: tw(8), right: tw(8) },
         children: [new Paragraph({
@@ -265,19 +287,19 @@ export async function exportDocx(blocks: any[], st: any, fileName = "document", 
           spacing: { line: bodyLine, lineRule: LineRuleType.AUTO },
           children: await runs(cells[c] || [], {
             ...bodyRun, ...ov.run,
-            ...(isHeader ? { color: hex(st.table.headerColor), bold: true } : {}),
+            ...(isHeader ? { color: hex(st.table.headerColor), bold: true } : lifted || (!c && st.table.boldFirst) ? { bold: true } : {}),
           }),
         })],
       }))),
     });
 
     const out = [await row(headers, true, false)];
-    for (let i = 0; i < rows.length; i++) out.push(await row(rows[i], false, st.table.striped && i % 2 === 1));
+    for (let i = 0; i < rows.length; i++) out.push(await row(rows[i], false, st.table.striped && i % 2 === 1, marked.includes(i)));
     children.push(new Table({
       layout: TableLayoutType.FIXED,
       width: { size: widths.reduce((a, b) => a + b, 0), type: WidthType.DXA },
       columnWidths: widths,
-      borders: { top: border, bottom: border, left: border, right: border, insideHorizontal: border, insideVertical: border },
+      borders: onlyRows ? { ...TableBorders.NONE, bottom: border, insideHorizontal: border } : { top: border, bottom: border, left: border, right: border, insideHorizontal: border, insideVertical: border },
       rows: out,
     }));
     spacer(tw(8));
@@ -375,7 +397,7 @@ export async function exportDocx(blocks: any[], st: any, fileName = "document", 
   /* ── table of contents (same entries and page numbers as the preview) ──── */
   const tocOpts = opts.tocOptions || {};
   function toc() {
-    const entries = blocks.filter((h) => h.type === "heading" && !h.isTitle && h.level <= (tocOpts.maxDepth ?? 3));
+    const entries = allBlocks(blocks).filter((h) => h.type === "heading" && !h.isTitle && h.level <= (tocOpts.maxDepth ?? 3));
     if (!entries.length) return;
     const accent = hex(st.heading.color || st.title.color);
     para({
@@ -406,15 +428,171 @@ export async function exportDocx(blocks: any[], st: any, fileName = "document", 
   // the preview addresses overrides by rendered index
   const offset = !hasMarker && tocOpts.enabled && tocOpts.insertAtTop ? 1 : 0;
 
+  /* ── ::: blocks: tables without lines, as Word has nothing else side by side ── */
+
+  /* What `write` adds goes into a list of its own, laid out for `width` px. */
+  async function apart(width, write) {
+    const before = [children, contentPx, contentTw];
+    children = [];
+    contentPx = width;
+    contentTw = pxTw(width);
+    try {
+      await write();
+      // Word wants a paragraph at the end of every cell
+      if (!(children.at(-1) instanceof Paragraph)) spacer(0);
+      return children;
+    } finally {
+      [children, contentPx, contentTw] = before;
+    }
+  }
+  const NONE = { style: BorderStyle.NONE, size: 0, color: "auto" };
+  /* rows of { kids, fill, line, pad: [top, side] in px, middle } */
+  function grid(rows, widths) {
+    children.push(new Table({
+      layout: TableLayoutType.FIXED,
+      width: { size: pxTw(widths.reduce((a, b) => a + b, 0)), type: WidthType.DXA },
+      columnWidths: widths.map(pxTw),
+      borders: TableBorders.NONE,
+      rows: rows.map((cells) => new TableRow({
+        cantSplit: true,
+        children: widths.map((w, i) => {
+          const { kids, fill, line, pad = [0, 0], middle } = cells[i] || {};
+          const edge = line ? { style: BorderStyle.SINGLE, size: 6, color: hex(line) } : NONE;
+          return new TableCell({
+            width: { size: pxTw(w), type: WidthType.DXA },
+            margins: { top: pxTw(pad[0]), bottom: pxTw(pad[0]), left: pxTw(pad[1]), right: pxTw(pad[1]) },
+            borders: { top: edge, bottom: edge, left: edge, right: edge },
+            shading: fill ? { type: ShadingType.CLEAR, fill: hex(fill) } : undefined,
+            verticalAlign: middle ? VerticalAlignTable.CENTER : VerticalAlignTable.TOP,
+            children: kids?.length ? kids : [new Paragraph({ spacing: { after: 0, line: 20, lineRule: "exact" } })],
+          });
+        }),
+      })),
+    }));
+    spacer(tw(8));
+  }
+  /* cards side by side, with a thin empty cell (or an arrow) between them */
+  async function side(cards, least, gap, draw, between) {
+    const n = perRow(cards.length, contentPx, least);
+    const width = Math.floor((contentPx - gap * (n - 1)) / n);
+    const widths = Array.from({ length: n * 2 - 1 }, (_, i) => (i % 2 ? gap : width));
+    const rows = [];
+    for (const [r, row] of inRows(cards, n).entries()) {
+      if (r) rows.push([{ kids: [new Paragraph({ spacing: { after: 0, line: 130, lineRule: "exact" } })] }]);
+      const cells = [];
+      for (const [i, c] of row.entries()) {
+        if (i) cells.push(between ? { kids: [between()], middle: true } : {});
+        cells.push(await draw(c, width));
+      }
+      rows.push(cells);
+    }
+    grid(rows, widths);
+  }
+
+  async function container(b, ov) {
+    const accent = accentOf(b, st);
+    const muted = hex(mutedOf(st));
+    const small = { ...bodyRun, size: half(bodyPt - 1.5), color: muted };
+    const strong = { ...bodyRun, bold: true };
+    const tight = { line: lineFor(1.35), lineRule: LineRuleType.AUTO };
+    const text = async (list, run, after = 0) => { if (list?.length && plainText(list)) para({ spacing: { ...tight, after }, children: await runs(list, run) }); };
+
+    const panel = async (p, width) => ({
+      pad: [10, PANEL_PAD],
+      ...(p.color ? { fill: mix(p.color, paper, 0.08) } : { line: st.table.borderColor }),
+      kids: await apart(width - PANEL_PAD * 2, async () => {
+        if (plainText(p.title)) para({ keepNext: true, spacing: { ...tight, after: 100 }, children: [
+          ...await runs(p.title, { ...strong, size: half(bodyPt + 1.5), color: hex(st.heading.color) }),
+          ...(plainText(p.small) ? [new TextRun({ ...small, text: "  " }), ...await runs(p.small, small)] : []),
+        ] });
+        for (const part of p.columns) await write(part);
+      }),
+    });
+
+    if (b.cards) spacer(tw(4));
+    switch (b.kind) {
+      case "columns": {
+        const widths = columnWidths(b.widths, contentPx);
+        const cells = [];
+        for (const [i, blocksIn] of b.columns.entries()) {
+          if (i) cells.push({});
+          // a panel alone in its column becomes the cell itself: side by side they are equally tall
+          if (blocksIn.length === 1 && blocksIn[0].kind === "panel") cells.push(await panel(blocksIn[0], widths[i]));
+          else cells.push({ kids: await apart(widths[i], () => write(blocksIn)) });
+        }
+        grid([cells], widths.flatMap((w, i) => (i ? [COLUMN_GAP, w] : [w])));
+        break;
+      }
+      case "steps":
+        await side(b.cards, 140, 9, async (c, width) => ({
+          fill: mix(accent, paper, 0.045), line: mix(accent, paper, 0.16), pad: [8, 9],
+          kids: await apart(width - 18, async () => {
+            para({ spacing: { ...tight, after: 60 }, children: [
+              ...(c.number === undefined ? [] : [new TextRun({ ...strong, text: ` ${c.number} `, color: hex(onAccent(accent)), shading: { type: ShadingType.CLEAR, fill: hex(accent) } }), new TextRun({ ...strong, text: "  " })]),
+              ...await runs(c.title, strong),
+            ] });
+            await text(c.text, small);
+            await text(c.small, small);
+          }),
+        }));
+        break;
+      case "flow":
+        await side(b.cards, 155, 24, async (c, width) => ({
+          fill: mix(accent, paper, 0.08), pad: [8, 11],
+          kids: await apart(width - 22, async () => {
+            para({ spacing: tight, children: [...(c.number === undefined ? [] : [new TextRun({ ...strong, text: `${c.number}. ` })]), ...await runs(c.title, strong)] });
+            await text(c.text, bodyRun);
+            await text(c.small, small);
+          }),
+        }), () => new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ ...bodyRun, text: "›", size: half(bodyPt + 5), color: muted })] }));
+        break;
+      case "figures":
+        await side(b.cards, 95, 9, async (c, width) => ({
+          kids: await apart(width, async () => {
+            await text(c.title, { ...strong, size: half(bodyPt + 7), color: hex(accent) });
+            await text(c.text, strong);
+            await text(c.small, small);
+          }),
+        }));
+        break;
+      case "panel": {
+        const cell = await panel(b, contentPx);
+        spacer(tw(4));
+        grid([[cell]], [contentPx]);
+        break;
+      }
+      default: {
+        // lead, small, center: the same words in another size and colour
+        const was = [bodyRun, bodyPt, children];
+        bodyPt = { lead: bodyPt + 0.5, small: Math.max(7, bodyPt - 2.5), center: bodyPt }[b.kind];
+        bodyRun = { ...bodyRun, size: half(bodyPt), color: muted };
+        const look = { ...ov, para: { ...ov.para, ...(b.kind === "center" ? { alignment: AlignmentType.CENTER } : {}) } };
+        try {
+          if (plainText(b.title)) await write([{ type: "paragraph", inline: b.title }], look);
+          for (const part of b.columns) await write(part, look);
+        } finally {
+          [bodyRun, bodyPt] = was;
+        }
+      }
+    }
+  }
+
+  await write(blocks, null);
+
+  async function write(blocks, look) {
   for (let index = 0; index < blocks.length; index++) {
     const b = blocks[index];
-    const ov = overrideStyle(opts.overrides?.[index + offset]);
+    // only the document's own blocks have settings of their own
+    const ov = look === null ? overrideStyle(opts.overrides?.[index + offset]) : look || { run: {}, para: {} };
     switch (b.type) {
+      case "container":
+        await container(b, ov);
+        break;
       case "toc":
         toc();
         break;
       case "heading": {
-        const isTitle = b.isTitle;
+        const isTitle = b.isTitle || (st.title.everyH1 && b.level === 1);
         const size = isTitle ? st.title.fontSize : b.level <= 2 ? st.heading.fontSize : Math.max(st.heading.fontSize - 2, bodyPt + 1);
         const run = {
           font: isTitle ? titleFont : headingFont,
@@ -463,7 +641,7 @@ export async function exportDocx(blocks: any[], st: any, fileName = "document", 
         spacer(tw(8));
         break;
       case "table":
-        await table(b.headers, b.rows, b.alignments, ov);
+        await table(b.headers, b.rows, b.alignments, ov, b.marked);
         break;
       case "blockquote": {
         const fill = st.blockquote.bg && st.blockquote.bg !== "transparent" ? hex(st.blockquote.bg, null) : null;
@@ -520,11 +698,26 @@ export async function exportDocx(blocks: any[], st: any, fileName = "document", 
         para({ alignment: AlignmentType.CENTER, spacing: { before: tw(14), after: tw(14) }, children: [picture(img, contentPx, 420, "diagram")] });
         break;
       }
+      case "architecture": {
+        const room = { width: contentPx, height: geom.contentHeight, card: isDark(st.page.bg) };
+        let img = null;
+        try {
+          if (assets.architecture) img = await assets.architecture(b.text, room, b.lenient);
+          else {
+            // without a browser Word gets the drawing itself, and older programs an empty picture
+            const { svg, width, height } = await drawArchitecture(b.text, room, b.lenient);
+            img = { type: "svg", data: new TextEncoder().encode(svg), fallback: { type: "png", data: BLANK }, width, height };
+          }
+        } catch { /* a mistake in the block: keep its source */ }
+        if (!img) { code(b.text); break; }
+        para({ alignment: AlignmentType.CENTER, spacing: { before: tw(10), after: tw(10) }, children: [picture(img, contentPx, geom.contentHeight, "architecture diagram")] });
+        break;
+      }
       case "html":
         await html(b.raw);
         break;
       case "hr":
-        if (opts.hrPageBreak || b.pageBreak) para({ pageBreakBefore: true, spacing: { after: 0 }, children: [] });
+        if (opts.hrPageBreak || b.pageBreak) para({ pageBreakBefore: true, spacing: { after: 0, line: 20, lineRule: "exact" }, children: [] });
         else para({ border: { bottom: { style: BorderStyle.DASHED, size: 6, color: borderColor, space: 1 } }, spacing: { before: tw(14), after: tw(14) }, children: [] });
         break;
       case "footnotes": {
@@ -549,6 +742,7 @@ export async function exportDocx(blocks: any[], st: any, fileName = "document", 
         break;
     }
   }
+  }
 
   /* ── header, footer, watermark ──────────────────────────────────────────── */
   const showNumbers = opts.showPageNumbers ?? st.page.showPageNumbers !== false;
@@ -570,7 +764,7 @@ export async function exportDocx(blocks: any[], st: any, fileName = "document", 
     headerKids.push(new Paragraph({
       spacing: { after: 0 },
       children: [new ImageRun({
-        data: layer.data, type: layer.type, transformation: { width: 794, height: 1123 },
+        data: layer.data, type: layer.type, transformation: { width: geom.width, height: geom.height },
         floating: {
           behindDocument: true, allowOverlap: true,
           horizontalPosition: { relative: HorizontalPositionRelativeFrom.PAGE, offset: 0 },
@@ -606,7 +800,7 @@ export async function exportDocx(blocks: any[], st: any, fileName = "document", 
       headerKids.push(new Paragraph({
         spacing: { after: 0 },
         children: [new ImageRun({
-          data: img.data, type: img.type, transformation: { width: 794, height: 1123 },
+          data: img.data, type: img.type, transformation: { width: geom.width, height: geom.height },
           floating: {
             behindDocument: true, allowOverlap: true,
             horizontalPosition: { relative: HorizontalPositionRelativeFrom.PAGE, offset: 0 },
@@ -684,14 +878,15 @@ export async function exportDocx(blocks: any[], st: any, fileName = "document", 
     space: Math.min(31, Math.round((st.page.borderInset || 8) * 0.75)),
   } : null;
 
-  const size = { width: 11906, height: 16838 }; // A4, like the preview
+  // A4, like the preview; the library turns the numbers itself
+  const size = { width: 11906, height: 16838, ...(isLandscape(st.page) && { orientation: PageOrientation.LANDSCAPE }) };
   const sections = [];
   if (assets.cover) {
     sections.push({
       properties: { page: { size, margin: { top: 0, bottom: 0, left: 0, right: 0, header: 0, footer: 0 } } },
       children: [new Paragraph({
         spacing: { before: 0, after: 0, line: 240, lineRule: LineRuleType.AUTO },
-        children: [new ImageRun({ data: assets.cover.data, type: assets.cover.type, transformation: { width: 790, height: 1116 } })],
+        children: [new ImageRun({ data: assets.cover.data, type: assets.cover.type, transformation: { width: geom.width - 4, height: geom.height - 7 } })],
       })],
     });
   }

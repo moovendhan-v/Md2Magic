@@ -1,11 +1,12 @@
 import { useMemo } from "react";
 import { useDocStore } from "./useDocStore";
-import { compactStyles } from "@/lib/styles";
+import { compactStyles, fileStyles } from "@/lib/styles";
 import { parseFrontMatter } from "@/lib/frontMatter";
 
 /* The styles to draw and export with (the design panel edits the plain ones). */
 const combine = (styles, compact, cover, file) => {
-  const st = compact ? compactStyles(styles) : styles;
+  const own = fileStyles(styles, file.page);
+  const st = compact ? compactStyles(own) : own;
   // the file may switch the cover on or off, and says what it prints
   const enabled = file.cover ?? cover?.enabled;
   return enabled ? { ...st, coverPage: { ...cover, ...file.meta, enabled: true } } : st;

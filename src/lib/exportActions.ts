@@ -7,7 +7,7 @@ import { viewStyles } from "@/store/viewStyles";
 import { docMeta } from "@/store/fileSettings";
 import { parseFrontMatter } from "./frontMatter";
 import { parseMarkdown } from "./parser";
-import { getPageGeometry } from "./page";
+import { getPageGeometry, isLandscape } from "./page";
 import { headingPages } from "./paginate";
 import { layerHtml, today } from "./layers";
 
@@ -36,7 +36,7 @@ export async function buildDocxBlob() {
     import("./exportDocx"), import("./docxAssets"), import("./exportPdf"),
   ]);
   const s = { ...useDocStore.getState(), styles: viewStyles() };
-  const geom = getPageGeometry(s.styles.page.margin || "normal");
+  const geom = getPageGeometry(s.styles.page);
   const assets = browserAssets({ assetBase: s.assetBase, contentWidth: geom.contentWidth });
 
   if (s.styles.coverPage?.enabled) {
@@ -53,7 +53,7 @@ export async function buildDocxBlob() {
   const { meta } = parseFrontMatter(s.markdown);
   if (s.styles.elements?.length) {
     const printed = { title: meta.title || s.fileName, date: meta.date || today() };
-    assets.layers = await drawLayers(s.styles.elements, printed, offscreenHost, capture);
+    assets.layers = await drawLayers(s.styles.elements, geom, printed, offscreenHost, capture);
   }
 
   const doc = await exportDocx(parseMarkdown(s.markdown), s.styles, s.fileName, {
@@ -68,13 +68,13 @@ export async function buildDocxBlob() {
 }
 
 /* Word can't place things freely, so it gets the design as a picture per page kind. */
-async function drawLayers(elements, meta, offscreenHost, capture) {
+async function drawLayers(elements, geom, meta, offscreenHost, capture) {
   const host = offscreenHost();
   try {
     const draw = async (page) => {
       const html = layerHtml(elements, page, meta);
       const node = document.createElement("div");
-      node.style.cssText = "position:relative;width:794px;height:1123px;overflow:hidden;";
+      node.style.cssText = "position:relative;width:${geom.width}px;height:${geom.height}px;overflow:hidden;";
       node.innerHTML = html;
       host.appendChild(node);
       await Promise.all(Array.from(node.querySelectorAll("img")).map((img) => img.decode().catch(() => {})));
@@ -99,7 +99,7 @@ export async function buildPdfBlob() {
 export async function buildHtmlBlob() {
   await waitForPreview();
   const { exportStandaloneHtml } = await import("./exportHtml");
-  return new Blob([await exportStandaloneHtml(useDocStore.getState().fileName)], { type: "text/html" });
+  return new Blob([await exportStandaloneHtml(useDocStore.getState().fileName, isLandscape(viewStyles().page))], { type: "text/html" });
 }
 
 export function downloadBlob(blob, name) {
