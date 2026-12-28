@@ -2,7 +2,7 @@
 
 A database is hard to understand from its tables alone. md2db shows why each table is there, how tables are connected in plain words, what changed in each commit, and which columns are private.
 
-[Open md2db](https://md2db.cybertechmind.com/) or [see an example](https://md2db.cybertechmind.com/?example)
+[Open md2db](https://db.md2magic.cybertechmind.com/) or [see an example](https://db.md2magic.cybertechmind.com/?example)
 
 ## In a file
 
@@ -45,4 +45,4 @@ The `Note` of a table is the most useful line in the file. Write what would not 
 
 Tables without a note are marked. **Ask your AI** in md2db copies a task that finds the reasons in your code and its history.
 
-The whole language, marks for private data, and how to keep the file up to date after migrations are in the [documentation of md2db](https://md2db.cybertechmind.com/docs).
+The whole language, marks for private data, and how to keep the file up to date after migrations are in the [documentation of md2db](https://db.md2magic.cybertechmind.com/docs).

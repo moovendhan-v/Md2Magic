@@ -93,8 +93,8 @@ export type SuiteId = (typeof SUITE)[number]["id"];
 
 /** These need no login here, so they are only links. */
 export const SITES = [
-  { info: DB, href: "https://md2db.cybertechmind.com", open: "See a database", start: "Database docs", from: "from DBML or SQL" },
-  { info: API, href: "https://md2api.cybertechmind.com", open: "See an API", start: "API docs", from: "from Swagger or OpenAPI" },
+  { info: DB, href: "https://db.md2magic.cybertechmind.com", open: "See a database", start: "Database docs", from: "from DBML or SQL" },
+  { info: API, href: "https://api.md2magic.cybertechmind.com", open: "See an API", start: "API docs", from: "from Swagger or OpenAPI" },
 ];
 
 /** Which apps can open a file, by its name. */

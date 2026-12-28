@@ -2,7 +2,7 @@
 
 md2api turns an OpenAPI or Swagger file into docs: a page for each endpoint, code in nine languages, a way to try it, and what changed in every commit.
 
-[Open md2api](https://md2api.cybertechmind.com/) or [see an example](https://md2api.cybertechmind.com/?example)
+[Open md2api](https://api.md2magic.cybertechmind.com/) or [see an example](https://api.md2magic.cybertechmind.com/?example)
 
 ## Open your file
 
@@ -13,7 +13,7 @@ It reads Swagger 2.0 and OpenAPI 3.0, 3.1 and 3.2, in YAML or JSON, in one file 
 A link that always shows the newest version, for your README:
 
 ```markdown
-[API docs](https://md2api.cybertechmind.com/?repo=you/project&file=openapi.yaml)
+[API docs](https://api.md2magic.cybertechmind.com/?repo=you/project&file=openapi.yaml)
 ```
 
 By its address, md2api only opens files of public repositories. A file of a private one opens in Md2Magic.
@@ -61,4 +61,4 @@ Switch on **Only new and changed**, and choose since which version. You see what
 
 An OpenAPI file lists the calls, but not in which order to make them. [From code](https://md2magic.cybertechmind.com/view?from=code) in Md2Magic draws the main flows of the same file as a sequence diagram. [How it finds them](diagrams.md)
 
-A mock server, a check for pull requests, and an MCP server for your AI are in the [documentation of md2api](https://md2api.cybertechmind.com/docs).
+A mock server, a check for pull requests, and an MCP server for your AI are in the [documentation of md2api](https://api.md2magic.cybertechmind.com/docs).

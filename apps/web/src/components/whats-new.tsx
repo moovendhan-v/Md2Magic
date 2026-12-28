@@ -72,7 +72,7 @@ export function WhatsNew() {
             })}
           </ul>
         </div>
-        <Button size="lg" className="mt-5 h-12 self-start bg-zinc-950 px-5 text-base text-white hover:bg-zinc-800" asChild><a href="https://md2api.cybertechmind.com/?example&new=b90b804912a56f18fb7c31bf69aeef3fa38d0dd8">Try it on the example <ArrowRight /></a></Button>
+        <Button size="lg" className="mt-5 h-12 self-start bg-zinc-950 px-5 text-base text-white hover:bg-zinc-800" asChild><a href="https://api.md2magic.cybertechmind.com/?example&new=b90b804912a56f18fb7c31bf69aeef3fa38d0dd8">Try it on the example <ArrowRight /></a></Button>
       </div>
 
       <div className="flex min-w-0 flex-col rounded-2xl border bg-card p-5 sm:p-7">
