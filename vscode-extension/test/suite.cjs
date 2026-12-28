@@ -50,6 +50,7 @@ exports.run = async () => {
   };
   assert.ok((await suggest(lineOf("1. customer"), "api -> wor")).includes("workers"));
   assert.ok((await suggest(lineOf("1. customer"), "x [icon: aws-lamb")).includes("aws-lambda"));
+  assert.equal((await suggest(lineOf("1. customer"), "style: ")).length, 10);
   assert.deepEqual(await suggest(lineOf("How an order"), "api -> wor"), []);
 
   // Mistakes are underlined where they are.
