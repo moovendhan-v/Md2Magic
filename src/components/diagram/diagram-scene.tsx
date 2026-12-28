@@ -1,6 +1,7 @@
 import { BADGE, edgeLabel, groupHeader, HEADER, ICON, ICON_GAP, ROW, textBlock, textWidth, TILE, type TextLine } from "@/domain/layout/size";
+import { styledLabel, StyledScene } from "./styled-scene";
 import type { Point, Scene, SceneNode } from "@/domain/layout/types";
-import { PALETTES, tint, type Palette } from "@/domain/render/palette";
+import { tint, type Palette } from "@/domain/render/palette";
 import { roundedPath } from "@/domain/render/path";
 import { CardIcon, IconTile, NodeIcon } from "./node-icon";
 
@@ -24,7 +25,7 @@ function Lines({ lines, x, y, p, color, middle }: { lines: TextLine[]; x: number
 }
 
 /** The colour of a connection, light enough to follow on a dark page. */
-const line = (e: { color?: string }, p: Palette) => tint(e.color, p.text, p.background === PALETTES.dark.background ? 0.65 : 1) ?? p.edge;
+const line = (e: { color?: string }, p: Palette) => tint(e.color, p.text, p.dark ? 0.65 : 1) ?? p.edge;
 
 /** A service: its tile, and its name with the small text below or beside it. */
 function Card({ n, tile, p }: { n: SceneNode; tile: NonNullable<SceneNode["tile"]>; p: Palette }) {
@@ -89,7 +90,9 @@ function Node({ n, p }: { n: SceneNode; p: Palette }) {
 }
 
 /** The number of the step in a circle, and the label after it. */
-export function EdgeText({ index, e, at, p }: { index: number; e: Scene["edges"][number]; at: Point; p: Palette }) {
+export function EdgeText({ index, scene, at, p }: { index: number; scene: Scene; at: Point; p: Palette }) {
+  const e = scene.edges[index];
+  if (scene.style) return styledLabel(scene, index);
   const { width, badge } = edgeLabel(e);
   const left = at.x - width / 2;
   return (
@@ -110,7 +113,11 @@ export function EdgeText({ index, e, at, p }: { index: number; e: Scene["edges"]
 const arrow = (color: string) => `arrow-${color.slice(1)}`;
 
 /** The drawing itself, as SVG children. Colours are literal so the markup exports as is. */
-export function DiagramScene({ scene, palette: p }: { scene: Scene; palette: Palette }) {
+export function DiagramScene({ scene, palette }: { scene: Scene; palette: Palette }) {
+  return scene.style ? <StyledScene scene={scene} /> : <PlainScene scene={scene} palette={palette} />;
+}
+
+function PlainScene({ scene, palette: p }: { scene: Scene; palette: Palette }) {
   const fill = (g: { color?: string }) => tint(g.color, p.background, 0.06) ?? p.group;
   return (
     <g fontFamily={FONT}>
@@ -144,7 +151,7 @@ export function DiagramScene({ scene, palette: p }: { scene: Scene; palette: Pal
       {scene.nodes.map((n) => (
         <Node key={n.id} n={n} p={p} />
       ))}
-      {scene.edges.map((e, i) => e.labelAt && <EdgeText key={i} index={i} e={e} at={e.labelAt} p={p} />)}
+      {scene.edges.map((e, i) => e.labelAt && <EdgeText key={i} index={i} scene={scene} at={e.labelAt} p={p} />)}
     </g>
   );
 }

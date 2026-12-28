@@ -17,8 +17,9 @@ import { WorkspaceList } from "@/components/shell/workspace-list";
 import { Split } from "@/components/shell/split";
 import { Button } from "@/components/ui/button";
 import type { Direction } from "@/domain/dsl/types";
-import { setDirection, tidy } from "@/domain/editor/node-edit";
+import { setDirection, setStyle, tidy } from "@/domain/editor/node-edit";
 import { isMoved } from "@/domain/layout/moved";
+import { paletteOf } from "@/domain/looks/palette";
 import { PALETTES } from "@/domain/render/palette";
 import { AgentsPanel, ReviewBar, WaitingBar } from "@/features/agents/agents-panel";
 import { accepted } from "@/features/agents/link";
@@ -148,7 +149,7 @@ function Studio() {
   const [drawer, setDrawer] = useState(false);
 
   /** A phone may show it turned. What is then moved by hand belongs to that direction. */
-  const asSeen = phone && phoneDirection !== written ? setDirection(doc.source, phoneDirection) : doc.source;
+  const asSeen = phone && !diagram.style && phoneDirection !== written ? setDirection(doc.source, phoneDirection) : doc.source;
   /** Change the source from the canvas, as an undo step of its own. */
   const change = (next: string, joined = false) => {
     hideTips();
@@ -202,7 +203,7 @@ function Studio() {
     try {
       if (format === "source") return download(`${space.name}.md`, new Blob([text], { type: "text/markdown" }));
       if (!scene || !content.current) return void toast.error("There is nothing to export yet");
-      const svg = toSvg(content.current, scene, palette.background);
+      const svg = toSvg(content.current, scene, paletteOf(scene.style, palette).background);
       if (format === "copy") {
         // The promise is handed over so that Safari still counts this as the click.
         await navigator.clipboard.write([new ClipboardItem({ "image/png": toPng(svg, scene) })]);
@@ -375,7 +376,9 @@ function Studio() {
                 onPresent={() => setDialog("present")}
                 onTidy={!looking && isMoved(diagram) ? () => change(tidy(doc.source)) : undefined}
                 marks={looking && !before ? shown.marks : undefined}
-                onDirection={looking || diagram.kind === "sequence" ? undefined : phone ? setPhoneDirection : (d) => change(setDirection(doc.source, d))}
+                onDirection={looking || diagram.kind === "sequence" ? undefined : phone && !diagram.style ? setPhoneDirection : (d) => change(setDirection(doc.source, d))}
+                style={diagram.style}
+                onStyle={looking ? undefined : (s) => change(setStyle(doc.source, s))}
                 selection={selection}
                 onSelect={choose}
                 naming={naming}

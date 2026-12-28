@@ -1,6 +1,6 @@
 import { ANCHORS, type Anchor, type Direction } from "@/domain/dsl/types";
 import { bend, canBend, follow, STEP, stepsOf, type End } from "./bend";
-import { edgeLabel, groupHeader, TILE } from "./size";
+import { edgeLabel, groupHeader, sideOf } from "./size";
 import type { Box, Point, Scene } from "./types";
 
 /**
@@ -34,7 +34,8 @@ export const runsThrough = (points: Point[], r: Box) => points.slice(1).some((p,
 function solids(s: Scene): Box[] {
   return s.nodes.flatMap((n): Box[] => {
     if (!n.tile || n.tile.side) return [n];
-    return [{ x: n.x + n.tile.x, y: n.y, width: TILE, height: TILE }, { x: n.x, y: n.y + TILE, width: n.width, height: n.height - TILE }];
+    const size = sideOf(n.tile);
+    return [{ x: n.x + n.tile.x, y: n.y, width: size, height: size }, { x: n.x, y: n.y + size, width: n.width, height: n.height - size }];
   });
 }
 
@@ -45,16 +46,17 @@ function ports(s: Scene, id: string, inward: boolean, down: boolean): Port[] {
   const [level, upright] = down ? [ASIDE, 0] : [0, ASIDE];
   const n = s.nodes.find((x) => x.id === id);
   if (n) {
-    const cx = n.tile ? n.x + n.tile.x + TILE / 2 : n.x + n.width / 2;
-    const cy = n.tile ? n.y + n.tile.y + TILE / 2 : n.y + n.height / 2;
+    const size = n.tile ? sideOf(n.tile) : 0;
+    const cx = n.tile ? n.x + n.tile.x + size / 2 : n.x + n.width / 2;
+    const cy = n.tile ? n.y + n.tile.y + size / 2 : n.y + n.height / 2;
     const left = n.tile ? n.x + n.tile.x : n.x;
-    const right = n.tile && !n.tile.side ? left + TILE : n.x + n.width;
+    const right = n.tile && !n.tile.side ? left + size : n.x + n.width;
     const text = n.tile?.side ? 60 : 0;
     return [
       { x: right, y: cy, out: 0, cost: level + text },
       { x: left, y: cy, out: 2, cost: level },
-      { x: cx, y: n.tile?.side ? cy + TILE / 2 : n.y + n.height, out: 1, cost: upright },
-      { x: cx, y: n.tile ? cy - TILE / 2 : n.y, out: 3, cost: upright },
+      { x: cx, y: n.tile?.side ? cy + size / 2 : n.y + n.height, out: 1, cost: upright },
+      { x: cx, y: n.tile ? cy - size / 2 : n.y, out: 3, cost: upright },
     ];
   }
   const g = s.groups.find((x) => x.id === id);
@@ -80,7 +82,7 @@ export function anchorAt(s: Scene, id: string, at: Anchor): (Point & { out: numb
   const n = s.nodes.find((x) => x.id === id);
   const { x, y, width, height } = n ?? s.groups.find((g) => g.id === id)!;
   const part = !to || n?.shape === "diamond" ? 0 : to === "left" || to === "top" ? -1 : 1;
-  const reach = n?.tile ? TILE / 4 : (out % 2 ? width : height) / 4;
+  const reach = n?.tile ? sideOf(n.tile) / 4 : (out % 2 ? width : height) / 4;
   // Beside the name of a group there is no room.
   if (!n) return out % 2 ? { x: x + width / 2 + part * reach, y: mid.y, out } : { x: mid.x, y: y + height / 2 + part * reach, out };
   return out % 2 ? { x: mid.x + part * reach, y: mid.y, out } : { x: mid.x, y: mid.y + part * reach, out };

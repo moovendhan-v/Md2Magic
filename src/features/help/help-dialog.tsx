@@ -10,6 +10,7 @@ const SYNTAX: [name: string, code: string][] = [
   ["Connections", "a -> b : label\na --> b   # dashed\na <-> b   # both ways\na -> b : SQL [color: #16a34a]"],
   ["Steps", "1. users -> api\n2. api -> orders\n3a. orders -> db\n3b. orders -> queue"],
   ["A group", 'group cloud "Cloud" [color: #6366f1] {\n  api\n}'],
+  ["A style", "style: dark-glow   # and nine more"],
   ["A table", "entity users {\n  id uuid pk\n}"],
   ["In a document", "```arch\ndiagram architecture\nweb -> api\n```"],
   ["Workflow rows", "```flows\n# Place an order [color: #1d63b0]\nShop page | Cart and address\n-> Shop API [icon: aws-fargate] | Checks stock\n```"],

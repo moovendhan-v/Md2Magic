@@ -3,6 +3,7 @@ import { DiagramScene } from "@/components/diagram/diagram-scene";
 import { parse } from "@/domain/dsl/parse";
 import { layout } from "@/domain/layout";
 import { viewBox } from "@/domain/layout/types";
+import { paletteOf } from "@/domain/looks/palette";
 import { PALETTES } from "@/domain/render/palette";
 import { isDiagram } from "@/domain/workspace/markdown";
 import { isDark } from "./theme";
@@ -11,11 +12,12 @@ import { isDark } from "./theme";
 const drawings = new Map<string, string>();
 
 async function draw(source: string): Promise<string> {
-  const palette = PALETTES[isDark() ? "dark" : "light"];
-  const key = `${palette.background} ${source}`;
+  const page = PALETTES[isDark() ? "dark" : "light"];
+  const key = `${page.background} ${source}`;
   const known = drawings.get(key);
   if (known) return known;
   const scene = await layout(parse(source).diagram);
+  const palette = paletteOf(scene.style, page);
   const svg = renderToStaticMarkup(
     <svg role="img" aria-label="Diagram" viewBox={viewBox(scene)} style={{ display: "block", width: "100%", maxWidth: scene.width * 1.2, height: "auto", margin: "0 auto", background: palette.background, borderRadius: 10 }}>
       <DiagramScene scene={scene} palette={palette} />

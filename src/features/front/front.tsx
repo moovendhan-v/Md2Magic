@@ -10,6 +10,7 @@ import { Demo } from "./demo";
 import { DISPLAY, FOCUS, Heading, MAIN_BUTTON, Section, SIDE_BUTTON, WIDE } from "./parts";
 import { Player } from "./player";
 import { Shelves } from "./shelves";
+import { Styles } from "./styles";
 import { Drawn, IconWall, Question, YourAi } from "./small";
 
 /** The front page. It has the look of all Md2Magic sites. The app is at /app. */
@@ -31,6 +32,9 @@ export function Front() {
         <Demo />
         <Section id="play" title="A diagram that explains itself" text="Press play in a meeting, or send the link. People see what happens first, what happens next, and what happens when something fails.">
           <Player />
+        </Section>
+        <Section id="styles" title="One diagram, ten styles" text="A proposal, a talk and a runbook should not look the same. Choose a style, or let your AI choose one that fits. It is one line in the text.">
+          <Styles />
         </Section>
         <Pains />
         <Shelves />
@@ -78,7 +82,7 @@ export function Front() {
 const Name = () => <span className="flex items-center gap-2.5 text-zinc-50"><Logo /><span className="font-display text-[17px] font-extrabold tracking-tight">md2arch</span></span>;
 
 function Nav() {
-  const links = [["#play", "Play it"], ["#samples", "Samples"], ["#ai", "Your AI"], ["#vscode", "VS Code"], [DOCS, "Documentation"]];
+  const links = [["#play", "Play it"], ["#styles", "Styles"], ["#samples", "Samples"], ["#ai", "Your AI"], ["#vscode", "VS Code"], [DOCS, "Documentation"]];
   return (
     <nav aria-label="Main" className="absolute inset-x-0 top-0 z-30">
       <div className={`${WIDE} flex h-14 items-center gap-2 sm:h-16`}>

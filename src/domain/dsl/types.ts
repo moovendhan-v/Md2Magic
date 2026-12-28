@@ -79,6 +79,10 @@ export interface Diagram {
   kind: DiagramKind;
   title?: string;
   direction: Direction;
+  /** The named style it is drawn in, see src/domain/looks/looks.ts. */
+  style?: string;
+  /** With a style: whether the text says the direction, or the style chooses. */
+  directed?: boolean;
   nodes: DiagramNode[];
   groups: DiagramGroup[];
   edges: DiagramEdge[];

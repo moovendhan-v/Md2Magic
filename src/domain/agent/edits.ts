@@ -1,7 +1,8 @@
 import { z } from "zod";
 import { parse, STEP } from "@/domain/dsl/parse";
 import { SHAPES, type Diagram, type DiagramNode } from "@/domain/dsl/types";
-import { addGroup, addNode, connect, editEdge, editGroup, editNode, moveTo, removeNode, setDirection, setTitle, ungroup } from "@/domain/editor/node-edit";
+import { addGroup, addNode, connect, editEdge, editGroup, editNode, moveTo, removeNode, setDirection, setStyle, setTitle, ungroup } from "@/domain/editor/node-edit";
+import { LOOK_NAMES } from "@/domain/looks/looks";
 import { clearSteps, numberSteps } from "@/domain/editor/steps";
 
 /** The edits an agent can make. The same code checks them on the server and applies them in the browser. */
@@ -14,7 +15,7 @@ const color = z.string().regex(/^#[0-9a-fA-F]{6}$/).describe("Hex colour, such a
 const shape = z.enum(SHAPES);
 const arrow = z.enum(["->", "-->", "<->"]).describe("-> solid, --> dashed (asynchronous), <-> both ways");
 const step = z.string().regex(STEP).describe("Its place in the flow: 1, 2, then 3a and 3b for what happens side by side");
-const RESERVED = /^(group|entity|title|diagram|direction)$/;
+const RESERVED = /^(group|entity|title|diagram|direction|style)$/;
 const fresh = id.refine((v) => !RESERVED.test(v), "is a reserved word").describe("Id for the new item; must not be in use");
 
 export const editSchema = z.discriminatedUnion("op", [
@@ -28,6 +29,7 @@ export const editSchema = z.discriminatedUnion("op", [
   z.strictObject({ op: z.literal("number_steps"), clear: z.boolean().optional().describe("Remove the numbers instead") }).describe("Number all connections in the order of the flow"),
   z.strictObject({ op: z.literal("set_title"), title: label }),
   z.strictObject({ op: z.literal("set_direction"), direction: z.enum(["right", "down"]) }),
+  z.strictObject({ op: z.literal("set_style"), style: z.enum(LOOK_NAMES).nullable().describe("The named style of the whole diagram; null is the plain look") }),
 ]);
 export type Edit = z.infer<typeof editSchema>;
 
@@ -105,6 +107,9 @@ function applyEdit(source: string, e: Edit): string {
       return setTitle(source, e.title);
     case "set_direction":
       return setDirection(source, e.direction);
+    case "set_style":
+      if (diagram.kind === "sequence" || diagram.kind === "erd") throw new EditError(`a ${diagram.kind} diagram has no styles`);
+      return setStyle(source, e.style);
   }
 }
 
@@ -139,6 +144,7 @@ export function changesBetween(before: Diagram, after: Diagram): Changes {
   const name = (id: string) => (now.get(id) ?? old.get(id))?.label ?? id;
 
   if (before.title !== after.title) list.push({ type: "change", text: `Title: ${after.title ?? "none"}` });
+  if (before.style !== after.style) list.push({ type: "change", text: `Style: ${after.style ?? "plain"}` });
   if (before.direction !== after.direction) list.push({ type: "change", text: `Direction: ${after.direction}` });
   if (before.kind !== after.kind) list.push({ type: "change", text: `Diagram type: ${after.kind}` });
   for (const [id, x] of now) {

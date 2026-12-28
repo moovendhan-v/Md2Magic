@@ -1,17 +1,19 @@
-import { groupHeader, TILE } from "@/domain/layout/size";
+import { groupHeader, sideOf } from "@/domain/layout/size";
 import type { Scene } from "@/domain/layout/types";
 import { markedIn } from "@/domain/present/marks";
+import { paletteOf } from "@/domain/looks/palette";
 import type { Palette } from "@/domain/render/palette";
 import { tell } from "./host";
 
 /** Boxes that the page around this one has something to say about. A small mark says so, and a click tells that page. */
-export function Marks({ scene, names, palette: p }: { scene: Scene; names: string[]; palette: Palette }) {
+export function Marks({ scene, names, palette }: { scene: Scene; names: string[]; palette: Palette }) {
+  const p = paletteOf(scene.style, palette);
   return markedIn(scene, names).map(({ id, label, at, group, names: mine }) => {
     const g = group && scene.groups.find((o) => o.id === id);
     const tile = !group && scene.nodes.find((n) => n.id === id)?.tile;
     // Of a group only its name, since there are other boxes in it.
     const box = g ? { x: at.x + 9, y: at.y + 8, width: groupHeader(g), height: 28 } : at;
-    const [x, y] = tile ? [at.x + tile.x + TILE, at.y + tile.y] : [box.x + box.width - 2, box.y + 2];
+    const [x, y] = tile ? [at.x + tile.x + sideOf(tile), at.y + tile.y] : [box.x + box.width - 2, box.y + 2];
     const pick = () => tell("picked", { names: mine });
     return (
       <g key={`${group}${id}`} role="button" tabIndex={0} aria-label={`What is written about ${label}`} className="group/mark cursor-pointer outline-none print:hidden" onClick={pick}

@@ -1,3 +1,4 @@
+import { LOOK_NAMES, lookNamed } from "@/domain/looks/looks";
 import { ANCHORS, KINDS, SHAPES, type Anchor, type Diagram, type DiagramKind, type DiagramNode, type Direction, type Move, type ParseResult, type Problem, type Shape, type Traffic } from "./types";
 
 const ID = String.raw`[A-Za-z_][\w.-]*?`;
@@ -123,6 +124,8 @@ export function parse(source: string): ParseResult {
   const groupIds = new Set<string>();
   const stack: string[] = [];
   let entity: DiagramNode | null = null;
+  let directed = false;
+  let styled: { name: string; line: number } | undefined;
 
   let current = 0;
   const ensure = (id: string): DiagramNode => {
@@ -163,8 +166,16 @@ export function parse(source: string): ParseResult {
       else if (key === "diagram") {
         if ((KINDS as readonly string[]).includes(value)) diagram.kind = value as DiagramKind;
         else report(`Unknown diagram type "${value}". Use ${KINDS.join(", ")}.`);
-      } else if (value === "right" || value === "down") diagram.direction = value as Direction;
+      } else if (value === "right" || value === "down") [diagram.direction, directed] = [value as Direction, true];
       else report('Direction must be "right" or "down"');
+      return;
+    }
+
+    // Something can also be called "style", so only what can be nothing else is one.
+    const named = /^style(?:\s*:\s*|\s+)"?([A-Za-z][\w -]*?)"?$/.exec(line)?.[1];
+    if (named && (lookNamed(named) || !line.includes('"'))) {
+      if (lookNamed(named)) styled ??= { name: lookNamed(named), line: index + 1 };
+      else report(`Unknown style "${named}". Use ${LOOK_NAMES.join(", ")}.`);
       return;
     }
 
@@ -229,5 +240,7 @@ export function parse(source: string): ParseResult {
   if (stack.length || entity) problems.push({ line: source.split("\n").length, message: "Missing closing }" });
   // An edge may name a group before the group is declared.
   diagram.nodes = [...nodes.values()].filter((n) => !groupIds.has(n.id));
+  if (styled && (diagram.kind === "erd" || diagram.kind === "sequence")) problems.push({ line: styled.line, message: "Styles are for architecture diagrams and flowcharts" });
+  else if (styled) Object.assign(diagram, { style: styled.name, directed });
   return { diagram, problems };
 }

@@ -7,8 +7,9 @@ import { ServicePalette } from "@/components/diagram/service-picker";
 import { CanvasBar, type CanvasTool } from "@/components/shell/canvas-bar";
 import { Button } from "@/components/ui/button";
 import { handy, type Library } from "@/data/services";
-import { setDirection, tidy } from "@/domain/editor/node-edit";
+import { setDirection, setStyle, tidy } from "@/domain/editor/node-edit";
 import { isMoved } from "@/domain/layout/moved";
+import { paletteOf } from "@/domain/looks/palette";
 import type { Palette } from "@/domain/render/palette";
 import { useCanvasEdit } from "@/features/editor/use-canvas-edit";
 import { toSvg } from "@/features/export/export";
@@ -37,7 +38,7 @@ export function Edit({ source: first, palette }: { source: string; palette: Pale
   // After a pause, so that what moves has arrived. The picture is what a slide shows.
   useEffect(() => {
     if (!scene) return;
-    const timer = setTimeout(() => tell("edited", { source, svg: content.current ? toSvg(content.current, scene, palette.background) : "" }), 450);
+    const timer = setTimeout(() => tell("edited", { source, svg: content.current ? toSvg(content.current, scene, paletteOf(scene.style, palette).background) : "" }), 450);
     return () => clearTimeout(timer);
   }, [source, scene, palette]);
 
@@ -78,6 +79,8 @@ export function Edit({ source: first, palette }: { source: string; palette: Pale
             contentRef={content}
             direction={diagram.direction}
             onDirection={diagram.kind === "sequence" ? undefined : (d) => change(setDirection(source, d))}
+            style={diagram.style}
+            onStyle={(s) => change(setStyle(source, s))}
             selection={selection}
             onSelect={choose}
             naming={naming}

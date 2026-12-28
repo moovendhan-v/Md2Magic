@@ -1,6 +1,10 @@
 import {
-  Box, Boxes, Brain, Cloud, Cpu, Database, FileText, Globe, HardDrive, KeyRound, Layers, ListOrdered, Lock, Mail, Monitor,
-  Network, Server, Shield, Smartphone, User, Users, Workflow, Zap, type LucideIcon,
+  AppWindow, Bell, Bot, Box, Boxes, Brain, BuildingComplex, Calendar, ChartColumn, CircleCheck,
+  Clock, Cloud, CodeXml, Cpu, CreditCard, Database, Download, Eye, FileText, Folder,
+  GitBranch, Globe, HardDrive, KeyRound, Layers, ListOrdered, Lock, Mail, MessageSquare, Monitor,
+  Network, Pencil, Phone, Search, Server, Settings, Shield, ShoppingCart, Smartphone, Terminal,
+  TriangleExclamationPoint, Upload, User, Users, Webhook, Workflow, Zap,
+  type LucideIcon,
 } from "lucide-react";
 import {
   siAngular, siAnthropic, siApachekafka, siAuth0, siClerk, siCloudflare, siDjango, siDocker, siDrizzle, siElasticsearch,
@@ -18,6 +22,9 @@ export const GENERIC: Record<string, LucideIcon> = {
   box: Box, services: Boxes, ai: Brain, cloud: Cloud, compute: Cpu, database: Database, file: FileText, web: Globe,
   storage: HardDrive, key: KeyRound, layers: Layers, queue: ListOrdered, lock: Lock, mail: Mail, desktop: Monitor,
   network: Network, server: Server, shield: Shield, mobile: Smartphone, user: User, users: Users, workflow: Workflow, function: Zap,
+  chat: MessageSquare, git: GitBranch, browser: AppWindow, search: Search, bell: Bell, chart: ChartColumn, settings: Settings, calendar: Calendar, card: CreditCard,
+  folder: Folder, upload: Upload, download: Download, clock: Clock, eye: Eye, bot: Bot, code: CodeXml, terminal: Terminal, webhook: Webhook,
+  phone: Phone, building: BuildingComplex, cart: ShoppingCart, check: CircleCheck, alert: TriangleExclamationPoint, document: FileText, edit: Pencil,
 };
 
 export const BRANDS: Record<string, SimpleIcon> = {

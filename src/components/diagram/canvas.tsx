@@ -1,12 +1,13 @@
 "use client";
 
 import { ArrowDown, ArrowRight, ListOrdered, Maximize, Minus, Play, Plus, Redo2, RefreshCw, Undo2, Wand2, X } from "lucide-react";
-import { useEffect, useImperativeHandle, useRef, useState, type ReactNode, type Ref } from "react";
+import { useEffect, useImperativeHandle, useMemo, useRef, useState, type ReactNode, type Ref } from "react";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import type { Anchor, DiagramKind, Direction } from "@/domain/dsl/types";
 import type { Place } from "@/domain/editor/node-edit";
 import type { Box, Point, Scene } from "@/domain/layout/types";
+import { paletteOf } from "@/domain/looks/palette";
 import type { Palette } from "@/domain/render/palette";
 import { canBend, heldPiece, pieceAt, STEP } from "@/domain/layout/bend";
 import { freeSteps } from "@/domain/layout/moved";
@@ -22,6 +23,7 @@ import { TOOL_KEYS, type CanvasTool } from "@/components/shell/canvas-bar";
 import { fullLabel } from "@/domain/dsl/parse";
 import type { Selection } from "./selection";
 import { QuickPicker, SERVICE_TYPE } from "./service-picker";
+import { StylePicker } from "./style-picker";
 import { useTween } from "./use-tween";
 import { useView } from "./use-view";
 
@@ -32,6 +34,9 @@ interface Props {
   contentRef: Ref<SVGGElement>;
   direction: Direction;
   onDirection?(direction: Direction): void;
+  /** The named style, and a way to choose another. */
+  style?: string;
+  onStyle?(style: string): void;
   selection: Selection | null;
   onSelect(selection: Selection | null): void;
   /** Id of the node or group whose name is being typed. */
@@ -163,8 +168,9 @@ function NameInput({ box, value, zoom, onDone }: { box: Box; value: string; zoom
  * The diagram, editable in place: click to select, double-click to rename, drag a node's
  * plus to connect it. Dragging elsewhere pans; the wheel or two fingers zoom.
  */
-export function Canvas({ scene: target, kind, palette, contentRef, direction, onDirection, selection, onSelect, naming, onNaming, actions, history, readOnly, onTidy, onPresent, tool, onTool, adder, marks, inPage, children }: Props) {
+export function Canvas({ scene: target, kind, palette: page, contentRef, direction, onDirection, style, onStyle, selection, onSelect, naming, onNaming, actions, history, readOnly, onTidy, onPresent, tool, onTool, adder, marks, inPage, children }: Props) {
   const [scene, put] = useTween(target);
+  const palette = useMemo(() => paletteOf(target.style, page), [target.style, page]);
   const mine = useMine();
   const { svg, view, fit, pan, zoom, reveal, hold } = useView(target, undefined, inPage);
   const [hovered, setHovered] = useState<string | null>(null);
@@ -812,6 +818,7 @@ export function Canvas({ scene: target, kind, palette, contentRef, direction, on
             )}
           </>
         )}
+        {onStyle && grouped && <StylePicker style={style} onStyle={onStyle} />}
         {onDirection && (
           <Button variant="ghost" size="icon-sm" aria-label="Change layout direction" title={direction === "right" ? "Lay out top to bottom" : "Lay out left to right"} onClick={() => onDirection(direction === "right" ? "down" : "right")}>
             {direction === "right" ? <ArrowRight /> : <ArrowDown />}

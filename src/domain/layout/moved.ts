@@ -8,6 +8,7 @@ const EDGE = 24;
 const HEAD = 52;
 /** What is put beside something else keeps this much room. */
 const GAP = 12;
+const roomOf = (s: Scene) => s.room ?? { head: HEAD, edge: EDGE };
 
 const isPinned = (e: Diagram["edges"][number]) => !!(e.fromAt || e.toAt);
 export const hasMoves = (d: Pick<Diagram, "nodes" | "groups">) => [...d.nodes, ...d.groups].some((x) => x.move);
@@ -18,6 +19,7 @@ export const isMoved = (d: Diagram) => hasMoves(d) || d.edges.some((e) => e.path
 export function applyMoves(base: Scene, d: Diagram): Scene {
   if (!hasMoves(d) && !d.edges.some(isPinned)) return base;
   const scene: Scene = { ...base, nodes: base.nodes.map((n) => ({ ...n })), groups: base.groups.map((g) => ({ ...g })), edges: base.edges.map((e, i) => ({ ...e, fromAt: d.edges[i]?.fromAt, toAt: d.edges[i]?.toAt, path: d.edges[i]?.path })) };
+  const { head } = roomOf(scene);
   const nodes = new Map(scene.nodes.map((n) => [n.id, n]));
   const groups = new Map(scene.groups.map((g) => [g.id, g]));
   /** How far each thing went; null once its size changed too. */
@@ -44,7 +46,15 @@ export function applyMoves(base: Scene, d: Diagram): Scene {
       went.set(g.id, by);
       if (inner) {
         const own = [...d.nodes.filter((n) => n.parent === g.id).map((n) => nodes.get(n.id)!), ...d.groups.filter((c) => c.parent === g.id).map((c) => groups.get(c.id)!)];
-        const next = around(own, groupHeader(g) + 20);
+        const next = around(own, groupHeader(g) + 20, roomOf(scene), at.part);
+        // A style gives groups their size, so they only grow.
+        if (scene.style) {
+          const [right, bottom] = [Math.max(at.x + at.width, next.x + next.width), Math.max(at.y + at.height, next.y + next.height)];
+          next.x = Math.min(at.x, next.x);
+          next.y = Math.min(at.y, next.y);
+          next.width = right - next.x;
+          next.height = bottom - next.y;
+        }
         if (next.x !== at.x || next.y !== at.y || next.width !== at.width || next.height !== at.height) went.set(g.id, null);
         Object.assign(at, next);
       }
@@ -61,7 +71,7 @@ export function applyMoves(base: Scene, d: Diagram): Scene {
       raise(g.id);
       const box = groups.get(g.id);
       const own = [...d.nodes, ...d.groups].filter((x) => x.parent === g.id);
-      const y = Math.min(...own.map((x) => (nodes.get(x.id) ?? groups.get(x.id)!).y - HEAD - (under.has(x.id) ? 20 : 0)));
+      const y = Math.min(...own.map((x) => (nodes.get(x.id) ?? groups.get(x.id)!).y - (box?.part ? roomOf(scene).edge : head) - (under.has(x.id) ? 20 : 0)));
       if (!box || y >= box.y) continue;
       box.height += box.y - y;
       box.y = y;
@@ -89,14 +99,16 @@ export function applyMoves(base: Scene, d: Diagram): Scene {
   return frame(scene);
 }
 
-function around(inside: Box[], header: number): Box {
-  const x = Math.min(...inside.map((r) => r.x)) - EDGE;
-  const y = Math.min(...inside.map((r) => r.y)) - HEAD;
+/** Of a band and of a lane: its name at the left. */
+const NAMED = { band: 118, lane: 36 };
+function around(inside: Box[], header: number, { head, edge }: { head: number; edge: number }, part?: "band" | "lane"): Box {
+  const x = Math.min(...inside.map((r) => r.x)) - edge - (part ? NAMED[part] : 0);
+  const y = Math.min(...inside.map((r) => r.y)) - (part ? edge : head);
   return {
     x,
     y,
-    width: Math.max(Math.max(...inside.map((r) => r.x + r.width)) + EDGE - x, header, 140),
-    height: Math.max(...inside.map((r) => r.y + r.height)) + EDGE - y,
+    width: Math.max(Math.max(...inside.map((r) => r.x + r.width)) + edge - x, header, 140),
+    height: Math.max(...inside.map((r) => r.y + r.height)) + edge - y,
   };
 }
 
