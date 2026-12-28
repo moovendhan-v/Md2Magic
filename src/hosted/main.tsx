@@ -29,6 +29,17 @@ addEventListener("message", ({ data, source, origin }: MessageEvent<ToPage>) => 
   if (data.type === "versions") void client.invalidateQueries({ queryKey: ["versions", keyOf(place)] });
 });
 
+// A page in a frame may not use the clipboard, and the keys of the program do not reach it.
+if (!vscode) {
+  Object.defineProperty(navigator, "clipboard", { value: { writeText: async (text: string) => tell({ type: "copy", text }) } });
+  addEventListener("keydown", (e) => {
+    if (!(e.ctrlKey || e.metaKey) || e.defaultPrevented || /^[acvxyz]$/i.test(e.key)) return;
+    const { key, code, ctrlKey, metaKey, shiftKey, altKey } = e;
+    e.preventDefault();
+    tell({ type: "key", key, code, ctrlKey, metaKey, shiftKey, altKey });
+  });
+}
+
 // VS Code follows every link it sees. Those that this page has followed are not for it.
 document.body.addEventListener("click", (e) => {
   const a = (e.target as Element).closest?.("a");
