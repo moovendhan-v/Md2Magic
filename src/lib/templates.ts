@@ -213,7 +213,7 @@ export const TEMPLATES = {
   blueprint: {
     name: "Blueprint",
     styles: {
-      page: { fontFamily: "'Courier New', monospace", fontSize: 10.5, textColor: "#dbeafe", lineHeight: 1.55, showPageNumbers: true, pageNumberAlign: "left", pageNumberFormat: "X / Y", pageNumberColor: "#93c5fd", pageNumberSize: 8, borderStyle: "solid", borderColor: "#3b82f6", borderWidth: 1, borderInset: 10 },
+      page: { bg: "#0b2a5e", fontFamily: "'Courier New', monospace", fontSize: 10.5, textColor: "#dbeafe", lineHeight: 1.55, showPageNumbers: true, pageNumberAlign: "left", pageNumberFormat: "X / Y", pageNumberColor: "#93c5fd", pageNumberSize: 8, borderStyle: "solid", borderColor: "#3b82f6", borderWidth: 1, borderInset: 10 },
       title: { fontSize: 24, color: "#ffffff", align: "left", uppercase: true, rule: true, ruleColor: "#93c5fd", ruleWidth: 1, letterSpacing: 2 },
       heading: { fontSize: 14, color: "#bfdbfe", uppercase: true, rule: true, ruleColor: "#1e3a8a", letterSpacing: 1 },
       table: { headerBg: "#1e3a8a", headerColor: "#ffffff", borderColor: "#3b82f6", striped: true, stripeColor: "#1e40af", headerAlign: "left" },
@@ -297,7 +297,7 @@ export const TEMPLATES = {
   midnight: {
     name: "Midnight Navy",
     styles: {
-      page: { fontFamily: "'Segoe UI', system-ui, sans-serif", fontSize: 11, textColor: "#e2e8f0", lineHeight: 1.6, showPageNumbers: true, pageNumberAlign: "center", pageNumberFormat: "X / Y", pageNumberColor: "#60a5fa", pageNumberSize: 8, borderStyle: "none", borderColor: "#334155", borderWidth: 1, borderInset: 8 },
+      page: { bg: "#0b1326", fontFamily: "'Segoe UI', system-ui, sans-serif", fontSize: 11, textColor: "#e2e8f0", lineHeight: 1.6, showPageNumbers: true, pageNumberAlign: "center", pageNumberFormat: "X / Y", pageNumberColor: "#60a5fa", pageNumberSize: 8, borderStyle: "none", borderColor: "#334155", borderWidth: 1, borderInset: 8 },
       title: { fontSize: 27, color: "#f1f5f9", align: "left", uppercase: false, rule: true, ruleColor: "#334155", ruleWidth: 1, letterSpacing: 0 },
       heading: { fontSize: 15, color: "#93c5fd", uppercase: false, rule: true, ruleColor: "#1e293b", letterSpacing: 0 },
       table: { headerBg: "#1e293b", headerColor: "#f1f5f9", borderColor: "#334155", striped: true, stripeColor: "#0f172a", headerAlign: "left" },

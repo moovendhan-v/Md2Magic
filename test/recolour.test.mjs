@@ -16,3 +16,11 @@ test("any colour stays readable in every template", () => {
     assert.equal(styles, TEMPLATES[key].styles);
   }
 });
+
+test("the words of every template can be seen on its page", () => {
+  for (const [key, { styles: st }] of Object.entries(TEMPLATES)) {
+    const paper = /^#/.test(st.page.bg || "") ? st.page.bg : "#ffffff";
+    assert.ok(contrast(st.page.textColor, paper) >= 4.5, `${key} text`);
+    for (const part of ["title", "heading", "link"]) assert.ok(contrast(st[part].color, paper) >= 2.5, `${key} ${part}`);
+  }
+});

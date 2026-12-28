@@ -579,16 +579,16 @@ const tests = {
 
   "the front page can be read without JavaScript, and leads to the editor": async () => {
     const html = await (await fetch(`${origin}/`)).text();
-    assert.match(html, /<h1[^>]*>Transform Markdown into/);
+    assert.match(html, /<h1[^>]*>Write Markdown/);
     assert.match(html, /<a href="https:\/\/profile\.cybertechmind\.com"/);
     assert.match(html, /<link rel="canonical" href="https:\/\/md2docs\.cybertechmind\.com\/?"/);
     assert.match(await (await fetch(`${origin}/robots.txt`)).text(), /^Sitemap: /m);
     assert.match(await (await fetch(`${origin}/sitemap.xml`)).text(), /<urlset/);
 
     const page = await openHome();
-    const front = page.getByRole("heading", { level: 1, name: /Transform Markdown/ });
+    const front = page.getByRole("heading", { level: 1, name: /Write Markdown/ });
     await page.goto(`${origin}/`);
-    await page.getByRole("button", { name: /Get Started/ }).click();
+    await page.getByRole("button", { name: "Open app" }).click();
     await newDocument(page).waitFor();
     assert.equal(new URL(page.url()).pathname, "/app");
     await page.goBack();
@@ -630,6 +630,18 @@ const tests = {
     await context.close();
   },
 
+  "what was written on the front page goes on in the editor, with its design": async () => {
+    const page = await openHome();
+    await page.goto(`${origin}/`);
+    await page.getByRole("textbox", { name: /proposal\.md/ }).fill("---\ntemplate: editorial\n---\n# From the front page\n");
+    await page.getByRole("button", { name: "Blueprint" }).click();
+    await page.getByRole("button", { name: /Open in the editor/ }).click();
+    await page.locator(".page-content-wrapper").getByText("From the front page").waitFor();
+    assert.equal(await editor(page).inputValue(), "---\ntemplate: blueprint\n---\n# From the front page\n");
+    assert.equal(await page.locator(".page-content-wrapper").first().evaluate((el) => getComputedStyle(el).backgroundColor), "rgb(11, 42, 94)");
+    assert.deepEqual(page.errors, []);
+  },
+
   "a share link opens the document, not the front page": async () => {
     const page = await openHome();
     const token = `p.${deflateRawSync(JSON.stringify({ m: "# Shared words\n", n: "note" })).toString("base64url")}`;
@@ -647,7 +659,7 @@ const tests = {
     assert.equal(await page.evaluate(() => window.flashed), false);
     // the same when the link is opened from the front page
     await page.goto(`${origin}/`);
-    await page.getByRole("heading", { level: 1, name: /Transform Markdown/ }).waitFor();
+    await page.getByRole("heading", { level: 1, name: /Write Markdown/ }).waitFor();
     await page.evaluate((t) => { window.location.hash = `share=${t}`; }, token);
     await page.getByRole("heading", { name: "Shared words" }).first().waitFor();
     assert.deepEqual(page.errors, []);

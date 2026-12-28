@@ -32,6 +32,7 @@ import DesignPanel from "@/components/DesignPanel";
 import { GitHubCrumb, CommitButton, GitHubStatusBar, GitHubDialogs, SavedNote } from "@/components/GitHubSync";
 import Loading from "@/components/Loading";
 import LandingPage from "@/components/LandingPage";
+import { handOver, takeOver } from "@/lib/handover";
 import MarkdownEditor from "@/components/MarkdownEditor";
 import InsertMenu from "@/components/InsertMenu";
 import SaveErrorBar from "@/components/SaveErrorBar";
@@ -106,6 +107,8 @@ function Website() {
     if (local && useLibrary.getState().open !== doc && !(await library.openDoc(doc))) goTo({}, true);
     if ((doc || link) && useLibrary.getState().open) return setView("editor");
     if (doc) goTo({}, true);
+    const given = takeOver(); // from the front page
+    if (given) { await library.load(); return open.text(given); }
     await useLibrary.getState().leave();
     setView(query.has("templates") ? "templates" : "documents");
   }, [goTo]);
@@ -181,7 +184,7 @@ function Website() {
   }, [goTo]);
 
   const drop = useDrop((files) => open.files(files));
-  if (view === "landing") return <LandingPage onLaunchEditor={() => { window.history.pushState(null, "", "/app"); setView("opening"); follow(); }} />;
+  if (view === "landing") return <LandingPage onLaunchEditor={(text = "") => { handOver(text); window.history.pushState(null, "", "/app"); setView("opening"); follow(); }} />;
   return (
     <OpenContext.Provider value={open}>
       {view === "editor" && openId ? <Editor key={session} /> : view === "documents" || view === "templates" ? (

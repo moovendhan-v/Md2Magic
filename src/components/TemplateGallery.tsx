@@ -18,6 +18,7 @@ export function MiniDoc({ styles: st }) {
     <div 
       className="pointer-events-none h-36 w-full overflow-hidden rounded-md border border-black/10 bg-white p-3 relative"
       style={{
+        backgroundColor: st.page?.bg || undefined,
         backgroundImage: st.page?.backgroundUrl ? `url(${st.page.backgroundUrl})` : "none",
         backgroundSize: "cover",
         backgroundPosition: "center"
