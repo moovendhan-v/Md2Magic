@@ -17,6 +17,6 @@ export function appLinks(host: string): AppLink[] {
     { id: "hub", name: "Md2Magic", makes: "Dashboard", url: `https://${HUB}/dashboard` },
     { id: "docs", name: "md2docs", makes: "Documents", url: at("docs", "/app") },
     { id: "slides", name: "md2slides", makes: "Decks", url: at("slides", "/app") },
-    { id: "arch", name: "md2arch", makes: "Diagrams", url: at("arch", "/") },
+    { id: "arch", name: "md2arch", makes: "Diagrams", url: at("arch", "/app") },
   ];
 }

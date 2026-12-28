@@ -5,7 +5,7 @@ import { consumeState, setSession } from "@/server/session";
 
 export async function GET(req: Request) {
   const url = new URL(req.url);
-  const home = (err?: string) => NextResponse.redirect(new URL(err ? `/?auth_error=${encodeURIComponent(err)}` : "/", url.origin));
+  const home = (err?: string) => NextResponse.redirect(new URL(err ? `/app?auth_error=${encodeURIComponent(err)}` : "/app", url.origin));
   if (url.searchParams.get("error")) return home("Authorization was cancelled");
   if (!(await consumeState(url.searchParams.get("state")))) return home("Sign-in expired. Try again.");
   const code = url.searchParams.get("code");
