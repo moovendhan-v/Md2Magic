@@ -3,6 +3,7 @@ import { ArrowLeft, BookOpen, ChevronDown, ExternalLink, History, Menu as MenuIc
 import { DropdownMenu } from "radix-ui";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { stringify } from "yaml";
+import { AppSwitcher } from "@/components/apps";
 import { To } from "@/components/bits";
 import { download, Menu } from "@/components/menu";
 import { addressFor } from "@/components/server";
@@ -99,10 +100,11 @@ export function ApiPage({ address, place }: { address: Address; place: Place }) 
 
   return (
     <div className="grid h-dvh grid-rows-[auto_1fr]">
-      <header className="flex h-14 items-center gap-1 border-b px-2 sm:gap-2 sm:px-3">
-        {api && address.view === "docs" && <Button variant="ghost" size="icon" className="lg:hidden" aria-label="Endpoints" aria-expanded={side} onClick={() => setSide(true)}><MenuIcon /></Button>}
+      <header className="flex h-14 items-center gap-1.5 border-b px-3">
+        {!inside && <AppSwitcher here="md2api" />}
         {inside ? <img src={logo()} alt="" className="size-7 shrink-0" /> : <a href="/" onClick={(e) => { if (e.metaKey || e.ctrlKey) return; e.preventDefault(); go({ view: "docs" }); }} aria-label="md2api, start page" className="shrink-0"><img src="/logo.svg" alt="" className="size-7" /></a>}
         {inside && <Button variant="ghost" size="icon" aria-label="Back" title="Back" disabled={!goBack} onClick={back}><ArrowLeft /></Button>}
+        {api && address.view === "docs" && <Button variant="ghost" size="icon" className="lg:hidden" aria-label="Endpoints" aria-expanded={side} onClick={() => setSide(true)}><MenuIcon /></Button>}
         <To to={{ place, view: "docs", version: address.version }} className="min-w-0 truncate px-1 font-semibold max-sm:hidden">{title}</To>
         {!!list?.length && address.view === "docs" && <DropdownMenu.Root>
           <DropdownMenu.Trigger asChild><Button variant={version ? "secondary" : "ghost"} size="sm" className="max-w-44 min-w-0 text-muted-foreground max-md:hidden" aria-label="Version"><span className="truncate">{shown ? (shown.number ? `#${shown.number} ${shown.title}` : shown.title) : version ? version.slice(0, 7) : api?.version ? `Version ${api.version}` : "Latest version"}</span> <ChevronDown /></Button></DropdownMenu.Trigger>

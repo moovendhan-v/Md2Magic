@@ -1,5 +1,6 @@
 import { Check, Copy, type LucideIcon, Pause, Play, Plus, RotateCcw } from "lucide-react";
 import { type ReactNode, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import { AppSwitcher } from "@/components/apps";
 import { setDark } from "@/components/theme";
 
 /* The parts of a front page in the look of Md2Magic. md2db and md2api have the same file. */
@@ -40,10 +41,11 @@ export function useNear<T extends HTMLElement>() {
 }
 
 const Name = ({ name }: { name: string }) => <span className="flex items-center gap-2.5 text-zinc-50"><img src="/logo.svg" alt="" className="size-7" /><span className="font-display text-[17px] font-extrabold tracking-tight">{name}</span></span>;
-export function Nav({ name, links, github, children }: { name: string; links: [string, string][]; github: string; children: ReactNode }) {
+export function Nav({ name, links, github, children }: { name: "md2db" | "md2api"; links: [string, string][]; github: string; children: ReactNode }) {
   return (
     <nav aria-label="Main" className="absolute inset-x-0 top-0 z-30">
-      <div className={`${WIDE} flex h-14 items-center gap-2 sm:h-16`}>
+      <div className="flex h-14 items-center gap-1.5 px-3">
+        <AppSwitcher here={name} />
         <a href="/" aria-label={`${name} home`} className={`rounded-md ${FOCUS}`}><Name name={name} /></a>
         <div className="ml-6 flex gap-6 text-sm text-zinc-400 max-lg:hidden">{links.map(([href, text]) => <a key={href} href={href} className={`rounded hover:text-zinc-50 ${FOCUS}`}>{text}</a>)}</div>
         <div className="flex-1" />
