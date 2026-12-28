@@ -26,7 +26,7 @@ Diagrams, slides, databases and voices are made by md2arch, md2slides and md2db 
 
 ## The five extensions
 
-They are installed together with Md2Magic. md2db and md2api join them with version 0.3, which is not in the Marketplace yet. You can turn off any of them.
+They are installed together with Md2Magic. You can turn off any of them.
 
 | Extension | What it does |
 | --- | --- |
