@@ -4,7 +4,7 @@
 
 [![One page with text, diagrams and slides. A tour explains a diagram step by step, and live traffic runs through another.](.github/media/demo.gif)](https://md2magic.cybertechmind.com/view?example=https)
 
-[**Open this example**](https://md2magic.cybertechmind.com/view?example=https) (no login) · [Watch the film](https://youtu.be/NH10k1XXHZ4) (2 minutes) · [Website](https://md2magic.cybertechmind.com) · [Documentation](https://md2magic.cybertechmind.com/docs) · [VS Code extension](https://marketplace.visualstudio.com/items?itemName=moovendhan-the-cybertechmind.md2magic)
+[**Open this example**](https://md2magic.cybertechmind.com/view?example=https) (no login) · [Watch the film](https://youtu.be/2PVrCLR6hVQ) (3:30) · [Website](https://md2magic.cybertechmind.com) · [Documentation](https://md2magic.cybertechmind.com/docs) · [VS Code extension](https://marketplace.visualstudio.com/items?itemName=moovendhan-the-cybertechmind.md2magic)
 
 [![Take a tour](https://md2magic.cybertechmind.com/_md2magic/badge.svg)](https://md2magic.cybertechmind.com/view?repo=moovendhan-v/Md2Magic&file=examples/notification-system.md&tour) ← Put a badge like this into your own README: [how it works](https://md2magic.cybertechmind.com/docs/github)
 
