@@ -122,6 +122,15 @@ describe.each(LOOK_NAMES)("%s", (style) => {
   });
 });
 
+it("writes a name on the side where no other line is", async () => {
+  const source = (first: string, second: string) => `diagram architecture\nstyle: mono-line\ngroup g "G" {\n  a "A"\n  b "B"\n  c "C"\n}\n1. a -> b : ${first}\n2. a -> c : ${second}`;
+  const { edges, ...rest } = await layout(parse(source("Order placed", "Save")).diagram);
+  const names = draw({ ...rest, edges }).labels.map((l) => /text-anchor="end"/.test(l!.name!.__html));
+  const [left, right] = edges.map((e) => e.labelAt!);
+  expect(left.y).toBe(right.y);
+  expect(names).toEqual(left.x < right.x ? [true, false] : [false, true]);
+});
+
 it("shows icons that people added", async () => {
   setCustomIcons([{ icon: "custom:logo", svg: "<svg/>" }]);
   for (const style of LOOK_NAMES.filter((l) => !["mono-line", "swim-lanes"].includes(l))) expect(texts(await styled(style, 'a "A" [icon: custom:logo]')), style).toContain("data:image/svg+xml");

@@ -167,7 +167,7 @@ function drawNow(s: Scene): Drawing {
       return html(square(lines[i]) ? wireOf(lines[i], edge, colorOfLine(edge, from)) : slanted(lines[i], edge, colorOfLine(edge, from)));
     }),
     nodes: cards.map((b) => ({ id: b.id, body: html(cardOf(b)) })),
-    labels: s.edges.map((e) => labelOf(e, boxes)?.label),
+    labels: s.edges.map((e) => labelOf(e, boxes, s.edges)?.label),
     title: s.title && html(titleOf(s.title)),
   };
 }
@@ -181,7 +181,7 @@ function slanted(line: At[], e: Edge, color: string) {
 }
 
 /** The number on a line and its name, and the room that the name takes. */
-function labelOf(e: Scene["edges"][number], boxes: Map<string, Box>): { label: Label; area: Area } | undefined {
+function labelOf(e: Scene["edges"][number], boxes: Map<string, Box>, edges: Scene["edges"]): { label: Label; area: Area } | undefined {
   const [from, to] = [boxes.get(e.from)!, boxes.get(e.to)!];
   if (!e.labelAt || (!e.step && !e.label) || (isBand(from) && isBand(to))) return undefined;
   const { x, y } = e.labelAt;
@@ -195,7 +195,12 @@ function labelOf(e: Scene["edges"][number], boxes: Map<string, Box>): { label: L
   const up = (mark ? 14 : 6) + (look.wire.width > 2 ? 2 : 0);
   const wide = textWidth(edge.label, FONT.small, true);
   // Beside a line that goes down, on the side where nothing stands.
-  const taken = all.some((b) => b.type === "card" && b.x < x + up + wide && b.x + b.w > x + up && b.y < y + 8 && b.y + b.h > y - 8);
+  const card = (left: number) => all.some((b) => b.type === "card" && b.x < left + wide && b.x + b.w > left && b.y < y + 8 && b.y + b.h > y - 8);
+  // Another line with its number there would run through the name.
+  const wire = (left: number) => edges.some((o) => o !== e && (o.points.slice(1).some((b, i) => Math.min(o.points[i].x, b.x) < left + wide + 2 && Math.max(o.points[i].x, b.x) > left - 2 && Math.min(o.points[i].y, b.y) < y + 8 && Math.max(o.points[i].y, b.y) > y - 8)
+    || (o.step && o.labelAt && Math.abs(o.labelAt.y - y) < 18 && o.labelAt.x + 11 > left && o.labelAt.x - 11 < left + wide)));
+  const [before, after] = [x - up - wide, x + up];
+  const taken = card(after) || (wire(after) && !card(before) && !wire(before));
   const above = !(areas.some((g) => g.x < x + wide / 2 && g.x + g.w > x - wide / 2 && [g.y, g.y + g.h].some((at) => at < y - up + 5 && at > y - up - 12)) || all.some((b) => b.type === "card" && b.x < x + wide / 2 && b.x + b.w > x - wide / 2 && b.y < y - up + 2 && b.y + b.h > y - up - 8));
   let name = vertical ? text(taken ? x - up : x + up, y + 4, bold(edge.label), FONT.small, look.muted, taken ? "end" : "start") : text(x, above ? y - up : y + up + 7, bold(edge.label), FONT.small, look.muted, "middle");
   // On one ground, a line or a border behind the name is taken away.
@@ -227,7 +232,7 @@ export function framed(s: Scene, title?: string): Scene {
   [...s.nodes, ...s.groups].forEach(coverAll);
   for (const e of s.edges) {
     e.points.forEach((p) => cover(p.x, p.y));
-    const label = labelOf(e, boxes);
+    const label = labelOf(e, boxes, s.edges);
     if (label) coverAll(label.area);
   }
   // Its name stands on the border.
