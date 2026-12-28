@@ -1,6 +1,6 @@
 {
   "name": "md2db",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Know why every table is there. Keeps the docs of your database up to date after each migration, and gives them to your AI as an MCP server.",
   "license": "MIT",
   "type": "module",

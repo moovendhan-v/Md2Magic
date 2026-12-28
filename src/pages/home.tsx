@@ -22,7 +22,7 @@ Table users {
 `;
 const REPO = "https://github.com/moovendhan-v/md2db";
 const VSCODE = "https://marketplace.visualstudio.com/items?itemName=moovendhan-the-cybertechmind.md2db";
-const PACKAGE = "https://md2db.cybertechmind.com/md2db.tgz";
+const PACKAGE = "md2db";
 const EXAMPLE: Address = { place: { from: "example" }, view: "wiki" };
 
 const PAINS: Pain[] = [
