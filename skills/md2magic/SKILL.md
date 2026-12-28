@@ -1,6 +1,6 @@
 ---
 name: md2magic
-description: Explains anything as a web page instead of a long chat answer, with text, diagrams that play step by step, slides and a spoken tour. Use when someone wants to learn or understand a topic, a codebase, a pull request or an incident ("teach me", "explain", "how does ... work", "I don't get it"), or asks for documentation, an architecture diagram, a design document, a runbook or a talk.
+description: Explains anything as a web page instead of a long chat answer, with text, diagrams that play step by step, slides and a spoken tour. Use when someone wants to learn or understand a topic, a codebase, a pull request or an incident ("teach me", "explain", "how does ... work", "I don't get it"), or asks for documentation, an architecture diagram, a design document, a client proposal, a runbook or a talk.
 ---
 
 # Md2Magic
@@ -36,6 +36,25 @@ For documentation or a design, use the topics of the subject itself. Where a top
 If they write to you in another language, write the page in it, and put `language: ta` (its code) in the front matter, so that it is not read by an English voice. If they want a file of a repository in more languages, follow "Other languages" in the format.
 
 For a runbook, write `runbook: true` in the front matter and the steps as a numbered list. Each step has one thing to do, its command in a code block, `- Expect: ...`, and `- If not: go to step 5` where that helps. Write values as `<DB_HOST>` or `$HOST`, and never write a real password or key. **Run it** on the page then goes through it step by step. Only write commands that you found in the repository or know to be right.
+
+### A document to send
+
+A proposal, a solution design, a report, or anything else that they will send as Word or PDF, is a document for md2docs, and not a page. Read https://md2docs.cybertechmind.com/llms-full.txt for its format. Its diagrams are `architecture` blocks, which a Md2Magic page does not draw.
+
+Choose the style of the diagrams yourself, from what the document is for, and write it once in the front matter, such as `diagrams: client-clean`:
+
+- A proposal, a solution design, anything for a client: `client-clean`
+- AWS or cloud architecture for engineers: `aws-frames`
+- A talk, a video, a developer page: `dark-glow`
+- A blog post, a workshop, a first idea: `hand-sketch`
+- An overview for managers: `colour-bands`
+- A paper, a book, print: `mono-line`
+- A network, a site or an infrastructure plan: `blueprint`
+- Onboarding, a customer journey, a start-up deck: `pastel-flow`
+- A process that several teams share: `swim-lanes`
+- A social post, a lesson, explaining to anyone: `icon-story`
+
+When two fit, or none does, take `client-clean`. A style that the user names always wins, and one document keeps one style. Say in your answer which one you took and why, in one sentence, so that they can ask for another. Then give them the file, and tell them to open it at https://md2docs.cybertechmind.com/app, where **Export** makes the Word or PDF file.
 
 ## 4. Open the page
 
