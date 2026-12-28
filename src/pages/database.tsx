@@ -2,6 +2,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, BookOpen, ChevronDown, ExternalLink, History, Menu as MenuIcon, MoreHorizontal, Network, Pencil, TriangleAlert, X } from "lucide-react";
 import { DropdownMenu } from "radix-ui";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { AppSwitcher } from "@/components/apps";
 import { To } from "@/components/bits";
 import { Diagram, download, Menu } from "@/components/diagram";
 import { Sidebar } from "@/components/sidebar";
@@ -80,10 +81,11 @@ export function Database({ address, place }: { address: Address; place: Place })
 
   return (
     <div className="grid h-dvh grid-rows-[auto_1fr]">
-      <header className="flex h-14 items-center gap-1 border-b px-2 sm:gap-2 sm:px-3">
-        {db && <Button variant="ghost" size="icon" className="lg:hidden" aria-label="Tables" aria-expanded={side} onClick={() => setSide(true)}><MenuIcon /></Button>}
+      <header className="flex h-14 items-center gap-1.5 border-b px-3">
+        {!inHub && !inside && <AppSwitcher here="md2db" />}
         {inside && <><img src={logo()} alt="" className="size-7 shrink-0" /><Button variant="ghost" size="icon" aria-label="Back" title="Back" disabled={!goBack} onClick={back}><ArrowLeft /></Button></>}
         {!inHub && !inside && <a href="/" onClick={(e) => { if (e.metaKey || e.ctrlKey) return; e.preventDefault(); go({ view: "wiki" }); }} aria-label="md2db, start page" className="shrink-0"><img src="/logo.svg" alt="" className="size-7" /></a>}
+        {db && <Button variant="ghost" size="icon" className="lg:hidden" aria-label="Tables" aria-expanded={side} onClick={() => setSide(true)}><MenuIcon /></Button>}
         <To to={{ place, view: "wiki", version: address.version }} className="min-w-0 truncate px-1 font-semibold max-sm:hidden">{title}</To>
         {!!list?.length && address.view !== "changes" && <DropdownMenu.Root>
           <DropdownMenu.Trigger asChild><Button variant={version ? "secondary" : "ghost"} size="sm" className="max-w-44 min-w-0 text-muted-foreground max-md:hidden" aria-label="Version"><span className="truncate">{shown ? (shown.number ? `#${shown.number} ${shown.title}` : shown.title) : version ? version.slice(0, 7) : "Latest version"}</span> <ChevronDown /></Button></DropdownMenu.Trigger>
