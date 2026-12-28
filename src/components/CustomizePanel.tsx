@@ -38,7 +38,7 @@ const BORDER_STYLES = ["none", "solid", "dashed", "dotted", "double"];
 function ColorField({ label, value, onChange }) {
   return (
     <div className="flex items-center justify-between gap-3 py-1">
-      <span className="text-xs text-muted-foreground">{label}</span>
+      <span className="text-[13px] text-muted-foreground">{label}</span>
       <div className="flex items-center gap-1.5">
         <div
           className="h-5 w-5 rounded border border-input"
@@ -59,8 +59,8 @@ function SliderField({ label, value, min, max, step = 0.5, unit = "pt", onChange
   return (
     <div className="py-1">
       <div className="mb-1 flex items-center justify-between">
-        <span className="text-xs text-muted-foreground">{label}</span>
-        <span className="text-xs tabular-nums font-medium text-foreground/80">{value}{unit}</span>
+        <span className="text-[13px] text-muted-foreground">{label}</span>
+        <span className="text-[13px] tabular-nums font-medium text-foreground/80">{value}{unit}</span>
       </div>
       <Slider value={[value]} min={min} max={max} step={step} onValueChange={(v) => onChange(v[0])} />
     </div>
@@ -71,8 +71,8 @@ function ToggleField({ label, checked, onChange, description }) {
   return (
     <div className="flex items-center justify-between py-1">
       <div>
-        <span className="text-xs text-muted-foreground">{label}</span>
-        {description && <p className="text-[10px] text-muted-foreground/60 mt-0.5">{description}</p>}
+        <span className="text-[13px] text-muted-foreground">{label}</span>
+        {description && <p className="text-xs text-muted-foreground mt-0.5">{description}</p>}
       </div>
       <Switch checked={checked} onCheckedChange={onChange} />
     </div>
@@ -82,9 +82,9 @@ function ToggleField({ label, checked, onChange, description }) {
 function SelectField({ label, value, options, onChange }) {
   return (
     <div className="py-1">
-      <Label className="mb-1 block text-xs text-muted-foreground">{label}</Label>
+      <Label className="mb-1 block text-[13px] text-muted-foreground">{label}</Label>
       <Select value={value} onValueChange={onChange}>
-        <SelectTrigger className="h-8 text-xs"><SelectValue /></SelectTrigger>
+        <SelectTrigger className="h-8 text-[13px]"><SelectValue /></SelectTrigger>
         <SelectContent>
           {options.map((o) => (
             <SelectItem key={o.value} value={o.value}>
@@ -100,9 +100,9 @@ function SelectField({ label, value, options, onChange }) {
 function FontField({ label, value, onChange, includeDefault = false }) {
   return (
     <div className="py-1">
-      <Label className="mb-1 block text-xs text-muted-foreground">{label}</Label>
+      <Label className="mb-1 block text-[13px] text-muted-foreground">{label}</Label>
       <Select value={value} onValueChange={onChange}>
-        <SelectTrigger className="h-8 text-xs"><SelectValue /></SelectTrigger>
+        <SelectTrigger className="h-8 text-[13px]"><SelectValue /></SelectTrigger>
         <SelectContent>
           {includeDefault && (
             <SelectItem value="default">Default (Inherit)</SelectItem>
@@ -130,7 +130,7 @@ function Section({ icon: Icon, title, children, defaultOpen = false }) {
       >
         <div className="flex items-center gap-2">
           {Icon && <Icon className="h-3.5 w-3.5 text-primary/80" />}
-          <span className="text-xs font-semibold text-foreground/90">{title}</span>
+          <span className="text-[13px] font-semibold text-foreground/90">{title}</span>
         </div>
         {open ? <ChevronDown className="h-3.5 w-3.5 text-muted-foreground" /> : <ChevronRight className="h-3.5 w-3.5 text-muted-foreground" />}
       </button>
@@ -185,8 +185,8 @@ export default function CustomizePanel() {
     <div className="flex h-full flex-col">
       {/* header */}
       <div className="flex items-center justify-between gap-2 pb-2 shrink-0">
-        <p className="text-[10px] text-muted-foreground/70 font-medium uppercase tracking-widest">Customize</p>
-        <Button variant="ghost" size="sm" className="h-7 gap-1 text-[11px] text-muted-foreground hover:text-foreground" onClick={resetStyles}>
+        <p className="text-[13px] text-muted-foreground">Every setting of this template</p>
+        <Button variant="ghost" size="sm" className="h-7 gap-1 text-xs text-muted-foreground hover:text-foreground" onClick={resetStyles}>
           <RotateCcw className="h-3 w-3" /> Reset
         </Button>
       </div>
@@ -208,7 +208,7 @@ export default function CustomizePanel() {
                 <input
                   key={key}
                   aria-label={`Cover ${key}`}
-                  className="h-7 w-full rounded-md border border-input bg-background px-2 text-xs"
+                  className="h-7 w-full rounded-md border border-input bg-background px-2 text-[13px]"
                   placeholder={key === "title" ? "Title (file name if blank)" : key === "date" ? "Date (today if blank)" : key[0].toUpperCase() + key.slice(1)}
                   value={cover[key] || ""}
                   onChange={(e) => setCover({ [key]: e.target.value })}
@@ -219,10 +219,10 @@ export default function CustomizePanel() {
         </Section>
 
         {/* ── TABLE OF CONTENTS ── */}
-        <Section icon={List} title="Table of Contents" defaultOpen>
+        <Section icon={List} title="Table of Contents" >
           <ToggleField
-            label="Enable TOC"
-            description="Auto-generates a Word-style TOC from headings"
+            label="Show a table of contents"
+            description="Made from your headings"
             checked={tocOptions.enabled}
             onChange={(v) => updateTocOption("enabled", v)}
           />
@@ -230,12 +230,12 @@ export default function CustomizePanel() {
             <>
               {/* Title */}
               <div className="py-1">
-                <label className="mb-1 block text-xs text-muted-foreground">TOC Title</label>
+                <label className="mb-1 block text-[13px] text-muted-foreground">Its title</label>
                 <input
                   type="text"
                   value={tocOptions.title}
                   onChange={(e) => updateTocOption("title", e.target.value)}
-                  className="h-8 w-full rounded-md border border-input bg-background px-2 text-xs outline-none focus:ring-1 focus:ring-ring"
+                  className="h-8 w-full rounded-md border border-input bg-background px-2 text-[13px] outline-none focus:ring-1 focus:ring-ring"
                   placeholder="Table of Contents"
                 />
               </div>
@@ -265,8 +265,8 @@ export default function CustomizePanel() {
               <Divider />
 
               <ToggleField
-                label="Auto-insert at top"
-                description="Prepend TOC before the first heading"
+                label="Put it at the top"
+                description="Before the first heading"
                 checked={tocOptions.insertAtTop}
                 onChange={(v) => updateTocOption("insertAtTop", v)}
               />
@@ -278,13 +278,13 @@ export default function CustomizePanel() {
                 <Button
                   variant={hasTocMarker ? "secondary" : "outline"}
                   size="sm"
-                  className="h-7 flex-1 text-[11px]"
+                  className="h-7 flex-1 text-xs"
                   onClick={hasTocMarker ? removeTocMarker : insertTocMarker}
                 >
                   {hasTocMarker ? "Remove [TOC] marker" : "Insert [TOC] marker"}
                 </Button>
               </div>
-              <p className="text-[10px] text-muted-foreground/60 mt-0.5">
+              <p className="text-xs text-muted-foreground mt-0.5">
                 Or type <code className="bg-muted px-1 rounded">[TOC]</code> anywhere in your markdown
               </p>
             </>
@@ -459,33 +459,33 @@ export default function CustomizePanel() {
           {st.header?.enabled && (
             <div className="mt-2 space-y-2 rounded-md bg-muted/30 p-2 border border-border/50">
               <div className="py-1">
-                <Label className="text-xs text-muted-foreground">Header Left (Supports Placeholders)</Label>
+                <Label className="text-[13px] text-muted-foreground">Header Left (Supports Placeholders)</Label>
                 <input
                   type="text"
                   value={st.header?.leftText ?? "{{title}}"}
                   placeholder="{{title}}"
                   onChange={(e) => u("header", "leftText", e.target.value)}
-                  className="mt-1 w-full rounded border border-input bg-background px-2.5 py-1 text-xs"
+                  className="mt-1 w-full rounded border border-input bg-background px-2.5 py-1 text-[13px]"
                 />
               </div>
               <div className="py-1">
-                <Label className="text-xs text-muted-foreground">Header Right</Label>
+                <Label className="text-[13px] text-muted-foreground">Header Right</Label>
                 <input
                   type="text"
                   value={st.header?.rightText ?? "{{organization}}"}
                   placeholder="{{organization}}"
                   onChange={(e) => u("header", "rightText", e.target.value)}
-                  className="mt-1 w-full rounded border border-input bg-background px-2.5 py-1 text-xs"
+                  className="mt-1 w-full rounded border border-input bg-background px-2.5 py-1 text-[13px]"
                 />
               </div>
               <div className="py-1">
-                <Label className="text-xs text-muted-foreground">Logo URL (Optional)</Label>
+                <Label className="text-[13px] text-muted-foreground">Logo URL (Optional)</Label>
                 <input
                   type="text"
                   value={st.header?.logoUrl || ""}
                   placeholder="https://example.com/logo.png"
                   onChange={(e) => u("header", "logoUrl", e.target.value)}
-                  className="mt-1 w-full rounded border border-input bg-background px-2.5 py-1 text-xs"
+                  className="mt-1 w-full rounded border border-input bg-background px-2.5 py-1 text-[13px]"
                 />
               </div>
               <ToggleField label="Divider line" checked={st.header?.showRule !== false} onChange={(v) => u("header", "showRule", v)} />
@@ -503,13 +503,13 @@ export default function CustomizePanel() {
           {st.footer?.enabled && (
             <div className="mt-2 space-y-2 rounded-md bg-muted/30 p-2 border border-border/50">
               <div className="py-1">
-                <Label className="text-xs text-muted-foreground">Footer Left</Label>
+                <Label className="text-[13px] text-muted-foreground">Footer Left</Label>
                 <input
                   type="text"
                   value={st.footer?.leftText ?? "Confidential & Proprietary"}
                   placeholder="Confidential"
                   onChange={(e) => u("footer", "leftText", e.target.value)}
-                  className="mt-1 w-full rounded border border-input bg-background px-2.5 py-1 text-xs"
+                  className="mt-1 w-full rounded border border-input bg-background px-2.5 py-1 text-[13px]"
                 />
               </div>
               <ToggleField label="Divider line" checked={!!st.footer?.showRule} onChange={(v) => u("footer", "showRule", v)} />
@@ -520,7 +520,7 @@ export default function CustomizePanel() {
         {/* ── SECURITY WATERMARK ── */}
         <Section icon={Quote} title="Watermark">
           <ToggleField
-            label="Enable Watermark"
+            label="Show a watermark"
             checked={!!st.watermark?.enabled}
             onChange={(v) => u("watermark", "enabled", v)}
             description="Diagonal security / draft text across pages"
@@ -528,13 +528,13 @@ export default function CustomizePanel() {
           {st.watermark?.enabled && (
             <div className="mt-2 space-y-2 rounded-md bg-muted/30 p-2 border border-border/50">
               <div className="py-1">
-                <Label className="text-xs text-muted-foreground">Watermark Text</Label>
+                <Label className="text-[13px] text-muted-foreground">Watermark Text</Label>
                 <input
                   type="text"
                   value={st.watermark?.text ?? "CONFIDENTIAL"}
                   placeholder="CONFIDENTIAL / DRAFT"
                   onChange={(e) => u("watermark", "text", e.target.value)}
-                  className="mt-1 w-full rounded border border-input bg-background px-2.5 py-1 text-xs"
+                  className="mt-1 w-full rounded border border-input bg-background px-2.5 py-1 text-[13px]"
                 />
               </div>
               <SliderField
@@ -570,34 +570,34 @@ export default function CustomizePanel() {
         </Section>
 
         {/* ── DOCUMENT METADATA ── */}
-        <Section icon={FileText} title="Document Meta & Placeholders">
-          <div className="space-y-2 text-xs">
-            {fromFile && <p className="text-[11px] text-muted-foreground">This file sets its own {fromFile}. Change those at the top of the Markdown.</p>}
+        <Section icon={FileText} title="Title, author and organization">
+          <div className="space-y-2 text-[13px]">
+            {fromFile && <p className="text-xs text-muted-foreground">This file sets its own {fromFile}. Change those at the top of the Markdown.</p>}
             <div>
-              <Label className="text-[11px] text-muted-foreground">Document Title <code className="text-[10px] bg-muted px-1 rounded">&#123;&#123;title&#125;&#125;</code></Label>
+              <Label className="text-xs text-muted-foreground">Document Title <code className="text-xs bg-muted px-1 rounded">&#123;&#123;title&#125;&#125;</code></Label>
               <input
                 type="text"
                 value={documentMeta?.title || ""}
                 onChange={(e) => setDocumentMeta({ title: e.target.value })}
-                className="mt-1 w-full rounded border border-input bg-background px-2.5 py-1 text-xs"
+                className="mt-1 w-full rounded border border-input bg-background px-2.5 py-1 text-[13px]"
               />
             </div>
             <div>
-              <Label className="text-[11px] text-muted-foreground">Author <code className="text-[10px] bg-muted px-1 rounded">&#123;&#123;author&#125;&#125;</code></Label>
+              <Label className="text-xs text-muted-foreground">Author <code className="text-xs bg-muted px-1 rounded">&#123;&#123;author&#125;&#125;</code></Label>
               <input
                 type="text"
                 value={documentMeta?.author || ""}
                 onChange={(e) => setDocumentMeta({ author: e.target.value })}
-                className="mt-1 w-full rounded border border-input bg-background px-2.5 py-1 text-xs"
+                className="mt-1 w-full rounded border border-input bg-background px-2.5 py-1 text-[13px]"
               />
             </div>
             <div>
-              <Label className="text-[11px] text-muted-foreground">Organization <code className="text-[10px] bg-muted px-1 rounded">&#123;&#123;organization&#125;&#125;</code></Label>
+              <Label className="text-xs text-muted-foreground">Organization <code className="text-xs bg-muted px-1 rounded">&#123;&#123;organization&#125;&#125;</code></Label>
               <input
                 type="text"
                 value={documentMeta?.organization || ""}
                 onChange={(e) => setDocumentMeta({ organization: e.target.value })}
-                className="mt-1 w-full rounded border border-input bg-background px-2.5 py-1 text-xs"
+                className="mt-1 w-full rounded border border-input bg-background px-2.5 py-1 text-[13px]"
               />
             </div>
           </div>
@@ -605,7 +605,7 @@ export default function CustomizePanel() {
 
         {/* ── CUSTOM CSS ── */}
         <Section icon={Code2} title="Custom CSS">
-          <p className="text-[11px] text-muted-foreground mb-1.5">
+          <p className="text-xs text-muted-foreground mb-1.5">
             Inject custom CSS rules directly into the preview and PDF renderer.
           </p>
           <textarea
@@ -613,7 +613,7 @@ export default function CustomizePanel() {
             onChange={(e) => setCustomCss(e.target.value)}
             placeholder=".math-block { border-radius: 8px; }"
             rows={5}
-            className="w-full rounded border border-input bg-background p-2 font-mono text-[11px] leading-relaxed"
+            className="w-full rounded border border-input bg-background p-2 font-mono text-xs leading-relaxed"
           />
         </Section>
 

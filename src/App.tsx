@@ -1,57 +1,49 @@
 //@ts-nocheck
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { useDocStore } from "@/store/useDocStore";
+import { useLibrary } from "@/store/useLibrary";
 import { useViewStyles } from "@/store/viewStyles";
 import { useFileTemplate } from "@/store/fileSettings";
 import { addPicture, isPicture, usePictures } from "@/store/usePictures";
-import { TEMPLATES } from "@/lib/templates";
 import { parseMarkdown } from "@/lib/parser";
 import { blocksToHtml } from "@/lib/renderHtml";
-import { buildDocxBlob, buildPdfBlob, buildHtmlBlob, downloadBlob, printDocument, waitForPreview } from "@/lib/exportActions";
+import { buildDocxBlob, buildHtmlBlob, downloadBlob, waitForPreview } from "@/lib/exportActions";
 import { SNIPPETS } from "@/lib/snippets";
 import { headingPages } from "@/lib/paginate";
 import { getVsCodeApi } from "@/lib/vscode";
+import { readFileLink, readNewLink } from "@/lib/fileLink";
+import { findProblems } from "@/lib/checks";
+import { useGitStore, setOnShow } from "@/store/useGitStore";
+import { combineMarkdown, byPath } from "@/lib/combine";
+import { readShareToken } from "@/lib/share";
+import { frontMatterEnd } from "@/lib/frontMatter";
+import { cn } from "@/lib/utils";
 
 import { AppSwitcher } from "@/components/AppSwitcher";
+import { OpenContext } from "@/components/Opener";
+import Home, { Logo, useNarrow } from "@/components/Home";
+import Finder from "@/components/Finder";
 import PagedPreview from "@/components/PagedPreview";
 import PdfDialog from "@/components/PdfDialog";
 import ExportCheck from "@/components/ExportCheck";
-import { findProblems } from "@/lib/checks";
+import ExportMenu from "@/components/ExportMenu";
 import TemplatesDialog from "@/components/TemplatesDialog";
-import TemplateGallery from "@/components/TemplateGallery";
-import CustomizePanel from "@/components/CustomizePanel";
-import { GitHubSidebar, GitHubCrumb, CommitButton, GitHubStatusBar, GitHubDialogs } from "@/components/GitHubSync";
-import { useGitStore, setOnShow } from "@/store/useGitStore";
-import { combineMarkdown, byPath } from "@/lib/combine";
+import DesignPanel from "@/components/DesignPanel";
+import { GitHubCrumb, CommitButton, GitHubStatusBar, GitHubDialogs, SavedNote } from "@/components/GitHubSync";
 import LandingPage from "@/components/LandingPage";
 import MarkdownEditor from "@/components/MarkdownEditor";
 import InsertMenu from "@/components/InsertMenu";
-
-import { Button } from "@/components/ui/button";
-import { Textarea } from "@/components/ui/textarea";
-import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
-import {
-  Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
-} from "@/components/ui/select";
-import {
-  FileText, Upload, Download, FileType2, Paintbrush, Type, Sun, Moon, FileUp,
-  Bold, Italic, Code, Link2, Table2, Quote, Split, Info, Undo, Redo, LayoutGrid,
-  X, PanelLeftOpen, PanelLeftClose, PanelRightOpen, PanelRightClose,
-  Sigma, GitBranch, CheckSquare, MessageSquare, Sparkles, Printer, Globe, Copy, Check,
-  ChevronDown, Share2,
-} from "lucide-react";
-import { WordIcon, PdfIcon, HtmlIcon } from "@/components/ExportIcons";
 import SaveErrorBar from "@/components/SaveErrorBar";
 import ShareDialog from "@/components/ShareDialog";
 import SharedView from "@/components/SharedView";
-import { readShareToken } from "@/lib/share";
-import { frontMatterEnd } from "@/lib/frontMatter";
+import { ArrowLeft, Bold, Code, FileUp, Italic, Link2, Palette, Redo2, Share2, Undo2 } from "lucide-react";
 
-/* Names of buttons whose icon says enough when there is little room. */
-const WIDE = "lg:max-xl:hidden";
-
-/* The editor lives at /app; /dashboard is its old address and still works. */
-const isEditorPath = () => /^\/(app|dashboard)\/?$/.test(window.location.pathname);
+/* The app lives at /app; /dashboard is its old address and still works. Without more the
+   address is the home page, ?doc=… is one document, and ?templates the templates. */
+const isAppPath = () => /^\/(app|dashboard)\/?$/.test(window.location.pathname);
+const DOC_FILE = /\.(md|markdown|txt)$/i;
+const WORD_FILE = /\.(docx|dotx)$/i;
+const FROM_GITHUB = "github"; // ?doc=github: the repository file that was open
 
 /* A "#share=…" link opens the read-only viewer instead of the editor. */
 export default function App({ embedded = "" }) {
@@ -62,37 +54,208 @@ export default function App({ embedded = "" }) {
     window.addEventListener("hashchange", onHash);
     return () => window.removeEventListener("hashchange", onHash);
   }, [embedded]);
-  return shareToken ? <SharedView token={shareToken} /> : <Editor embedded={embedded} />;
+    if (shareToken) return <SharedView token={shareToken} />;
+  return embedded ? <Editor embedded={embedded} /> : <Website />;
 }
 
-function Editor({ embedded }) {
+/* The website: home, templates, the editor and the way between them. */
+function Website() {
+  const [view, setView] = useState(() => (isAppPath() ? "opening" : "landing")); // landing | opening | documents | templates | editor
+  const [finding, setFinding] = useState(false);
+  const session = useLibrary((s) => s.session);
+  const openId = useLibrary((s) => s.open);
+  const setDark = useDocStore((s) => s.setDark);
+
+  // the colours of the last visit, or else of the system
+  useEffect(() => {
+    const kept = localStorage.getItem("md2docs_theme");
+    setDark(kept ? kept === "dark" : Boolean(window.matchMedia?.("(prefers-color-scheme: dark)").matches));
+  }, [setDark]);
+
+  const goTo = useCallback((search, replace = false) => {
+    const url = new URL(window.location.href);
+    url.pathname = "/app";
+    url.hash = "";
+    for (const p of ["doc", "templates"]) url.searchParams.delete(p);
+    if (search.doc) url.searchParams.set("doc", search.doc);
+    if (search.templates) url.searchParams.set("templates", "");
+    if (url.href !== window.location.href) window.history[replace ? "replaceState" : "pushState"](null, "", url);
+  }, []);
+
+  /* Shows what the address asks for. */
+  const started = useRef(null);
+  const follow = useCallback(async () => {
+    if (!isAppPath()) { await useLibrary.getState().leave(); return setView("landing"); }
+    const query = new URLSearchParams(window.location.search);
+    const doc = query.get("doc");
+    const link = readFileLink(window.location.search) || readNewLink(window.location.search);
+    const library = useLibrary.getState();
+    if (!started.current) {
+      const git = useGitStore.getState().init(Boolean(link) || doc === FROM_GITHUB);
+      started.current = Promise.all([library.load(), git]);
+      if (link || doc === FROM_GITHUB) await started.current;
+      else if (doc) await library.load();
+      if (link) goTo(useLibrary.getState().open ? { doc: FROM_GITHUB } : {}, true);
+    } else if (doc === FROM_GITHUB && !library.open.startsWith("git:")) {
+      const last = lastFile.current;
+      if (last) await library.openFile(last.repo, last.path);
+    }
+    const local = doc && doc !== FROM_GITHUB;
+    if (local && useLibrary.getState().open !== doc && !(await library.openDoc(doc))) goTo({}, true);
+    if ((doc || link) && useLibrary.getState().open) return setView("editor");
+    if (doc) goTo({}, true);
+    await useLibrary.getState().leave();
+    setView(query.has("templates") ? "templates" : "documents");
+  }, [goTo]);
+  const lastFile = useRef(null);
+  useEffect(() => {
+    follow();
+    window.addEventListener("popstate", follow);
+    return () => window.removeEventListener("popstate", follow);
+  }, [follow]);
+
+  // the address keeps up when the open document gets another place
+  useEffect(() => {
+    if (view !== "editor" || !openId) return;
+    if (openId.startsWith("git:")) {
+      const [repo, ...path] = openId.slice(4).split("::");
+      lastFile.current = { repo, path: path.join("::") };
+    }
+    goTo({ doc: openId.startsWith("git:") ? FROM_GITHUB : openId }, true);
+  }, [openId, view]);
+
+  useEffect(() => {
+    const onKey = (e) => {
+      if (!(e.ctrlKey || e.metaKey) || e.key.toLowerCase() !== "k" || !isAppPath()) return;
+      e.preventDefault();
+      setFinding((v) => !v);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
+  const open = useMemo(() => {
+    const library = useLibrary.getState();
+    const edit = async (opening) => {
+      if ((await opening) === false) return setView((v) => (v === "editor" && !useLibrary.getState().open ? "documents" : v));
+      const id = useLibrary.getState().open;
+      goTo({ doc: id.startsWith("git:") ? FROM_GITHUB : id });
+      setView("editor");
+    };
+    return {
+      blank: () => edit(library.start()),
+      text: (text, name = "", template) => edit(library.start({ text, name, template })),
+      doc: (id) => edit(library.openDoc(id)),
+      file: (repo, path) => edit(library.openFile(repo, path)),
+      folder: (repo, folder) => edit(library.openFolder(repo, folder)),
+      files: async (files) => {
+        const word = files.find((f) => WORD_FILE.test(f.name));
+        const texts = files.filter((f) => DOC_FILE.test(f.name));
+        if (word) return designFromWord(word);
+        if (!texts.length) return alert("Choose a Markdown file (.md), or a Word file (.docx) to take over its design.");
+        if (texts.length === 1) return edit(library.start({ text: await texts[0].text(), name: texts[0].name.replace(DOC_FILE, "") }));
+        const sources = await Promise.all(texts.map(async (f) => ({ path: f.name, text: await f.text() })));
+        return edit(library.start({ text: combineMarkdown(sources.sort(byPath)), name: "combined" }));
+      },
+      home: async (place = "documents") => {
+        await useLibrary.getState().leave();
+        if (place === "landing") { window.history.pushState(null, "", "/"); return setView("landing"); }
+        goTo({ templates: place === "templates" });
+        setView(place);
+      },
+    };
+    async function designFromWord(file) {
+      try {
+        const { templateFromDocx } = await import("@/lib/importDocx");
+        const { FIRST_LINES } = await import("@/lib/starters");
+        const template = await templateFromDocx(await file.arrayBuffer(), file.name);
+        useDocStore.getState().saveCustomTemplate(template);
+        await edit(library.start({ text: FIRST_LINES, template: template.id }));
+      } catch (err) {
+        console.error(err);
+        alert("Couldn't read that Word file. Use a .docx or .dotx.");
+      }
+    }
+  }, [goTo]);
+
+  const drop = useDrop((files) => open.files(files));
+  if (view === "landing") return <LandingPage onLaunchEditor={() => { window.history.pushState(null, "", "/app"); setView("opening"); follow(); }} />;
+  return (
+    <OpenContext.Provider value={open}>
+      {view === "editor" && openId ? <Editor key={session} /> : view === "documents" || view === "templates" ? (
+        <div {...drop.props} className="relative">
+          <Home place={view} onSearch={() => setFinding(true)} />
+          {drop.over && <DropHere>Drop a Markdown file, or a Word file for its design</DropHere>}
+        </div>
+      ) : <div role="status" className="grid h-dvh place-items-center bg-background text-sm text-muted-foreground">Opening…</div>}
+      <Finder open={finding} onOpenChange={setFinding} />
+      {view !== "editor" && <><GitHubDialogs /><SaveErrorBar /></>}
+    </OpenContext.Provider>
+  );
+}
+
+/* Files dragged over an element: whether they are above it, and what to do when they land. */
+function useDrop(onFiles) {
+  const [over, setOver] = useState(false);
+  const depth = useRef(0);
+  const files = (e) => [...e.dataTransfer.types].includes("Files");
+  return {
+    over,
+    props: {
+      onDragEnter: (e) => { if (!files(e)) return; e.preventDefault(); depth.current++; setOver(true); },
+      onDragLeave: () => { if (depth.current && --depth.current <= 0) setOver(false); },
+      onDragOver: (e) => files(e) && e.preventDefault(),
+      onDrop: (e) => {
+        if (!files(e)) return;
+        e.preventDefault();
+        depth.current = 0;
+        setOver(false);
+        onFiles(Array.from(e.dataTransfer.files || []));
+      },
+    },
+  };
+}
+const DropHere = ({ children }) => (
+  <div className="pointer-events-none absolute inset-0 z-[60] flex items-center justify-center bg-background/70 backdrop-blur-[2px]">
+    <div className="flex flex-col items-center gap-3 rounded-2xl border-2 border-dashed border-primary bg-background px-10 py-8 shadow-2xl">
+      <FileUp className="h-8 w-8 text-primary" />
+      <div className="text-sm font-medium">{children}</div>
+    </div>
+  </div>
+);
+
+const TOOL = "grid h-8 w-8 shrink-0 place-items-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground disabled:pointer-events-none disabled:opacity-35";
+const HEAD = "flex h-9 shrink-0 items-center gap-2 rounded-lg px-3 text-sm font-medium hover:bg-muted";
+
+function Editor({ embedded = "" }) {
   const markdown = useDocStore((s) => s.markdown);
   const setMarkdown = useDocStore((s) => s.setMarkdown);
   const fileName = useDocStore((s) => s.fileName);
-  const setFileName = useDocStore((s) => s.setFileName);
-  const templateKey = useDocStore((s) => s.templateKey);
-  const setTemplate = useDocStore((s) => s.setTemplate);
-  const customTemplates = useDocStore((s) => s.customTemplates);
   const styles = useViewStyles();
   useFileTemplate();
   const elementOverrides = useDocStore((s) => s.elementOverrides);
   const hrPageBreak = useDocStore((s) => s.hrPageBreak);
-  const dark = useDocStore((s) => s.dark);
-  const setDark = useDocStore((s) => s.setDark);
   const tocOptions = useDocStore((s) => s.tocOptions);
   const pages = useDocStore((s) => s.pages);
   const assetBase = useDocStore((s) => s.assetBase);
   const isVsCode = Boolean(embedded);
 
-  const [view, setView] = useState(() => {
-    return isVsCode || isEditorPath() ? "editor" : "landing";
-  });
   const [pdfOpen, setPdfOpen] = useState(false);
   const [templatesOpen, setTemplatesOpen] = useState(false);
-  const [leftOpen, setLeftOpen] = useState(!isVsCode);
-  // On a small screen the page needs the room.
-  const [rightOpen, setRightOpen] = useState(() => !isVsCode && window.innerWidth >= 1200);
-  const [dragging, setDragging] = useState(false);
+  const open = useContext(OpenContext);
+  const phone = useNarrow(768);
+  const [tab, setTab] = useState(() => (markdown.trim() ? "page" : "text")); // on a phone: the text or the page
+  const [textOpen, setTextOpen] = useState(!isVsCode);
+  const [design, setDesign] = useState(false);
+  const [width, setWidth] = useTextWidth();
+  // the page needs the room while its design is chosen; the text comes back afterwards
+  const textBefore = useRef(true);
+  const toggleDesign = () => {
+    if (isVsCode) return setDesign(!design);
+    if (!design) textBefore.current = textOpen;
+    if (window.innerWidth < 1700) setTextOpen(design ? textBefore.current : false);
+    setDesign(!design);
+  };
   const [busy, setBusy] = useState("");
   const [shareOpen, setShareOpen] = useState(false);
   const [shareBase, setShareBase] = useState("");
@@ -107,15 +270,14 @@ function Editor({ embedded }) {
     window.addEventListener("message", onMessage);
     return () => window.removeEventListener("message", onMessage);
   }, []);
-  const fileRef = useRef(null);
-  const dragDepth = useRef(0);
-
   // In VS Code the extension owns the save dialog; in the browser we download.
   const [check, setCheck] = useState(null); // { format, problems }
   const checking = useRef(false);
   const runExport = async (format) => {
     if (checking.current) return;
     checking.current = true;
+    // the file gets the name of the text as it is now
+    if (!isVsCode) await useLibrary.getState().save().catch(() => {});
     let problems = [];
     try {
       await waitForPreview();
@@ -137,29 +299,12 @@ function Editor({ embedded }) {
     setBusy(format);
     try {
       const blob = await (format === "docx" ? buildDocxBlob() : buildHtmlBlob());
-      downloadBlob(blob, `${fileName || "document"}.${format}`);
+      downloadBlob(blob, `${useDocStore.getState().fileName || "document"}.${format}`);
     } catch (err) {
       console.error(err);
       alert(`Export failed: ${err.message}`);
     } finally {
       setBusy("");
-    }
-  };
-
-  // Popstate navigation syncing
-  useEffect(() => {
-    const handlePopState = () => {
-      if (!isVsCode) setView(isEditorPath() ? "editor" : "landing");
-    };
-    window.addEventListener("popstate", handlePopState);
-    return () => window.removeEventListener("popstate", handlePopState);
-  }, []);
-
-  const navigateTo = (newView) => {
-    setView(newView);
-    const path = newView === "editor" ? "/app" : "/";
-    if (window.location.pathname !== path) {
-      window.history.pushState(null, "", path);
     }
   };
 
@@ -181,18 +326,6 @@ function Editor({ embedded }) {
     });
   }, []);
 
-  const newDocument = () => {
-    useGitStore.getState().detach();
-    setFileName("document");
-    setMarkdown("");
-    pushHistory("");
-  };
-
-  // follow system preference on first load
-  useEffect(() => {
-    if (window.matchMedia?.("(prefers-color-scheme: dark)").matches) setDark(true);
-  }, [setDark]);
-
   const blocks = useMemo(() => parseMarkdown(markdown), [markdown]);
 
   // Build heading→page map from paginated HTML (two-pass: updates after paginator runs)
@@ -205,13 +338,7 @@ function Editor({ embedded }) {
   );
 
 
-  const stats = useMemo(() => {
-    const cleanMd = markdown.trim();
-    const words = cleanMd === "" ? 0 : cleanMd.split(/\s+/).length;
-    const chars = markdown.length;
-    const minRead = Math.max(1, Math.ceil(words / 200));
-    return { words, chars, minRead };
-  }, [markdown]);
+  const words = useMemo(() => markdown.trim().split(/\s+/).filter(Boolean).length, [markdown]);
 
   // Push to undo/redo history
   const pushHistory = (newVal) => {
@@ -271,36 +398,6 @@ function Editor({ embedded }) {
     typingTimer.current = setTimeout(() => { pushHistory(markdown); }, 600);
   }, [markdown]);
 
-  const loadFile = (file) => {
-    if (!file) return;
-    if (!/\.(md|markdown|txt)$/i.test(file.name)) return;
-    useGitStore.getState().detach();
-    useDocStore.setState({ assetBase: "" });
-    setFileName(file.name.replace(/\.(md|markdown|txt)$/i, ""));
-    const reader = new FileReader();
-    reader.onload = () => {
-      const textVal = String(reader.result);
-      setMarkdown(textVal);
-      pushHistory(textVal);
-    };
-    reader.readAsText(file);
-  };
-
-  const onUpload = async (e) => {
-    const files = Array.from(e.target.files || []).filter((f) => /\.(md|markdown|txt)$/i.test(f.name));
-    e.target.value = "";
-    if (files.length < 2) return loadFile(files[0]);
-    const sources = await Promise.all(files.map(async (f) => ({ path: f.name, text: await f.text() })));
-    const text = combineMarkdown(sources.sort(byPath));
-    useGitStore.getState().detach();
-    setFileName("combined");
-    setMarkdown(text);
-    pushHistory(text);
-  };
-
-  const onDragEnter = (e) => { e.preventDefault(); dragDepth.current++; setDragging(true); };
-  const onDragLeave = (e) => { e.preventDefault(); if (--dragDepth.current <= 0) { dragDepth.current = 0; setDragging(false); } };
-  const onDragOver = (e) => e.preventDefault();
   /* Lines that stand on their own, where the cursor is. Never inside the file's settings. */
   const insertBlocks = (made) => {
     const textarea = document.getElementById("md-textarea");
@@ -340,15 +437,11 @@ function Editor({ embedded }) {
     insertPictures(files);
   };
 
-  const onDrop = (e) => {
-    e.preventDefault();
-    dragDepth.current = 0;
-    setDragging(false);
-    const files = Array.from(e.dataTransfer.files || []);
+  const drop = useDrop((files) => {
     const images = files.filter(isPicture);
     if (images.length) insertPictures(images);
-    else loadFile(files[0]);
-  };
+    else if (!isVsCode) open.files(files);
+  });
 
   const insertMarkdown = (syntax) => {
     const textarea = document.getElementById("md-textarea");
@@ -391,344 +484,132 @@ function Editor({ embedded }) {
     pushHistory(text);
   };
 
-  const handleTemplateSelectChange = (val) => {
-    if (val === "_gallery") setTemplatesOpen(true);
-    else setTemplate(val);
+  const copyRich = async () => {
+    try {
+      await navigator.clipboard.write([new ClipboardItem({ "text/html": new Blob([html], { type: "text/html" }), "text/plain": new Blob([markdown], { type: "text/plain" }) })]);
+      useGitStore.getState().set({ note: { text: "Copied. Paste it into Google Docs, Notion or an email." } });
+    } catch {
+      alert("The browser did not allow copying.");
+    }
   };
+  const share = () => {
+    const vscode = getVsCodeApi();
+    if (vscode) vscode.postMessage({ type: "requestShare" });
+    else setShareOpen(true);
+  };
+  const signedIn = useGitStore((s) => !!s.user);
+  const showText = !isVsCode && (phone ? tab === "text" : textOpen);
+  const showPage = !phone || isVsCode || tab === "page";
 
-  if (view === "landing") {
-    return <LandingPage onLaunchEditor={() => navigateTo("editor")} />;
-  }
+  const panel = (
+    <DesignPanel onClose={toggleDesign} onAll={() => setTemplatesOpen(true)} />
+  );
 
   return (
-    <div
-      className="relative flex h-screen flex-col bg-background text-foreground transition-colors overflow-hidden"
-      onDragEnter={onDragEnter} onDragLeave={onDragLeave} onDragOver={onDragOver} onDrop={onDrop}
-    >
-      {/* Drop overlay */}
-      {dragging && (
-        <div className="pointer-events-none absolute inset-0 z-[60] flex items-center justify-center bg-primary/10 backdrop-blur-[2px]">
-          <div className="flex flex-col items-center gap-3 rounded-xl border-2 border-dashed border-primary bg-background px-10 py-8 shadow-xl">
-            <FileUp className="h-8 w-8 text-primary" />
-            <div className="text-sm font-medium">Drop a .md file or a picture</div>
-          </div>
-        </div>
-      )}
+    <div className="relative flex h-dvh flex-col overflow-hidden bg-background text-foreground" {...drop.props}>
+      {drop.over && <DropHere>Drop a picture, or a Markdown file to open it</DropHere>}
 
-      {/* ── Top bar ── */}
-      <header className="sticky top-0 z-50 flex flex-wrap items-center gap-x-2 gap-y-2 border-b bg-background/80 px-3 py-2.5 backdrop-blur-md shrink-0 lg:flex-nowrap">
-        {/* Logo */}
+      <header className={cn("z-50 flex shrink-0 items-center gap-1.5 border-b px-3", isVsCode ? "h-12" : "h-[60px]")}>
         {!isVsCode && (
           <>
-            <AppSwitcher />
-            <div
-              className="flex shrink-0 items-center gap-1.5 cursor-pointer hover:bg-secondary/60 p-1.5 rounded-lg transition-colors select-none group"
-              onClick={() => navigateTo("landing")}
-              title="Return to landing page"
-            >
-              <div className="flex h-7 w-7 items-center justify-center rounded bg-primary text-primary-foreground shadow-sm transition-transform group-hover:scale-105">
-                <FileText className="h-4 w-4" />
-              </div>
-              <span className="text-sm font-semibold tracking-tight">MD → Docs</span>
+            <button type="button" aria-label="All documents" title="All documents" onClick={() => open.home()} className="rounded-lg p-2 text-muted-foreground hover:bg-muted hover:text-foreground"><ArrowLeft className="h-[18px] w-[18px]" /></button>
+            {!phone && <AppSwitcher logo={<Logo />} />}
+            <div className="ml-1.5 min-w-0 flex-1">
+              <GitHubCrumb>
+                <input value={fileName} onChange={(e) => useLibrary.getState().nameOpen(e.target.value)} aria-label="File name" placeholder="document" spellCheck={false}
+                  className="-ml-1 block w-full max-w-[420px] truncate rounded bg-transparent px-1 text-sm font-semibold leading-tight outline-none hover:bg-muted focus:bg-muted" />
+                <div className="truncate text-xs leading-tight text-muted-foreground">Only in this browser</div>
+              </GitHubCrumb>
             </div>
-            <div className="h-5 w-px shrink-0 bg-border" />
           </>
         )}
-
-        {/* Template & Filename */}
-        <div className="flex min-w-0 items-center gap-1 rounded-lg bg-secondary/40 p-1 ring-1 ring-border">
-          <Select value={templateKey} onValueChange={handleTemplateSelectChange}>
-            <SelectTrigger aria-label="Template" className="h-7 w-32 shrink-0 border-0 bg-transparent text-xs hover:bg-secondary/60 focus:ring-0 focus:ring-offset-0">
-              <Type className="mr-1 h-3.5 w-3.5 text-muted-foreground" />
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="_gallery" className="font-semibold text-primary focus:text-primary">
-                <span className="flex items-center gap-1"><LayoutGrid className="h-3 w-3" /> Visual Gallery...</span>
-              </SelectItem>
-              {Object.entries(TEMPLATES).map(([k, t]) => (
-                <SelectItem key={k} value={k}>{t.name}</SelectItem>
-              ))}
-              {Object.entries(customTemplates).map(([k, t]) => (
-                <SelectItem key={k} value={k}>{t.name}</SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-
-          {!isVsCode && (
-            <>
-              <div className="h-4 w-px bg-border" />
-              <GitHubCrumb>
-                <input
-                  value={fileName}
-                  onChange={(e) => setFileName(e.target.value)}
-                  className="h-7 w-36 border-0 bg-transparent px-2 text-xs outline-none focus:ring-0 placeholder:text-muted-foreground"
-                  placeholder="document"
-                  aria-label="File name"
-                />
-              </GitHubCrumb>
-            </>
-          )}
-        </div>
-
-        <div className="ml-auto flex shrink-0 flex-wrap items-center justify-end gap-1.5 max-lg:shrink lg:flex-nowrap">
-          {!isVsCode && (
-            <>
-              {/* Left panel toggle */}
-              <Button
-                variant="ghost"
-                size="icon"
-                className="h-8 w-8 hover:bg-secondary"
-                onClick={() => setLeftOpen((v) => !v)}
-                title={leftOpen ? "Hide editor" : "Show editor"}
-                aria-label="Toggle editor panel"
-              >
-                {leftOpen
-                  ? <PanelLeftClose className="h-4 w-4" />
-                  : <PanelLeftOpen className="h-4 w-4" />}
-              </Button>
-
-              {/* Right panel toggle */}
-              <Button
-                variant={rightOpen ? "secondary" : "outline"}
-                size="sm"
-                className="h-8 gap-1.5 text-xs border-dashed hover:border-primary/50"
-                onClick={() => setRightOpen((v) => !v)}
-                aria-label="Toggle design panel"
-                title={rightOpen ? "Hide design options" : "Show design options"}
-              >
-                <Paintbrush className="h-3.5 w-3.5 text-primary" /> <span className={WIDE}>Design</span>
-              </Button>
-
-              <Button variant="outline" size="sm" className="h-8 gap-1.5 text-xs" title="Upload a Markdown file" aria-label="Upload" onClick={() => fileRef.current?.click()}>
-                <Upload className="h-3.5 w-3.5" /> <span className={WIDE}>Upload</span>
-              </Button>
-              <input ref={fileRef} type="file" multiple accept=".md,.markdown,.txt" className="hidden" onChange={onUpload} />
-
-              <CommitButton />
-
-              <div className="h-5 w-px bg-border" />
-
-              <Button variant="ghost" size="icon" className="h-8 w-8 hover:bg-secondary" onClick={() => setDark(!dark)} aria-label="Toggle dark mode">
-                {dark ? <Sun className="h-4 w-4 text-amber-500" /> : <Moon className="h-4 w-4" />}
-              </Button>
-
-              <div className="h-5 w-px bg-border" />
-            </>
-          )}
-
-          {isVsCode && (
-            <Button
-              variant={rightOpen ? "secondary" : "ghost"}
-              size="icon"
-              className="h-8 w-8"
-              onClick={() => setRightOpen((v) => !v)}
-              title="Toggle Design Panel"
-            >
-              <Paintbrush className="h-4 w-4" />
-            </Button>
-          )}
-
-          <Button
-            variant="outline"
-            size={isVsCode ? "icon" : "sm"}
-            className="h-8 gap-1.5 text-xs"
-            title="Md2Docs: Share Link"
-            aria-label="Share"
-            onClick={() => {
-              const vscode = getVsCodeApi();
-              if (vscode) vscode.postMessage({ type: "requestShare" });
-              else setShareOpen(true);
-            }}
-          >
-            <Share2 className="h-3.5 w-3.5" />
-            {!isVsCode && <span className={WIDE}>Share</span>}
-          </Button>
-
-          <Button
-            variant="outline"
-            size="sm"
-            className="h-8 gap-1.5 text-xs hover:text-red-500 hover:border-red-200"
-            title="Md2Docs: Save as PDF"
-            onClick={() => runExport("pdf")}
-          >
-            <PdfIcon className="h-4 w-4" />
-            PDF
-          </Button>
-
-          <Button
-            variant="outline"
-            size="sm"
-            className="h-8 gap-1.5 text-xs hover:text-blue-600 hover:border-blue-300"
-            title="Md2Docs: Save as Word (.docx)"
-            disabled={busy === "docx"}
-            onClick={() => runExport("docx")}
-          >
-            <WordIcon className="h-4 w-4" />
-            Word
-          </Button>
-
-          {!isVsCode && (
-            <div className="relative group">
-              <Button
-                variant="outline"
-                size="sm"
-                className="h-8 px-2 text-xs gap-1 hover:bg-secondary"
-                title="More Export Options"
-              >
-                <span>More</span>
-                <ChevronDown className="h-3 w-3 opacity-60" />
-              </Button>
-              <div className="absolute right-0 top-full mt-1 hidden group-hover:flex group-focus-within:flex flex-col w-48 rounded-xl border border-border/80 bg-background/95 p-1.5 shadow-xl backdrop-blur-md z-50 animate-in fade-in zoom-in-95 duration-100">
-                <button
-                  type="button"
-                  onClick={() => runExport("html")}
-                  className="flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-xs text-foreground hover:bg-muted text-left transition-colors"
-                >
-                  <HtmlIcon className="h-4 w-4" />
-                  <div className="flex-1">
-                    <div className="font-medium">Export HTML</div>
-                    <div className="text-[9px] text-muted-foreground">Standalone web page</div>
-                  </div>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => printDocument()}
-                  className="flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-xs text-foreground hover:bg-muted text-left transition-colors"
-                >
-                  <Printer className="h-3.5 w-3.5 text-blue-500" />
-                  <div className="flex-1">
-                    <div className="font-medium">Print Page</div>
-                    <div className="text-[9px] text-muted-foreground">Browser print (⌘+P)</div>
-                  </div>
-                </button>
-
-                <div className="h-px bg-border/60 my-1" />
-
-                <button
-                  type="button"
-                  onClick={() => {
-                    if (navigator.clipboard && window.ClipboardItem) {
-                      const blobHtml = new Blob([html], { type: "text/html" });
-                      const blobText = new Blob([markdown], { type: "text/plain" });
-                      const data = [new ClipboardItem({ "text/html": blobHtml, "text/plain": blobText })];
-                      navigator.clipboard.write(data).then(() => {
-                        alert("Rich formatted document copied to clipboard! You can paste directly into Google Docs, Notion, or Email.");
-                      });
-                    } else {
-                      navigator.clipboard.writeText(markdown);
-                      alert("Markdown copied to clipboard!");
-                    }
-                  }}
-                  className="flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-xs text-foreground hover:bg-muted text-left transition-colors"
-                >
-                  <Copy className="h-3.5 w-3.5 text-emerald-600" />
-                  <div className="flex-1">
-                    <div className="font-medium">Copy Rich Text</div>
-                    <div className="text-[9px] text-muted-foreground">Paste to Docs / Notion</div>
-                  </div>
-                </button>
-              </div>
-            </div>
-          )}
-        </div>
+        {isVsCode && <span className="flex-1" />}
+        <button type="button" aria-label="Design" aria-pressed={design} title="Design" onClick={toggleDesign} className={cn(HEAD, design && "bg-muted", phone && "px-2.5")}>
+          <Palette className="h-4 w-4" />{!phone && "Design"}
+        </button>
+        {(!phone || isVsCode) && <button type="button" title="Md2Docs: Share Link" aria-label="Share" onClick={share} className={HEAD}><Share2 className="h-4 w-4" />{(!isVsCode || !phone) && "Share"}</button>}
+        {!isVsCode && !phone && <CommitButton />}
+        <ExportMenu onExport={runExport} busy={busy} web={!isVsCode} phone={phone && !isVsCode} onShare={share} onCopy={copyRich}
+          onCommit={signedIn ? () => useGitStore.getState().set({ dialog: "commit" }) : null} />
       </header>
 
-      {/* ── 3-column workspace ── */}
-      <div className="flex flex-1 min-h-0 overflow-hidden">
+      <div className="flex min-h-0 flex-1 overflow-hidden">
+        {/* kept while hidden, with its cursor and its place */}
+        {!isVsCode && (
+          <section aria-label="Text" hidden={!showText} className={cn("min-w-0 flex-col", showText ? "flex" : "hidden", phone && "w-full")} style={phone ? undefined : { width: `${width}%` }}>
+            <div className="relative z-10 flex shrink-0 select-none items-center gap-0.5 px-3 py-2">
+              <InsertMenu onInsert={insertMarkdown} onExample={openExample} />
+              <span className="mx-1.5 h-[18px] w-px bg-border" />
+              <button type="button" className={TOOL} onClick={() => insertMarkdown("bold")} title="Bold" aria-label="Bold"><Bold className="h-[15px] w-[15px]" /></button>
+              <button type="button" className={TOOL} onClick={() => insertMarkdown("italic")} title="Italic" aria-label="Italic"><Italic className="h-[15px] w-[15px]" /></button>
+              <button type="button" className={TOOL} onClick={() => insertMarkdown("link")} title="Link" aria-label="Link"><Link2 className="h-[15px] w-[15px]" /></button>
+              <button type="button" className={TOOL} onClick={() => insertMarkdown("code")} title="Code" aria-label="Code"><Code className="h-[15px] w-[15px]" /></button>
+              <span className="flex-1" />
+              <button type="button" className={TOOL} onClick={handleUndo} disabled={!canUndo} title="Undo (Ctrl+Z)" aria-label="Undo"><Undo2 className="h-[15px] w-[15px]" /></button>
+              <button type="button" className={TOOL} onClick={handleRedo} disabled={!canRedo} title="Redo (Ctrl+Y)" aria-label="Redo"><Redo2 className="h-[15px] w-[15px]" /></button>
+            </div>
+            <div className="relative min-h-0 flex-1">
+              <MarkdownEditor id="md-textarea" value={markdown} onChange={(e) => setMarkdown(e.target.value)} onKeyDown={handleKeyDown} onPaste={onPaste}
+                placeholder={"# Title\n\nWrite here, or type / to add something."} />
+            </div>
+            <div className={cn("flex shrink-0 select-none gap-4 px-7 py-2.5 text-[12.5px] text-muted-foreground", phone && "pb-[72px]")}>
+              <span title={`${markdown.length} characters, ${Math.max(1, Math.ceil(words / 200))} min to read`}>{words} {words === 1 ? "word" : "words"}</span>
+              <SavedNote />
+            </div>
+          </section>
+        )}
+        {showText && !phone && <Divider width={width} setWidth={setWidth} />}
 
-        {!isVsCode && <GitHubSidebar onNew={newDocument} onTemplates={() => setTemplatesOpen(true)} />}
+        {/* the hidden page still measures, so exports are right from either side */}
+        <section aria-label="Pages" className={cn("min-h-0 min-w-0 flex-1", !showPage && "invisible absolute inset-0 -z-10")}>
+          <PagedPreview html={html} lift={phone && !isVsCode} text={isVsCode || phone ? null : { shown: textOpen, toggle: () => setTextOpen(!textOpen) }} />
+        </section>
 
-        {/* LEFT SIDEBAR — Editor */}
-        <div
-          className="flex flex-col border-r bg-background overflow-hidden transition-all duration-300 shrink-0"
-          style={{ width: leftOpen ? "340px" : "0px" }}
-        >
-          <div className="flex items-center justify-between border-b px-4 py-2 bg-muted/10 shrink-0">
-            <span className="text-[11px] font-bold uppercase tracking-widest text-muted-foreground">Markdown Source</span>
-            <Button variant="ghost" size="icon" className="h-5 w-5 rounded hover:bg-secondary" onClick={() => setLeftOpen(false)}>
-              <X className="h-3 w-3" />
-            </Button>
-          </div>
-
-          {/* Editor Toolbar */}
-          <div className="relative z-10 flex items-center gap-0.5 border-b bg-muted/20 px-2 py-1 select-none shrink-0">
-            <Button variant="ghost" size="icon" className="h-7 w-7 rounded hover:bg-secondary/80 disabled:opacity-30" onClick={handleUndo} disabled={!canUndo} title="Undo (Ctrl+Z)">
-              <Undo className="h-3.5 w-3.5" />
-            </Button>
-            <Button variant="ghost" size="icon" className="h-7 w-7 rounded hover:bg-secondary/80 disabled:opacity-30" onClick={handleRedo} disabled={!canRedo} title="Redo (Ctrl+Y)">
-              <Redo className="h-3.5 w-3.5" />
-            </Button>
-            <div className="h-4 w-px bg-border mx-1.5" />
-            <Button variant="ghost" size="icon" className="h-7 w-7 rounded hover:bg-secondary/80" onClick={() => insertMarkdown("bold")} title="Bold"><Bold className="h-3.5 w-3.5" /></Button>
-            <Button variant="ghost" size="icon" className="h-7 w-7 rounded hover:bg-secondary/80" onClick={() => insertMarkdown("italic")} title="Italic"><Italic className="h-3.5 w-3.5" /></Button>
-            <Button variant="ghost" size="icon" className="h-7 w-7 rounded hover:bg-secondary/80" onClick={() => insertMarkdown("code")} title="Inline code"><Code className="h-3.5 w-3.5" /></Button>
-            <Button variant="ghost" size="icon" className="h-7 w-7 rounded hover:bg-secondary/80" onClick={() => insertMarkdown("link")} title="Link"><Link2 className="h-3.5 w-3.5" /></Button>
-            <InsertMenu onInsert={insertMarkdown} onExample={openExample} />
-          </div>
-
-          {/* Syntax-Highlighted Markdown Editor */}
-          <div className="flex-1 min-h-0 relative">
-            <MarkdownEditor
-              id="md-textarea"
-              value={markdown}
-              onChange={(e) => setMarkdown(e.target.value)}
-              onKeyDown={handleKeyDown}
-              onPaste={onPaste}
-              placeholder="# Paste your markdown here…"
-            />
-          </div>
-
-
-          {/* Stats footer */}
-          <div className="flex items-center justify-between border-t bg-muted/20 px-3 py-1.5 text-[10px] text-muted-foreground/80 font-medium select-none shrink-0">
-            <span className="flex items-center gap-1"><Info className="h-3 w-3 text-muted-foreground" />{stats.minRead} min read</span>
-            <div className="flex gap-3"><span>{stats.words} words</span><span>{stats.chars} chars</span></div>
-          </div>
-        </div>
-
-        {/* MIDDLE — Document Preview (always fills remaining space) */}
-        <div className="flex flex-1 min-w-0 min-h-0 overflow-hidden" style={{ width: "100%", height: "100%" }}>
-          <PagedPreview html={html} />
-        </div>
-
-        {/* RIGHT SIDEBAR — Design Panel */}
-        <div
-          className="flex flex-col border-l bg-background overflow-hidden transition-all duration-300 shrink-0"
-          style={{ width: rightOpen ? "300px" : "0px" }}
-        >
-          <div className="flex items-center justify-between border-b px-4 py-2 bg-muted/10 shrink-0">
-            <span className="text-[11px] font-bold uppercase tracking-widest text-muted-foreground">Design Options</span>
-            {!isVsCode && (
-              <Button variant="ghost" size="icon" className="h-5 w-5 rounded hover:bg-secondary" onClick={() => setRightOpen(false)}>
-                <X className="h-3 w-3" />
-              </Button>
-            )}
-          </div>
-          <Tabs defaultValue="templates" className="flex min-h-0 flex-1 flex-col px-4 pt-3 overflow-hidden">
-            <TabsList className="w-full h-8 shrink-0">
-              <TabsTrigger value="templates" className="flex-1 text-xs py-1">Templates</TabsTrigger>
-              <TabsTrigger value="styles" className="flex-1 text-xs py-1">Styles</TabsTrigger>
-            </TabsList>
-            <TabsContent value="templates" className="min-h-0 flex-1 overflow-y-auto pb-4 pt-1">
-              <TemplateGallery />
-            </TabsContent>
-            <TabsContent value="styles" className="min-h-0 flex-1 overflow-y-auto pb-4 pt-1">
-              <CustomizePanel />
-            </TabsContent>
-          </Tabs>
-        </div>
-
+        {design && !phone && <aside aria-label="Design" className={cn("shrink-0 border-l", isVsCode ? "w-[300px]" : "w-[336px]")}>{panel}</aside>}
       </div>
+      {design && phone && <aside aria-label="Design" className="absolute inset-0 z-[55] bg-background">{panel}</aside>}
+
+      {phone && !isVsCode && !design && (
+        <div role="group" aria-label="Show" className="absolute bottom-4 left-1/2 z-40 flex -translate-x-1/2 gap-1 rounded-[13px] border bg-background p-1 shadow-2xl">
+          {[["text", "Text"], ["page", "Page"]].map(([id, name]) => (
+            <button key={id} type="button" aria-pressed={tab === id} onClick={() => setTab(id)} className={cn("h-10 rounded-[9px] px-7 text-sm font-medium", tab === id ? "bg-secondary" : "text-muted-foreground")}>{name}</button>
+          ))}
+        </div>
+      )}
 
       {!isVsCode && <><GitHubStatusBar /><GitHubDialogs onInsert={(line) => insertBlocks([line])} /></>}
 
       <SaveErrorBar />
-      <ExportCheck problems={check?.problems} onClose={() => setCheck(null)} onExport={() => { setCheck(null); exportNow(check.format); }} />
+      <ExportCheck problems={check?.problems} onClose={() => setCheck(null)} onExport={() => { setCheck(null); exportNow(check.format); }}
+        onShow={() => { setTextOpen(true); setTab("text"); }} />
       <ShareDialog open={shareOpen} onOpenChange={setShareOpen} baseUrl={shareBase} />
       <PdfDialog open={pdfOpen} onOpenChange={setPdfOpen} />
       <TemplatesDialog open={templatesOpen} onOpenChange={setTemplatesOpen} />
     </div>
+  );
+}
+
+/* How much of the window the text takes, in percent. */
+const START_WIDTH = 44;
+function useTextWidth() {
+  const [width, set] = useState(() => Number(localStorage.getItem("md2docs_text_width")) || START_WIDTH);
+  return [width, (value) => {
+    const next = Math.round(Math.min(70, Math.max(22, value)) * 10) / 10;
+    set(next);
+    try { localStorage.setItem("md2docs_text_width", String(next)); } catch { /* private mode */ }
+  }];
+}
+
+function Divider({ width, setWidth }) {
+  const onPointerDown = (e) => {
+    e.preventDefault();
+    e.currentTarget.setPointerCapture(e.pointerId);
+  };
+  return (
+    <div role="separator" aria-orientation="vertical" aria-label="Width of the text" aria-valuenow={Math.round(width)} aria-valuemin={22} aria-valuemax={70} tabIndex={0} title="Drag to resize"
+      onPointerDown={onPointerDown} onPointerMove={(e) => e.currentTarget.hasPointerCapture(e.pointerId) && setWidth((e.clientX / window.innerWidth) * 100)}
+      onDoubleClick={() => setWidth(START_WIDTH)}
+      onKeyDown={(e) => { const by = { ArrowLeft: -2, ArrowRight: 2 }[e.key]; if (by) { e.preventDefault(); setWidth(width + by); } }}
+      className="relative z-20 w-px shrink-0 cursor-col-resize touch-none bg-border outline-none after:absolute after:inset-y-0 after:-left-1 after:w-[9px] hover:bg-primary focus-visible:bg-primary active:bg-primary" />
   );
 }

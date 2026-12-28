@@ -40,6 +40,19 @@ export function parseFrontMatter(markdown = ""): FrontMatter {
   return out;
 }
 
+const NAMES: Record<string, string> = { orientation: "page", organisation: "organization" };
+
+/* Gives a setting that the file already has another value. A file without that line stays as it is. */
+export function setFileLine(markdown: string, name: string, value: string) {
+  const lines = markdown.split("\n");
+  const end = frontMatterEnd(lines);
+  for (let n = 1; n < end; n++) {
+    const key = lines[n].match(/^([\w-]+)\s*:\s*\S/)?.[1]?.toLowerCase();
+    if (key && (NAMES[key] || key) === name) lines[n] = `${lines[n].split(":")[0]}: ${value}`;
+  }
+  return lines.join("\n");
+}
+
 /* "Editorial", "editorial" or a custom template's name → its key. */
 export function findTemplate(name: string | undefined, ...sets: Record<string, any>[]) {
   if (!name) return undefined;

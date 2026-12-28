@@ -4,7 +4,8 @@
    the server has a GitHub app; VS Code has its own Git. */
 import { useEffect, useMemo, useState } from "react";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
-import { AppMenu } from "@/components/AppSwitcher";
+import { useOpen } from "@/components/Opener";
+import { useLibrary } from "@/store/useLibrary";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import DiagramPicker from "@/components/DiagramPicker";
@@ -13,8 +14,8 @@ import { useGitStore, keyOf, splitKey, isChanged, isNew, changedKeys } from "@/s
 import { TEMPLATE_FILE } from "@/lib/templateFile";
 import { diffLines } from "@/lib/diff";
 import {
-  Github, Plus, Settings, LogOut, LayoutGrid, FilePen, PanelLeft, ChevronRight, ChevronDown, Folder, FileText,
-  Lock, Files, History, GitBranch, GitCommitHorizontal, CheckCircle2, RefreshCw, Undo2, ExternalLink, Check,
+  Github, Plus, LogOut, BookMarked, ChevronRight, ChevronDown, Folder, FileText,
+  Lock, Files, History, GitBranch, GitCommitHorizontal, CheckCircle2, RefreshCw, Undo2, ExternalLink,
 } from "lucide-react";
 
 const isMarkdown = (p) => /\.(md|markdown)$/i.test(p);
@@ -40,17 +41,17 @@ function buildTree(paths) {
 
 function Row({ depth, active, dirty, onClick, title, children }) {
   return (
-    <button type="button" title={title} onClick={onClick} style={{ paddingLeft: 6 + depth * 14 }}
-      className={`flex h-7 w-full items-center gap-1.5 rounded-md pr-2 text-left text-xs hover:bg-muted ${active ? "bg-primary/15 font-medium" : ""}`}>
+    <button type="button" title={title} onClick={onClick} style={{ paddingLeft: 8 + depth * 16 }}
+      className={`flex h-[34px] w-full items-center gap-2 rounded-lg pr-2 text-left text-sm text-muted-foreground hover:bg-muted hover:text-foreground ${active ? "bg-muted font-medium text-foreground" : ""}`}>
       {children}
-      {dirty && <span className="ml-auto h-1.5 w-1.5 shrink-0 rounded-full bg-amber-400" title="Modified" />}
+      {dirty && <span className="ml-auto h-1.5 w-1.5 shrink-0 rounded-full bg-primary" title="Not committed" />}
     </button>
   );
 }
 
 /* A folder or repository row with "open everything here as one document". */
 function CombineRow({ repo, folder, label, children }) {
-  const openFolder = useGitStore((s) => s.openFolder);
+  const openFolder = useOpen().folder;
   const title = `Combine all of ${label} into one document`;
   return (
     <div className="group flex items-center">
@@ -64,7 +65,8 @@ function CombineRow({ repo, folder, label, children }) {
 }
 
 function Nodes({ repo, nodes, depth }) {
-  const { expanded, files, activeKey, toggle, openFile } = useGitStore();
+  const { expanded, files, activeKey, toggle } = useGitStore();
+  const { file: openFile } = useOpen();
   return nodes.map((n) => {
     const key = keyOf(repo, n.path);
     if (n.children) {
@@ -72,8 +74,8 @@ function Nodes({ repo, nodes, depth }) {
         <div key={key}>
           <CombineRow repo={repo} folder={n.path} label={n.name}>
             <Row depth={depth} onClick={() => toggle(key)} title={n.path} dirty={changedKeys(files).some((k) => k.startsWith(`${key}/`))}>
-              {expanded[key] ? <ChevronDown className="h-3 w-3 shrink-0 opacity-60" /> : <ChevronRight className="h-3 w-3 shrink-0 opacity-60" />}
-              <Folder className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
+              {expanded[key] ? <ChevronDown className="h-3.5 w-3.5 shrink-0 opacity-70" /> : <ChevronRight className="h-3.5 w-3.5 shrink-0 opacity-70" />}
+              <Folder className="h-4 w-4 shrink-0" strokeWidth={1.75} />
               <span className="truncate">{n.name}</span>
             </Row>
           </CombineRow>
@@ -83,7 +85,7 @@ function Nodes({ repo, nodes, depth }) {
     }
     return (
       <Row key={key} depth={depth + 1} active={activeKey === key} dirty={isChanged(files[key])} title={`Open ${n.path}`} onClick={() => openFile(repo, n.path)}>
-        <FileText className="h-3.5 w-3.5 shrink-0 text-blue-500" />
+        <FileText className="h-4 w-4 shrink-0" strokeWidth={1.75} />
         <span className="truncate">{n.name}</span>
       </Row>
     );
@@ -99,114 +101,108 @@ function Repo({ repo }) {
     <div>
       <CombineRow repo={repo.id} folder="" label={repo.id.split("/")[1]}>
         <Row depth={0} title={repo.id} onClick={() => toggle(repo.id)} dirty={changedKeys(files).some((k) => k.startsWith(`${repo.id}::`))}>
-          {open ? <ChevronDown className="h-3 w-3 shrink-0 opacity-60" /> : <ChevronRight className="h-3 w-3 shrink-0 opacity-60" />}
-          <Github className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
-          <span className="truncate font-semibold">{repo.id.split("/")[1]}</span>
+          {open ? <ChevronDown className="h-3.5 w-3.5 shrink-0 opacity-70" /> : <ChevronRight className="h-3.5 w-3.5 shrink-0 opacity-70" />}
+          <BookMarked className="h-4 w-4 shrink-0" strokeWidth={1.75} />
+          <span className="truncate font-medium text-foreground">{repo.id.split("/")[1]}</span>
           {repo.private && <Lock className="ml-auto h-3 w-3 shrink-0 opacity-40" />}
         </Row>
       </CombineRow>
-      {open && !list && <p className="py-1 pl-8 text-[11px] text-muted-foreground">Loading files…</p>}
-      {open && list && !tree.length && <p className="py-1 pl-8 text-[11px] text-muted-foreground">No Markdown files</p>}
+      {open && !list && <p className="py-1.5 pl-9 text-[13px] text-muted-foreground">Loading files…</p>}
+      {open && list && !tree.length && <p className="py-1.5 pl-9 text-[13px] text-muted-foreground">No Markdown files</p>}
       {open && <Nodes repo={repo.id} nodes={tree} depth={0} />}
     </div>
   );
 }
 
-function Item({ icon: Icon, label, onClick, rail, active }) {
+/* The chosen repositories and their files, or the way to get them. */
+export function Repositories() {
+  const { configured, user, repos, set } = useGitStore();
+  if (!configured || !user) return null;
   return (
-    <button type="button" onClick={onClick} title={label} aria-label={label}
-      className={`flex shrink-0 items-center rounded-lg transition-colors ${rail ? "h-10 w-10 justify-center" : "h-8 gap-2.5 px-2.5 text-xs"} ${active ? "bg-primary/15 font-medium text-foreground" : "text-muted-foreground hover:bg-muted hover:text-foreground"}`}>
-      <Icon className={`h-4 w-4 ${active ? "text-primary" : ""}`} />
-      {!rail && <span>{label}</span>}
-    </button>
-  );
-}
-
-export function GitHubSidebar({ onNew, onTemplates }) {
-  const { configured, user, repos, collapsed: rail, set, signOut, init } = useGitStore();
-  useEffect(() => { init(); }, []);
-  if (!configured) return null;
-  return (
-    <aside aria-label="Repositories" className={`flex shrink-0 flex-col border-r bg-background ${rail ? "w-[52px] items-center" : "w-56"}`}>
-      <div className="p-2">
-        {rail ? <Item icon={Plus} label="New document" rail onClick={onNew} /> : (
-          <Button variant="secondary" size="sm" className="h-8 w-full gap-2 text-xs" onClick={onNew}>
-            <Plus className="h-3.5 w-3.5" /> New document
-          </Button>
+    <section aria-label="Repositories" className="flex min-h-0 flex-1 flex-col">
+      <div className="flex items-center justify-between pb-1 pl-2.5 pr-1 pt-5 text-xs font-medium text-muted-foreground">
+        <span>Repositories</span>
+        <button type="button" title="Choose repositories" aria-label="Choose repositories" onClick={() => set({ dialog: "repos" })} className="rounded-md p-1.5 hover:bg-muted hover:text-foreground">
+          <Plus className="h-4 w-4" />
+        </button>
+      </div>
+      <div className="min-h-0 flex-1 overflow-y-auto pb-2">
+        {repos.length ? repos.map((r) => <Repo key={r.id} repo={r} />) : (
+          <button type="button" onClick={() => set({ dialog: "repos" })} className="mx-1 flex w-[calc(100%-8px)] items-center gap-2 rounded-lg border border-dashed px-3 py-2.5 text-[13px] text-muted-foreground hover:border-primary hover:text-foreground">
+            <Plus className="h-4 w-4" /> Choose repositories
+          </button>
         )}
       </div>
-      <nav className={`flex flex-col gap-0.5 ${rail ? "" : "px-2"}`}>
-        <Item icon={FilePen} label="Editor" rail={rail} active />
-        <Item icon={LayoutGrid} label="Templates" rail={rail} onClick={onTemplates} />
-      </nav>
-      {rail ? <div className="flex-1" /> : (
-        <>
-          <div className="flex items-center justify-between pb-1 pl-4 pr-2 pt-4 text-[11px] font-semibold text-muted-foreground">
-            <span>Repositories</span>
-            {user && (
-              <button type="button" title="Choose repositories" aria-label="Choose repositories" onClick={() => set({ dialog: "repos" })} className="rounded-md p-1.5 hover:bg-muted hover:text-foreground">
-                <Settings className="h-3.5 w-3.5" />
-              </button>
-            )}
-          </div>
-          <div className="min-h-0 flex-1 overflow-y-auto px-2">
-            {!user ? (
-              <div className="space-y-2 px-1">
-                <p className="text-[11px] text-muted-foreground">Sign in to open Markdown from your repositories and push it back.</p>
-                <Button size="sm" className="h-8 w-full gap-2 text-xs" onClick={signIn}><Github className="h-3.5 w-3.5" /> Sign in with GitHub</Button>
-              </div>
-            ) : repos.length ? repos.map((r) => <Repo key={r.id} repo={r} />) : (
-              <button type="button" onClick={() => set({ dialog: "repos" })} className="flex w-full items-center gap-2 rounded-md border border-dashed border-border px-3 py-2 text-xs hover:border-primary">
-                <Plus className="h-3.5 w-3.5" /> Choose repositories
-              </button>
-            )}
-          </div>
-        </>
-      )}
-      <div className={`flex flex-col gap-0.5 p-2 ${rail ? "" : "border-t"}`}>
-        {rail && !user && <Item icon={Github} label="Sign in with GitHub" rail onClick={signIn} />}
-        <AppMenu up className={`flex shrink-0 items-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground ${rail ? "h-10 w-10 justify-center" : "h-8 w-full gap-2.5 px-2.5 text-xs"}`}>
-          <LayoutGrid className="h-4 w-4" />
-          {!rail && <span>Switch app</span>}
-        </AppMenu>
-        {user && <Item icon={LogOut} label={`Sign out ${user.login}`} rail={rail} onClick={signOut} />}
-        <Item icon={PanelLeft} label={rail ? "Show files" : "Fold to icons"} rail={rail} onClick={() => set({ collapsed: !rail })} />
-      </div>
-    </aside>
+    </section>
   );
 }
 
-/* "repo / file.md  ✓ Saved" in the header; `children` shows for local documents. */
+export function SignInCard() {
+  const { configured, user } = useGitStore();
+  if (!configured || user) return null;
+  return (
+    <section aria-label="GitHub" className="mt-auto rounded-xl border bg-card p-3.5">
+      <h2 className="text-sm font-semibold">Keep files in GitHub</h2>
+      <p className="mb-3 mt-1 text-[13px] leading-snug text-muted-foreground">Open and save documents in your own repositories.</p>
+      <button type="button" onClick={signIn} className="flex h-9 w-full items-center justify-center gap-2 rounded-lg bg-foreground text-sm font-medium text-background hover:bg-foreground/90">
+        <Github className="h-4 w-4" /> Sign in with GitHub
+      </button>
+    </section>
+  );
+}
+
+/* Who is signed in, and the way out. */
+export function Account() {
+  const { user, signOut } = useGitStore();
+  if (!user) return null;
+  return (
+    <div className="flex h-11 shrink-0 items-center gap-2.5 px-1.5">
+      <span aria-hidden="true" className="grid h-7 w-7 place-items-center rounded-full bg-violet-600 text-xs font-semibold uppercase text-white">{user.login[0]}</span>
+      <span className="min-w-0 flex-1 truncate text-sm">{user.login}</span>
+      <button type="button" title="Sign out" aria-label={`Sign out ${user.login}`} onClick={signOut} className="rounded-lg p-2 text-muted-foreground hover:bg-muted hover:text-foreground">
+        <LogOut className="h-4 w-4" />
+      </button>
+    </div>
+  );
+}
+
+/* The open file's name and place in the header; `children` shows for a document of this browser. */
 export function GitHubCrumb({ children }) {
   const { user, activeKey, files, set } = useGitStore();
   if (!user || !files[activeKey]) return children;
   const { repo, path } = splitKey(activeKey);
   return (
-    <div className="flex min-w-0 items-center gap-1.5 border-l px-2 text-xs" title={`${repo}/${path}`}>
-      <span className="max-w-[120px] truncate text-muted-foreground lg:max-xl:hidden">{repo.split("/")[1]}</span>
-      <span className="text-muted-foreground/50 lg:max-xl:hidden">/</span>
-      <span className="min-w-0 max-w-[200px] truncate font-medium">{path.split("/").pop()}</span>
-      <span role="status" className="flex shrink-0 items-center gap-1 text-muted-foreground" title={isChanged(files[activeKey]) ? "Kept in this browser until you push" : "Nothing to commit"}>
-        <Check className="h-3 w-3" /> {isChanged(files[activeKey]) ? "Draft saved" : "Saved"}
-      </span>
+    <div className="flex min-w-0 items-center gap-1" title={`${repo}/${path}`}>
+      <div className="min-w-0 leading-tight">
+        <div className="truncate text-sm font-semibold">{path.split("/").pop()}</div>
+        <div className="truncate text-xs text-muted-foreground">{[repo.split("/")[1], ...path.split("/").slice(0, -1)].join(" / ")}</div>
+      </div>
       {!isNew(files[activeKey]) && (
-        <button type="button" title="File history" aria-label="File history" onClick={() => set({ dialog: "history" })} className="rounded-md p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground">
-          <History className="h-3.5 w-3.5" />
+        <button type="button" title="File history" aria-label="File history" onClick={() => set({ dialog: "history" })} className="ml-1 rounded-lg p-2 text-muted-foreground hover:bg-muted hover:text-foreground">
+          <History className="h-4 w-4" />
         </button>
       )}
     </div>
   );
 }
 
-export function CommitButton() {
+/* "Saved" as far as this browser goes; what is not in GitHub yet is said in the bar below. */
+export function SavedNote() {
+  const { activeKey, files } = useGitStore();
+  const file = files[activeKey];
+  return <span role="status">{file ? (isChanged(file) ? "Draft saved" : "Saved") : "Saved in this browser"}</span>;
+}
+
+export function CommitButton({ onlyChanged = false }) {
   const { user, files, set } = useGitStore();
-  if (!user) return null;
   const n = changedKeys(files).length;
+  if (!user || (onlyChanged && !n)) return null;
   return (
-    <Button variant="outline" size="sm" className="h-8 gap-1.5 text-xs" aria-label="Commit" title="Commit" onClick={() => set({ dialog: "commit" })}>
-      <GitCommitHorizontal className="h-3.5 w-3.5" /> <span className="lg:max-xl:hidden">Commit</span>
-      {n > 0 && <span className="grid h-4 min-w-4 place-items-center rounded-full bg-amber-400 px-1 text-[10px] font-bold text-black">{n}</span>}
-    </Button>
+    <button type="button" aria-label="Commit" title="Commit" onClick={() => set({ dialog: "commit" })}
+      className="flex h-9 shrink-0 items-center gap-2 rounded-lg border bg-card px-3 text-sm font-medium hover:bg-muted">
+      <Github className="h-4 w-4" /> Commit
+      {n > 0 && <span className="grid h-[18px] min-w-[18px] place-items-center rounded-full bg-primary px-1 text-[11px] font-bold text-primary-foreground">{n}</span>}
+    </button>
   );
 }
 
@@ -227,14 +223,15 @@ function BranchSelect({ repo }) {
   );
 }
 
-export function GitHubStatusBar() {
+export function GitHubStatusBar({ home = false }) {
   const { user, repos, files, activeKey, busy, note, sync, discard, set } = useGitStore();
-  if (!user && !note) return null;
+  if (home ? !note && !busy : !note && !(user && files[activeKey])) return null;
   const repo = repos.find((r) => r.id === splitKey(activeKey).repo) || repos[0];
   const edited = isChanged(files[activeKey]);
   return (
-    <div role="region" aria-label="GitHub status" className="flex h-8 shrink-0 items-center gap-3 border-t bg-background px-3 text-xs text-muted-foreground">
-      {user && repo && (
+    <div role="region" aria-label="GitHub status" className="flex h-9 shrink-0 items-center gap-3 border-t bg-background px-4 text-xs text-muted-foreground">
+      {home && busy && <span role="status">{busy}</span>}
+      {!home && user && repo && (
         <>
           <BranchSelect repo={repo} />
           <button type="button" disabled={!!busy} onClick={sync} title="Get the latest from GitHub" className="flex items-center gap-1 rounded-md px-1.5 py-0.5 hover:bg-muted hover:text-foreground">
@@ -310,7 +307,8 @@ function CommitForm() {
   const changed = changedKeys(files);
   // a single change is shown straight away
   const [shown, setShown] = useState(() => (changed.length === 1 ? changed[0] : ""));
-  const local = !files[activeKey];
+  const editing = useLibrary((s) => s.open !== "");
+  const local = editing && !files[activeKey];
   const [message, setMessage] = useState("");
   const [pullRequest, setPullRequest] = useState(false);
   const [adding, setAdding] = useState(false);
@@ -367,7 +365,7 @@ function CommitForm() {
           {taken && <p className="text-xs text-destructive">That file already exists. Open it from the sidebar to change it.</p>}
         </div>
       )}
-      {templateRepo && (
+      {editing && templateRepo && (
         <label className="flex items-center gap-2 text-xs">
           <input type="checkbox" checked={template} onChange={(e) => setTemplate(e.target.checked)} />
           Save the current template to {templateRepo.split("/")[1]}/{TEMPLATE_FILE}

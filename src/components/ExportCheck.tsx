@@ -14,7 +14,7 @@ function reveal(find) {
   editor.focus();
 }
 
-export default function ExportCheck({ problems, onClose, onExport }) {
+export default function ExportCheck({ problems, onClose, onExport, onShow }) {
   return (
     <Dialog open={!!problems} onOpenChange={(open) => !open && onClose()}>
       <DialogContent className="flex max-h-[90vh] max-w-lg flex-col gap-3" aria-describedby={undefined}>
@@ -26,7 +26,7 @@ export default function ExportCheck({ problems, onClose, onExport }) {
             <li key={p.text} className="flex items-center gap-2 border-b border-border/50 px-3 py-2 text-xs last:border-0">
               <span className="min-w-0 flex-1 break-words">{p.text}</span>
               {p.find && (
-                <button type="button" className="shrink-0 underline" onClick={() => { onClose(); setTimeout(() => reveal(p.find), 150); }}>Show</button>
+                <button type="button" className="shrink-0 underline" onClick={() => { onClose(); onShow?.(); setTimeout(() => reveal(p.find), 150); }}>Show</button>
               )}
             </li>
           ))}

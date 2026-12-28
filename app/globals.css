@@ -4,47 +4,56 @@
 @tailwind utilities;
 
 @layer base {
+  /* The look of the Md2Magic front page: black and white, with amber for the one thing to do. */
   :root {
     --background: 0 0% 100%;
-    --foreground: 24 10% 10%;
+    --foreground: 240 6% 4%;
     --card: 0 0% 100%;
-    --card-foreground: 24 10% 10%;
+    --card-foreground: 240 6% 4%;
     --popover: 0 0% 100%;
-    --popover-foreground: 24 10% 10%;
-    --primary: 175 77% 26%;
-    --primary-foreground: 0 0% 100%;
-    --secondary: 60 5% 96%;
-    --secondary-foreground: 24 10% 10%;
-    --muted: 60 5% 96%;
-    --muted-foreground: 25 5% 45%;
-    --accent: 60 5% 96%;
-    --accent-foreground: 24 10% 10%;
-    --border: 20 6% 90%;
-    --input: 20 6% 90%;
-    --ring: 175 77% 26%;
-    --radius: 0.5rem;
-    --canvas: 20 6% 88%;
+    --popover-foreground: 240 6% 4%;
+    --primary: 39 91% 54%;
+    --primary-foreground: 0 0% 4%;
+    --key: 26 90% 37%; /* amber that can be read as text */
+    --secondary: 240 5% 96%;
+    --secondary-foreground: 240 6% 4%;
+    --muted: 240 5% 96%;
+    --muted-foreground: 240 4% 43%;
+    --accent: 240 5% 96%;
+    --accent-foreground: 240 6% 4%;
+    --destructive: 0 72% 45%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 240 6% 90%;
+    --input: 240 6% 88%;
+    --ring: 39 91% 48%;
+    --radius: 0.625rem;
+    --canvas: 240 5% 93%;
+    --side: 0 0% 98%;
   }
 
   .dark {
-    --background: 220 15% 10%;
-    --foreground: 220 10% 92%;
-    --card: 220 14% 13%;
-    --card-foreground: 220 10% 92%;
-    --popover: 220 14% 13%;
-    --popover-foreground: 220 10% 92%;
-    --primary: 172 60% 45%;
-    --primary-foreground: 220 15% 8%;
-    --secondary: 220 12% 18%;
-    --secondary-foreground: 220 10% 92%;
-    --muted: 220 12% 18%;
-    --muted-foreground: 220 8% 60%;
-    --accent: 220 12% 20%;
-    --accent-foreground: 220 10% 92%;
-    --border: 220 12% 22%;
-    --input: 220 12% 22%;
-    --ring: 172 60% 45%;
-    --canvas: 220 15% 7%;
+    --background: 240 10% 4%;
+    --foreground: 0 0% 98%;
+    --card: 240 9% 6%;
+    --card-foreground: 0 0% 98%;
+    --popover: 240 9% 6%;
+    --popover-foreground: 0 0% 98%;
+    --primary: 39 91% 54%;
+    --primary-foreground: 0 0% 4%;
+    --key: 39 91% 54%;
+    --secondary: 240 4% 14%;
+    --secondary-foreground: 0 0% 98%;
+    --muted: 240 6% 10%;
+    --muted-foreground: 240 5% 65%;
+    --accent: 240 5% 13%;
+    --accent-foreground: 0 0% 98%;
+    --destructive: 0 84% 65%;
+    --destructive-foreground: 0 0% 4%;
+    --border: 240 4% 16%;
+    --input: 240 4% 20%;
+    --ring: 39 91% 54%;
+    --canvas: 240 7% 8%;
+    --side: 240 10% 4%;
   }
 
   * {
@@ -99,53 +108,40 @@
 .preview-interactive a:hover,
 .preview-interactive img:hover,
 .preview-interactive hr:hover {
-  outline: 2px dashed rgba(99,102,241,0.35) !important;
-  outline-offset: 3px;
+  outline: 2px solid rgba(245, 168, 28, 0.55) !important;
+  outline-offset: 4px;
   border-radius: 3px;
   cursor: pointer;
 }
 
-/* per-type accent colours on hover */
-.preview-interactive h1:hover { outline-color: rgba(99,102,241,0.55) !important; }
-.preview-interactive h2:hover,
-.preview-interactive h3:hover,
-.preview-interactive h4:hover,
-.preview-interactive h5:hover,
-.preview-interactive h6:hover { outline-color: rgba(2,132,199,0.55) !important; }
-.preview-interactive table:hover { outline-color: rgba(5,150,105,0.55) !important; }
-.preview-interactive pre:hover  { outline-color: rgba(124,58,237,0.55) !important; }
-.preview-interactive blockquote:hover { outline-color: rgba(217,119,6,0.55) !important; }
-.preview-interactive a:hover    { outline-color: rgba(14,165,233,0.55) !important; }
-.preview-interactive img:hover  { outline-color: rgba(148,163,184,0.55) !important; }
-
 /* ── Editor Markdown Syntax Highlighting ──────────────────────────────────── */
 
 .md-heading {
-  @apply text-primary font-bold;
+  @apply text-primary font-semibold;
 }
 .md-blockquote {
-  @apply text-amber-600 dark:text-amber-400 italic;
+  @apply text-blue-700 dark:text-blue-300;
 }
 .md-code-block {
-  @apply text-purple-600 dark:text-purple-400 bg-muted/40 px-1 rounded;
+  @apply text-foreground/80;
 }
 .md-inline-code {
-  @apply text-rose-600 dark:text-rose-400 bg-muted/65 px-1 rounded font-semibold;
+  @apply text-blue-700 dark:text-blue-300;
 }
 .md-list-marker {
-  @apply text-emerald-600 dark:text-emerald-400 font-bold;
+  @apply text-blue-700 dark:text-blue-300;
 }
 .md-link {
-  @apply text-sky-600 dark:text-sky-400 underline;
+  @apply text-blue-700 dark:text-blue-300;
 }
 .md-image {
-  @apply text-pink-600 dark:text-pink-400;
+  @apply text-blue-700 dark:text-blue-300;
 }
 .md-html-tag {
-  @apply text-orange-600 dark:text-orange-400;
+  @apply text-muted-foreground;
 }
 .md-hr {
-  @apply text-muted-foreground font-bold tracking-widest;
+  @apply text-muted-foreground;
 }
 
 
@@ -160,3 +156,6 @@
 
 /* See app/home.tsx. */
 [data-shared] .front-page { visibility: hidden; }
+
+/* Titles of the app itself */
+.display { font-family: "Archivo Variable", ui-sans-serif, system-ui, sans-serif; font-stretch: 118%; font-weight: 800; letter-spacing: -0.022em; line-height: 1.04; }

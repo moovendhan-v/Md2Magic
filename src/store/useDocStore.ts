@@ -1,12 +1,14 @@
 import { create } from "zustand";
-import { TEMPLATES, DEFAULT_MD } from "@/lib/templates";
+import { TEMPLATES } from "@/lib/templates";
 import { normalizeStyles } from "@/lib/styles";
+import { recolour } from "@/lib/recolour";
 import { loadItem, saveItem } from "@/lib/storage";
 
 const clone = (o: any) => JSON.parse(JSON.stringify(o));
 
 const TEMPLATES_KEY = "md2docs_custom_templates_v1";
 let templatesLoaded: Promise<boolean> = Promise.resolve(true);
+export const templatesReady = () => templatesLoaded;
 /* Never before the stored ones are read, or they would be overwritten. */
 const persistTemplates = () =>
   templatesLoaded.then((ok) => ok && saveItem(TEMPLATES_KEY, JSON.stringify(useDocStore.getState().customTemplates), "your templates"));
@@ -60,7 +62,8 @@ export interface DocStore {
   setTemplate: (templateKey: string) => void;
   updateStyle: (group: string, key: string, value: any) => void;
   resetStyles: () => void;
-  setDark: (dark: boolean) => void;
+  setColour: (colour: string) => void;
+  setDark: (dark: boolean, remember?: boolean) => void;
   setElementOverride: (eid: string, inlineStyle: string) => void;
   clearElementOverride: (eid: string) => void;
   updateTocOption: (key: keyof TocOptions | string, value: any) => void;
@@ -79,7 +82,7 @@ function storedCover() {
 }
 
 export const useDocStore = create<DocStore>((set, get) => ({
-  markdown: DEFAULT_MD,
+  markdown: "",
   fileName: "document",
   templateKey: "boardroom",
   styles: clone(TEMPLATES.boardroom.styles),
@@ -168,6 +171,7 @@ export const useDocStore = create<DocStore>((set, get) => ({
   },
   updateStyle: (group, key, value) =>
     set({ styles: { ...get().styles, [group]: { ...get().styles[group], [key]: value } } }),
+  setColour: (colour) => set({ styles: recolour(get().styles, colour) }),
   resetStyles: () => {
     const state = get();
     const source = state.customTemplates[state.templateKey] || TEMPLATES[state.templateKey];
@@ -175,7 +179,8 @@ export const useDocStore = create<DocStore>((set, get) => ({
       set({ styles: normalizeStyles(source.styles), elementOverrides: {} });
     }
   },
-  setDark: (dark) => {
+  setDark: (dark, remember = false) => {
+    if (remember) try { localStorage.setItem("md2docs_theme", dark ? "dark" : "light"); } catch { /* private mode */ }
     if (typeof document !== "undefined") {
       document.documentElement.classList.toggle("dark", dark);
     }

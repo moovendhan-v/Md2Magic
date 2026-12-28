@@ -34,14 +34,14 @@ for (const [name, files] of Object.entries(samples)) {
   try {
     const page = await browser.newPage({ viewport: { width: 1500, height: 950 }, acceptDownloads: true });
     await page.goto(`http://127.0.0.1:${server.address().port}/dashboard`);
-    await page.locator('input[accept=".md,.markdown,.txt"]').setInputFiles(
+    await page.locator('main input[type="file"]').setInputFiles(
       files.map(([file, text]) => ({ name: file, mimeType: "text/markdown", buffer: Buffer.from(text) })),
     );
     await page.waitForTimeout(4000);
     const pages = await page.locator(".page-content-wrapper").count();
 
     const save = async (title, ext) => {
-      const [download] = await Promise.all([page.waitForEvent("download", { timeout: 90000 }), page.click(`button[title="${title}"]`)]);
+      const [download] = await Promise.all([page.waitForEvent("download", { timeout: 90000 }), page.click('button[aria-label="Export"]').then(() => page.click(`button[title="${title}"]`))]);
       const file = path.join(out, `${name}.${ext}`);
       await download.saveAs(file);
       return file;

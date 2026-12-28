@@ -11,10 +11,11 @@ import { layerHtml, today } from "@/lib/layers";
 import { paginate } from "@/lib/paginate";
 import { getVsCodeApi } from "@/lib/vscode";
 import { interpolate, pageLabel } from "@/lib/chrome";
-import { Button } from "@/components/ui/button";
-import { Plus, Minus, LayoutList, LayoutGrid, Shrink } from "lucide-react";
+import { Menu, MenuItem, MenuLine } from "@/components/ui/menu";
+import { Plus, Minus, PanelLeftClose, PanelLeftOpen, Check } from "lucide-react";
 import { compactHtml } from "@/lib/styles";
 import ElementInspector from "@/components/ElementInspector";
+import QuickBar, { hasQuickBar } from "@/components/QuickBar";
 
 /* ── element-type detection from clicked DOM node ───────────────────────────── */
 
@@ -78,9 +79,13 @@ const Html = memo(function Html({ html, ...props }) {
   return <div {...props} dangerouslySetInnerHTML={inner} />;
 });
 
+/* The zoom that shows a page as wide as there is room, but not larger than life. */
+const fitting = (room, width) => Math.min(1, Math.max(0.2, Math.floor(((room - (window.innerWidth < 640 ? 24 : 64)) / width) * 50) / 50));
+
 /* ── main component ──────────────────────────────────────────────────────────── */
 
-export default function PagedPreview({ html: source, readOnly = false }) {
+/* `text` ({ shown, toggle }) adds the button that shows and hides the Markdown beside the pages. */
+export default function PagedPreview({ html: source, readOnly = false, text = null, lift = false }) {
   const styles = useViewStyles();
   const pages = useDocStore((s) => s.pages);
   const setPages = useDocStore((s) => s.setPages);
@@ -182,7 +187,7 @@ export default function PagedPreview({ html: source, readOnly = false }) {
     if (!el) return;
     const fit = () => {
       if (userZoomed.current || !el.clientWidth) return;
-      setZoomValue(Math.min(1, Math.max(0.2, Math.floor(((el.clientWidth - 64) / geom.width) * 20) / 20)));
+      setZoomValue(fitting(el.clientWidth, geom.width));
     };
     const observer = new ResizeObserver(fit);
     observer.observe(el);
@@ -212,11 +217,51 @@ export default function PagedPreview({ html: source, readOnly = false }) {
     }
     if (readOnly) return;
     const { type, eid } = detectElementInfo(e.target);
+    if (type === "page") return setPicked(null);
     setInspectedType(type);
     setInspectedEid(eid);
     setInspectedImage(e.target.tagName === "IMG" ? e.target.getAttribute("src") : "");
-    setInspectorOpen(true);
+    if (!hasQuickBar(type) || eid == null) { setPicked(null); setInspectorOpen(true); return; }
+    // the same part can stand on two pages; remember which of them was clicked
+    const same = [...wrapperRef.current.querySelectorAll(`.preview-interactive [data-eid="${CSS.escape(eid)}"]`)];
+    setPicked({ type, eid, n: Math.max(0, same.findIndex((el) => el.contains(e.target))) });
   }, [readOnly]);
+
+  /* what was clicked, with its small toolbar */
+  const [picked, setPicked] = useState(null);
+  const [spot, setSpot] = useState(null);
+  const sheetsRef = useRef(null);
+  const place = () => {
+    const same = picked ? wrapperRef.current?.querySelectorAll(`.preview-interactive [data-eid="${CSS.escape(picked.eid)}"]`) : null;
+    const el = same && (same[picked.n] || same[0]);
+    if (!el) return setSpot(null);
+    const [a, o, w] = [el, sheetsRef.current, wrapperRef.current].map((x) => x.getBoundingClientRect());
+    setSpot({
+      box: { left: a.left - o.left - 7, top: a.top - o.top - 5, width: a.width + 14, height: a.height + 10 },
+      room: { left: w.left - o.left, width: w.width },
+    });
+  };
+  useLayoutEffect(place, [picked, pages, zoom, isHorizontal]);
+  useEffect(() => {
+    if (!picked) return;
+    const observer = new ResizeObserver(place);
+    observer.observe(wrapperRef.current);
+    const away = (e) => e.key === "Escape" && setPicked(null);
+    window.addEventListener("keydown", away);
+    return () => { observer.disconnect(); window.removeEventListener("keydown", away); };
+  }, [picked]);
+
+  /* the page in view */
+  const [current, setCurrent] = useState(1);
+  const onScroll = () => {
+    const w = wrapperRef.current;
+    const step = ((isHorizontal ? geom.width : geom.height) + 24) * zoom;
+    const [from, seen, whole] = isHorizontal ? [w.scrollLeft, w.clientWidth, w.scrollWidth] : [w.scrollTop, w.clientHeight, w.scrollHeight];
+    const at = from > 0 && from + seen >= whole - 2 ? Infinity : from + seen / 3; // the end is the last page
+    setCurrent(Math.min(pages.length || 1, Math.max(1, Math.ceil((at - 32) / step))));
+  };
+  useEffect(() => { if (wrapperRef.current) onScroll(); }, [pages.length, zoom, isHorizontal]);
+  const fitWidth = () => { userZoomed.current = false; const el = wrapperRef.current; setZoomValue(fitting(el.clientWidth, geom.width)); };
 
   /* ── container dimension maths ────────────────────────────────────────────── */
   const containerHeight = isHorizontal
@@ -249,60 +294,43 @@ export default function PagedPreview({ html: source, readOnly = false }) {
       />
 
       {/* Floating controls bar */}
-      <div className="absolute bottom-6 right-6 z-50 flex items-center gap-1 rounded-lg border bg-background/95 p-1 shadow-md backdrop-blur-sm">
-        {/* Layout toggle */}
-        <Button
-          variant={isHorizontal ? "secondary" : "ghost"}
-          size="icon"
-          className="h-7 w-7"
-          onClick={() => setCanvasLayout(isHorizontal ? "vertical" : "horizontal")}
-          title={isHorizontal ? "Switch to vertical layout" : "Switch to horizontal layout"}
-        >
-          {isHorizontal
-            ? <LayoutList className="h-3.5 w-3.5" />
-            : <LayoutGrid  className="h-3.5 w-3.5" />}
-        </Button>
-
-        <div className="h-4 w-px bg-border mx-0.5" />
-
-        <Button
-          variant={compact ? "secondary" : "ghost"}
-          size="sm"
-          className="h-7 gap-1 px-2 text-xs"
-          aria-pressed={compact}
-          onClick={() => setCompact(!compact, !readOnly)}
-          title="Compact: tighter spacing, fewer pages (also applies to exports)"
-        >
-          <Shrink className="h-3.5 w-3.5" /> Compact
-        </Button>
-
-        <div className="h-4 w-px bg-border mx-0.5" />
-
-        {/* Zoom */}
-        <Button variant="ghost" size="icon" className="h-7 w-7"
-          onClick={() => setZoom(Math.max(0.2, zoom - 0.1))} aria-label="Zoom out">
-          <Minus className="h-3.5 w-3.5" />
-        </Button>
-        <span className="min-w-[40px] text-center text-xs font-semibold tabular-nums text-foreground">
-          {Math.round(zoom * 100)}%
-        </span>
-        <Button variant="ghost" size="icon" className="h-7 w-7"
-          onClick={() => setZoom(Math.min(1.5, zoom + 0.1))} aria-label="Zoom in">
-          <Plus className="h-3.5 w-3.5" />
-        </Button>
+      <div role="toolbar" aria-label="Pages" className={`absolute left-1/2 z-40 flex -translate-x-1/2 items-center whitespace-nowrap rounded-xl border bg-background p-[3px] text-[13px] font-medium shadow-xl ${lift ? "bottom-[76px]" : "bottom-5"}`}>
+        {text && (
+          <button type="button" aria-label="Toggle editor panel" title={text.shown ? "Hide the text" : "Show the text"} onClick={text.toggle} className={TOOL}>
+            {text.shown ? <PanelLeftClose className="h-4 w-4" /> : <PanelLeftOpen className="h-4 w-4" />}
+          </button>
+        )}
+        <span className={`px-3 tabular-nums ${text ? "border-l" : ""} border-r`}>Page {current} of {Math.max(1, pages.length)}</span>
+        <button type="button" className={TOOL} onClick={() => setZoom(Math.max(0.2, zoom - 0.1))} aria-label="Zoom out"><Minus className="h-4 w-4" /></button>
+        <Menu up side="center" label="View" title="View" className="h-[30px] min-w-[52px] rounded-lg px-1.5 tabular-nums hover:bg-muted" button={() => `${Math.round(zoom * 100)}%`}>
+          <MenuItem onClick={fitWidth}>Fit the width</MenuItem>
+          <MenuItem onClick={() => setZoom(1)}>Real size</MenuItem>
+          <MenuLine />
+          <MenuItem checked={isHorizontal} end={isHorizontal && <Check className="h-4 w-4" />} onClick={() => setCanvasLayout(isHorizontal ? "vertical" : "horizontal")}>Pages side by side</MenuItem>
+          <MenuItem checked={compact} end={compact && <Check className="h-4 w-4" />} title="Tighter spacing, fewer pages (also in exports)" onClick={() => setCompact(!compact, !readOnly)}>Compact</MenuItem>
+        </Menu>
+        <button type="button" className={TOOL} onClick={() => setZoom(Math.min(1.5, zoom + 0.1))} aria-label="Zoom in"><Plus className="h-4 w-4" /></button>
       </div>
 
       {/* Scrollable canvas */}
-      <div ref={wrapperRef}
-        style={{ flex: 1, overflow: "auto", minHeight: 0, minWidth: 0, display: "flex", justifyContent: "center", alignItems: "flex-start" }}
-        className="p-8">
+      <div ref={wrapperRef} onScroll={onScroll}
+        style={{ flex: 1, overflow: "auto", minHeight: 0, minWidth: 0, display: "flex", justifyContent: isHorizontal ? "flex-start" : "safe center", alignItems: "flex-start" }}
+        className="p-3 pb-24 sm:p-8 sm:pb-24">
 
         {/* Outer div holds the scaled height/width so scrollbar is correct */}
-        <div style={{
+        <div ref={sheetsRef} style={{
           height: `${containerHeight}px`,
           width: `${containerWidth}px`,
           flexShrink: 0,
+          position: "relative",
+          margin: isHorizontal ? "0 auto" : undefined,
         }}>
+          {picked && spot && (
+            <>
+              <div aria-hidden="true" className="pointer-events-none absolute z-10 rounded-md border-2 border-primary bg-primary/[.08]" style={spot.box} />
+              <QuickBar type={picked.type} eid={picked.eid} box={spot.box} room={spot.room} onMore={() => setInspectorOpen(true)} onClose={() => setPicked(null)} />
+            </>
+          )}
           {/* Inner div is the scaled pages container */}
           <div
             style={{
@@ -487,11 +515,6 @@ export default function PagedPreview({ html: source, readOnly = false }) {
                     </div>
                   )}
                 </div>
-
-                {/* Page counter label below sheet */}
-                <div className="mt-1.5 text-center text-[11px] tracking-widest text-muted-foreground">
-                  PAGE {i + 1} / {pages.length}
-                </div>
               </div>
             ))}
           </div>
@@ -505,6 +528,8 @@ export default function PagedPreview({ html: source, readOnly = false }) {
     </div>
   );
 }
+
+const TOOL = "grid h-[30px] w-8 place-items-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground";
 
 /* "font-size:11pt;color:#111;" → React style object */
 function styleObj(css) {
