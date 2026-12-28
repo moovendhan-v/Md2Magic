@@ -88,7 +88,6 @@ const result = await esbuild.build({
   external,
   plugins: [stubs],
   loader: { ".css": "text" },
-  define: { "process.env.NEXT_PUBLIC_TEMPLATE_SOURCE": '""' },
   banner: { js: '"use client";' },
   metafile: true,
   sourcemap: dev,

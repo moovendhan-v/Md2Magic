@@ -5,11 +5,7 @@ import { builtinTemplates } from "@/services/templates/seed";
 
 let store: Promise<TemplateStoreApi> | null = null;
 
-/**
- * Per-instance Wasm template store, seeded with the built-in catalog.
- * Writes live as long as the function instance; plug a durable adapter
- * (Cloudflare KV / R2 storing `store.snapshot()` bytes) here for persistence.
- */
+/** The built-in catalog in the Wasm store, one for each running copy of the server. Nothing on the web may write to it. */
 export function serverTemplateStore(): Promise<TemplateStoreApi> {
   store ??= getServerEngine().then(async (engine) => {
     const created = engine.createStore();
