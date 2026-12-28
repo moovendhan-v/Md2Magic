@@ -55,11 +55,11 @@ export function AppMenu({ up = false, className = "", children }: { up?: boolean
 }
 
 /* In the top left corner. Md2Magic puts its own, which knows about its sign-in, in the same place. */
-export function AppSwitcher({ logo }: { logo?: ReactNode }) {
+export function AppSwitcher() {
   return (
     <span data-md2magic-slot="" className="flex shrink-0 items-center [&:has(md2magic-switcher)>span]:hidden">
       <AppMenu className="grid h-8 w-8 place-items-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground aria-expanded:bg-muted">
-        {logo ?? <LayoutGrid className="h-[17px] w-[17px]" strokeWidth={1.75} />}
+        <LayoutGrid className="h-[17px] w-[17px]" strokeWidth={1.75} />
       </AppMenu>
     </span>
   );
