@@ -6,7 +6,7 @@ import { call, inputOf, type Source, TOOLS } from "./mcp.ts";
 /* The same tools for UTCP (https://utcp.io), where an agent reads a manual and then calls each tool itself. */
 
 /** Where npx gets this from. The website has the package too, so nobody has to wait for npm. */
-export const RUN = "https://md2api.cybertechmind.com/md2api.tgz";
+export const RUN = "md2api";
 export const manual = (origin: string) => ({
   utcp_version: "1.0.1",
   manual_version: __VERSION__,

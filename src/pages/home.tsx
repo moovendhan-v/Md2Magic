@@ -43,7 +43,7 @@ components:
 `;
 const REPO = "https://github.com/moovendhan-v/md2api";
 const VSCODE = "https://marketplace.visualstudio.com/items?itemName=moovendhan-the-cybertechmind.md2api";
-const PACKAGE = "https://md2api.cybertechmind.com/md2api.tgz";
+const PACKAGE = "md2api";
 const SAMPLE: Address = { place: EXAMPLE, view: "docs" };
 
 const PAINS: Pain[] = [

@@ -30,10 +30,8 @@ npx md2api changes main --fail    # Does it break programs?
 npx md2api mock                   # A server from the examples
 npx md2api plan                   # What to update and to add in an app that uses it, as a task for your AI
 npx md2api utcp init              # The tools for UTCP
-claude mcp add md2api -- npx -y https://md2api.cybertechmind.com/md2api.tgz mcp
+claude mcp add md2api -- npx -y md2api mcp
 ```
-
-The command is not on npm yet, so write `npx https://md2api.cybertechmind.com/md2api.tgz` in place of `npx md2api`.
 
 All of it is explained in [the documentation](docs/guide.md), which is also [on the website](https://md2api.cybertechmind.com/docs).
 

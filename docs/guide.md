@@ -152,13 +152,13 @@ If the API is somebody else's, keep the version that your app was written for in
 Every page has **Copy for AI**, which copies it as Markdown. An assistant that works in your project can ask the file itself, with the MCP server that runs on your computer:
 
 ```bash
-claude mcp add md2api -- npx -y https://md2api.cybertechmind.com/md2api.tgz mcp
+claude mcp add md2api -- npx -y md2api mcp
 ```
 
 For Cursor, Claude Desktop and others:
 
 ```json
-{ "mcpServers": { "md2api": { "command": "npx", "args": ["-y", "https://md2api.cybertechmind.com/md2api.tgz", "mcp"] } } }
+{ "mcpServers": { "md2api": { "command": "npx", "args": ["-y", "md2api", "mcp"] } } }
 ```
 
 | Tool | What it answers |
@@ -180,7 +180,7 @@ Then ask: *What is new in the API? Update our code, and tell me what we could us
 If your app uses an API of somebody else, say where the API is, and which version your app was written for:
 
 ```bash
-claude mcp add shop-api -- npx -y https://md2api.cybertechmind.com/md2api.tgz mcp https://api.example.com/openapi.json --done openapi.json
+claude mcp add shop-api -- npx -y md2api mcp https://api.example.com/openapi.json --done openapi.json
 ```
 
 ### UTCP
@@ -188,7 +188,7 @@ claude mcp add shop-api -- npx -y https://md2api.cybertechmind.com/md2api.tgz mc
 With [UTCP](https://utcp.io), an agent finds and calls the same tools itself. This adds them to `.utcp_config.json` in your project, and keeps everything else in it:
 
 ```bash
-npx -y https://md2api.cybertechmind.com/md2api.tgz utcp init
+npx -y md2api utcp init
 ```
 
 `md2api utcp serve` gives them over HTTP instead, with the manual at `http://127.0.0.1:4011/utcp`. Only programs on your computer can ask there.
@@ -207,7 +207,7 @@ code --install-extension moovendhan-the-cybertechmind.md2api
 
 ## Commands
 
-The website has the package, so nothing has to be installed. Write this in place of `md2api`: `npx -y https://md2api.cybertechmind.com/md2api.tgz`
+Nothing has to be installed: write `npx -y md2api` in place of `md2api`.
 
 | Command | What it does |
 | --- | --- |
