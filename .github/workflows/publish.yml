@@ -112,7 +112,10 @@ jobs:
           npx vsce publish "${auth[@]}" --packagePath ./*.vsix --skip-duplicate || { echo "::error::The Marketplace did not accept the release. Set up publishing as described in docs/publishing.md"; exit 1; }
       - name: GitHub release with the .vsix
         if: steps.release.outputs.version
-        run: gh release create "vscode-v$RELEASE" vscode-extension/*.vsix --target "$GITHUB_SHA" --title "VS Code extension $RELEASE" --generate-notes
+        # The Marketplace shows a new version some minutes late, so a second push can come here with the same one.
+        run: |
+          if gh release view "vscode-v$RELEASE" > /dev/null 2>&1; then exit 0; fi
+          gh release create "vscode-v$RELEASE" vscode-extension/*.vsix --target "$GITHUB_SHA" --title "VS Code extension $RELEASE" --generate-notes
         env:
           GH_TOKEN: ${{ github.token }}
           RELEASE: ${{ steps.release.outputs.version }}
