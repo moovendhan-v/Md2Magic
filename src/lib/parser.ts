@@ -1,9 +1,10 @@
-import { frontMatterEnd } from "./frontMatter";
+import { frontMatterEnd, parseFrontMatter } from "./frontMatter";
 /* Markdown → block tokens with inline runs.
    One parser feeds three renderers: HTML preview, .docx export, PDF export. */
 
 import { MarkdownBlock, MarkdownRun } from "../types";
 import { colorOf } from "./architecture/parse";
+import { withLook } from "./architecture/looks";
 
 /* Inline alternatives, in priority order. Named groups keep this readable. */
 const URL_PART = String.raw`(?:[^()\s]|\([^()\s]*\))+`;
@@ -146,7 +147,7 @@ function cards(body: string[]) {
   });
 }
 
-interface Shared { slugs: Set<string>; firstH1: boolean; footnotes: Array<{ id: string; text: string; runs: MarkdownRun[] }> }
+interface Shared { slugs: Set<string>; firstH1: boolean; footnotes: Array<{ id: string; text: string; runs: MarkdownRun[] }>; diagrams?: string }
 
 /* Every block, also those inside columns and panels. */
 export const allBlocks = (blocks: MarkdownBlock[]): MarkdownBlock[] =>
@@ -162,7 +163,10 @@ export function parseMarkdown(md: string, shared?: Shared): MarkdownBlock[] {
 
   // YAML front matter is metadata, not document content
   const frontEnd = shared ? -1 : frontMatterEnd(lines);
-  if (frontEnd > 0) i = frontEnd + 1;
+  if (frontEnd > 0) {
+    i = frontEnd + 1;
+    doc.diagrams = parseFrontMatter(md).diagrams;
+  }
 
   while (i < lines.length) {
     const line = lines[i];
@@ -318,7 +322,7 @@ export function parseMarkdown(md: string, shared?: Shared): MarkdownBlock[] {
         blocks.push({ type: "mermaid", text: buf.join("\n") });
       } else if (lang === "architecture" || (lang === "md2arch" && !/^\s*(diagram\s+(erd|sequence)\b|entity\s)/m.test(buf.join("\n")))) {
         // a block of md2arch may hold what only md2arch knows, so what can't be read is left out
-        blocks.push({ type: "architecture", text: buf.join("\n"), lenient: lang === "md2arch" });
+        blocks.push({ type: "architecture", text: withLook(buf.join("\n"), doc.diagrams), lenient: lang === "md2arch" });
       } else {
         blocks.push({ type: "code", text: buf.join("\n"), lang });
       }

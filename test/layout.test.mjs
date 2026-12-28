@@ -12,12 +12,16 @@ import { getPageGeometry } from "../src/lib/page.ts";
 import { TEMPLATES } from "../src/lib/templates.ts";
 import { parseArchitecture } from "../src/lib/architecture/parse.ts";
 import { layout } from "../src/lib/architecture/layout.ts";
-import { route } from "../src/lib/architecture/route.ts";
+import { drawnOf, route } from "../src/lib/architecture/route.ts";
 import { renderArchitecture, ICON_NAMES } from "../src/lib/architecture/render.ts";
+import { drawArchitecture } from "../src/lib/architecture/index.ts";
+import { LOOK_NAMES, lookIn, lookOf } from "../src/lib/architecture/looks.ts";
 import { SNIPPETS } from "../src/lib/snippets.ts";
 
 const example = readFileSync(new URL("../public/examples/solution-design.md", import.meta.url), "utf8");
-const diagrams = [...example.matchAll(/```architecture\n([\s\S]*?)```/g)].map((m) => m[1]);
+const blocksOf = (text) => [...text.matchAll(/```architecture\n([\s\S]*?)```/g)].map((m) => m[1]);
+const styles = blocksOf(readFileSync(new URL("../public/examples/diagram-styles.md", import.meta.url), "utf8"));
+const diagrams = [...blocksOf(example), ...styles, ...LOOK_NAMES.map((name) => `${blocksOf(example)[0]}\nstyle: ${name}`)];
 const st = TEMPLATES.proposal.styles;
 
 test("layout blocks nest, and share headings and footnotes with the document", () => {
@@ -78,12 +82,12 @@ test("no box of a diagram covers another, and no line runs through one", () => {
     const ways = route(arch);
     assert.equal(ways.length, arch.edges.length, "every line is drawn");
     for (const { edge, points } of ways) {
-      for (const c of cards) {
-        if (c.id === edge.from || c.id === edge.to) continue;
+      for (const card of cards) for (const c of drawnOf(card)) {
+        if (card.id === edge.from || card.id === edge.to) continue;
         points.slice(1).forEach((p, i) => {
           const q = points[i];
           const through = Math.min(p[0], q[0]) < c.x + c.w - 1 && Math.max(p[0], q[0]) > c.x + 1 && Math.min(p[1], q[1]) < c.y + c.h - 1 && Math.max(p[1], q[1]) > c.y + 1;
-          assert.ok(!through, `${edge.from} → ${edge.to} runs through ${c.id}`);
+          assert.ok(!through, `${edge.from} → ${edge.to} runs through ${card.id}`);
         });
       }
     }
@@ -111,4 +115,24 @@ test("Word gets the diagram, the columns and turned pages", async () => {
   assert.equal(Object.keys(zip.files).filter((f) => /media\/.*\.svg$/.test(f)).length, 2);
   assert.ok(xml.includes("Approvals needed") && xml.includes("Release 2: send today"));
   assert.ok(!/:::|\+\+\+|==/.test(xml.replace(/<[^>]+>/g, " ")), "no marks are left over");
+});
+
+test("each of the ten styles has an example, and draws it in its own way", async () => {
+  assert.deepEqual(styles.map(lookOf), LOOK_NAMES);
+  const plain = blocksOf(example)[0];
+  const drawn = await Promise.all(["", ...LOOK_NAMES].map((name) => drawArchitecture(`${plain}\nstyle: ${name}`.replace(/\nstyle: $/, ""), { width: 900, height: 900 })));
+  assert.equal(new Set(drawn.map((d) => d.svg)).size, LOOK_NAMES.length + 1);
+  for (const { svg } of drawn) assert.ok(!/NaN|undefined|Infinity/.test(svg));
+  // the drawing before is not changed by the styles after it
+  assert.equal((await drawArchitecture(plain, { width: 900, height: 900 })).svg, drawn[0].svg);
+});
+
+test("a style comes from the block, or else from the file", () => {
+  assert.equal(lookIn('style: "Dark Glow"'), "dark-glow");
+  assert.equal(lookIn("style color-bands"), "colour-bands");
+  assert.equal(lookIn("style: nothing"), "");
+  assert.equal(lookIn('style "A box"'), "");
+  const [one, two, three] = allBlocks(parseMarkdown("---\ndiagrams: Mono Line\n---\n```architecture\na -> b\n```\n\n```architecture\nstyle: blueprint\na -> b\n```\n\n::: panel X\n```architecture\nc -> d\n```\n:::")).filter((b) => b.type === "architecture");
+  assert.deepEqual([one, two, three].map((b) => lookOf(b.text)), ["mono-line", "blueprint", "mono-line"]);
+  assert.equal(lookOf(parseMarkdown("```architecture\na -> b\n```")[0].text), "", "without one it looks as before");
 });

@@ -1,6 +1,8 @@
 /* The text of an ```architecture block → a tree of boxes and the lines between them.
    The language is md2arch's, plus where things stand (row, column) and how they look. */
 
+import { lookIn } from "./looks";
+
 export interface Run { text: string; bold: boolean }
 
 export interface Box {
@@ -38,6 +40,10 @@ export interface Legend { label: string; style: string; color?: string }
 export interface Architecture {
   title: string;
   direction: "right" | "down";
+  /* whether the block says its direction itself */
+  said: boolean;
+  /* the named style, see looks.ts */
+  style: string;
   root: Box;
   boxes: Map<string, Box>;
   edges: Edge[];
@@ -88,7 +94,7 @@ export function parseArchitecture(source: string, lenient = false): Architecture
     ({ type, id, ...splitLabel(label), attrs, children: [], x: 0, y: 0, w: 0, h: 0, minW: 0, minH: 0 });
   const root = box("group", "");
   const boxes = new Map<string, Box>();
-  const out: Architecture = { title: "", direction: "right", root, boxes, edges: [], legend: [] };
+  const out: Architecture = { title: "", direction: "right", said: false, style: "", root, boxes, edges: [], legend: [] };
   const implicit = new Set<string>();
   const stack = [root];
   const put = (b: Box, into: Box) => { b.parent = into; into.children.push(b); };
@@ -103,13 +109,16 @@ export function parseArchitecture(source: string, lenient = false): Architecture
       return;
     }
 
+    const named = lookIn(line);
+    if (named) { out.style ||= named; return; }
+
     const bare = line.replace(/"[^"]*"/g, '""');
     const isEdge = ARROW.test(bare);
     const directive = /^(diagram|title|direction)\s+(.+)$/.exec(line);
     if (directive && !isEdge) {
       const [, key, value] = directive;
       if (key === "title") out.title = value.replace(/^"|"$/g, "");
-      else if (key === "direction") out.direction = value === "down" ? "down" : "right";
+      else if (key === "direction") { out.direction = value === "down" ? "down" : "right"; out.said = true; }
       else if (value === "erd" || value === "sequence") fail(`a diagram of the kind "${value}" is drawn by md2arch`);
       return;
     }

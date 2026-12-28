@@ -6,6 +6,8 @@ export const FIELDS = ["title", "subtitle", "author", "organization", "date", "v
 export interface FrontMatter {
   meta: Partial<Record<(typeof FIELDS)[number], string>>;
   template?: string;
+  /* the style of the architecture diagrams, see architecture/looks.ts */
+  diagrams?: string;
   cover?: boolean;
   /* how the pages are: turned, how wide the margins, what stands at the top and bottom */
   page?: { orientation?: "landscape" | "portrait"; margin?: "narrow" | "normal" | "wide"; header?: string; footer?: string };
@@ -29,6 +31,7 @@ export function parseFrontMatter(markdown = ""): FrontMatter {
     const name = key.toLowerCase() === "organisation" ? "organization" : key.toLowerCase();
     if (!value) continue;
     if (name === "template") out.template = value;
+    else if (name === "diagrams") out.diagrams = value;
     else if (name === "cover") out.cover = /^(true|yes|on)$/i.test(value);
     else if (name === "page" || name === "orientation") {
       if (/^(landscape|portrait)$/i.test(value)) out.page = { ...out.page, orientation: value.toLowerCase() as "landscape" };

@@ -2,6 +2,7 @@
 /* Tokens + styles → inline-styled HTML (used by preview + PDF renderer).
    Each block gets a data-eid="<index>" attribute so the ElementInspector can
    write per-element inline-style overrides that only affect that one block. */
+import { LOOKS, lookOf } from "./architecture/looks";
 import katex from "katex";
 import { pictures } from "./pictures";
 import { allBlocks, codeFontSize } from "./parser";
@@ -386,7 +387,8 @@ export function blockToHtml(block, st, opts = {}, overrides = {}) {
     case "container":
       return containerHtml(block, st, opts, room, eidAttr, ov);
     case "architecture": {
-      const dark = isDark(st.page.bg);
+      // a style with its own ground needs no white card on a dark page
+      const dark = isDark(st.page.bg) && !LOOKS[lookOf(block.text || "")]?.ground;
       const width = dark ? room - 28 : room;
       return `<div class="mermaid-diagram"${eidAttr} data-arch="${width}x${geom.contentHeight}${block.lenient ? "l" : ""}" data-mermaid="${esc(block.text)}" style="margin:12pt 0;page-break-inside:avoid;break-inside:avoid;${dark ? "background:#ffffff;border-radius:8px;padding:14px;" : ""}"></div>`;
     }
