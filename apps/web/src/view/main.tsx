@@ -2,14 +2,16 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { createMemoryHistory, createRootRoute, createRouter, RouterProvider } from "@tanstack/react-router";
 import { ArrowLeft, ArrowRight, Check, FileCode2, FileUp, Link2 } from "lucide-react";
 import { ThemeProvider, useTheme } from "next-themes";
-import { lazy, Suspense, useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import { createRoot } from "react-dom/client";
+import { LiveCards } from "@/components/live-card";
 import { Reader, SaveFile } from "@/components/reader";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { makePage } from "@/lib/api";
 import { appOf, canvasOf } from "@/lib/canvas";
+import { type Cards, cardsIn } from "@/lib/cards";
 import { textIn } from "@/lib/in-link";
 import { PRODUCTS, type ProductId } from "@/lib/products";
 import { fromAddress, fromLink, viewUrl } from "@/lib/on-github";
@@ -23,39 +25,45 @@ const FromCode = lazy(() => import("@/components/from-code"));
  * Shows a Markdown file that is not in a repository, and has no login or other pages of the hub in it.
  * Another app has it in a frame and says what to show:
  *   to the app:    { type: "md2magic:ready" }
- *   from the app:  { type: "md2magic:file", text, app?: "docs" | "slides" | "arch", name?, dark? }, again whenever something changed
+ *   from the app:  { type: "md2magic:file", text, app?: "docs" | "slides" | "arch", name?, dark?, cards? }, again whenever something changed
+ *   to the app:    { type: "md2magic:card", id } when someone chose a card, which lib/cards.ts describes
  * The text goes from window to window, and to no server.
  */
 const inside = parent !== window;
 interface Shown { text: string; app: ProductId; file: string; dark?: boolean }
+interface Given { file: Shown; cards: Cards; /** Who gave it. */ from: string }
 
-let shown: Shown | null = null;
-const tell = new Set<(s: Shown) => void>();
+let shown: Given | null = null;
+const tell = new Set<(s: Given) => void>();
 if (inside) {
-  addEventListener("message", ({ source, data }: MessageEvent) => {
+  addEventListener("message", ({ source, data, origin }: MessageEvent) => {
     if (source !== parent || data?.type !== "md2magic:file" || typeof data.text !== "string") return;
     const app = PRODUCTS.find((p) => p.id === data.app)?.id ?? appOf(data.text);
     const name = typeof data.name === "string" && data.name.trim() ? data.name.trim().replaceAll("/", " ") : "Page";
-    shown = { text: data.text, app, file: `${name}${app === "arch" ? ".arch" : ".md"}`, dark: typeof data.dark === "boolean" ? data.dark : undefined };
+    const file: Shown = { text: data.text, app, file: `${name}${app === "arch" ? ".arch" : ".md"}`, dark: typeof data.dark === "boolean" ? data.dark : undefined };
+    // The same text stays the same file, so that a new card does not stop a tour.
+    const same = shown && (Object.keys(file) as (keyof Shown)[]).every((k) => shown!.file[k] === file[k]);
+    shown = { file: same ? shown!.file : file, cards: cardsIn(data.cards), from: origin };
     for (const t of tell) t(shown);
   });
 }
 
 function Inside() {
-  const [file, setFile] = useState(shown);
+  const [given, setGiven] = useState(shown);
   const { setTheme } = useTheme();
   useEffect(() => {
-    tell.add(setFile);
-    setFile(shown);
+    tell.add(setGiven);
+    setGiven(shown);
     parent.postMessage({ type: "md2magic:ready" }, "*");
-    return () => void tell.delete(setFile);
+    return () => void tell.delete(setGiven);
   }, []);
-  const dark = file?.dark;
+  const dark = given?.file.dark;
   useEffect(() => {
     if (dark !== undefined) setTheme(dark ? "dark" : "light");
   }, [dark, setTheme]);
-  if (!file) return <div role="status" aria-label="Loading" className="m-6 h-56 animate-pulse rounded-2xl bg-muted motion-reduce:animate-none" />;
-  return <Reader file={file} />;
+  const live = useMemo(() => given && { cards: given.cards, open: (id: string) => parent.postMessage({ type: "md2magic:card", id }, given.from) }, [given]);
+  if (!given || !live) return <div role="status" aria-label="Loading" className="m-6 h-56 animate-pulse rounded-2xl bg-muted motion-reduce:animate-none" />;
+  return <LiveCards value={live}><Reader file={given.file} /></LiveCards>;
 }
 
 const Header = ({ back }: { back?(): void }) => (

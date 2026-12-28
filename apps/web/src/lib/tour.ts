@@ -68,8 +68,10 @@ export function pieces(text: string, most = 130): string[] {
 
 export const showOf = (p: Shown): Showing => ({ app: p.kind === "slides" ? "slides" : p.app, name: p.name, md: p.md, mode: "present" });
 
+/** What stands there. A live card has words for a voice, which are not the ones on it. */
+const wordsOf = (n: Node): string => (n instanceof HTMLElement && n.dataset.say) || (n instanceof HTMLElement && n.querySelector("[data-say]") ? [...n.childNodes].map(wordsOf).join("") : (n.textContent ?? ""));
 /** An item without the lists inside it. */
-const ownText = (el: Element) => [...el.childNodes].filter((n) => !(n instanceof HTMLUListElement || n instanceof HTMLOListElement)).map((n) => n.textContent).join("");
+const ownText = (el: Element) => [...el.childNodes].filter((n) => !(n instanceof HTMLUListElement || n instanceof HTMLOListElement)).map(wordsOf).join("");
 
 /** The way through a file, from what is on the page. `brief`: the beginning of each topic, and all diagrams and slides. */
 export function stepsIn(root: HTMLElement, canvas: Canvas, brief: boolean, lang?: string | null): Step[] {
@@ -95,7 +97,7 @@ export function stepsIn(root: HTMLElement, canvas: Canvas, brief: boolean, lang?
         const table = el.querySelector(":scope > table");
         if (table) {
           for (const row of table.querySelectorAll<HTMLElement>("tbody > tr")) {
-            const cells = [...row.children].map((c) => (c.textContent ?? "").trim()).filter(Boolean);
+            const cells = [...row.children].map((c) => wordsOf(c).trim()).filter(Boolean);
             if (points-- > 0) say(row, `${(brief && cells.length > 2 ? [cells[0], cells.at(-1)] : cells).join(", ")}.`);
           }
         } else if (/^[UO]L$/.test(el.tagName)) {
@@ -103,8 +105,9 @@ export function stepsIn(root: HTMLElement, canvas: Canvas, brief: boolean, lang?
         } else if (el.tagName === "BLOCKQUOTE" && shows && /^\s*((Summary|Note)\b|Down ·|\u2063)/.test(el.textContent ?? "")) {
           // The diagram says it itself.
         } else if (/^(P|BLOCKQUOTE)$/.test(el.tagName)) {
-          if (texts-- > 0) say(el, brief ? briefly(el.textContent ?? "") : (el.textContent ?? ""));
-        } else if (/^H\d$/.test(el.tagName) && !brief) say(el, el.textContent ?? "");
+          if (texts-- > 0) say(el, brief ? briefly(wordsOf(el)) : wordsOf(el));
+        } else if (/^H\d$/.test(el.tagName) && !brief) say(el, wordsOf(el));
+        else if (el.dataset.say && texts > 0) say(el, el.dataset.say);
       }
     }
   });

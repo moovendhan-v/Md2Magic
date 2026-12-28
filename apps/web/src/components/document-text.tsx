@@ -3,7 +3,9 @@ import { Check, Copy } from "lucide-react";
 import { createContext, isValidElement, type ReactNode, useContext, useMemo, useState } from "react";
 import Markdown, { type Components } from "react-markdown";
 import remarkGfm from "remark-gfm";
+import { CardLink, LiveCard, LiveCards } from "@/components/live-card";
 import { isSample, linkIn, remarks } from "@/lib/canvas";
+import { CARD, cardLabels } from "@/lib/cards";
 import { inLanguage, isEnglish, mainOf } from "@/lib/languages";
 
 /** The language of the file, where that is known. */
@@ -32,7 +34,12 @@ function Picture({ src, alt }: { src?: unknown; alt?: string }) {
 }
 
 const PARTS: Components = {
-  a: ({ href, children }) => <TextLink href={href}>{children}</TextLink>,
+  a: ({ href, children }) => (href?.startsWith(CARD) ? <CardLink href={href}>{children}</CardLink> : <TextLink href={href}>{children}</TextLink>),
+  p: ({ node, children }) => {
+    const [only, more] = node?.children ?? [];
+    const href = !more && only?.type === "element" && only.tagName === "a" ? only.properties.href : undefined;
+    return typeof href === "string" && href.startsWith(CARD) ? <LiveCard href={href}>{children}</LiveCard> : <p>{children}</p>;
+  },
   img: ({ src, alt }) => <Picture src={src} alt={alt} />,
   table: ({ children }) => <div className="overflow-x-auto"><table>{children}</table></div>,
 };
@@ -73,6 +80,8 @@ function Sample({ source, preview, children }: { source: string; preview(source:
 /** The text of a file. HTML in it is left out, not run. `preview` draws an example of the format, and `parts` replaces how some elements look. */
 export function DocumentText({ md, preview, parts }: { md: string; preview?(source: string): ReactNode; parts?: Components }) {
   const lang = useContext(TextLanguage);
+  const { cards } = useContext(LiveCards);
+  const plugins = useMemo(() => [remarkGfm, cardLabels(cards)], [cards]);
   const text = remarks(md, !!lang && !isEnglish(lang));
   const components = useMemo<Components>(() => ({
     ...PARTS,
@@ -83,5 +92,5 @@ export function DocumentText({ md, preview, parts }: { md: string; preview?(sour
     },
     ...parts,
   }), [preview, parts]);
-  return text.trim() ? <div className="document" {...inLanguage(lang)}><Markdown remarkPlugins={[remarkGfm]} components={components} skipHtml>{text}</Markdown></div> : null;
+  return text.trim() ? <div className="document" {...inLanguage(lang)}><Markdown remarkPlugins={plugins} components={components} skipHtml>{text}</Markdown></div> : null;
 }
