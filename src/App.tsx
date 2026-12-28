@@ -30,6 +30,7 @@ import ExportMenu from "@/components/ExportMenu";
 import TemplatesDialog from "@/components/TemplatesDialog";
 import DesignPanel from "@/components/DesignPanel";
 import { GitHubCrumb, CommitButton, GitHubStatusBar, GitHubDialogs, SavedNote } from "@/components/GitHubSync";
+import Loading from "@/components/Loading";
 import LandingPage from "@/components/LandingPage";
 import MarkdownEditor from "@/components/MarkdownEditor";
 import InsertMenu from "@/components/InsertMenu";
@@ -50,6 +51,7 @@ export default function App({ embedded = "" }) {
   const [shareToken, setShareToken] = useState(() => (embedded ? "" : readShareToken(window.location.hash)));
   useEffect(() => {
     if (embedded) return;
+    window.md2docsStarted?.(); // see app/layout.tsx
     const onHash = () => setShareToken(readShareToken(window.location.hash));
     window.addEventListener("hashchange", onHash);
     return () => window.removeEventListener("hashchange", onHash);
@@ -187,7 +189,7 @@ function Website() {
           <Home place={view} onSearch={() => setFinding(true)} />
           {drop.over && <DropHere>Drop a Markdown file, or a Word file for its design</DropHere>}
         </div>
-      ) : <div role="status" className="grid h-dvh place-items-center bg-background text-sm text-muted-foreground">Opening…</div>}
+      ) : <Loading />}
       <Finder open={finding} onOpenChange={setFinding} />
       {view !== "editor" && <><GitHubDialogs /><SaveErrorBar /></>}
     </OpenContext.Provider>

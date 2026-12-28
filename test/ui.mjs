@@ -605,6 +605,31 @@ const tests = {
     assert.deepEqual(page.errors, []);
   },
 
+  "the page is never empty while it loads, and starts again after a half-finished release": async () => {
+    const context = await browser.newContext({ colorScheme: "dark" });
+    const page = await context.newPage();
+    // the scripts take their time: something stands there already, in the right colours
+    let let_go;
+    const held = new Promise((r) => { let_go = r; });
+    await page.route("**/_next/**/*.js", async (route) => { await held; await route.continue(); });
+    await page.goto(`${origin}/app`, { waitUntil: "commit" });
+    await page.getByRole("status", { name: "Loading md2docs" }).waitFor();
+    assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector(".app-loading")).backgroundColor), "rgb(9, 9, 11)");
+    let_go();
+    await newDocument(page).waitFor();
+
+    // twice, every script is answered with a web page
+    await page.unroute("**/_next/**/*.js");
+    let loads = 0;
+    page.on("request", (r) => { if (r.isNavigationRequest()) loads++; });
+    await page.route("**/_next/**/*.js", (route) => (loads <= 2 ? route.fulfill({ contentType: "text/html", body: "<!DOCTYPE html><p>not here</p>" }) : route.continue()));
+    await page.reload();
+    await newDocument(page).waitFor();
+    assert.equal(loads, 3);
+    await until("the counter to go", () => page.evaluate(() => !sessionStorage.getItem("md2docs_start")));
+    await context.close();
+  },
+
   "a share link opens the document, not the front page": async () => {
     const page = await openHome();
     const token = `p.${deflateRawSync(JSON.stringify({ m: "# Shared words\n", n: "note" })).toString("base64url")}`;
