@@ -20,7 +20,7 @@ Visit the website at [md2docs.cybertechmind.com](https://md2docs.cybertechmind.c
 
 [![Md2Docs Alternative Banner](https://cdn.jsdelivr.net/gh/moovendhan-v/md2Docs@refs/heads/main/vscode-extension/assets/banner2.png)](https://md2docs.cybertechmind.com)
 
-- **Architecture Diagrams**: An `architecture` code block becomes a drawing with cloud icons, groups and numbered lines.
+- **Architecture Diagrams**: An `architecture` code block becomes a drawing with cloud icons, groups and numbered lines. `style: dark-glow` in the block draws it in one of ten styles, from a clean one for clients to a hand-drawn sketch.
 - **Documents for Clients**: Columns, panels, numbered steps, big figures and landscape pages, written as `:::` blocks.
 - **Template Designer**: Drag logos, text, border boxes and lines onto an A4 page, and save it as a template.
 - **Details in the File**: `title`, `author`, `organization`, `template` and `cover` lines at the top of a Markdown file set it up for you.

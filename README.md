@@ -10,7 +10,7 @@
 
 - **Word that stays Word.** Headings, tables, lists and footnotes can be edited in Word.
 - **Your own design.** Start from a template, click what you want to change, or take the design of a Word file you have.
-- **Documents for clients.** Architecture diagrams with cloud icons, columns, numbered steps, big figures and landscape pages, all written as text.
+- **Documents for clients.** Architecture diagrams with cloud icons, columns, numbered steps, big figures and landscape pages, all written as text. One line, such as `style: dark-glow`, draws a diagram in one of [ten styles](public/examples/diagram-styles.md).
 - **More than Markdown.** Formulas, Mermaid diagrams, callouts, a table of contents, a cover, headers and footers.
 - **It stays with you.** Documents are made and kept in your browser, each with its own design. Signing in with GitHub is only needed to open and commit files there.
 
@@ -147,5 +147,5 @@ In the Commit window, click a file's name to see the lines added and removed.
 
 ## Licence
 
-[MIT](LICENSE). Names, logos and icons of other companies belong to them, and their own terms apply.
+[MIT](LICENSE). The letters in some diagram styles are from Caveat, Nunito and Barlow Condensed ([SIL Open Font License 1.1](https://openfontlicense.org)). Names, logos and icons of other companies belong to them, and their own terms apply.
 [How to contribute](CONTRIBUTING.md) and [how to report a security problem](SECURITY.md).

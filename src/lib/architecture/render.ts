@@ -1,16 +1,13 @@
 /* An ```architecture block → an SVG picture. No browser is needed, and nothing is fetched. */
-import { boldRuns, colorOf, parseArchitecture, type Box, type Run } from "./parse";
-import { cardText, FONT, groupStyle, headHeight, ICON, isPerson, KINDS, layout, LINE, stepWidth } from "./layout";
-import { markPlace, route, type Point } from "./route";
+import { boldRuns, colorOf, parseArchitecture, type Box } from "./parse";
+import { cardText, groupStyle, headHeight, ICON, isBand, isPerson, KINDS, layout, stepWidth } from "./layout";
+import { markPlace, route, type Point, type Way } from "./route";
 import { runsWidth, textWidth } from "./text";
-import icons from "./icons.generated.json";
+import { FONT, LINE, look, LOOKS } from "./looks";
+import { bold, brand, cloud, lucide, n, rect, text } from "./svg";
+import { bandArrow, begin, behind, cardOf, colorOfGroup, colorOfLine, groundOf, groupOf, headOf, markOf, plate, wireOf } from "./styled";
 
-const { generic, brand, cloud } = icons as {
-  generic: Record<string, string>;
-  brand: Record<string, { hex: string; path: string }>;
-  cloud: Record<string, { viewBox: string; body: string }>;
-};
-export const ICON_NAMES = [...Object.keys(generic), ...Object.keys(brand), ...Object.keys(cloud)];
+export { ICON_NAMES } from "./svg";
 
 const INK = "#111827";
 const MUTED = "#4b5563";
@@ -18,19 +15,6 @@ const WIRE = "#545b64";
 const BLUE = "#1d4ed8";
 const NEW = "#0f766e";
 const PLANNED = "#b45309";
-const FONTS = "Arial, 'Liberation Sans', Helvetica, sans-serif";
-
-const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-const n = (v: number) => String(Math.round(v * 100) / 100);
-
-const rect = (x: number, y: number, w: number, h: number, rx: number, rest: string) => `<rect x="${n(x)}" y="${n(y)}" width="${n(w)}" height="${n(h)}" rx="${rx}" ${rest}/>`;
-const text = (x: number, y: number, runs: Run[], size: number, fill: string, anchor = "start") =>
-  `<text x="${n(x)}" y="${n(y)}" font-size="${size}" fill="${fill}"${anchor === "start" ? "" : ` text-anchor="${anchor}"`} xml:space="preserve">` +
-  (runs.length === 1 && !runs[0].bold ? esc(runs[0].text) : runs.map((r) => `<tspan${r.bold ? ' font-weight="700"' : ""}>${esc(r.text)}</tspan>`).join("")) + "</text>";
-const bold = (t: string): Run[] => [{ text: t, bold: true }];
-
-const lucide = (name: string, x: number, y: number, size: number, stroke: string, width = 1.8) =>
-  `<svg x="${n(x)}" y="${n(y)}" width="${n(size)}" height="${n(size)}" viewBox="0 0 24 24" fill="none" stroke="${stroke}" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round">${generic[name] ?? generic.box}</svg>`;
 
 /* Cloud icons bring their own tile, brands get a light one and the others a full one. */
 function tile(name: string, x: number, y: number, size: number, color: string) {
@@ -58,17 +42,21 @@ function corner(kind: string, x: number, y: number, size: number, color: string)
   return rect(x, y, size, size, 0, `fill="${color}"`) + inner;
 }
 
+const framed = () => !look.name || look === LOOKS["aws-frames"];
+
 /* How strongly a group is filled with its colour. */
 const FILL: Record<string, number> = { frame: 0, dashed: 0, band: 0.1, outline: 0.065 };
 const fillOf = (style: string) => FILL[style] ?? 0.075;
 
-const look = (b: Box) => {
+const paint = (b: Box) => {
   const kind = Object.hasOwn(KINDS, b.attrs.kind || "") ? b.attrs.kind : "";
+  // the frames of cloud diagrams are a style of their own too
+  if (look === LOOKS["aws-frames"]) return { kind, color: KINDS[kind]?.color ?? colorOfGroup(b), style: b.attrs.style || KINDS[kind]?.style || "frame" };
   return { kind, color: colorOf(b.attrs.color) ?? KINDS[kind]?.color ?? "#475569", style: groupStyle(b) };
 };
 
 function drawGroup(b: Box) {
-  const { color, style } = look(b);
+  const { color, style } = paint(b);
   const looks: Record<string, string> = {
     panel: `fill="${color}" fill-opacity="${fillOf("")}"`,
     outline: `fill="${color}" fill-opacity="${FILL.outline}" stroke="${color}" stroke-opacity="0.8"`,
@@ -88,7 +76,7 @@ const pale = (hex: string, alpha: number) => {
 /* Drawn after the lines, so that one that passes behind a name doesn't strike it out. */
 function drawHead(b: Box, ways: ReturnType<typeof route>) {
   if (!headHeight(b)) return "";
-  const { kind, color, style } = look(b);
+  const { kind, color, style } = paint(b);
   let out = "";
   let x = b.x + 14;
   if (kind) { out += corner(kind, b.x, b.y, 22, color); x = b.x + 30; }
@@ -181,7 +169,7 @@ function wire(points: Point[], dashed: boolean, both: boolean, color: string) {
   return `<path d="${d}" fill="none" stroke="${color}" stroke-width="1.4"${dashed ? ' stroke-dasharray="5 4"' : ""}/>` + tip(points[last], points[last - 1]) + (both ? tip(points[0], points[1]) : "");
 }
 
-const mark = (x: number, y: number, label: string, w: number, color: string) =>
+const plainMark = (x: number, y: number, label: string, w: number, color: string) =>
   rect(x - w / 2, y - 10, w, 20, 10, `fill="${color}" stroke="#fff" stroke-width="1.5"`) + text(x, y + 3.8, bold(label), FONT.step, "#fff", "middle");
 
 /* ── the whole picture ── */
@@ -197,10 +185,19 @@ export function renderArchitecture(source: string, width = 0, lenient = false): 
   const deep = (b: Box): Box[] => [b, ...b.children.flatMap(deep)];
   const all = deep(arch.root).filter((b) => b !== arch.root);
   const parts: string[] = [];
-  parts.push(...all.filter((b) => b.type === "group").map(drawGroup));
-  parts.push(...ways.map((w) => wire(w.points, w.edge.dashed, w.edge.both, w.edge.color ?? WIRE)));
-  parts.push(...all.filter((b) => b.type === "group").map((b) => drawHead(b, ways)));
-  parts.push(...all.filter((b) => b.type === "card").map(drawCard));
+  const styled = Boolean(look.name);
+  begin(all);
+  const groups = all.filter((b) => b.type === "group");
+  const through = (x: number, y: number, w: number, h: number) => ways.some(({ points }) => points.slice(1).some((p, i) =>
+    Math.min(p[0], points[i][0]) < x + w + 3 && Math.max(p[0], points[i][0]) > x - 3 && Math.min(p[1], points[i][1]) < y + h && Math.max(p[1], points[i][1]) > y));
+  const colorAlong = ({ edge }: Way) => (styled ? colorOfLine(edge, arch.boxes.get(edge.from)) : edge.color ?? WIRE);
+  // from band to band goes a thick arrow
+  const bands = ({ edge }: Way) => { const [a, b] = [arch.boxes.get(edge.from)!, arch.boxes.get(edge.to)!]; return isBand(a) && isBand(b) ? [a, b] : undefined; };
+  parts.push(...groups.map(framed() ? drawGroup : groupOf));
+  parts.push(...ways.filter((w) => !bands(w)).map((w) => (styled ? wireOf(w.points, w.edge, colorAlong(w)) : wire(w.points, w.edge.dashed, w.edge.both, colorAlong(w)))));
+  parts.push(...groups.map((b) => (framed() ? drawHead(b, ways) : headOf(b, through))));
+  parts.push(...all.filter((b) => b.type === "card").map(styled ? cardOf : drawCard));
+  for (const w of ways) { const pair = bands(w); if (pair) parts.push(bandArrow(pair[0], pair[1], w.edge.both)); }
 
   const box = { left: 0, top: 0, right: arch.root.w, bottom: arch.root.h };
   const cover = (x: number, y: number) => {
@@ -212,19 +209,25 @@ export function renderArchitecture(source: string, width = 0, lenient = false): 
 
   for (const way of ways) {
     const { edge } = way;
-    if (!edge.steps.length && !edge.label) continue;
+    if (bands(way) || (!edge.steps.length && !edge.label)) continue;
     const { at: [x, y], vertical } = markPlace(way, ways);
-    const color = edge.color ?? BLUE;
+    const color = styled ? colorAlong(way) : edge.color ?? BLUE;
+    const mark = (x: number, y: number, label: string, w: number) => parts.push(styled ? markOf(x, y, label, w, color, edge, arch.boxes.get(edge.from)) : plainMark(x, y, label, w, color));
     if (edge.steps.length) {
-      if (edge.apart) edge.steps.forEach((s, i) => { const off = (i - (edge.steps.length - 1) / 2) * 24; parts.push(mark(x + (vertical ? 0 : off), y + (vertical ? off : 0), s, 20, color)); });
-      else parts.push(mark(x, y, edge.steps.join(", "), stepWidth(edge), color));
+      if (edge.apart) edge.steps.forEach((s, i) => { const off = (i - (edge.steps.length - 1) / 2) * 24; mark(x + (vertical ? 0 : off), y + (vertical ? off : 0), s, 20); });
+      else mark(x, y, edge.steps.join(", "), stepWidth(edge));
     }
     if (edge.label) {
-      const up = edge.steps.length ? 14 : 6;
+      const up = (edge.steps.length ? 14 : 6) + (look.wire.width > 2 ? 2 : 0);
       // beside a line that goes down, on the side where nothing stands
       const wide = textWidth(edge.label, FONT.small, true);
       const taken = all.some((b) => b.type === "card" && b.x < x + up + wide && b.x + b.w > x + up && b.y < y + 8 && b.y + b.h > y - 8);
-      parts.push(vertical ? text(taken ? x - up : x + up, y + 4, bold(edge.label), FONT.small, MUTED, taken ? "end" : "start") : text(x, y - up, bold(edge.label), FONT.small, MUTED, "middle"));
+      const above = !styled || !(groups.some((g) => g.x < x + wide / 2 && g.x + g.w > x - wide / 2 && [g.y, g.y + g.h].some((at) => at < y - up + 5 && at > y - up - 12)) || all.some((b) => b.type === "card" && b.x < x + wide / 2 && b.x + b.w > x - wide / 2 && b.y < y - up + 2 && b.y + b.h > y - up - 8));
+      const name = (vertical ? text(taken ? x - up : x + up, y + 4, bold(edge.label), FONT.small, look.muted, taken ? "end" : "start") : text(x, above ? y - up : y + up + 7, bold(edge.label), FONT.small, look.muted, "middle"));
+      // on one ground, a line or a border behind the name is taken away
+      if (styled && !groups.some((g) => !["hand-sketch", "mono-line", "blueprint"].includes(arch.style) && x > g.x && x < g.x + g.w && y > g.y && y < g.y + g.h)) parts.push(behind(name, look.ground ?? "#ffffff"));
+      parts.push(name);
+      if (!above) cover(x, y + up + 11);
       if (vertical) cover(taken ? x - up - wide : x + up + wide, y);
     }
   }
@@ -239,29 +242,42 @@ export function renderArchitecture(source: string, width = 0, lenient = false): 
     const y = free > total + 20 ? last!.y + last!.h / 2 : box.bottom + 24;
     let x = box.left + 1;
     arch.legend.forEach((l, i) => {
-      if (l.style === "line" || l.style === "dashed") parts.push(`<path d="M${n(x)} ${n(y)}h26" stroke="${l.color ?? WIRE}" stroke-width="1.4"${l.style === "dashed" ? ' stroke-dasharray="5 4"' : ""}/>`);
+      if (l.style === "line" || l.style === "dashed") parts.push(`<path d="M${n(x)} ${n(y)}h26" stroke="${l.color ?? (styled ? look.wire.color : WIRE)}" stroke-width="1.4"${l.style === "dashed" ? ' stroke-dasharray="5 4"' : ""}/>`);
       else if (l.style !== "text") {
         const planned = l.style === "planned";
-        parts.push(rect(x, y - 8, 25, 16, 4, `fill="#fff" stroke="${l.color ?? (l.style === "new" ? NEW : planned ? PLANNED : "#b6bdc6")}" stroke-width="${l.style === "new" ? 2.2 : 1.1}"${planned ? ' stroke-dasharray="4 3"' : ""}`));
+        parts.push(rect(x, y - 8, 25, 16, 4, `fill="${look.ground ?? "#fff"}" stroke="${l.color ?? (l.style === "new" ? NEW : planned ? PLANNED : "#b6bdc6")}" stroke-width="${l.style === "new" ? 2.2 : 1.1}"${planned ? ' stroke-dasharray="4 3"' : ""}`));
       }
-      parts.push(text(x + (l.style === "text" ? 0 : 33), y + 3.8, boldRuns(l.label), FONT.small, INK));
+      parts.push(text(x + (l.style === "text" ? 0 : 33), y + 3.8, boldRuns(l.label), FONT.small, look.ink));
       x += sizes[i] + 22;
     });
     cover(box.left + total + 2, y + 10);
   }
 
   if (arch.title) {
-    const [title, small] = arch.title.split("|").map((s) => s.trim());
-    parts.push(text(box.left, box.top - (small ? 32 : 16), bold(title), 17, INK));
-    if (small) parts.push(text(box.left, box.top - 14, boldRuns(small), 11.5, MUTED));
-    cover(box.left + textWidth(title, 17, true), box.top - (small ? 48 : 32));
+    const [title, small = ""] = arch.title.split("|").map((s) => s.trim());
+    const { at, size } = look.title;
+    const wide = textWidth(title, size, true);
+    if (at === "plate") {
+      const made = plate(box.right, box.bottom + 20, title, small);
+      parts.push(made.svg);
+      cover(box.right - made.width, box.bottom + 62);
+    } else {
+      const under = small ? 11.5 : 0;
+      const lead = styled ? size * 0.9 : 16;
+      if (at === "middle") { const spare = wide - (box.right - box.left); if (spare > 0) { cover(box.left - spare / 2, box.top); cover(box.right + spare / 2, box.top); } }
+      const x = at === "middle" ? (box.left + box.right) / 2 : box.left;
+      const y = box.top - (small ? lead + 16 : lead);
+      parts.push(text(x, y, bold(title), size, look.ink, at));
+      if (small) parts.push(text(x, y + 18, boldRuns(small), under, look.muted, at));
+      cover(at === "middle" ? box.left : box.left + wide, y - (styled ? size : 16));
+    }
   }
 
-  const pad = 4;
+  const { pad } = look;
   const [w, h] = [box.right - box.left + pad * 2, box.bottom - box.top + pad * 2];
   return {
     width: w,
     height: h,
-    svg: `<svg xmlns="http://www.w3.org/2000/svg" width="${n(w)}" height="${n(h)}" viewBox="${n(box.left - pad)} ${n(box.top - pad)} ${n(w)} ${n(h)}" font-family="${FONTS}" role="img">${parts.join("")}</svg>`,
+    svg: `<svg xmlns="http://www.w3.org/2000/svg" width="${n(w)}" height="${n(h)}" viewBox="${n(box.left - pad)} ${n(box.top - pad)} ${n(w)} ${n(h)}" font-family="Arial, 'Liberation Sans', Helvetica, sans-serif" role="img">${groundOf(box.left - pad, box.top - pad, w, h)}${parts.join("")}</svg>`,
   };
 }

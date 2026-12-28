@@ -4,6 +4,7 @@ import { STARTERS, starterText } from "@/lib/starters";
 import { TEMPLATES } from "@/lib/templates";
 import { AI, AI_PROMPT, AI_RESULT, DEMOS, DOCS, FAQ, FEATURES, LOOKS, LOOK_TEXT, PAINS, REPO, STEPS, VSCODE } from "./front/content";
 import { Demo } from "./front/demo";
+import { DiagramStyles } from "./front/diagram-styles";
 import { DocPage } from "./front/doc-page";
 import { FIELD, FOCUS, Heading, MAIN_BUTTON, Section, SIDE_BUTTON, WIDE } from "./front/parts";
 
@@ -28,6 +29,7 @@ export default function LandingPage({ onLaunchEditor }: { onLaunchEditor: (text?
         <Pains />
         <How />
         <Looks />
+        <DiagramStyles onOpen={onLaunchEditor} />
         <Starters onOpen={onLaunchEditor} />
         <YourAi />
         <Section id="features" title="Made for documents people read" text="Small things that a finished document needs, each written as a line of text.">

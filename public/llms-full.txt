@@ -103,6 +103,7 @@ A code block marked `architecture` is drawn as a picture, in the preview and in 
 
 ~~~md
 ```architecture
+style: client-clean
 staff "Staff | signed in" [icon: users]
 
 group app "Our system | keeps the data" [color: blue] {
@@ -129,6 +130,23 @@ legend "**1** Ask   **2** Check   **3** Record"
 It is the language of md2arch, and a diagram can move between the two. A block marked `md2arch` is drawn as well, unless it is an ERD or a sequence diagram.
 
 **Boxes.** `id "Name | small text | next line" [icon: …]`. The small text takes `**bold**`. `style: new` gives a thick green border, `style: planned` a dashed orange one, and `badge: "…"` a label on the border. `shape` is `box`, `pill`, `diamond`, `cylinder`, `text` or `person`. `width`, `under: other` and `beside: other` place a box exactly.
+
+**Styles.** `style: dark-glow` in the block chooses how it looks, and `diagrams: dark-glow` at the top of the file does it for all of its diagrams. The text of the boxes and lines stays the same. Choose by what the document is for. A style that the user names always wins. Do not mix styles in one document.
+
+| The document | Style | How it looks |
+| --- | --- | --- |
+| Proposal, solution design, anything for a client | `client-clean` | White, pale zones, cards with an icon. The one to take when nothing else fits |
+| AWS or cloud architecture for engineers | `aws-frames` | Service icons with a name below, in frames for cloud, region, VPC and subnets |
+| Talk, video, developer page | `dark-glow` | Dark, numbered zones and lines in bright colours |
+| Blog post, workshop, first idea | `hand-sketch` | Drawn by hand on cream paper |
+| Overview for managers | `colour-bands` | One coloured band for each layer, thick arrows from band to band |
+| Paper, book, print | `mono-line` | Black lines on white. Lines with a number are red: the main path |
+| Network, site or infrastructure plan | `blueprint` | White lines on blue, with a title plate |
+| Onboarding, customer journey, start-up deck | `pastel-flow` | Soft pills. A long path turns by itself |
+| Process that several teams share | `swim-lanes` | One lane for each group, one path through all of them |
+| Social post, lesson, explaining to anyone | `icon-story` | Large icons in circles, in the order of the story |
+
+What fits them: in `colour-bands` each layer is a `group`, and lines go from group to group (`plan -> build`). In `swim-lanes` each team is a `group`, questions are `[shape: diamond]`, and a box named "Start" or "End" becomes a dot. `icon-story` and `pastel-flow` like one path of 4 to 9 boxes. `title "Name | small text"` stands in the drawing itself. In all of them, leave out `row`, `column`, `direction` and `color` at first: the style has its own. All ten: https://md2docs.cybertechmind.com/examples/diagram-styles.md
 
 **Icons.** The names of https://md2arch.cybertechmind.com/icons.txt, such as `aws-lambda` or `postgres`, and `chat`, `git`, `browser`, `search`, `bell`, `chart`, `settings`, `calendar`, `card`, `folder`, `bot`, `code`, `phone`, `cart`, `document`.
 

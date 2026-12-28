@@ -1,4 +1,7 @@
 /* Draws the blocks for the preview and the exports. The icons are large, so all of it loads on first use. */
+import { LOOKS, lookOf } from "./looks";
+import { learnLetters } from "./text";
+
 export interface Drawn { svg: string; width: number; height: number }
 
 /* `room.card` puts the drawing on a white card, for dark pages. */
@@ -6,9 +9,13 @@ export interface Drawn { svg: string; width: number; height: number }
 const TALLEST = 0.78;
 
 export async function drawArchitecture(source: string, room: { width: number; height: number; card?: boolean }, lenient = false): Promise<Drawn> {
-  const { renderArchitecture } = await import("./render");
+  const style = LOOKS[lookOf(source)];
+  const [{ renderArchitecture }] = await Promise.all([
+    import("./render"),
+    style?.font && import("./fonts.generated.json").then((m) => learnLetters(m.default)),
+  ]);
   const picture = renderArchitecture(source, room.width, lenient);
-  if (room.card) {
+  if (room.card && !style?.ground) {
     const edge = 14;
     picture.svg = picture.svg.replace(/viewBox="([^"]*)"([^>]*>)/, (_, box, rest) => {
       const [x, y, w, h] = box.split(" ").map(Number);

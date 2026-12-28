@@ -2,6 +2,7 @@
 export const SNIPPETS: Record<string, string> = {
   architecture: `
 \`\`\`architecture
+style: client-clean
 users "Users | web browser" [icon: users]
 group cloud "Our system | runs in the cloud" [color: blue] {
   web "Web app | what people see" [icon: web]

@@ -1,6 +1,7 @@
 /* Finds the way of each line: straight where two boxes face each other, otherwise
    along right angles, around other boxes and beside lines that are already there. */
-import { FONT, headHeight, isPerson } from "./layout";
+import { buildOf, headHeight, isPerson, PICTURE } from "./layout";
+import { FONT, look } from "./looks";
 import { textWidth } from "./text";
 import type { Architecture, Box, Edge } from "./parse";
 
@@ -17,24 +18,40 @@ const crosses = (a: Point, b: Point, r: Rect, by = 0) =>
   Math.min(a[0], b[0]) < r.x + r.w + by && Math.max(a[0], b[0]) > r.x - by && Math.min(a[1], b[1]) < r.y + r.h + by && Math.max(a[1], b[1]) > r.y - by;
 
 /* People have no border, so lines end at the drawing and not at the text below it. */
-const bodyOf = (b: Box): Rect => (isPerson(b) ? { x: b.x + b.w / 2 - 26, y: b.y - 2, w: 52, h: 44 } : b);
+const pictureOf = (b: Box) => (look.name && b.type === "card" ? PICTURE[buildOf(b)] ?? 0 : 0);
+const bodyOf = (b: Box): Rect => {
+  const size = pictureOf(b);
+  if (size) return { x: b.x + (b.w - size) / 2, y: b.y, w: size, h: size };
+  return isPerson(b) ? { x: b.x + b.w / 2 - 26, y: b.y - 2, w: 52, h: 44 } : b;
+};
+/* From above and below, the name under a picture belongs to it. */
+const standing = (b: Box): Rect => (pictureOf(b) ? { ...bodyOf(b), h: b.h + 2 } : bodyOf(b));
+
+/* What is drawn of a card: all of it, or a picture and the name below it. */
+export const drawnOf = (b: Box): Rect[] => (pictureOf(b) ? [bodyOf(b), { x: b.x, y: b.y + pictureOf(b), w: b.w, h: b.h - pictureOf(b) }] : [b]);
 
 /* Lines meet a diamond at its corners. */
 const pointed = (b: Box) => b.attrs.shape === "diamond";
 
-interface Port { at: Point; dir: number; cost: number }
+interface Port { at: Point; dir: number; cost: number; far: number }
 
 function portsOf(b: Box, wanted?: string): Port[] {
   const r = bodyOf(b);
   const out: Port[] = [];
   const person = isPerson(b);
+  const picture = pictureOf(b);
+  const whole = standing(b);
   const side = (name: string, dir: number, at: (t: number) => Point, low: string, high: string) => {
     for (const [t, label, cost] of [[0.5, name, 0], [0.26, `${name}-${low}`, 14], [0.74, `${name}-${high}`, 14]] as const) {
-      if (wanted ? wanted === label : !(person && (t !== 0.5 || dir === 1)) && !(pointed(b) && t !== 0.5)) out.push({ at: at(t), dir, cost });
+      if (wanted ? wanted === label : !(person && (t !== 0.5 || dir === 1)) && !((pointed(b) || (picture && picture < 60)) && t !== 0.5)) out.push({
+        at: at(t), dir, cost: cost + (picture ? [0, 60, 0, 30][dir] : 0),
+        // past the name below a picture
+        far: picture && dir % 2 === 0 ? Math.max(KEEP + 1, Math.round((b.w - r.w) / 2 + 7)) : KEEP + 1,
+      });
     }
   };
   side("right", 0, (t) => [r.x + r.w, r.y + r.h * t], "top", "bottom");
-  side("bottom", 1, (t) => [r.x + r.w * t, r.y + r.h], "left", "right");
+  side("bottom", 1, (t) => [r.x + r.w * t, whole.y + whole.h], "left", "right");
   side("left", 2, (t) => [r.x, r.y + r.h * t], "top", "bottom");
   side("top", 3, (t) => [r.x + r.w * t, r.y], "left", "right");
   return out;
@@ -79,11 +96,11 @@ export function route(arch: Architecture): Way[] {
   const later: Edge[] = [];
   for (const edge of known) {
     const [from, to] = [arch.boxes.get(edge.from)!, arch.boxes.get(edge.to)!];
-    const [a, b] = [bodyOf(from), bodyOf(to)];
     let found: Point[] | undefined;
     const plain = (s?: string) => !s || /^(right|left|top|bottom)$/.test(s);
     if (plain(edge.fromAt) && plain(edge.toAt)) {
       for (const across of [true, false]) {
+        const [a, b] = across ? [bodyOf(from), bodyOf(to)] : [standing(from), standing(to)];
         const [p, l, q, m] = across ? (["x", "w", "y", "h"] as const) : (["y", "h", "x", "w"] as const);
         const forward = a[p] + a[l] <= b[p];
         if (!forward && b[p] + b[l] > a[p]) continue;
@@ -97,12 +114,12 @@ export function route(arch: Architecture): Way[] {
         const start = forward ? a[p] + a[l] : a[p];
         const end = forward ? b[p] : b[p] + b[l];
         const tries = [small[q] + small[m] / 2, big[q] + big[m] / 2, (lo + hi) / 2, lo + (hi - lo) * 0.25, lo + (hi - lo) * 0.75].filter((c) => c >= lo && c <= hi)
-          .filter((c) => [from, to].every((k) => !pointed(k) || Math.abs(c - k[q] - k[m] / 2) < 1));
+          .filter((c) => [from, to].every((k) => !(pointed(k) || (pictureOf(k) && !across)) || Math.abs(c - k[q] - k[m] / 2) < 1));
         // rather not through the name of a group
         const clear = (c: number) => { const [s, t]: Point[] = across ? [[start, c], [end, c]] : [[c, start], [c, end]]; return !heads.some((h) => crosses(s, t, h, 3)); };
         for (const c of [...tries.filter(clear), ...tries.filter((t) => !clear(t))]) {
           const [s, t]: Point[] = across ? [[start, c], [end, c]] : [[c, start], [c, end]];
-          if (cards.some((k) => k !== from && k !== to && crosses(s, t, bodyOf(k), 5))) continue;
+          if (cards.some((k) => k !== from && k !== to && crosses(s, t, pictureOf(k) ? k : bodyOf(k), 5))) continue;
           if (segments.some((o) => parallel(o, s, t, 14) > 0)) continue;
           found = [s, t];
           break;
@@ -122,7 +139,7 @@ export function route(arch: Architecture): Way[] {
 
   const lines = (axis: 0 | 1) => {
     const [p, l] = axis ? (["y", "h"] as const) : (["x", "w"] as const);
-    const edges = all.flatMap((b) => { const r = bodyOf(b); return [r[p] - KEEP - 1, r[p] + r[l] + KEEP + 1]; });
+    const edges = all.flatMap((b) => { const r = bodyOf(b); return [r[p] - KEEP - 1, r[p] + r[l] + KEEP + 1, ...(pictureOf(b) ? [b[p] - KEEP - 1, b[p] + b[l] + KEEP + 3] : [])]; });
     const sorted = [...new Set(edges.map((v) => Math.round(v)))].sort((x, y) => x - y);
     // and half way between them, where a line looks best
     return [...sorted, ...sorted.slice(1).map((v, i) => Math.round((v + sorted[i]) / 2))];
@@ -137,14 +154,14 @@ export function route(arch: Architecture): Way[] {
     const others = cards.filter((c) => !(from.type === "group" && within(c, from)) && !(to.type === "group" && within(c, to)));
     const used = (p: Port) => segments.some((s) => [s.a, s.b].some((q) => Math.abs(q[0] - p.at[0]) + Math.abs(q[1] - p.at[1]) < 12) && !together(s.way.edge, edge)) ? 70 : 0;
     // branches of one tree start from the middle of the side that most of them are on
-    const own = bodyOf(from);
+    const own = pictureOf(from) ? from : bodyOf(from);
     const sides = [
       family.filter((r) => r.x >= own.x + own.w).length, family.filter((r) => r.y >= own.y + own.h).length + 0.5,
       family.filter((r) => r.x + r.w <= own.x).length, family.filter((r) => r.y + r.h <= own.y).length + 0.5,
     ];
     const trunk = sides.indexOf(Math.max(...sides));
     const astray = (p: Port) => (family.length > 1 && (p.dir !== trunk || p.cost) ? 500 : 0);
-    const out = (p: Port): Point => [p.at[0] + DIRS[p.dir][0] * (KEEP + 1), p.at[1] + DIRS[p.dir][1] * (KEEP + 1)];
+    const out = (p: Port): Point => [p.at[0] + DIRS[p.dir][0] * p.far, p.at[1] + DIRS[p.dir][1] * p.far];
     const round = (list: number[]) => [...new Set(list)].sort((x, y) => x - y);
     const xs = round([...baseX, ...[...starts, ...ends].map((p) => out(p)[0])]);
     const ys = round([...baseY, ...[...starts, ...ends].map((p) => out(p)[1])]);
@@ -180,7 +197,7 @@ export function route(arch: Architecture): Way[] {
     const costOf = (a: Point, b: Point) => {
       const length = Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]);
       const mid: Point = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
-      if (others.some((c) => inside(mid[0], mid[1], bodyOf(c), KEEP) || (isPerson(c) && inside(mid[0], mid[1], c, 4)))) return Infinity;
+      if (others.some((c) => inside(mid[0], mid[1], bodyOf(c), KEEP) || (isPerson(c) && inside(mid[0], mid[1], c, 4)) || (pictureOf(c) && inside(mid[0], mid[1], { x: c.x, y: c.y + pictureOf(c), w: c.w, h: c.h - pictureOf(c) }, 4)))) return Infinity;
       let cost = length;
       for (const s of segments) {
         const same = together(s.way.edge, edge);
