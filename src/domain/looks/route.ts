@@ -221,7 +221,7 @@ export function route(arch: Architecture): Way[] {
       // and leaves each branch room for its number and its arrow
       if (family.length > 1 && (a[1] === b[1]) === (trunk % 2 === 1)) {
         const left = trunk % 2 ? (trunk === 1 ? goal.y - a[1] : a[1] - goal.y - goal.h) : trunk === 0 ? goal.x - a[0] : a[0] - goal.x - goal.w;
-        if (left > 0 && left < 34) cost += (34 - left) * 2;
+        if (left < 34) cost += Math.min(34, 34 - left) * 2;
       }
       for (const g of strange) if (inside(mid[0], mid[1], g)) cost += length * 0.35;
       // along the border of a group it could be taken for the border
