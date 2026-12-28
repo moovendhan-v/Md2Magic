@@ -1,0 +1,110 @@
+# Publishes a package to npm from any of our repositories, without a password or token: npm trusts the workflow.
+# A repository uses it with a few lines, see publish-npm.yml. How to add a package: .github/PUBLISHING.md
+# Raise the version in the package.json and merge. This builds, tests and publishes it, then adds a tag and a GitHub release.
+name: npm package
+
+on:
+  workflow_call:
+    inputs:
+      folder:
+        description: The folder of the package, such as packages/mcp
+        required: true
+        type: string
+      check:
+        description: What builds and tests it, from the top folder
+        required: true
+        type: string
+      tag:
+        description: What the tag begins with, such as mcp-v
+        default: npm-v
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    env:
+      FOLDER: ${{ inputs.folder }}
+    outputs:
+      name: ${{ steps.about.outputs.name }}
+      version: ${{ steps.about.outputs.version }}
+      state: ${{ steps.about.outputs.state }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Is this version on npm?
+        id: about
+        run: |
+          read -r name version < <(node -e 'const p = JSON.parse(require("fs").readFileSync(`${process.env.FOLDER}/package.json`, "utf8")); console.log(p.name, p.version)')
+          ask() { curl -sS --retry 3 -o /dev/null -w '%{http_code}' "https://registry.npmjs.org/$1"; }
+          case "$(ask "$name")-$(ask "$name/$version")" in
+            200-200) state=published; echo "::notice::$name $version is already on npm" ;;
+            200-404) state=new ;;
+            404-404) state=unknown; echo "::warning::$name is not on npm yet. A person has to publish it once, see .github/PUBLISHING.md in Md2Magic" ;;
+            *) echo "::error::npm did not answer as expected"; exit 1 ;;
+          esac
+          { echo "name=$name"; echo "version=$version"; echo "state=$state"; } >> "$GITHUB_OUTPUT"
+      - run: npm ci
+      - name: Build and test
+        run: ${{ inputs.check }}
+      - name: Pack
+        run: |
+          mkdir "$RUNNER_TEMP/packed"
+          npm pack "./$FOLDER" --pack-destination "$RUNNER_TEMP/packed"
+          mv "$RUNNER_TEMP"/packed/*.tgz "$RUNNER_TEMP/package.tgz"
+      - name: The packed command starts
+        env:
+          VERSION: ${{ steps.about.outputs.version }}
+        run: |
+          npm install --prefix "$RUNNER_TEMP/try" "$RUNNER_TEMP/package.tgz"
+          for command in $(node -p 'Object.keys(JSON.parse(require("fs").readFileSync(`${process.env.FOLDER}/package.json`, "utf8")).bin ?? {}).join(" ")'); do
+            test "$("$RUNNER_TEMP/try/node_modules/.bin/$command" --version)" = "$VERSION"
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: package
+          path: ${{ runner.temp }}/package.tgz
+          if-no-files-found: error
+
+  # Apart from the build, so that no dependency's code runs where publishing is allowed.
+  publish:
+    needs: build
+    if: needs.build.outputs.state != 'unknown'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write # the tag and release
+      id-token: write # signs in to npm as this workflow, so there is no token to store
+    env:
+      NAME: ${{ needs.build.outputs.name }}
+      VERSION: ${{ needs.build.outputs.version }}
+      TAG: ${{ inputs.tag }}${{ needs.build.outputs.version }}
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+      - uses: actions/download-artifact@v4
+        with:
+          name: package
+      - name: Publish to npm
+        if: needs.build.outputs.state == 'new'
+        run: |
+          case "$VERSION" in *-*) channel=next ;; *) channel=latest ;; esac
+          npm publish ./package.tgz --access public --provenance --tag "$channel"
+      - name: Tag and release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          if gh release view "$TAG" > /dev/null 2>&1; then exit 0; fi
+          case "$VERSION" in *-*) set -- --prerelease ;; *) set -- ;; esac
+          gh release create "$TAG" --target "$GITHUB_SHA" --title "$NAME $VERSION" --generate-notes "$@"
