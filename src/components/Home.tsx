@@ -178,12 +178,12 @@ function Side({ place, onSearch, onLeave = () => {} }) {
     </button>
   );
   return (
-    <div className="flex h-full min-h-0 flex-col gap-0.5 bg-side px-3 py-4">
-      <div className="flex items-center gap-2.5 pb-3.5 pl-1.5">
+    <div className="flex h-full min-h-0 flex-col gap-0.5 bg-side px-3 pb-4 pt-3">
+      <div className="flex items-center gap-1.5 pb-3.5">
+        <AppSwitcher />
         <a href="/" className="flex flex-1 items-center gap-2.5 rounded-lg" title="About md2docs" onClick={(e) => { e.preventDefault(); open.home("landing"); }}>
           <Logo /> <span className="display text-[17px]">md2docs</span>
         </a>
-        <AppSwitcher />
       </div>
       <button type="button" onClick={() => { onLeave(); onSearch(); }} className="mb-2.5 flex h-9 items-center gap-2.5 rounded-lg border bg-card px-2.5 text-sm text-muted-foreground hover:border-foreground/30">
         <Search className="h-4 w-4" /> <span className="flex-1 text-left">Search</span> <Kbd>Ctrl K</Kbd>
@@ -277,8 +277,8 @@ export default function Home({ place, onSearch }) {
         </SheetContent>
       </Sheet>
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex h-14 shrink-0 items-center gap-2 px-4 md:hidden">
-          <Logo /><span className="display flex-1 text-[17px]">md2docs</span>
+        <header className="flex h-14 shrink-0 items-center gap-1.5 px-3 md:hidden">
+          <AppSwitcher /><Logo /><span className="display flex-1 pl-1 text-[17px]">md2docs</span>
           <button type="button" aria-label="Search" onClick={onSearch} className="p-2 text-muted-foreground"><Search className="h-5 w-5" /></button>
           <button type="button" aria-label="Menu" onClick={() => setMenu(true)} className="p-2 text-muted-foreground"><MenuIcon className="h-5 w-5" /></button>
         </header>

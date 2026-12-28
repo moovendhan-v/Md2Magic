@@ -514,12 +514,12 @@ function Editor({ embedded = "" }) {
     <div className="relative flex h-dvh flex-col overflow-hidden bg-background text-foreground" {...drop.props}>
       {drop.over && <DropHere>Drop a picture, or a Markdown file to open it</DropHere>}
 
-      <header className={cn("z-50 flex shrink-0 items-center gap-1.5 border-b px-3", isVsCode ? "h-12" : "h-[60px]")}>
+      <header className={cn("z-50 flex shrink-0 items-center gap-1.5 border-b px-3", isVsCode ? "h-12" : "h-14")}>
         {!isVsCode && (
           <>
-            <button type="button" aria-label="All documents" title="All documents" onClick={() => open.home()} className="rounded-lg p-2 text-muted-foreground hover:bg-muted hover:text-foreground"><ArrowLeft className="h-[18px] w-[18px]" /></button>
-            {!phone && <AppSwitcher logo={<Logo />} />}
-            <div className="ml-1.5 min-w-0 flex-1">
+            <AppSwitcher />
+            <button type="button" aria-label="All documents" title="All documents" onClick={() => open.home()} className="flex h-8 shrink-0 items-center gap-2 rounded-lg pr-1.5 text-muted-foreground hover:bg-muted hover:text-foreground max-md:px-1.5">{!phone && <Logo />}<ArrowLeft className="h-[18px] w-[18px]" /></button>
+            <div className="ml-1 min-w-0 flex-1">
               <GitHubCrumb>
                 <input value={fileName} onChange={(e) => useLibrary.getState().nameOpen(e.target.value)} aria-label="File name" placeholder="document" spellCheck={false}
                   className="-ml-1 block w-full max-w-[420px] truncate rounded bg-transparent px-1 text-sm font-semibold leading-tight outline-none hover:bg-muted focus:bg-muted" />
