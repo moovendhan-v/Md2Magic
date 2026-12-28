@@ -42,6 +42,8 @@ mkdir -p ~/.claude/skills/md2magic && curl -sS https://md2magic.cybertechmind.co
 code --install-extension moovendhan-the-cybertechmind.md2magic
 ```
 
+**In Obsidian:** open the files of your vault as pages, with [the plugin](https://github.com/moovendhan-v/md2magic-obsidian).
+
 ## The apps
 
 Each part has an editor of its own, which also works alone. Md2Magic is one place and one GitHub login for all of them, and runs on Cloudflare Workers.
