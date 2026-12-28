@@ -10,7 +10,7 @@ A long answer in a chat is hard to follow. With this skill, your assistant write
 mkdir -p ~/.claude/skills/md2magic && curl -sS https://md2magic.cybertechmind.com/skill.md -o ~/.claude/skills/md2magic/SKILL.md
 ```
 
-For something to send, ask for a proposal or a solution design. Your assistant writes it for [md2docs](documents.md), picks the [diagram style](documents.md#architecture-diagrams) that fits, and says which one it took.
+For something to send, ask for a proposal or a solution design. Your assistant writes it for [md2docs](documents.md), picks the diagram style that fits, and says which one it took.
 
 Other tools that load skills take the same file, in their own folder.
 

@@ -29,6 +29,8 @@ For something to learn, this order works well:
 6. `## In short`: a `md2slides` block with 4 to 6 slides.
 7. Three to five questions in `quiz` blocks, each at the end of the topic it is about. The reader answers them there, and again after the tour. The format says how to write them.
 
+A `md2arch` block on a page is plain, and follows the light or dark theme of the reader. Give it a style only when they ask for one, or when the page is for a talk or a post: one line, such as `style: dark-glow`, with a name from the list under "A document to send".
+
 Leave out what the subject does not need. Use plain words, short sentences, and one example that runs through the whole page. Explain a term when it first appears.
 
 For documentation or a design, use the topics of the subject itself. Where a topic describes code of the repository, write `<!-- covers: src/orders, deploy/*.yml -->` below its heading, with the real paths. Readers don't see it, and the [docs check](https://md2magic.cybertechmind.com/docs/docs-check.md) asks about the topic when that code changes. Write each important choice as a `decision` block beside its diagram, with the reason, what else was looked at and what it costs. Only write reasons that you were given or found, for example in commits or pull requests, and ask for those that are missing.

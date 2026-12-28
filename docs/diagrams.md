@@ -53,6 +53,25 @@ id "Name | small text" [icon: aws-fargate, shape: box, color: #f59e0b]
 
 `group id "Name" [icon: aws-vpc] { … }` draws an account, a VPC, a cluster or anything else that contains things. Groups can be nested, and a connection can end at one.
 
+## Styles
+
+`style: dark-glow` on a line of its own gives an architecture diagram or a flowchart a finished look, with a layout to match. Leave out `direction` then. Without a style, the diagram is plain and follows the light or dark theme of the page.
+
+| Style | Good for |
+| --- | --- |
+| `client-clean` | Proposals and solution designs |
+| `aws-frames` | Cloud architecture, for engineers |
+| `dark-glow` | Talks, videos and developer pages |
+| `hand-sketch` | Blog posts, workshops and first ideas |
+| `colour-bands` | An overview for managers |
+| `mono-line` | Papers, books and print |
+| `blueprint` | Networks, sites and infrastructure plans |
+| `pastel-flow` | Onboarding, journeys and start-up decks |
+| `swim-lanes` | A process that several teams share |
+| `icon-story` | Social posts and lessons |
+
+On the canvas, the palette button at the bottom left shows all ten. The same names work in [documents](documents.md).
+
 ## Other kinds
 
 The first line says which: `diagram architecture` (without a line, this one), `diagram flowchart`, `diagram sequence` or `diagram erd`.
