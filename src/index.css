@@ -173,3 +173,21 @@ html.dark {
 /* The handle has no width, so that the place under the pointer is the place in the film. */
 .scrub::-webkit-slider-thumb { appearance: none; width: 1px; height: 28px; }
 .scrub::-moz-range-thumb { width: 1px; height: 28px; border: 0; }
+
+/* The little pictures of the transitions. */
+.tr > b { animation: 1.8s ease-in-out infinite paused; }
+.tr > i { animation: 1.8s ease-in-out infinite paused; }
+button:is(:hover, :focus-visible, [aria-pressed="true"]) > .tr > * { animation-play-state: running; }
+.tr-sheet > b { animation-name: tr-sheet; } .tr-cut > b { animation-name: tr-cut; } .tr-fade > b { animation-name: tr-fade; } .tr-dip > b { animation-name: tr-cut; } .tr-dip::after { content: ""; position: absolute; inset: 0; background: #000; animation: tr-dip 1.8s ease-in-out infinite paused; }
+button:is(:hover, :focus-visible, [aria-pressed="true"]) > .tr-dip::after { animation-play-state: running; }
+.tr-slide > b, .tr-push > b { animation-name: tr-slide; } .tr-push > i { animation-name: tr-out; } .tr-wipe > b { animation-name: tr-wipe; } .tr-circle > b { animation-name: tr-circle; } .tr-zoom > b { animation-name: tr-zoom; }
+@keyframes tr-sheet { 0%, 25% { transform: translateY(100%); } 60%, 100% { transform: none; } }
+@keyframes tr-cut { 0%, 44% { visibility: hidden; } 45%, 100% { visibility: visible; } }
+@keyframes tr-fade { 0%, 25% { opacity: 0; } 65%, 100% { opacity: 1; } }
+@keyframes tr-dip { 0%, 25%, 65%, 100% { opacity: 0; } 45% { opacity: 1; } }
+@keyframes tr-slide { 0%, 25% { transform: translateX(100%); } 60%, 100% { transform: none; } }
+@keyframes tr-out { 0%, 25% { transform: none; } 60%, 100% { transform: translateX(-100%); } }
+@keyframes tr-wipe { 0%, 25% { clip-path: inset(0 100% 0 0); } 65%, 100% { clip-path: inset(0); } }
+@keyframes tr-circle { 0%, 25% { clip-path: circle(0); } 65%, 100% { clip-path: circle(75%); } }
+@keyframes tr-zoom { 0%, 25% { opacity: 0; transform: scale(1.4); } 65%, 100% { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .tr > *, .tr::after { animation: none !important; } }

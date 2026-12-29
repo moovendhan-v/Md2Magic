@@ -23,7 +23,7 @@ test("the sample becomes a film with every kind of scene", () => {
 });
 test("settings have safe values", () => {
   const s = readFilm("---\ntheme: pink\nformat: tall\naccent: red\nmusic: loud\ncredit: false\n---\n# Hi").settings;
-  assert.deepEqual(s, { version: 1, voice: "af_heart", music: "calm", theme: "light", format: "tall", accent: "#e11d48", credit: false, source: true });
+  assert.deepEqual(s, { version: 1, voice: "af_heart", music: "calm", theme: "light", format: "tall", transition: "sheet", accent: "#e11d48", credit: false, source: true });
 });
 test("headings and @ inside code stay code", () => {
   const f = readFilm("# A\n\n````md\n## not a scene\n@say nor this\n```\n````\n\n@say yes");

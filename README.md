@@ -3,7 +3,8 @@
 Write Markdown, and your browser makes the video: animated, with a voice, subtitles and music, and saved as an MP4 on your computer.
 
 - **One file is the source.** A film is a Markdown file. Keep it in Git, compare it, change a line, and make the video again.
-- **An editor.** Drag scenes, stretch them, move the voice and add effects on a timeline. Each change is written into the Markdown.
+- **An editor.** Media, text, elements, transitions and sound on the left, the chosen scene on the right, and a timeline below. Zoom, pan, colours and things on top of the picture, all with the mouse. Each change is one line in the Markdown.
+- **A library.** Diagrams, slides, databases and API calls to drag into the film, and everything that a Markdown, OpenAPI, DBML or Mermaid file of yours has already.
 - **No server.** The pictures, the voice and the MP4 are all made in your browser. Your text is not sent to a server.
 - **AI writes, md2video draws.** Give [the guide](docs/guide.md) to ChatGPT, Claude or any other AI with your topic, and paste in what comes back.
 - **Part of a family.** Diagrams come from [md2arch](https://md2arch.cybertechmind.com), and slides from [md2slides](https://md2slides.cybertechmind.com).

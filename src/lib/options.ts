@@ -1,5 +1,6 @@
 import ARCH_ICONS from "./arch-icons.json" with { type: "json" };
 import { setWait } from "./edit.ts";
+import { MOVES, TRANSITIONS } from "./extras.ts";
 import { ACCENT, imagesIn, isOwnMusic, mediaIn, PLACES, readFilm, type Scene } from "./film.ts";
 import { BEST, FAST, FORMATS, MUSIC, THEMES, type Named } from "./names.ts";
 import { setSetting } from "./setting.ts";
@@ -30,12 +31,14 @@ const SETTINGS: Record<string, { title: string; about: string; options: Option[]
   theme: { title: "Theme", about: "Light or dark", options: named(THEMES), usual: "light" },
   voice: { title: "Voice", about: "Who speaks", options: [...named(FAST, "Fast: plays almost at once"), ...named(BEST, "Most natural: takes longer"), { value: "none", name: "No voice", group: "Silent" }], usual: "af_heart" },
   music: { title: "Music", about: "What plays in the background", options: named(MUSIC), usual: "calm" },
+  transition: { title: "How scenes come in", about: "Unless a scene says it itself with `@enter`", options: plain(...TRANSITIONS), usual: "sheet" },
   accent: { title: "The colour of the film", about: "The main colour", options: [], usual: `"${ACCENT}"` },
   credit: { title: "The last picture, which says what made it", about: "Whether the last picture says what made it", options: YES, usual: "true" },
   source: { title: "Put this text into the MP4, to open it again", about: "Whether the MP4 has this text inside", options: YES, usual: "true" },
 };
 const LANGUAGES: Option[] = [
   { value: "console", about: "A terminal. Lines with `$` are typed" }, { value: "diff", about: "What changed, with `+` and `-`" },
+  { value: "api", about: "A call to an API and its answer" }, { value: "dbml", about: "Tables of a database" }, { value: "mermaid", about: "A diagram from another place" },
   ...plain("ts", "js", "tsx", "python", "go", "rust", "java", "csharp", "php", "ruby", "sql", "json", "yaml", "http", "bash", "html", "css", "dockerfile"),
 ];
 /** The ten styles of md2arch, and what each is for. */
@@ -225,6 +228,12 @@ export function spotsOf(source: string): Spot[] {
       const start = at[1].length;
       const value = start + 1 + at[2].length + at[3].length;
       const end = l.trimEnd().length;
+      if (word === "enter") {
+        const m = /^(\s*@enter[ \t]*:?[ \t]*)([a-z]*)/i.exec(lines[n - 1]);
+        if (m) add(n, m[1].length, m[0].length, { title: "How this scene comes in", kind: "list", options: plain(...TRANSITIONS) });
+        continue;
+      }
+      if (word === "camera") { add(n, value, Math.max(value, end), { title: "What the camera does", kind: "list", options: plain(...Object.keys(MOVES)) }); continue; }
       if (word === "use") { add(n, value, Math.max(value, end), { title: "Show this scene as", kind: "animation", options: [], scene: scene.id }); continue; }
       if (word === "wait") { add(n, value, Math.max(value, end), { title: "Seconds without a voice", kind: "number", options: [], value: at[4].replace(/\s*s$/, "") }); continue; }
       const parts = scene.block?.app === "arch" ? partsOf(scene.block.md) : scene.media ? { boxes: plain(...Object.keys(PLACES)), steps: [] } : null;

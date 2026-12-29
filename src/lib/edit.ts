@@ -1,5 +1,6 @@
 import { readFilm } from "./film.ts";
-import { timeFilm } from "./time.ts";
+import { adjustText, enterText, extraText, moveText, viewAt, type Adjust, type Enter, type Extra, type Move } from "./extras.ts";
+import { goesOn, timeFilm } from "./time.ts";
 
 /** Changes to a film that are made with the mouse. Each takes the Markdown and gives it back, so that the file stays the source of truth. */
 
@@ -48,6 +49,75 @@ export function setAnimation(md: string, scene: number, id?: string) {
   if (!id) return s.useLine ? rewrite(md, [s.useLine]) : md;
   const headed = HEAD.test(flat(md).split("\n")[s.line - 1]);
   return headed ? rewrite(md, [], s.line + 1, `\n@use ${id}`) : rewrite(md, [], s.line, `@use ${id}\n`);
+}
+
+/** Writes a line in the place of another one, or takes that one out. */
+const swap = (md: string, line: number, text?: string) => (text === undefined ? rewrite(md, [line]) : flat(md).split("\n").map((l, i) => (i === line - 1 ? text : l)).join("\n"));
+/** Behind all that the scene has. */
+const append = (md: string, scene: number, line: string) => change(md, (all) => {
+  const text = all[scene].trimEnd();
+  all[scene] = `${text}${/^@\w/.test(text.slice(text.lastIndexOf("\n") + 1)) ? "\n" : "\n\n"}${line}`;
+});
+const setOne = (md: string, scene: number, what: "enter" | "camera" | "adjust", text?: string) => {
+  const s = readFilm(flat(md)).scenes[scene];
+  if (!s) return md;
+  const line = text && `@${what} ${text}`;
+  if (s[what]) return swap(md, s[what].line, line);
+  return line ? append(md, scene, line) : md;
+};
+export const setEnter = (md: string, scene: number, enter?: Enter) => setOne(md, scene, "enter", enter && enterText(enter));
+export const setCamera = (md: string, scene: number, move?: Move) => setOne(md, scene, "camera", move && moveText(move));
+export const setAdjust = (md: string, scene: number, adjust: Adjust) => setOne(md, scene, "adjust", adjustText(adjust));
+export const addExtra = (md: string, scene: number, extra: Extra) => (readFilm(flat(md)).scenes[scene] ? append(md, scene, `@add ${extraText(extra)}`) : md);
+/** Changes one, or takes it away. */
+export function setExtra(md: string, scene: number, at: number, extra?: Extra) {
+  const old = readFilm(flat(md)).scenes[scene]?.extras?.[at];
+  return old ? swap(md, old.line, extra && `@add ${extraText(extra)}`) : md;
+}
+/** The words of a heading. Nothing happens to a scene that has none. */
+export function setHeading(md: string, scene: number, text: string) {
+  const s = readFilm(flat(md)).scenes[scene];
+  const m = s && /^(#{1,2}[ \t]+)/.exec(flat(md).split("\n")[s.line - 1]);
+  return m && text.trim() ? swap(md, s.line, m[1] + text.replace(/\s*\n\s*/g, " ")) : md;
+}
+/** What the voice says in one of its lines. Without words the line goes, with the pause before it. */
+export function setSaid(md: string, scene: number, beat: number, text?: string) {
+  const b = readFilm(flat(md)).scenes[scene]?.beats[beat];
+  if (!b) return md;
+  if (text === undefined) return rewrite(md, [...(b.waitLines ?? []), b.line]);
+  const line = flat(md).split("\n")[b.line - 1];
+  const words = text.replace(/\s*\n\s*/g, " ");
+  const say = /^(\s*@say\b[ \t]*:?[ \t]*)/i.exec(line);
+  const at = line.indexOf(":");
+  return swap(md, b.line, say ? `${say[1].trimEnd()} ${words}` : at < 0 ? `${line.trimEnd()}: ${words}` : `${line.slice(0, at + 1)} ${words}`);
+}
+export const addSaid = (md: string, scene: number, text: string) => (readFilm(flat(md)).scenes[scene] ? append(md, scene, `@say ${text}`) : md);
+/** Two scenes of one, for a picture or a video in which nobody speaks. `after`: seconds from its beginning. */
+export function splitScene(md: string, scene: number, after: number) {
+  const film = readFilm(flat(md));
+  const s = film.scenes[scene];
+  const timed = timeFilm(film).scenes[scene];
+  const long = s ? timed.to - timed.from : 0;
+  if (!s?.media || s.beats.length || after < 0.5 || long - after < 0.5) return md;
+  const part = (from: number, length: number, first: boolean) => {
+    const text = cut(md).scenes[scene].split("\n").filter((l) => !/^\s*@(?:wait|length)\b/i.test(l) && (first || !/^\s*@enter\b/i.test(l)))
+      .map((l) => (first ? l : l.replace(/^(\s*!\[[^\]]*\]\(\s*<?)(.+?)(?:#t=[\d.]+)?(>?\s*\))\s*$/, `$1$2#t=${Math.round(from * 10) / 10}$3`))).join("\n").trimEnd();
+    return `${text}\n${/\n@\w.*$/.test(text) ? "" : "\n"}${first ? "" : "@enter cut\n"}@length ${Math.round(length * 10) / 10}`;
+  };
+  const next = change(md, (all) => void all.splice(scene, 1, part(0, after, true), part(s.media!.at + after - (goesOn(film.scenes, scene) ? 0 : 0.4), long - after, false)));
+  if (!s.camera) return next;
+  // The camera goes on from where it was.
+  const middle = viewAt(s.camera, after / long);
+  return setCamera(setCamera(next, scene + 1, { from: middle, to: s.camera.to }), scene, { from: s.camera.from, to: middle });
+}
+/** How long a scene without a voice is. It takes the place of its pauses. */
+export function setLength(md: string, scene: number, seconds?: number) {
+  const s = readFilm(flat(md)).scenes[scene];
+  if (!s) return md;
+  const line = seconds === undefined ? undefined : `@length ${Math.round(Math.min(600, Math.max(0.5, seconds)) * 10) / 10}`;
+  if (s.lasts) return swap(md, s.lasts.line, line);
+  const bare = s.holdLines ? rewrite(md, s.holdLines) : md;
+  return line ? append(bare, scene, line) : bare;
 }
 
 /** How many seconds nobody speaks before a line of the voice, or how much longer a scene stays, if `beat` is missing. */

@@ -223,7 +223,7 @@ function drawnFor(scene: Scene, film: Film, media: Map<string, Media>): Promise<
     known.set(key, made);
     // A mistake in a text, or a lost connection, is asked again the next time.
     made.catch(() => known.delete(key));
-    if (known.size > 40) known.delete(known.keys().next().value!);
+    if (known.size > 90) known.delete(known.keys().next().value!);
   }
   return known.get(key)!;
 }
@@ -234,7 +234,7 @@ export async function picturesOf(film: Film): Promise<Pictures> {
   await Promise.all(film.scenes.map(async (s) => {
     // An address in a slide is loaded by md2slides if this page may not.
     const inside = s.block?.app === "slides" ? imagesIn(s.block.md).map((i) => refOf(i.src).src).filter((src) => /^https:|\.\w{3,4}$/i.test(src)) : [];
-    for (const src of [...(s.media ? [s.media.src] : []), ...inside]) try {
+    for (const src of [...(s.media ? [s.media.src] : []), ...(s.extras?.flatMap((e) => (e.kind === "picture" ? [e.what] : [])) ?? []), ...inside]) try {
       out.media.set(src, await mediaOf(src));
     } catch (e) {
       if (s.media || !/^https:/i.test(src)) out.problems.set(s.id, e instanceof Error ? e.message : String(e));

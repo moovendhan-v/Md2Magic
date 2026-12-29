@@ -38,6 +38,9 @@ md2video turns one Markdown file into a film, in the browser of the person who w
   - [x] `/` and `@` in an empty line show what can be added, with examples
   - [x] The slides of md2slides to choose from, and slides of your own deck
   - [x] The film plays while the voice is made, and there are fast voices
+  - [x] A desk like in other video editors: media, library, text, elements, transitions and sound on the left, everything about the chosen scene on the right
+  - [x] Zoom and pan, transitions, light and colours, and things on top, each as one line of the file
+  - [x] A library to drag from: diagrams of md2arch, slides, databases, API calls, and the parts of a Markdown file that is there already
   - [x] A picture test for every animation, so that a change can't break other people's films
 - [ ] **3. AI and the terminal**
   - [x] A guide for ChatGPT, Claude and others

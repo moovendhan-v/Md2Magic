@@ -2,7 +2,7 @@ import { arch } from "./ask.ts";
 import { isOwnMusic, type Film } from "./film.ts";
 import { clipKey, clipSounds } from "./media.ts";
 import { keepOwn, ownFile } from "./own.ts";
-import type { Timed } from "./time.ts";
+import { goesOn, type Timed } from "./time.ts";
 
 export type Sounds = Map<string, AudioBuffer>;
 export const linesOf = (film: Film) => (film.settings.voice === "none" ? [] : [...new Set(film.scenes.flatMap((s) => s.beats.map((b) => b.text)).filter(Boolean))]);
@@ -130,9 +130,9 @@ export function arrange(ctx: BaseAudioContext, out: AudioNode, first: Timed, fir
   const put = (timed: Timed, sounds: Sounds, music: AudioBuffer | null) => {
     const from = ctx.currentTime - zero;
     // What a video says itself is heard where nobody speaks over it.
-    const beats: Heard[] = timed.scenes.flatMap((s): Heard[] => {
+    const beats: Heard[] = timed.scenes.flatMap((s, i): Heard[] => {
       const said = s.beats.filter((b) => b.text);
-      return said.length || !s.media || !sounds.has(clipKey(s.media.src)) ? said : [{ text: clipKey(s.media.src), from: s.from + 0.4, to: s.to, at: s.media.at }];
+      return said.length || !s.media || !sounds.has(clipKey(s.media.src)) ? said : [{ text: clipKey(s.media.src), from: s.from + (goesOn(timed.scenes, i) ? 0 : 0.4), to: s.to, at: s.media.at }];
     });
     const keyOf = (b: Heard) => `${b.from.toFixed(3)} ${b.at === undefined ? "" : b.to.toFixed(3)} ${b.text}`;
     const keys = new Set(beats.map(keyOf));

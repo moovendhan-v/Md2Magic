@@ -1,11 +1,10 @@
-import { ChevronDown, CircleAlert, Download, FileDown, ImagePlus, Plus, Presentation, Film as FilmIcon, FolderOpen, GitCompare, Info, Loader2, Shapes, Sparkles, Type, X, Zap } from "lucide-react";
+import { AudioLines, ChevronDown, CircleAlert, Download, FileDown, FileText, Film as FilmIcon, FolderOpen, GitCompare, ImagePlus, Info, LayoutGrid, Loader2, Shapes, SlidersHorizontal, Sparkles, Spline, Type, X, Zap } from "lucide-react";
 import { DropdownMenu } from "radix-ui";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ANIMATIONS } from "@/animations";
 import { AppSwitcher } from "@/components/apps";
 import { AskAi } from "@/components/ask-ai";
 import { Editor, type EditorHandle } from "@/components/editor";
-import { Gallery } from "@/components/gallery";
 import { Player } from "@/components/player";
 import { addMedia, isMediaFile, OwnFiles, type Kind } from "@/components/own-files";
 import { Shelf } from "@/components/shelf";
@@ -17,15 +16,21 @@ import { Button } from "@/components/ui/button";
 import { textOf, Versions } from "@/components/versions";
 import { picturesOf, type Pictures } from "@/lib/ask";
 import { check, type Note } from "@/lib/check";
-import { addScene, mediaScene, setSlide, slideScene } from "@/lib/edit";
+import { addExtra, addScene, mediaScene, setEnter, setExtra, setSlide, slideScene } from "@/lib/edit";
 import { mediaOf } from "@/lib/media";
 import { iconNames, isMusicFile, isOwnMusic, readFilm, type Film } from "@/lib/film";
 import { useHistory } from "@/lib/history";
 import { iconsFor, iconTest, type Icons } from "@/lib/icons";
+import { goesOn, type Carries } from "@/lib/drag";
+import { ENTERS, newExtra, type Extra, type Transition } from "@/lib/extras";
+import { Inspector } from "@/components/inspector";
+import { Library, type Shelves } from "@/components/library";
+import { Elements, Panel, Sound, Texts, Transitions } from "@/components/panels";
+import { Stage } from "@/components/stage";
 import { local } from "@/lib/local";
 import { keepMade } from "@/lib/made";
 import { animationOf, colorOf, nameOf } from "@/lib/kinds";
-import { BEST, FAST, FORMATS, isFast, MUSIC, THEMES, type Named } from "@/lib/names";
+import { FORMATS, isFast, THEMES, type Named } from "@/lib/names";
 import { fontsReady } from "@/lib/paint";
 import { usePlayback } from "@/lib/playback";
 import { CantSave, download, fileName, placeFor, saveFilm } from "@/lib/save";
@@ -50,7 +55,6 @@ if (!local && location.hash.startsWith("#film=")) {
   history.replaceState(null, "", location.pathname);
 }
 
-const VOICES: Record<string, Named> = { "Fast: plays almost at once": FAST, "Most natural: takes longer": BEST, "": [["none", "No voice"]] };
 function Choice({ name, value, of, onPick }: { name: string; value: string; of: Named | Record<string, Named>; onPick: (v: string) => void }) {
   const options = (list: Named) => list.map(([id, label]) => <option key={id} value={id}>{label}</option>);
   return (
@@ -62,6 +66,9 @@ function Choice({ name, value, of, onPick }: { name: string; value: string; of: 
     </label>
   );
 }
+
+type Tab = "text" | "media" | "words" | "elements" | "library" | "enter" | "sound" | "scene";
+const TABS: [Tab, string, typeof Type][] = [["text", "Script", FileText], ["media", "Media", ImagePlus], ["library", "Library", LayoutGrid], ["words", "Text", Type], ["elements", "Elements", Shapes], ["enter", "Transition", Spline], ["sound", "Sound", AudioLines], ["scene", "Adjust", SlidersHorizontal]];
 
 const settingsOf = (film: Film) => film.settings.voice;
 type Work = { what: "voice"; news: VoiceNews; of: number } | { what: "file"; part: number };
@@ -111,14 +118,16 @@ export function App() {
   /** A file of your own is asked for, and what is to be done with it. */
   const [asks, setAsks] = useState<{ kind: Kind; now?: string; take: (id: string) => void } | null>(null);
   const editor = useRef<EditorHandle>(null);
-  const [tab, setTab] = useState<"text" | "add">("text");
-  const [shelf, setShelf] = useState<"effects" | "slides" | "files">("effects");
+  const [tab, setTab] = useState<Tab>("text");
+  const [shelf, setShelf] = useState<Shelves>("effects");
   /** Once the slides were there, they stay. */
   const [slidesOnce, setSlidesOnce] = useState(false);
   /** The scene whose slide is to be another one. */
   const [other, setOther] = useState<number | null>(null);
   /** The scene that is chosen on the timeline, or in which the cursor is. */
   const [picked, setPicked] = useState(0);
+  /** What is chosen on top of a scene. */
+  const [over, setOver] = useState<{ scene: number; n: number } | null>(null);
   // Ctrl Z also takes back what was done with the mouse, wherever the hand is.
   useEffect(() => {
     const press = (e: KeyboardEvent) => {
@@ -282,16 +291,36 @@ export function App() {
   };
   const askMusic = () => setAsks({ kind: "music", now: film.settings.music, take: takeMusic });
   const jump = useRef<number | null>(null);
-  /** New scenes behind the chosen one. */
-  const addScenes = (texts: string[]) => {
-    const next = texts.reduce((text, t, i) => addScene(text, Math.min(picked + 1 + i, readFilm(text).scenes.length), t), md);
-    setMd(next);
-    setCalm(next);
-    jump.current = Math.min(picked + 1, readFilm(next).scenes.length - 1);
+  const apply = (next: string, typing = false) => { setMd(next, typing); setCalm(next); };
+  /** New scenes behind the chosen one, or before the scene with the number `at`. */
+  const addScenes = (texts: string[], at = picked + 1) => {
+    apply(texts.reduce((text, t, i) => addScene(text, Math.min(at + i, readFilm(text).scenes.length), t), md));
+    jump.current = Math.max(0, Math.min(at, film.scenes.length));
   };
-  const addOwn = (id: string) => void mediaOf(id).then((m) => addScenes([mediaScene(id, m.length)]), (e: Error) => setProblem(e.message));
-  const showShelf = (which: typeof shelf) => {
-    setTab("add");
+  const addOwn = (id: string, at?: number) => void mediaOf(id).then((m) => addScenes([mediaScene(id, m.length)], at), (e: Error) => setProblem(e.message));
+  const addTop = (e: Extra, scene = Math.min(picked, film.scenes.length - 1)) => {
+    const s = film.scenes[scene];
+    if (!s) return;
+    apply(addExtra(md, scene, e));
+    setPicked(scene);
+    setOver({ scene, n: s.extras?.length ?? 0 });
+    const t = timed.scenes[scene];
+    if (t && !plays) seek(t.from, true);
+  };
+  /** Something of the left side was dropped: before a scene, or on it. */
+  const dropped = (kind: Carries, value: string, at: number, x?: number, y?: number) => {
+    if (kind === "scene") addScenes([value], at);
+    else if (kind === "effect") addScenes([ANIMATIONS.find((a) => a.id === value)?.example ?? ""], at);
+    else if (kind === "own") addOwn(value, at);
+    else if (kind === "enter") { apply(setEnter(md, at, { name: value as Transition })); setPicked(at); }
+    else {
+      const e = JSON.parse(value) as Extra;
+      const [dx, dy] = x === undefined || y === undefined ? [0, 0] : [x - (e.to ? (e.x + e.to[0]) / 2 : e.x), y - (e.to ? (e.y + e.to[1]) / 2 : e.y)];
+      addTop({ ...e, x: e.x + dx, y: e.y + dy, ...(e.to && { to: [e.to[0] + dx, e.to[1] + dy] as [number, number] }) }, at);
+    }
+  };
+  const showShelf = (which: Shelves) => {
+    setTab("library");
     setShelf(which);
     if (which === "slides") setSlidesOnce(true);
     else setOther(null);
@@ -299,14 +328,40 @@ export function App() {
   const pick = (name: string) => (value: string) => setMd(setSetting(md, name, value));
   const { settings } = film;
   const part = !work ? 0 : work.what === "file" ? work.part : 1 - work.news.left / Math.max(1, work.of);
+  const busy = work?.what === "file";
   const errors = notes.filter((n) => n.level === "error").length;
   const kinds = useMemo(() => film.scenes.map((s) => animationOf(s, settings.version)), [film, settings.version]);
   const colors = useMemo(() => kinds.map(colorOf), [kinds]);
   const active = Math.min(picked, film.scenes.length - 1);
+  /** The first scene has none before it, so there it is about the second. */
+  const into = Math.max(1, active);
+  const top = over?.scene === active && film.scenes[active]?.extras?.[over.n] ? over.n : null;
+  /** Something on top is chosen, and the film goes to a moment in which it is seen. */
+  const showTop = (scene: number, n: number) => {
+    setPicked(scene);
+    setOver({ scene, n });
+    const [t, e] = [timed.scenes[scene], film.scenes[scene]?.extras?.[n]];
+    if (!t || !e || plays || busy) return;
+    if (e.until === undefined) seek(t.from, true);
+    else seek(t.from + (Math.min(e.from, t.to - t.from - 0.3) + Math.min(e.until, t.to - t.from)) / 2);
+  };
+  // Keys that work as in other editors of videos, unless someone writes.
+  useEffect(() => {
+    const press = (e: KeyboardEvent) => {
+      const el = e.target as HTMLElement;
+      if (e.defaultPrevented || busy || e.ctrlKey || e.metaKey || e.altKey || el.closest("dialog, input, textarea, select, button, a, [role=separator]")) return;
+      if (e.key === " ") playback.toggle();
+      else if (e.key === "ArrowLeft" || e.key === "ArrowRight") seek(Math.min(timed.length, Math.max(0, playback.shown + (e.key === "ArrowLeft" ? -1 : 1) * (e.shiftKey ? 1 : 1 / 30))));
+      else if ((e.key === "Delete" || e.key === "Backspace") && top !== null) { setOver(null); apply(setExtra(md, active, top)); }
+      else return;
+      e.preventDefault();
+    };
+    window.addEventListener("keydown", press);
+    return () => window.removeEventListener("keydown", press);
+  });
   // The chosen scene is the one at the line of the timeline.
   const under = Math.min(sceneAt(timed, playback.shown), film.scenes.length - 1);
   useEffect(() => setPicked(Math.max(0, under)), [under]);
-  const busy = work?.what === "file";
   const showScene = (i: number) => {
     setPicked(i);
     const s = timed.scenes[i];
@@ -318,12 +373,16 @@ export function App() {
     showScene(jump.current);
     jump.current = null;
   }, [timed]); // eslint-disable-line react-hooks/exhaustive-deps
-  const [side, setSide] = useSize("side", 500);
-  const [low, setLow] = useSize("low", 232);
+  const [side, setSide] = useSize("side", 440);
+  const [low, setLow] = useSize("low", 268);
   const toLine = (n: number, mark?: boolean) => {
     setTab("text");
     requestAnimationFrame(() => editor.current?.goTo(n, mark));
   };
+  const inspector = (
+    <Inspector md={md} scene={film.scenes[active]} timed={timed} version={settings.version} usual={settings.transition} accent={settings.accent} top={top} onTop={(n) => (n === null ? setOver(null) : showTop(active, n))} onChange={apply} onTransitions={() => setTab("enter")} onText={(line) => toLine(line)}
+      onLook={(part) => { const t = timed.scenes[active]; if (t && !plays && !busy) seek(part ? t.to - 0.06 : t.from + Math.min(0.7, (t.to - t.from) / 2)); }} />
+  );
   const saveText = () => download(new Blob([md], { type: "text/markdown" }), `${fileName(film.title)}.md`);
   return (
     <div className="flex min-h-dvh flex-col lg:h-dvh" style={{ "--side": `${side}px`, "--low": `${low}px` } as React.CSSProperties}>
@@ -334,11 +393,9 @@ export function App() {
           <Choice name="Format" value={settings.format} of={FORMATS} onPick={pick("format")} />
           <Choice name="Theme" value={settings.theme} of={THEMES} onPick={pick("theme")} />
           <label title="The colour of the film" className="grid size-8 cursor-pointer place-items-center rounded-lg border focus-within:ring-2 focus-within:ring-ring"><i className="size-4 rounded-full" style={{ background: settings.accent }} /><input type="color" aria-label="The colour of the film" value={settings.accent} onChange={(e) => pick("accent")(`"${e.target.value}"`)} className="sr-only" /></label>
-          <Choice name="Voice" value={settings.voice} of={VOICES} onPick={pick("voice")} />
-          <Choice name="Music" value={settings.music} of={{ "": MUSIC, "Your own": [...(isOwnMusic(settings.music) ? [[settings.music, settings.music.split("/").pop()!.slice(0, 40)] as const] : []), ["+", "From your computer or a link…"]] }} onPick={(v) => (v === "+" ? askMusic() : pick("music")(v))} />
           <ThemeToggle />
           <span className="flex">
-            <Button onClick={() => void save()} disabled={busy || drawing || !timed.length} className="rounded-r-none bg-field text-white hover:bg-field/85"><Download /> Download MP4</Button>
+            <Button onClick={() => void save()} disabled={busy || drawing || !timed.length} className="rounded-r-none bg-field text-white hover:bg-field/85"><Download /> <span><span className="max-sm:sr-only">Download </span>MP4</span></Button>
             <DropdownMenu.Root>
               <DropdownMenu.Trigger asChild><Button size="icon" disabled={busy || drawing || !timed.length} aria-label="Other files" title="Other files" className="ml-px rounded-l-none bg-field text-white hover:bg-field/85"><ChevronDown /></Button></DropdownMenu.Trigger>
               <DropdownMenu.Portal>
@@ -351,15 +408,16 @@ export function App() {
           </span>
         </div>
       </header>
-      <main className="flex min-h-0 flex-1 flex-col lg:grid lg:grid-cols-[minmax(18rem,min(var(--side),60vw))_minmax(0,1fr)] lg:grid-rows-[minmax(0,1fr)_min(var(--low),55dvh)]">
-        <section aria-label="The file" className="relative order-3 flex min-h-0 min-w-0 flex-col border-t lg:order-none lg:border-t-0 lg:border-r">
+      <main className="flex min-h-0 flex-1 flex-col lg:grid lg:grid-cols-[minmax(20rem,min(var(--side),50vw))_minmax(0,1fr)] xl:grid-cols-[minmax(22rem,min(var(--side),40vw))_minmax(0,1fr)_18.5rem] lg:grid-rows-[minmax(0,1fr)_min(var(--low),55dvh)]">
+        <section aria-label="The desk" className="relative order-3 flex min-h-0 min-w-0 flex-col border-t lg:order-none lg:flex-row lg:border-t-0 lg:border-r">
           <Resizer label="Width of the text" across value={side} onChange={setSide} />
-          <div className="flex flex-wrap items-center border-b px-2 py-1.5 [&_[data-size=sm]]:px-1.5">
-            <span className="mr-1 flex rounded-lg bg-muted p-0.5">
-              {([["text", "Text", Type], ["add", "Add", Plus]] as const).map(([id, label, Icon]) => (
-                <button key={id} type="button" aria-pressed={tab === id} onClick={() => setTab(id)} className={`flex h-6.5 items-center gap-1.5 rounded-md px-2.5 text-[0.8rem] font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring ${tab === id ? "bg-background shadow-sm" : "text-muted-foreground hover:text-foreground"}`}><Icon className="size-3.5" /> {label}</button>
-              ))}
-            </span>
+          <nav aria-label="Tools" className="flex shrink-0 overflow-x-auto border-b bg-muted/30 p-1 [scrollbar-width:none] lg:w-[4.6rem] lg:flex-col lg:overflow-x-hidden lg:overflow-y-auto lg:border-r lg:border-b-0">
+            {TABS.map(([id, label, Icon]) => (
+              <button key={id} type="button" aria-pressed={tab === id} onClick={() => setTab(id)} className={`relative flex min-h-13 min-w-16 shrink-0 flex-col items-center justify-center gap-1 rounded-lg text-[11px] font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset lg:min-w-0 ${id === "scene" ? "xl:hidden" : ""} ${tab === id ? "bg-background text-foreground shadow-sm ring-1 ring-border" : "text-muted-foreground hover:text-foreground"}`}><Icon className={`size-[18px] ${tab === id ? "text-video" : ""}`} />{label}{id === "text" && errors > 0 && <span title={`${errors} to put right`} className="absolute top-1 right-2 grid size-4 place-items-center rounded-full bg-destructive text-[10px] text-white">{errors}</span>}</button>
+            ))}
+          </nav>
+          <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+          {tab === "text" && <div className="flex flex-wrap items-center border-b px-2 py-1.5 [&_[data-size=sm]]:px-1.5">
             <Button variant="ghost" size="sm" onClick={() => setOpen("ai")}><Sparkles /> Ask AI</Button>
             <DropdownMenu.Root>
               <DropdownMenu.Trigger asChild><Button variant="ghost" size="sm"><FilmIcon /> Examples</Button></DropdownMenu.Trigger>
@@ -380,25 +438,23 @@ export function App() {
                 </>
               )}
             </span>
-          </div>
-          {tab === "text" ? <Editor handle={editor} md={md} film={film} colors={colors} names={kinds} active={active} onChange={(v, typing) => { setMd(v, typing); if (!typing) setCalm(v); }} onScene={showScene} onOwnMusic={askMusic} onOwn={(menu) => setAsks({ kind: "media", now: menu.value, take: (id) => void mediaOf(id).then((m) => { const next = menu.pick(id, m.length); setMd(next); setCalm(next); }, (e: Error) => setProblem(e.message)) })} onSlides={(s) => { setOther(s); showShelf("slides"); }} onMore={(s) => { setPicked(Math.max(0, s)); setOther(null); showShelf("slides"); }} onAdded={(s) => void (jump.current = s)} onAsking={setAsking} settings={settings} />
-            : (
-              <div role="tablist" aria-label="What to add" className="flex shrink-0 gap-1 border-b px-3 py-1.5">
-                {([["effects", "Effects", Shapes], ["slides", "Slides", Presentation], ["files", "Your pictures and videos", ImagePlus]] as const).map(([id, label, Icon]) => (
-                  <button key={id} type="button" role="tab" aria-selected={shelf === id} onClick={() => showShelf(id)} className={`flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-[0.8rem] font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring ${shelf === id ? "bg-muted" : "text-muted-foreground hover:text-foreground"}`}><Icon className="size-3.5" /> {label}</button>
-                ))}
-              </div>
-            )}
-          {tab === "add" && shelf === "effects" && <Gallery settings={settings} onPick={(example) => addScenes([example])} />}
-          {tab === "add" && shelf === "files" && <div className="h-[60dvh] overflow-y-auto p-3 lg:h-auto lg:min-h-0 lg:flex-1"><OwnFiles kind="media" onPick={addOwn} /></div>}
-          {slidesOnce && <div className={tab === "add" && shelf === "slides" ? "contents" : "hidden"}><Shelf settings={settings} replaces={other === null || !film.scenes[other] ? undefined : nameOf(film.scenes[other])} onKeep={() => { setOther(null); setTab("text"); }} onPick={(slides) => {
+          </div>}
+          {tab === "text" && <Editor handle={editor} md={md} film={film} colors={colors} names={kinds} active={active} onChange={(v, typing) => { setMd(v, typing); if (!typing) setCalm(v); }} onScene={showScene} onOwnMusic={askMusic} onOwn={(menu) => setAsks({ kind: "media", now: menu.value, take: (id) => void mediaOf(id).then((m) => { const next = menu.pick(id, m.length); setMd(next); setCalm(next); }, (e: Error) => setProblem(e.message)) })} onFile={(s) => { setPicked(Math.max(0, s)); showShelf("file"); }} onDropped={(kind, value, s) => dropped(kind, value, goesOn(kind) ? Math.max(0, s) : s + 1)} onSlides={(s) => { setOther(s); showShelf("slides"); }} onMore={(s) => { setPicked(Math.max(0, s)); setOther(null); showShelf("slides"); }} onAdded={(s) => void (jump.current = s)} onAsking={setAsking} settings={settings} />}
+          {tab === "media" && <Panel title="Media" about="Your pictures, videos and recordings. Click one to add it behind the chosen scene, or drag it to the timeline."><OwnFiles kind="media" onPick={(id) => addOwn(id)} onTop={(id) => addTop(newExtra("picture", id))} /></Panel>}
+          {tab === "words" && <Texts onAdd={(e) => addTop(e)} />}
+          {tab === "elements" && <Elements onAdd={(e) => addTop(e)} />}
+          {tab === "enter" && (film.scenes[into] ? <Transitions now={film.scenes[into].enter} scene={nameOf(film.scenes[into])} usual={settings.transition} onPick={(e) => { apply(setEnter(md, into, e), true); const t = timed.scenes[into]; if (t && !plays) seek(t.from + (e?.seconds ?? ENTERS) / 3); }} onUsual={(t) => apply(setSetting(setEnter(md, into), "transition", t))} /> : <Panel title="Transitions" about="They are between two scenes. Add another scene first.">{null}</Panel>)}
+          {tab === "sound" && <Sound settings={settings} onVoice={pick("voice")} onMusic={(v) => (isOwnMusic(v) ? takeMusic(v) : pick("music")(v))} />}
+          {tab === "scene" && <div className="h-[60dvh] overflow-y-auto lg:h-auto lg:min-h-0 lg:flex-1 xl:hidden">{inspector}</div>}
+          {tab === "library" && <Library shelf={shelf} onShelf={showShelf} settings={settings} onPick={(t) => addScenes([t])} onAll={(t) => addScenes(t)} />}
+          {slidesOnce && <div className={tab === "library" && shelf === "slides" ? "contents" : "hidden"}><Shelf settings={settings} replaces={other === null || !film.scenes[other] ? undefined : nameOf(film.scenes[other])} onKeep={() => { setOther(null); setTab("text"); }} onPick={(slides) => {
             if (other === null) return addScenes(slides.map(slideScene));
             const next = setSlide(md, other, slides[0] ?? "");
             setMd(next);
             setCalm(next);
             setOther(null);
           }} /></div>}
-          {!!notes.length && (
+          {!!notes.length && tab === "text" && (
             <div className="max-h-44 overflow-y-auto border-t p-2 text-sm">
               <p className="px-2 pb-1 text-xs text-muted-foreground">{errors ? `${errors} to put right` : "Hints"}</p>
               <ul>{notes.map((n: Note, i) => (
@@ -409,9 +465,12 @@ export function App() {
               ))}</ul>
             </div>
           )}
+          </div>
         </section>
         <section aria-label="The film" className="order-1 flex min-w-0 flex-col gap-2 p-3 lg:order-none lg:min-h-0 lg:px-5">
-          <Player ready={ready} playback={playback} subtitles={subtitles} onSubtitles={setSubtitles} busy={busy} />
+          <Player ready={ready} playback={playback} subtitles={subtitles} onSubtitles={setSubtitles} busy={busy} quiet={top !== null} onDropped={(kind, value, x, y) => dropped(kind, value, goesOn(kind) ? active : active + 1, x, y)}>
+            {(at) => <Stage ready={ready} scene={active} at={at} top={top} onTop={(n) => setOver(n === null ? null : { scene: active, n })} onChange={(n, e, typing) => apply(setExtra(md, active, n, e), typing)} />}
+          </Player>
           <div aria-live="polite" className="min-h-8 text-sm">
             {work ? (
               <div className="flex items-center gap-3">
@@ -427,9 +486,10 @@ export function App() {
               : <p className="text-muted-foreground">{drawing ? "Drawing…" : "All of it happens in your browser. Your text is not saved on a server."}</p>}
           </div>
         </section>
-        <div className="relative order-2 h-60 min-w-0 border-t lg:order-none lg:col-span-2 lg:h-auto lg:min-h-0">
+        <aside aria-label="The chosen scene" className="hidden min-h-0 overflow-y-auto border-l xl:block">{inspector}</aside>
+        <div className="relative order-2 h-68 min-w-0 border-t lg:order-none lg:col-span-2 xl:col-span-3 lg:h-auto lg:min-h-0">
           <Resizer label="Height of the timeline" value={low} onChange={setLow} />
-          <Timeline md={md} ready={ready} sounds={sounds} music={music} missing={missing} making={work?.what === "voice"} playback={playback} picked={picked} onPick={setPicked} onLine={toLine} onChange={(v) => { setMd(v); setCalm(v); }} undo={undo} redo={redo} onFile={(f) => { const fail = (e: Error) => setProblem(e.message); if (isMusicFile(f.name)) void addMusic(f).then(takeMusic, fail); else if (isMediaFile(f.name)) void addMedia(f).then(addOwn, fail); }} />
+          <Timeline md={md} ready={ready} sounds={sounds} music={music} missing={missing} making={work?.what === "voice"} playback={playback} picked={picked} onPick={setPicked} onLine={(n, mark) => { if (tab === "text") toLine(n, mark); }} onChange={(v) => { setMd(v); setCalm(v); }} undo={undo} redo={redo} top={top} onTop={showTop} onEnter={(s) => { setPicked(s); setTab("enter"); }} onDropped={(kind, value, at) => dropped(kind, value, at)} onFile={(f, at) => { const fail = (e: Error) => setProblem(e.message); if (isMusicFile(f.name)) void addMusic(f).then(takeMusic, fail); else if (isMediaFile(f.name)) void addMedia(f).then((id) => addOwn(id, at), fail); }} />
         </div>
       </main>
       {open === "versions" && <Versions md={md} onTake={(m) => { setMd(m); setOpen(""); }} onClose={() => setOpen("")} />}

@@ -20,6 +20,7 @@ This page is for people and for AI. To have an AI write a film, give it this pag
 | `theme` | `light`, `dark` | `light` |
 | `voice` | `af_heart`, `am_michael`, `bf_emma`, `bm_george`: the most natural. `eleanor`, `otis`, `edith`, `frank`: made much faster. Or `none` | `af_heart` |
 | `music` | `none`, `calm`, `focus`, `bright`. Or your own: a file name such as `song.mp3`, or a link that begins with `https://` | `calm` |
+| `transition` | How scenes come in: `sheet`, `cut`, `fade`, `dip`, `slide`, `push`, `wipe`, `circle`, `zoom` | `sheet` |
 | `accent` | A colour such as `"#2563eb"` | `"#e11d48"` |
 | `credit` | `false` leaves out the last picture | `true` |
 | `source` | `false` leaves this file out of the MP4. Otherwise the video has it inside, so that it can be opened and changed again | `true` |
@@ -43,9 +44,10 @@ One of these for each scene:
 | `quote` | Lines that begin with `>`. A last line such as `> — Name` is who said it |
 | `chat` | A list with who speaks, such as `- You: Text`, and `@use chat` |
 | `code` | A code block, up to about 16 lines. A name after the language is shown as the name of the file |
+| `api` | A code block marked `api`: a call and its answer, see below |
 | `diff` | A code block marked `diff`, with `-` and `+` in front of the lines |
 | `terminal` | A code block marked `console`. Lines that begin with `$ ` are typed |
-| `diagram` | A code block marked `md2arch` |
+| `diagram` | A code block marked `md2arch`. Also `mermaid` (flowcharts, sequences and tables) and `dbml` (tables of a database) |
 | `slide` | A code block marked `md2slides`, with one slide |
 | `picture` | A picture or a video: `![What it is](photo.jpg)` |
 | `cover` | The same, and `@use cover`: it fills everything, with the heading on top |
@@ -74,6 +76,42 @@ An item of a list can have an icon and a text: `- :database: Database: Remembers
 - Parts of a list or a table appear when the voice names them. With one line of the voice for each part, or one more at the beginning, they follow the lines.
 - If a sentence names a box of the diagram, the camera goes there by itself.
 - A scene without `@say` stays long enough to be read.
+
+## Transitions, zoom, colours, and things on top
+
+| Line | What happens |
+| --- | --- |
+| `@enter fade` | How this scene comes in: `sheet`, `cut`, `fade`, `dip` (through black), `slide`, `push`, `wipe`, `circle`, `zoom`. A number is how many seconds it takes: `@enter fade 1.2` |
+| `@camera zoom in` | The whole scene moves slowly and a little: `zoom in`, `zoom out`, `pan left`, `pan right`, `pan up`, `pan down` |
+| `@camera 100 at 50 50 to 180 at 20 30` | The same, exactly: from all of it (100 percent) to 180 percent, 20 percent from the left and 30 from the top. In a scene with a photo or a video, only that moves, so more is possible there |
+| `@adjust contrast 20, warmth 10` | `brightness`, `contrast`, `saturation`, `warmth` from -100 to 100, and `vignette` (dark corners) from 0 to 100 |
+| `@length 4` | The scene is so many seconds long. Only for scenes without a voice: the voice is never cut off |
+| `@add text "New" at 50 20` | Words on top of the scene. The place is that of their middle, in percent from the left and from the top |
+
+- `@add` takes `text`, `label` (words on a colour), `icon star`, `picture "logo.png"`, `box`, `circle`, `line` and `arrow`.
+- Behind it can stand, in any order: `size 8`, `turn -10`, `color accent` or `color #f59e0b`, `from 1.5` and `until 4` in seconds of the scene.
+- The size is in hundredths of the shorter side of the picture. Of words it is the height of the letters: 8 is a heading, 4 is small. A box has two: `size 40 20`.
+- A line and an arrow have an end: `@add arrow at 30 70 to 55 52`.
+- `@add text "First\nSecond"` has two lines.
+- Most scenes need none of these. One zoom, or one arrow that points at the thing the voice talks about, says more than five.
+
+## Calls to an API
+
+````markdown
+```api
+POST /v1/orders
+{
+  "product": "book-12"
+}
+
+201 Created
+{
+  "id": "ord_81"
+}
+```
+````
+
+The method and the path, what is sent, an empty line, the status with a word or two, and the answer. Up to about ten lines on each side. The answer comes with the second `@say`.
 
 ## Diagrams
 
@@ -130,11 +168,13 @@ ask "Remind the customer" [icon: mail]
 ```
 ````
 
-Slides can have pictures and videos of your own, such as `![Our team](team.jpg)` or `![The new page](demo.mp4)`. In the app, **Add → Slides** has the slides of md2slides to choose from.
+Slides can have pictures and videos of your own, such as `![Our team](team.jpg)` or `![The new page](demo.mp4)`. In the app, **Library → Slides** has the slides of md2slides to choose from.
 
 ## You don't have to know all of this
 
-In the app, type `/` or `@` at the beginning of an empty line. A menu shows what you can add there, with a picture of each: slides, diagrams, effects, pictures of your own, and what the voice says. Go on typing to find something, such as `/cloud` or `/chart`. It also works inside of a diagram, a slide and the settings.
+In the app, everything is on the left: drag a scene, a diagram, a picture, a text or a transition to the timeline or onto the film, and change it on the right. **Library → Your file** opens a Markdown file that you already have, such as a README, an OpenAPI file or a file of another app of the family, and shows each diagram, table, list and API call in it as a scene to take.
+
+In the text, type `/` or `@` at the beginning of an empty line. A menu shows what you can add there, with a picture of each: slides, diagrams, effects, pictures of your own, and what the voice says. Go on typing to find something, such as `/cloud` or `/chart`. It also works inside of a diagram, a slide and the settings.
 
 ## Your own pictures, videos and music
 
@@ -147,7 +187,7 @@ In the app, type `/` or `@` at the beginning of an empty line. A menu shows what
 @show top right: The filters are up here.
 ```
 
-- The name is that of a file. On the website, choose the file once under **Add → Your pictures and videos**: it stays in your browser and is not uploaded. With `npx @cybertechmind/md2magic-video` it is a file beside the film, also in a folder: `images/demo.mp4`.
+- The name is that of a file. On the website, choose the file once under **Media**: it stays in your browser and is not uploaded. With `npx @cybertechmind/md2magic-video` it is a file beside the film, also in a folder: `images/demo.mp4`.
 - Or a link that begins with `https://`. The website of the file has to allow it.
 - `demo.mp4#t=5` begins at the fifth second. A video that is shorter than its scene begins again.
 - The sound of a video is heard in scenes in which nobody speaks. `@wait 8` keeps such a scene for longer.

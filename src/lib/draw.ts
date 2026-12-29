@@ -1,4 +1,5 @@
 /** What the animations draw with. All of it only depends on the moment, so that a video is the same as what was seen. */
+import type { View } from "./extras.ts";
 import { PLACES, type Format, type Settings } from "./film.ts";
 import type { TimedScene } from "./time.ts";
 import type { Icons } from "./icons.ts";
@@ -19,6 +20,8 @@ export interface Page {
   words: { y: number; size: number; most: number };
 }
 export interface Draw {
+  /** What `@camera` sees, if the scene is a picture. Every other scene is moved as a whole. */
+  view?: View;
   c: Ctx;
   page: Page;
   colors: Colors;
@@ -172,7 +175,14 @@ export function media(o: Draw, r: Rect, camera?: Camera) {
   o.c.beginPath();
   o.c.rect(r.x, r.y, r.w, r.h);
   o.c.clip();
-  filled(o, o.media, r, camera, o.scene.media?.at);
+  let place = camera ?? { x: 0.5, y: 0.5, z: 1 };
+  if (o.view) {
+    // `@camera` moves over the picture, and not over the heading.
+    const k = o.view.z / 100;
+    const middle = (part: number, was: number) => (place.z > 1.001 ? was : ((k - 1) * (part / 100) + 0.5) / k);
+    place = { x: middle(o.view.x, place.x), y: middle(o.view.y, place.y), z: place.z * k };
+  }
+  filled(o, o.media, r, place, o.scene.media?.at);
   o.c.restore();
 }
 

@@ -3,7 +3,7 @@ import { useDeferredValue, useEffect, useMemo, useState } from "react";
 import { ANIMATIONS } from "@/animations";
 import { Paged } from "@/components/paged";
 import { Still, useReady } from "@/components/still";
-import { EFFECT } from "@/components/timeline";
+import { carry } from "@/lib/drag";
 import { readFilm, type Settings } from "@/lib/film";
 import { find } from "@/lib/find";
 import type { Meaning } from "@/lib/meaning";
@@ -52,7 +52,7 @@ export function Gallery({ settings, onPick }: { settings: Settings; onPick: (exa
           <li key={a.id}>
             <button
               type="button" draggable onClick={() => onPick(a.example)} title={a.about.replaceAll("`", "")}
-              onDragStart={(e) => { e.dataTransfer.setData(EFFECT, a.id); e.dataTransfer.effectAllowed = "copy"; }}
+              onDragStart={(e) => { carry(e, "effect", a.id); }}
               className="h-full w-full overflow-hidden rounded-lg border bg-card text-left outline-none transition hover:border-foreground/40 focus-visible:ring-2 focus-visible:ring-ring"
             >
               <Preview example={a.example} use={a.id} settings={settings} />

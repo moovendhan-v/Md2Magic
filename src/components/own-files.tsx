@@ -1,6 +1,7 @@
 import { Link2, MonitorDot, Music, Square, Trash2, Upload, Video } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { carry } from "@/lib/drag";
 import { isMusicFile } from "@/lib/film";
 import { local } from "@/lib/local";
 import { mediaOf } from "@/lib/media";
@@ -63,7 +64,7 @@ function useRecorder(done: (f: File) => void, fail: (why: string) => void) {
 }
 
 /** Music, or pictures and videos, from the computer or from a link. */
-export function OwnFiles({ kind, now = "", onPick }: { kind: Kind; now?: string; onPick: (id: string) => void }) {
+export function OwnFiles({ kind, now = "", onPick, onTop }: { kind: Kind; now?: string; onPick: (id: string) => void; /** Puts a picture on top of the chosen scene. */ onTop?: (id: string) => void }) {
   const music = kind === "music";
   const [link, setLink] = useState(isLink(now) ? now : "");
   const [kept, setKept] = useState<string[]>([]);
@@ -78,14 +79,15 @@ export function OwnFiles({ kind, now = "", onPick }: { kind: Kind; now?: string;
     try { onPick(await job()); look(); } catch (e) { setProblem(e instanceof Error ? e.message : String(e)); } finally { setBusy(false); }
   };
   const take = (file?: File) => file && void run(() => (music ? addMusic(file) : addMedia(file)));
+  const takeAll = (files: FileList | null) => void (async () => { for (const f of [...(files ?? [])].slice(0, onTop ? 20 : 1)) await run(() => (music ? addMusic(f) : addMedia(f))); })();
   const recorder = useRecorder(take, setProblem);
   return (
     <div className="grid gap-5">
-      <label onDragOver={(e) => { e.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)} onDrop={(e) => { e.preventDefault(); setOver(false); take(e.dataTransfer.files[0]); }} className={`grid cursor-pointer place-items-center gap-1 rounded-xl border-2 border-dashed p-7 text-center focus-within:ring-2 focus-within:ring-ring hover:bg-muted/50 ${over ? "border-video bg-muted/50" : ""} ${busy ? "opacity-60" : ""}`}>
+      <label onDragOver={(e) => { e.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)} onDrop={(e) => { e.preventDefault(); setOver(false); takeAll(e.dataTransfer.files); }} className={`grid cursor-pointer place-items-center gap-1 rounded-xl border-2 border-dashed p-7 text-center focus-within:ring-2 focus-within:ring-ring hover:bg-muted/50 ${over ? "border-video bg-muted/50" : ""} ${busy ? "opacity-60" : ""}`}>
         <Upload className="mb-1 size-6 text-muted-foreground" />
-        <span className="font-semibold">{busy ? "One moment…" : "Choose a file, or drop it here"}</span>
+        <span className="font-semibold">{busy ? "One moment…" : onTop ? "Upload, or drop files here" : "Choose a file, or drop it here"}</span>
         <span className="text-sm text-muted-foreground">{music ? "MP3, M4A, OGG, WAV or FLAC." : "A picture or a video: PNG, JPG, WebP, SVG, MP4, WebM or MOV."} {local ? "It is put beside your film." : "It stays in this browser and is not uploaded."}</span>
-        <input type="file" accept={music ? "audio/*,.mp3,.m4a,.aac,.ogg,.opus,.wav,.flac" : "image/*,video/*,.svg,.mov"} className="sr-only" disabled={busy} onChange={(e) => { take(e.target.files?.[0]); e.target.value = ""; }} />
+        <input type="file" accept={music ? "audio/*,.mp3,.m4a,.aac,.ogg,.opus,.wav,.flac" : "image/*,video/*,.svg,.mov"} multiple={!!onTop} className="sr-only" disabled={busy} onChange={(e) => { takeAll(e.target.files); e.target.value = ""; }} />
       </label>
       {!music && "mediaDevices" in navigator && "getDisplayMedia" in navigator.mediaDevices && (
         <Button variant="outline" size="lg" disabled={busy} onClick={() => (recorder.on ? recorder.stop() : void recorder.start())} aria-pressed={recorder.on}>{recorder.on ? <><Square className="fill-video text-video" /> Stop the recording</> : <><MonitorDot /> Record your screen</>}</Button>
@@ -104,10 +106,11 @@ export function OwnFiles({ kind, now = "", onPick }: { kind: Kind; now?: string;
           <p className="mb-2 font-semibold">In this browser</p>
           <ul className={music ? "grid gap-1" : "grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-2"}>{kept.map((name) => (
             <li key={name} className={`overflow-hidden rounded-lg border ${music ? "flex items-center gap-1" : ""}`}>
-              <button type="button" onClick={() => onPick(name)} title={name} className={`min-w-0 text-left text-sm outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset ${music ? "flex flex-1 items-center gap-2.5 rounded-lg px-3 py-2" : "block w-full"}`}>
+              <button type="button" draggable={!!onTop} onDragStart={(e) => carry(e, "own", name)} onClick={() => onPick(name)} title={onTop ? `${name}. Click to add it as a scene, or drag it to the timeline` : name} className={`min-w-0 text-left text-sm outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset ${music ? "flex flex-1 items-center gap-2.5 rounded-lg px-3 py-2" : "block w-full"}`}>
                 {music ? <Music className="size-4 shrink-0 text-muted-foreground" /> : <span className="block aspect-video bg-muted"><Thumb name={name} /></span>}
                 <span className={`truncate ${music ? "" : "block px-2 pt-1.5"}`}>{!music && /\.(mp4|webm|mov|m4v)$/i.test(name) && <Video className="mr-1.5 inline size-3.5 text-muted-foreground" />}{name}</span>{music && name === now && <span className="ml-auto text-xs text-muted-foreground">In this film</span>}
               </button>
+              {onTop && <Button variant="ghost" size="xs" className="ml-1" title="Put it on top of the chosen scene" onClick={() => onTop(name)}>On top</Button>}
               <Button variant="ghost" size={music ? "icon" : "icon-xs"} aria-label={`Remove ${name} from this browser`} title="Remove it from this browser" onClick={() => void dropOwn(name).then(look)}><Trash2 /></Button>
             </li>
           ))}</ul>

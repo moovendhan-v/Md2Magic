@@ -1,19 +1,19 @@
-import { AudioLines, ChevronLeft, ChevronRight, Clapperboard, Copy, Music, Trash2, Undo2, Redo2, ZoomIn, ZoomOut } from "lucide-react";
+import { AudioLines, ChevronLeft, ChevronRight, Clapperboard, Copy, Layers, Music, Scissors, Spline, Trash2, Undo2, Redo2, ZoomIn, ZoomOut } from "lucide-react";
 import * as React from "react";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { ANIMATIONS } from "@/animations";
 import { clock } from "@/components/player";
 import { Button } from "@/components/ui/button";
+import { lanesOf, LANE, Tops } from "@/components/tops";
+import { carried, goesOn, valueOf, type Carries } from "@/lib/drag";
+import type { Extra } from "@/lib/extras";
 import { PAGES } from "@/lib/draw";
-import { addScene, copyScene, moveScene, removeScene, setAnimation, setWait } from "@/lib/edit";
+import { copyScene, moveScene, removeScene, setAnimation, setExtra, setLength, setWait, splitScene } from "@/lib/edit";
 import { animationOf, colorOf, nameOf } from "@/lib/kinds";
 import { paint, type Ready } from "@/lib/paint";
 import type { Playback } from "@/lib/playback";
 import type { Sounds } from "@/lib/sound";
 import type { TimedBeat, TimedScene } from "@/lib/time";
-
-/** What is dragged from the effects: the name of an animation. */
-export const EFFECT = "text/md2video-effect";
 
 /** Small pictures are drawn one after the other, when the page has nothing better to do. */
 let turn = Promise.resolve();
@@ -98,9 +98,10 @@ interface Drag { what: "scene" | "end" | "beat"; scene: number; beat?: number; x
 const HEADS = 44;
 const seconds = (n: number) => `${n > 0 ? "+" : ""}${n.toFixed(1)} s`;
 
-export function Timeline({ md, ready, sounds, music, missing, making, playback, picked, onPick, onLine, onChange, undo, redo, onFile }: {
+export function Timeline({ md, ready, sounds, music, missing, making, playback, picked, onPick, onLine, onChange, undo, redo, onFile, top, onTop, onEnter, onDropped }: {
   md: string; ready: Ready; sounds: Sounds; music: AudioBuffer | null; missing: Set<string>; making: boolean; playback: Playback;
-  picked: number; onPick: (scene: number) => void; onLine: (line: number, mark?: boolean) => void; onChange: (md: string) => void; undo?: () => void; redo?: () => void; /** A file from the computer was dropped here. */ onFile: (file: File) => void;
+  picked: number; onPick: (scene: number) => void; onLine: (line: number, mark?: boolean) => void; onChange: (md: string) => void; undo?: () => void; redo?: () => void; /** A file from the computer was dropped here. */ onFile: (file: File, at: number) => void; /** What is chosen on top of a scene. */ top: number | null; onTop: (scene: number, n: number) => void; /** The mark between two scenes was clicked. */ onEnter: (scene: number) => void;
+  /** Something of the left side was dropped: before the scene with this number, or on it. */ onDropped: (kind: Carries, value: string, at: number, on: boolean) => void;
 }) {
   const { timed } = ready;
   const { film } = timed;
@@ -171,6 +172,8 @@ export function Timeline({ md, ready, sounds, music, missing, making, playback, 
     const s = timed.scenes[d.scene];
     return Math.min(60, Math.max(0, Math.round(((d.what === "end" ? s.hold : s.beats[d.beat!].wait) ?? 0) * 10 + (d.by / px) * 10) / 10));
   };
+  /** Without a voice, a scene can also be shorter. */
+  const lengthOf = (d: Drag) => { const s = timed.scenes[d.scene]; return Math.min(600, Math.max(0.5, Math.round((s.to - s.from + d.by / px) * 10) / 10)); };
   const finish = () => {
     if (drag?.on) {
       if (drag.what === "scene" && land) {
@@ -179,7 +182,8 @@ export function Timeline({ md, ready, sounds, music, missing, making, playback, 
           onChange(moveScene(md, drag.scene, to));
           onPick(to);
         }
-      } else if (drag.what !== "scene") onChange(setWait(md, drag.scene, drag.what === "end" ? undefined : drag.beat, pauseOf(drag)));
+      } else if (drag.what === "end" && !timed.scenes[drag.scene].beats.length) onChange(setLength(md, drag.scene, lengthOf(drag)));
+      else if (drag.what !== "scene") onChange(setWait(md, drag.scene, drag.what === "end" ? undefined : drag.beat, pauseOf(drag)));
     }
     setDrag(null);
     setLand(null);
@@ -194,12 +198,15 @@ export function Timeline({ md, ready, sounds, music, missing, making, playback, 
 
   const overEffect = (e: React.DragEvent) => {
     if (e.dataTransfer.types.includes("Files")) return e.preventDefault();
-    if (!e.dataTransfer.types.includes(EFFECT)) return;
+    const kind = carried(e);
+    if (!kind) return;
     e.preventDefault();
     const t = secondAt(e.clientX);
     const s = own.find((x) => t >= x.from && t < x.to);
     const part = s ? (t - s.from) / (s.to - s.from) : 0;
     // The middle of a scene means the scene, and its sides mean the gap beside it.
+    if (goesOn(kind)) return setLand(s ? { at: s.id, on: true } : null);
+    if (kind !== "effect") return setLand({ at: gapAt(t), on: false });
     setLand(s && part > 0.25 && part < 0.75 ? { at: s.id, on: true } : { at: gapAt(t), on: false });
   };
   const [said, setSaid] = useState("");
@@ -210,16 +217,15 @@ export function Timeline({ md, ready, sounds, music, missing, making, playback, 
   const dropEffect = (e: React.DragEvent) => {
     if (e.dataTransfer.files.length) {
       e.preventDefault();
-      return onFile(e.dataTransfer.files[0]);
+      return onFile(e.dataTransfer.files[0], gapAt(secondAt(e.clientX)));
     }
-    const a = ANIMATIONS.find((x) => x.id === e.dataTransfer.getData(EFFECT));
+    const kind = carried(e);
     setLand(null);
-    if (!a || !land) return;
+    if (!kind || !land) return;
     e.preventDefault();
-    if (!land.on) {
-      onChange(addScene(md, land.at, a.example));
-      return onPick(land.at);
-    }
+    const value = valueOf(e, kind);
+    const a = ANIMATIONS.find((x) => x.id === value);
+    if (kind !== "effect" || !land.on || !a) return onDropped(kind, value, land.at, land.on);
     const scene = film.scenes[land.at];
     if (a.needs && !a.needs.has(scene)) return setSaid(`“${a.id}” needs ${a.needs.what.replaceAll("`", "")}. Drop it between two scenes to add it as a new one.`);
     onChange(setAnimation(md, land.at, a.id));
@@ -228,6 +234,19 @@ export function Timeline({ md, ready, sounds, music, missing, making, playback, 
 
   const scene: TimedScene | undefined = own[picked];
   const fits = useMemo(() => (scene ? ANIMATIONS.filter((a) => !a.needs || a.needs.has(scene)) : []), [scene]);
+  const inside = scene ? shown - scene.from : 0;
+  const canSplit = !!scene?.media && !scene.beats.length && inside >= 0.5 && scene.to - shown >= 0.5;
+  const split = () => { if (canSplit) onChange(splitScene(md, picked, Math.round(inside * 10) / 10)); };
+  const { rows } = lanesOf(timed);
+  useEffect(() => {
+    const press = (e: KeyboardEvent) => {
+      const el = e.target as HTMLElement;
+      if (e.key.toLowerCase() !== "s" || e.ctrlKey || e.metaKey || e.altKey || el.closest("dialog, input, textarea, select")) return;
+      split();
+    };
+    window.addEventListener("keydown", press);
+    return () => window.removeEventListener("keydown", press);
+  });
   const step = [0.5, 1, 2, 5, 10, 15, 30, 60, 120].find((s) => s * px >= 56) ?? 300;
   const show = (s: TimedScene) => {
     if (moved.current) return;
@@ -251,6 +270,7 @@ export function Timeline({ md, ready, sounds, music, missing, making, playback, 
             <Button variant="ghost" size="icon-sm" onClick={() => moveBy(picked, -1)} disabled={!picked} aria-label="Move the scene to the left" title="Move the scene to the left (Alt ←)"><ChevronLeft /></Button>
             <Button variant="ghost" size="icon-sm" onClick={() => moveBy(picked, 1)} disabled={picked >= own.length - 1} aria-label="Move the scene to the right" title="Move the scene to the right (Alt →)"><ChevronRight /></Button>
             <Button variant="ghost" size="icon-sm" onClick={() => { onChange(copyScene(md, picked)); onPick(picked + 1); }} aria-label="Copy the scene" title="Copy the scene"><Copy /></Button>
+            <Button variant="ghost" size="icon-sm" onClick={split} disabled={!canSplit} aria-label="Split the scene here" title={canSplit ? "Split the scene here (S)" : "Split: for pictures and videos in which nobody speaks, inside of the scene"}><Scissors /></Button>
             <Button variant="ghost" size="icon-sm" onClick={() => { onChange(removeScene(md, picked)); onPick(Math.max(0, picked - 1)); }} disabled={own.length < 2} aria-label="Delete the scene" title="Delete the scene (Delete)"><Trash2 /></Button>
           </>
         ) : <span className="px-1 text-xs text-muted-foreground">Choose a scene to change it</span>}
@@ -265,6 +285,7 @@ export function Timeline({ md, ready, sounds, music, missing, making, playback, 
         <div className="relative flex min-h-full" style={{ width: width + HEADS }}>
           <div aria-hidden className="sticky left-0 z-30 shrink-0 border-r bg-background text-muted-foreground" style={{ width: HEADS }}>
             <div className="h-7 border-b" />
+            <div className="grid place-items-center border-b" style={{ height: rows * LANE + 8 }} title="On top"><Layers className="size-4" /></div>
             <div className="grid h-[76px] place-items-center" title="Scenes"><Clapperboard className="size-4" /></div>
             <div className="grid h-11 place-items-center border-t" title="Voice"><AudioLines className="size-4" /></div>
             <div className="grid h-9 place-items-center border-t" title="Music"><Music className="size-4" /></div>
@@ -277,10 +298,11 @@ export function Timeline({ md, ready, sounds, music, missing, making, playback, 
               <input type="range" aria-label="Place in the video" aria-valuetext={clock(shown)} min={0} max={timed.length || 1} step={0.05} value={Math.min(shown, timed.length)} onChange={(e) => seek(Number(e.target.value))} className="scrub absolute inset-y-0 left-0 cursor-ew-resize touch-none appearance-none bg-transparent opacity-0" style={{ width: timed.length * px }} />
             </div>
 
+            <Tops timed={timed} px={px} picked={picked} top={top} onPick={onTop} onChange={(s: number, n: number, x: Extra) => onChange(setExtra(md, s, n, x))} />
             <div className="relative h-[76px]" onPointerMove={during} onPointerUp={finish} onPointerCancel={cancel}>
               {timed.scenes.map((s) => {
                 const [d, color] = [drag?.on && drag.scene === s.id ? drag : null, s.credit ? "#52525b" : colorOf(animationOf(s, film.settings.version))];
-                const more = d?.what === "end" ? pauseOf(d) - (s.hold ?? 0) : 0;
+                const more = d?.what === "end" ? (s.beats.length ? pauseOf(d) - (s.hold ?? 0) : lengthOf(d) - (s.to - s.from)) : 0;
                 const wide = Math.max(3, (s.to - s.from + more) * px - 2);
                 const name = s.credit ? "Made with md2video" : nameOf(s);
                 return (
@@ -299,7 +321,10 @@ export function Timeline({ md, ready, sounds, music, missing, making, playback, 
                       <span className="block h-[46px] overflow-hidden border-2 border-t-0" style={{ borderColor: color }}><Strip ready={ready} scene={s.id} width={wide - 4 - more * px} height={44} /></span>
                     </button>
                     {!s.credit && (
-                      <span onPointerDown={begin({ what: "end", scene: s.id })} title="Drag to keep the scene longer" className="group/end absolute inset-y-0 -right-1 z-10 grid w-2.5 cursor-ew-resize touch-none place-items-center"><span className={`h-8 w-1 rounded-full bg-white shadow-sm ring-1 ring-black/30 transition-opacity group-hover/end:opacity-100 ${d?.what === "end" || s.id === picked ? "opacity-100" : "opacity-0"}`} /></span>
+                      <span onPointerDown={begin({ what: "end", scene: s.id })} title={s.beats.length ? "Drag to keep the scene longer" : "Drag to make the scene longer or shorter"} className="group/end absolute inset-y-0 -right-1 z-10 grid w-2.5 cursor-ew-resize touch-none place-items-center"><span className={`h-8 w-1 rounded-full bg-white shadow-sm ring-1 ring-black/30 transition-opacity group-hover/end:opacity-100 ${d?.what === "end" || s.id === picked ? "opacity-100" : "opacity-0"}`} /></span>
+                    )}
+                    {!s.credit && s.id > 0 && !drag?.on && (
+                      <button type="button" onClick={() => onEnter(s.id)} aria-label={`Transition into ${name}: ${s.enter?.name ?? film.settings.transition}`} title={`Transition: ${s.enter?.name ?? film.settings.transition}. Click to choose another`} className={`absolute top-1/2 -left-[9px] z-20 grid size-4 -translate-y-1/2 rotate-45 place-items-center rounded-[4px] border shadow outline-none transition hover:scale-125 focus-visible:ring-2 focus-visible:ring-ring ${s.enter ? "border-white bg-video text-white" : "bg-background text-muted-foreground"}`}><Spline className="size-2.5 -rotate-45" /></button>
                     )}
                     {d?.what === "end" && <span className="absolute -top-1 right-2 z-20 rounded bg-foreground px-1.5 py-0.5 text-[11px] text-background tabular-nums">{seconds(more)}</span>}
                   </div>
@@ -339,7 +364,7 @@ export function Timeline({ md, ready, sounds, music, missing, making, playback, 
                 </div>
               ) : <span className="absolute top-2 left-2 text-xs text-muted-foreground">No music</span>}
             </div>
-            {landX !== null && <span className="pointer-events-none absolute top-7 z-20 h-[76px] w-1 -translate-x-0.5 rounded-full bg-video" style={{ left: landX }} />}
+            {landX !== null && <span className="pointer-events-none absolute z-20 h-[76px] w-1 -translate-x-0.5 rounded-full bg-video" style={{ left: landX, top: 28 + rows * LANE + 8 }} />}
             <div ref={head} aria-hidden className="pointer-events-none absolute inset-y-0 left-0 z-20 w-0"><span className="absolute top-0 h-full w-px -translate-x-1/2 bg-video" /><span className="absolute top-3 size-3 -translate-x-1/2 rotate-45 rounded-[3px] bg-video" /></div>
           </div>
         </div>

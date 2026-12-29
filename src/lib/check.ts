@@ -1,4 +1,5 @@
 import { CHOICES, frontOf, isOwnMusic, PLACES, readFilm, VERSION, type Scene } from "./film.ts";
+import { ADJUSTS, adjustOf, enterOf, extraOf, KINDS, moveOf, MOVES, TRANSITIONS } from "./extras.ts";
 import ARCH_ICONS from "./arch-icons.json" with { type: "json" };
 import { timeFilm } from "./time.ts";
 
@@ -32,8 +33,8 @@ const nearest = (word: string, of: readonly string[]) => {
 };
 const list = (of: readonly string[]) => of.map((o) => `\`${o}\``).join(", ");
 
-const SETTINGS = ["app", "version", "title", "format", "theme", "voice", "music", "accent", "credit", "source"];
-const LINES = ["say", "show", "step", "all", "use", "wait"];
+const SETTINGS = ["app", "version", "title", "format", "theme", "voice", "music", "accent", "transition", "credit", "source"];
+const LINES = ["say", "show", "step", "all", "use", "wait", "length", "enter", "camera", "adjust", "add"];
 
 /** The boxes and numbered arrows that an md2arch block has. */
 function partsOf(md: string) {
@@ -82,6 +83,13 @@ export function check(source: string, known: Known[], icons?: (name: string) => 
     if (f) { fence = { mark: f[1], line: i + 1 }; continue; }
     const at = /^\s*@([a-z]+)\b/i.exec(lines[i]);
     if (at && /^wait$/i.test(at[1]) && !/^\s*@wait[ \t]*:?[ \t]*\d+(\.\d+)?[ \t]*s?\s*$/i.test(lines[i])) add(i + 1, "`@wait` takes a number of seconds, such as `@wait 1.5`.");
+    const rest = at ? lines[i].trim().slice(at[1].length + 1).replace(/^[ \t]*:?[ \t]*/, "") : "";
+    const what = at?.[1].toLowerCase();
+    if (what === "length" && !/^\d+(\.\d+)?\s*s?$/.test(rest)) add(i + 1, "`@length` takes the seconds that this scene is long, such as `@length 4.5`.");
+    if (what === "enter" && !enterOf(rest)) add(i + 1, `\`@enter\` takes ${list(TRANSITIONS)}, and perhaps how many seconds it takes: \`@enter fade 0.8\`.${nearest(rest.split(" ")[0], TRANSITIONS)}`);
+    if (what === "camera" && !moveOf(rest)) add(i + 1, `\`@camera\` takes ${list(Object.keys(MOVES))}, or two views such as \`@camera 100 at 50 50 to 150 at 30 20\`.`);
+    if (what === "adjust" && !adjustOf(rest)) add(i + 1, `\`@adjust\` takes ${list(ADJUSTS)} with a number from -100 to 100, such as \`@adjust contrast 20, warmth 10\`.`);
+    if (what === "add" && !extraOf(rest)) add(i + 1, `\`@add\` takes ${list(KINDS)}, and then where it is and how large, such as \`@add text "New" at 50 20 size 8 from 1 until 4\`.`);
     if (at && !LINES.includes(at[1].toLowerCase())) add(i + 1, `\`@${at[1]}\` is not known, so it is shown as text.${nearest(at[1], LINES) || ` There are ${list(LINES.map((l) => `@${l}`))}.`}`);
   }
   if (fence) add(fence.line, `This block has no end. Close it with ${fence.mark}.`);
@@ -93,12 +101,16 @@ export function check(source: string, known: Known[], icons?: (name: string) => 
     const chosen = known.find((k) => k.id === s.use);
     if (s.use && !chosen) add(s.useLine ?? s.line, `There is no animation \`${s.use}\`.${nearest(s.use, known.map((k) => k.id)) || ` There are ${list(known.map((k) => k.id))}.`}`);
     if (chosen?.needs && !chosen.needs.has(s)) add(s.useLine ?? s.line, `\`@use ${s.use}\` needs ${chosen.needs.what}.`);
-    if (!s.title && !s.text && !s.items.length && !s.block && !s.code && !s.table && !s.quote && !s.number && !s.columns && !s.media) add(s.line, "This scene has nothing to show.");
+    if (!s.title && !s.text && !s.items.length && !s.block && !s.code && !s.table && !s.quote && !s.number && !s.columns && !s.media && !s.extras) add(s.line, "This scene has nothing to show.");
     const most = [["items", s.items.length, 8], ["rows", (s.table?.length ?? 1) - 1, s.table?.[0].length === 2 ? 16 : 7], ["columns", s.table?.[0].length ?? 0, 4], ["lines of code", s.code?.lines.length ?? 0, 18], ["sides", s.columns?.length ?? 0, 2]] as const;
     for (const [what, is, max] of most) if (is > max) add(s.line, `${name} has ${is} ${what}, and only ${max} can be shown or read. Make two scenes of it.`);
     const kinds = [s.items.length && "a list", s.table && "a table", s.code && "code", s.block && `an md2${s.block.app} block`, s.quote && "a quote", s.media && "a picture", s.columns && "two sides"].filter(Boolean);
     if (kinds.length > 1) add(s.line, `${name} has ${kinds.join(" and ")}, but a scene shows one of them. Give each its own \`## Heading\`.`);
     if (icons) for (const i of [...s.items, ...(s.columns?.flatMap((c) => c.items) ?? [])]) if (i.icon && !icons(i.icon)) add(lines.findIndex((l) => l.includes(`:${i.icon}:`)) + 1 || s.line, `There is no icon \`${i.icon}\`. The names are on lucide.dev/icons.`);
+    for (const e of s.extras ?? []) {
+      if (e.kind === "icon" && icons && !icons(e.what)) add(e.line, `There is no icon \`${e.what}\`. The names are on lucide.dev/icons.`);
+      if (e.kind === "picture" && /[\\]|^file:|^http:/i.test(e.what)) add(e.line, "Write the name of a file beside the film, such as `photo.jpg`, or a link that begins with `https://`.");
+    }
     if (s.media && /[\\]|^file:|^http:/i.test(s.media.src)) add(s.media.line, "Write the name of a file beside the film, such as `photo.jpg`, or a link that begins with `https://`.");
     if (s.block?.app === "arch") s.block.md.split("\n").forEach((l, i) => {
       // Something like `"Table" [icon: aws-dynamodb]`, and no address of a picture.

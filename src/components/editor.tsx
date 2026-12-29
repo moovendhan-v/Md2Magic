@@ -6,6 +6,7 @@ import { OptionMenu } from "@/components/option-menu";
 import { colored, type Piece } from "@/lib/colored";
 import { setAnimation } from "@/lib/edit";
 import type { Film, Settings } from "@/lib/film";
+import { carried, valueOf, type Carries } from "@/lib/drag";
 import { insertsAt, type Insert } from "@/lib/insert";
 import { spotsOf, type Menu, type Spot } from "@/lib/options";
 
@@ -32,9 +33,9 @@ function cut(pieces: Piece[], spots: Spot[]) {
  * The text in colours. The letters are written by a layer below a clear text field, and both wrap in the same way.
  * The stripe on the left has the colour that the scene has on the timeline. What has dots below it has a menu.
  */
-export function Editor({ md, film, colors, names, active, onChange, onScene, onOwnMusic, onOwn, onSlides, onMore, onAdded, onAsking, settings, handle }: {
+export function Editor({ md, film, colors, names, active, onChange, onScene, onOwnMusic, onOwn, onSlides, onMore, onAdded, onAsking, onFile, onDropped, settings, handle }: {
   md: string; film: Film; colors: string[]; /** The animation of each scene. */ names: string[]; active: number;
-  onChange: (md: string, typing: boolean) => void; /** The cursor was put into a scene. */ onScene: (scene: number) => void; onOwnMusic: () => void; /** A place for a file of your own was clicked. */ onOwn: (menu: Menu) => void; /** Another slide is wanted for a scene. */ onSlides: (scene: number) => void; /** New slides are wanted behind a scene. */ onMore: (scene: number) => void; /** A scene was put in here. */ onAdded: (scene: number) => void; /** The text without the `/` that asks, while the menu is open: the film doesn't show it. */ onAsking: (clean?: string) => void; settings: Settings; handle: Ref<EditorHandle>;
+  onChange: (md: string, typing: boolean) => void; /** Scenes from another file are wanted behind a scene. */ onFile: (scene: number) => void; /** Something was dragged onto a scene of the text. */ onDropped: (kind: Carries, value: string, scene: number) => void; /** The cursor was put into a scene. */ onScene: (scene: number) => void; onOwnMusic: () => void; /** A place for a file of your own was clicked. */ onOwn: (menu: Menu) => void; /** Another slide is wanted for a scene. */ onSlides: (scene: number) => void; /** New slides are wanted behind a scene. */ onMore: (scene: number) => void; /** A scene was put in here. */ onAdded: (scene: number) => void; /** The text without the `/` that asks, while the menu is open: the film doesn't show it. */ onAsking: (clean?: string) => void; settings: Settings; handle: Ref<EditorHandle>;
 }) {
   const box = useRef<HTMLDivElement>(null);
   const field = useRef<HTMLTextAreaElement>(null);
@@ -82,7 +83,11 @@ export function Editor({ md, film, colors, names, active, onChange, onScene, onO
     const s = open && "scene" in open ? film.scenes[open.scene] : undefined;
     return s ? { title: "Show this scene as", kind: "animation", value: s.use ?? "", options: [], scene: s.id, pick: (v) => setAnimation(md, s.id, v || undefined) } : null;
   }, [spot, open, film, md]);
-  const inserts = useMemo(() => (open && "insert" in open ? insertsAt(md, open.insert, ANIMATIONS, true) : null), [open, md]);
+  const [only, setOnly] = useState("");
+  const everything = useMemo(() => (open && "insert" in open ? insertsAt(md, open.insert, ANIMATIONS, true) : null), [open, md]);
+  const families = useMemo(() => [...new Set(everything?.options.flatMap((o) => o.only ?? []) ?? [])], [everything]);
+  const family = families.includes(only) ? only : "";
+  const inserts = useMemo(() => everything && { ...everything, options: everything.options.filter((o) => !family || o.only === family) }, [everything, family]);
   const asking = inserts?.clean;
   useLayoutEffect(() => {
     onAsking(asking);
@@ -95,6 +100,7 @@ export function Editor({ md, film, colors, names, active, onChange, onScene, onO
     if (o.ask) {
       onChange(inserts.clean, false);
       if (o.ask === "slides") return onMore(inserts.scene);
+      if (o.ask === "file") return onFile(inserts.scene);
       if (o.ask === "own") return onOwn({ title: "Picture or video", kind: "own", value: "", options: [], pick: (src, length = 0) => inserts.own(src, length) });
       page.current?.children[(film.scenes[inserts.scene]?.line ?? 1) - 1]?.scrollIntoView({ block: "nearest" });
       return setOpen({ scene: inserts.scene });
@@ -181,6 +187,14 @@ export function Editor({ md, film, colors, names, active, onChange, onScene, onO
             const nth = here.findIndex((s) => before.at(-1)!.length >= s.from && before.at(-1)!.length <= s.to && !/^(color|own|slides)$/.test(s.menu().kind));
             if (nth >= 0 && (here[nth].from === here[nth].to || (open && "line" in open && open.typing && open.line === before.length))) { setAt(-1); setOpen({ line: before.length, nth, typing: true }); } else close();
           }}
+          onDragOver={(e) => { if (carried(e)) { e.preventDefault(); e.dataTransfer.dropEffect = "copy"; } }}
+          onDrop={(e) => {
+            const kind = carried(e);
+            if (!kind) return;
+            e.preventDefault();
+            const line = [...(page.current?.children ?? [])].findIndex((r) => e.clientY < r.getBoundingClientRect().bottom);
+            onDropped(kind, valueOf(e, kind), (line < 0 ? lines.at(-1) : lines[line])?.scene ?? -1);
+          }}
           onPointerMove={(e) => { const s = e.pointerType === "mouse" ? under(e.clientX, e.clientY) : undefined; setOver(s ? `${s.line} ${s.nth}` : ""); }}
           onPointerLeave={() => setOver("")}
           onSelect={(e) => {
@@ -228,7 +242,7 @@ export function Editor({ md, film, colors, names, active, onChange, onScene, onO
         />
         <span id="menus" className="sr-only">Control and Space opens a menu where there is something to choose. A slash at the beginning of a line shows what can be added.</span>
       </div>
-      {inserts && <InsertMenu title={inserts.title} options={inserts.options} anchor={anchor} moment={md} settings={settings} active={at} onActive={setAt} onPick={insert} onClose={close} />}
+      {inserts && <InsertMenu families={families} only={family} onOnly={(f) => { setOnly(f); setAt(0); }} title={inserts.title} options={inserts.options} anchor={anchor} moment={md} settings={settings} active={at} onActive={setAt} onPick={insert} onClose={close} />}
       {menu && open && !("insert" in open) && <OptionMenu key={"line" in open ? `${open.line} ${open.nth}` : `scene ${open.scene}`} menu={menu} typed={"line" in open && open.typing && spot ? texts[spot.line - 1].slice(spot.from, spot.to) : ""} anchor={anchor} film={film} moment={md} active={at} onActive={setAt} onPick={pick} onClose={close} onOwnMusic={() => { close(); onOwnMusic(); }} onShown={onShown} />}
     </div>
   );

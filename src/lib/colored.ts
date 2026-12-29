@@ -68,11 +68,11 @@ export function colored(md: string): ColoredLine[] {
     if (own) return line([["mark", own[1]], ["said", own[2]], ["mark", own[3]], ["name", own[4]], ["mark", own[5]]]);
     if (/^\s*<!--.*-->\s*$/.test(l)) return line([["quiet", l]]);
     // `@show api, db: Text`: the command, what it is about, and what is said.
-    const at = /^(\s*@(say|all|show|step|use|wait)\b)([ \t]*)(.*)$/i.exec(l);
+    const at = /^(\s*@(say|all|show|step|use|wait|length|enter|camera|adjust|add)\b)([ \t]*)(.*)$/i.exec(l);
     if (at) {
       const what = at[2].toLowerCase();
       if (what === "say") return line([["voice", at[1]], ["", at[3]], ["said", at[4]]]);
-      if (what === "use" || what === "wait") return line([[what === "use" ? "word" : "number", at[1]], ["", at[3]], ["text", at[4]]]);
+      if (["use", "wait", "length", "enter", "camera", "adjust", "add"].includes(what)) return line([[what === "wait" || what === "length" ? "number" : "word", at[1]], ["", at[3]], ["text", at[4]]]);
       const colon = at[4].indexOf(":");
       return line(colon < 0 ? [["voice", at[1]], ["", at[3]], ["name", at[4]]] : [["voice", at[1]], ["", at[3]], ["name", at[4].slice(0, colon)], ["mark", ":"], ["said", at[4].slice(colon + 1)]]);
     }

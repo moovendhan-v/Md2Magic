@@ -2,6 +2,9 @@
  * Reads a Markdown file as a film. `# Title` opens it, and each `## Heading` is a scene. What is in a scene says how it
  * is shown: a list, numbers, a table, code, a diagram, a slide. Lines that begin with `@say` are what the voice says.
  */
+import { fromDbml, fromMermaid } from "./foreign.ts";
+import { adjustOf, enterOf, extraOf, moveOf, TRANSITIONS, type Adjust, type Enter, type Extra, type Move, type Transition } from "./extras.ts";
+
 export interface Beat {
   text: string;
   /** Where it is in the file, from 1. */
@@ -45,6 +48,14 @@ export interface Scene {
   /** A picture or a video of your own: the name of a file or an address, and the second at which a video begins. */
   media?: { src: string; at: number; text: string; line: number };
   block?: { app: "arch" | "slides"; md: string; line: number };
+  /** How long it is, if someone said so. The voice is never cut off. */
+  lasts?: { seconds: number; line: number };
+  /** How it comes in, what the camera does, and its light and colours, with the lines that say so. */
+  enter?: Enter & { line: number };
+  camera?: Move & { line: number };
+  adjust?: Adjust & { line: number };
+  /** What lies on top of it. The last one is in front. */
+  extras?: (Extra & { line: number })[];
 }
 export type Format = "wide" | "square" | "tall";
 /** The newest rules and animations that a file can ask for with `version:`. */
@@ -56,6 +67,8 @@ export interface Settings {
   theme: "light" | "dark";
   format: Format;
   accent: string;
+  /** How scenes come in that don't say it themselves. */
+  transition: Transition;
   /** The last picture, which says what made it. */
   credit: boolean;
   /** Whether the MP4 has this file inside. */
@@ -88,7 +101,7 @@ export const isMusicFile = (id: string) => /\.(mp3|m4a|aac|ogg|oga|opus|wav|flac
 export const isOwnMusic = (id = "") => /^https:\/\/\S+$/i.test(id) || isMusicFile(id);
 
 const one = <T extends string>(v: string | undefined, of: readonly T[], or: T) => (of.includes(v as T) ? (v as T) : or);
-export const CHOICES = { music: ["none", "calm", "focus", "bright"], theme: ["light", "dark"], format: ["wide", "square", "tall"], voice: ["af_heart", "am_michael", "bf_emma", "bm_george", "eleanor", "otis", "edith", "frank", "none"] } as const;
+export const CHOICES = { music: ["none", "calm", "focus", "bright"], theme: ["light", "dark"], format: ["wide", "square", "tall"], transition: TRANSITIONS, voice: ["af_heart", "am_michael", "bf_emma", "bm_george", "eleanor", "otis", "edith", "frank", "none"] } as const;
 const settingsOf = (f: Record<string, string>): Settings => ({
   version: Math.max(1, Math.trunc(Number(f.version)) || 1),
   voice: one(f.voice, CHOICES.voice, "af_heart"),
@@ -96,6 +109,7 @@ const settingsOf = (f: Record<string, string>): Settings => ({
   theme: one(f.theme, CHOICES.theme, "light"),
   format: one(f.format, CHOICES.format, "wide"),
   accent: /^#[0-9a-f]{6}$/i.test(f.accent ?? "") ? f.accent : ACCENT,
+  transition: one(f.transition, CHOICES.transition, "sheet"),
   credit: f.credit !== "false",
   source: f.source !== "false",
 });
@@ -141,7 +155,7 @@ export function imagesIn(md: string): { src: string; from: number; to: number }[
   }
   return out;
 }
-const isEmpty = (s: Scene) => !s.text && !s.items.length && !s.beats.length && !s.block && !s.code && !s.table && !s.quote && !s.number && !s.columns && !s.media && !s.use && !s.hold;
+const isEmpty = (s: Scene) => !s.text && !s.items.length && !s.beats.length && !s.block && !s.code && !s.table && !s.quote && !s.number && !s.columns && !s.media && !s.use && !s.hold && !s.extras && !s.enter && !s.camera && !s.adjust && !s.lasts;
 
 const cells = (l: string) => l.trim().replace(/^\||\|$/g, "").split(/(?<!\\)\|/).map((c) => plain(c.replace(/\\\|/g, "|")));
 
@@ -175,6 +189,8 @@ export function readFilm(source: string): Film {
       const language = fence[2].toLowerCase();
       if (language === "md2arch" || language === "arch") s.block = { app: "arch", md: `\`\`\`md2arch\n${inside.join("\n")}\n\`\`\`\n`, line: at };
       else if (language === "md2slides" || language === "slides") s.block = { app: "slides", md: inside.join("\n"), line: at };
+      else if (language === "dbml") s.block = { app: "arch", md: `\`\`\`md2arch\n${fromDbml(inside.join("\n"))}\n\`\`\`\n`, line: at };
+      else if (language === "mermaid" && fromMermaid(inside.join("\n"))) s.block = { app: "arch", md: `\`\`\`md2arch\n${fromMermaid(inside.join("\n"))}\n\`\`\`\n`, line: at };
       else s.code = { language, lines: inside, line: at, ...(fence[3] && { name: plain(fence[3]) }) };
       continue;
     }
@@ -205,7 +221,22 @@ export function readFilm(source: string): Film {
     const quote = /^>[ \t]?(.*)$/.exec(text);
     const use = /^@use[ \t]+:?[ \t]*([\w-]+)$/i.exec(text);
     const wait = /^@wait[ \t]*:?[ \t]*(\d+(?:\.\d+)?)[ \t]*s?$/i.exec(text);
-    if (wait) {
+    const more = /^@(enter|camera|adjust|add)\b[ \t]*:?[ \t]*(.*)$/i.exec(text);
+    if (more) {
+      const [what, rest] = [more[1].toLowerCase(), more[2]];
+      const extra = what === "add" && extraOf(rest);
+      const enter = what === "enter" && enterOf(rest);
+      const camera = what === "camera" && moveOf(rest);
+      const adjust = what === "adjust" && adjustOf(rest);
+      if (extra) (s.extras ??= []).push({ ...extra, line: at });
+      if (enter) s.enter = { ...enter, line: at };
+      if (camera) s.camera = { ...camera, line: at };
+      if (adjust) s.adjust = { ...adjust, line: at };
+      // What can't be read is said by `check`, and never shown as text.
+    } else if (/^@length\b/i.test(text)) {
+      const long = /^@length[ \t]*:?[ \t]*(\d+(?:\.\d+)?)[ \t]*s?$/i.exec(text);
+      if (long) s.lasts = { seconds: Math.min(600, Math.max(0.5, Number(long[1]))), line: at };
+    } else if (wait) {
       s.hold = Math.min(60, (s.hold ?? 0) + Number(wait[1]));
       (s.holdLines ??= []).push(at);
     } else if (use) Object.assign(s, { use: use[1].toLowerCase(), useLine: at });
@@ -238,4 +269,4 @@ export function readFilm(source: string): Film {
   return film;
 }
 /** The icons that a film needs. */
-export const iconNames = (film: Film) => [...new Set(film.scenes.flatMap((s) => [...s.items, ...(s.columns?.flatMap((c) => c.items) ?? [])].flatMap((i) => i.icon ?? [])))];
+export const iconNames = (film: Film) => [...new Set(film.scenes.flatMap((s) => [...(s.extras?.flatMap((e) => (e.kind === "icon" ? [{ icon: e.what }] : [])) ?? []), ...s.items, ...(s.columns?.flatMap((c) => c.items) ?? [])].flatMap((i) => i.icon ?? [])))];

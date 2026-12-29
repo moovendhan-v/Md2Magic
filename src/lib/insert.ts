@@ -1,4 +1,5 @@
 import { addScene, mediaScene } from "./edit.ts";
+import { ARCH, APIS, DATABASES, type Ready } from "./library.ts";
 import { PLACES, readFilm, type Scene } from "./film.ts";
 import { partsOf, spotsOf, type Option } from "./options.ts";
 
@@ -13,7 +14,9 @@ export interface Insert extends Option {
   /** The text with it, and what is then chosen in it, so that one can write at once. */
   put?(): Put;
   /** Something else has to be asked first. */
-  ask?: "slides" | "own" | "animation";
+  ask?: "slides" | "own" | "animation" | "file";
+  /** Its family, for the buttons above the menu. */
+  only?: string;
 }
 export interface Put { md: string; from: number; to: number; /** The scene to show, if it is a new one. */ scene?: number; /** The line whose menu is opened next. */ open?: number }
 export interface Inserts {
@@ -146,6 +149,16 @@ export function insertsAt(md: string, line: number, effects: Effect[], empty = f
   } else {
     const parts = scene?.block?.app === "arch" ? partsOf(scene.block.md) : undefined;
     const box = parts?.boxes[0]?.value ?? (scene?.media ? Object.keys(PLACES)[0] : scene?.block ? "1" : "");
+    const scenes = (r: Ready, group: string, only: string): Insert => ({ value: r.value, name: r.name, about: r.about, like: `${r.like} ${r.group}`, group, only, example: r.text, put: () => whole(r.text) });
+    const onTop = (group: string): Insert[] => [
+      line1("text", "Text on top", "Wherever you want it, for as long as you want", "@add overlay title caption", "@add text \"«Your text»\" at 50 20", group),
+      line1("label", "Label", "Words on a colour", "@add overlay badge tag", "@add label \"«New»\" at 80 15", group),
+      line1("on-arrow", "Arrow", "Points at something", "@add overlay line", "@add arrow at 30 70 to «50 50»", group),
+      line1("on-icon", "Icon", "One of 1,500", "@add overlay symbol sticker", "@add icon «star» at 85 20", group),
+      line1("camera", "Zoom or move the camera", "Slowly, for the whole scene", "@camera pan zoom in out ken burns", "@camera «zoom in»", group),
+      line1("enter", "Transition", "How this scene comes in", "@enter fade slide push wipe dissolve", "@enter «fade»", group),
+      line1("adjust", "Light and colours", "Brighter, warmer, with darker corners", "@adjust brightness contrast saturation color grade", "@adjust «contrast 20, warmth 10»", group),
+    ];
     const [voice, fresh] = ["In this scene", bare ? "Fill this scene" : "A new scene"];
     options = [
       ...(scene ? [
@@ -156,11 +169,16 @@ export function insertsAt(md: string, line: number, effects: Effect[], empty = f
         ...(bare ? [] : [{ value: "use", name: "Show it another way", about: "The same scene in another animation", like: "@use animation effect change", group: voice, ask: "animation" } as Insert]),
         ...(!scene.block && !scene.table && !scene.media && !scene.code ? [line1("point", "Point with an icon", "One more thing in a list", "bullet item list icon", "- :star: «Name»: What it means", voice)] : []),
       ] : []),
-      { value: "all slides", name: "Choose from all slides of md2slides", about: "With search and categories, or from your own deck", like: "md2slides library template presentation powerpoint", group: `${fresh}: slides`, ask: "slides" },
-      ...PARTS.map(([value, name, about, like, text]): Insert => ({ value, name, about, like: `md2slides slide ${like}`, group: `${fresh}: slides`, example: slide(name, text), put: () => whole(slide(name, text)) })),
-      ...DIAGRAMS.map(([value, name, about, like, text]): Insert => ({ value, name, about, like, group: `${fresh}: diagrams`, example: text, put: () => whole(text) })),
-      { value: "own", name: "Your picture or video", about: "From your computer or a link, or record your screen", like: "image photo upload media screen recording", group: `${fresh}: pictures`, ask: "own" },
-      ...effects.filter((e) => e.example && !["slide", "diagram"].includes(e.id)).map((e): Insert => ({ value: e.id, name: big(e.id), about: e.about.replaceAll("`", ""), like: e.like, use: e.id, group: `${fresh}: ${/^(picture|cover)$/.test(e.id) ? "pictures" : "effects"}`, example: e.example, put: () => whole(e.example) })),
+      { value: "file", name: "From a Markdown or an OpenAPI file", about: "Choose diagrams, tables, API calls and more that are in it already", like: "md file import readme docs openapi yaml mermaid dbml", group: `${fresh}: your files`, only: "Your files", ask: "file" },
+      { value: "own", name: "Your picture or video", about: "From your computer or a link, or record your screen", like: "image photo upload media screen recording", group: `${fresh}: your files`, only: "Your files", ask: "own" },
+      ...DIAGRAMS.map(([value, name, about, like, text]): Insert => ({ value, name, about, like, group: `${fresh}: diagrams of md2arch`, only: "Diagrams", example: text, put: () => whole(text) })),
+      ...ARCH.map((r) => scenes(r, `${fresh}: ${/^(AWS|Azure|Google Cloud|Kubernetes)$/.test(r.group) ? r.group : "more diagrams"}`, "Diagrams")),
+      ...APIS.map((r) => scenes(r, `${fresh}: API calls, as in md2api`, "API")),
+      ...DATABASES.map((r) => scenes(r, `${fresh}: databases, as in md2db`, "Databases")),
+      { value: "all slides", name: "Choose from all slides of md2slides", about: "With search and categories, or from your own deck", like: "md2slides library template presentation powerpoint", group: `${fresh}: slides`, only: "Slides", ask: "slides" },
+      ...PARTS.map(([value, name, about, like, text]): Insert => ({ value, name, about, like: `md2slides slide ${like}`, group: `${fresh}: slides`, only: "Slides", example: slide(name, text), put: () => whole(slide(name, text)) })),
+      ...effects.filter((e) => e.example && !["slide", "diagram", "api"].includes(e.id)).map((e): Insert => ({ value: e.id, name: big(e.id), about: e.about.replaceAll("`", ""), like: e.like, use: e.id, group: `${fresh}: effects`, only: "Effects", example: e.example, put: () => whole(e.example) })),
+      ...(scene ? onTop(voice.replace("In this scene", "On this scene")) : []),
     ];
     // The groups stay together.
     const order = [...new Set(options.map((o) => o.group))];

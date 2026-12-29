@@ -6,7 +6,7 @@ const OF = {
   words: ["#be123c", ["title", "words", "punch", "quote"]],
   lists: ["#b45309", ["cards", "steps", "checklist", "timeline", "chat", "cycle", "layers", "hub"]],
   data: ["#047857", ["number", "bars", "line", "compare", "versus"]],
-  code: ["#0e7490", ["code", "diff", "terminal"]],
+  code: ["#0e7490", ["api", "code", "diff", "terminal"]],
   diagram: ["#6d28d9", ["diagram"]],
   slide: ["#1d4ed8", ["slide"]],
   own: ["#a21caf", ["picture", "cover"]],

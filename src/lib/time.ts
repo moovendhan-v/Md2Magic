@@ -18,6 +18,11 @@ export interface Timed {
   length: number;
 }
 
+/** Whether a scene is only the next part of the picture or the video before it, so that nothing may begin again. */
+export function goesOn(scenes: Scene[], i: number) {
+  const [a, b] = [scenes[i - 1], scenes[i]];
+  return !!a?.media && !!b?.media && a.media.src === b.media.src && b.enter?.name === "cut" && !a.beats.length && !b.beats.length && a.use === b.use;
+}
 /** How long the next scene takes to come in over the one before it. */
 export const COME = 0.6;
 const [LEAD, PAUSE, TAIL] = [0.75, 0.32, 0.85];
@@ -39,7 +44,7 @@ export function timeFilm(film: Film, lengthOf: (text: string) => number | undefi
     });
     // Without a voice there still has to be time to read it.
     const read = LEAD + 1.4 + Math.min(12, partsOf(s) * 0.8) + (s.text.length + (s.number?.text.length ?? 0) + (s.quote?.text.length ?? 0)) * 0.045;
-    at = Math.max(beats.length ? t - PAUSE + TAIL : 0, from + (beats.length ? 2.6 : read)) + (s.hold ?? 0);
+    at = s.lasts ? Math.max(beats.length ? t - PAUSE + 0.3 : 0, from + s.lasts.seconds) : Math.max(beats.length ? t - PAUSE + TAIL : 0, from + (beats.length ? 2.6 : read)) + (s.hold ?? 0);
     return { ...s, from, to: at, beats };
   });
   if (film.settings.credit && scenes.length) {

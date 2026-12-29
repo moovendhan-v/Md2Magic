@@ -1,9 +1,11 @@
 import { animationFor } from "@/animations";
-import { colorsOf, ease, font, PAGES, panel, since, wide, type Ctx, type Draw } from "./draw.ts";
+import { colorsOf, font, PAGES, panel, since, wide, type Ctx, type Draw } from "./draw.ts";
 import type { Drawn } from "./ask.ts";
 import type { Media, Moving } from "./media.ts";
 import type { Icons } from "./icons.ts";
-import { COME, sceneAt, subtitleAt, type Timed } from "./time.ts";
+import { ENTERS, viewAt } from "./extras.ts";
+import { adjust, drawExtra, look, transition } from "./layers.ts";
+import { goesOn, sceneAt, subtitleAt, type Timed } from "./time.ts";
 
 export interface Ready { timed: Timed; icons: Icons; drawn: Map<number, Drawn>; media?: Map<string, Media>; /** Without it, a video is a few small pictures. */ moving?: Moving }
 
@@ -12,16 +14,23 @@ export function paint(c: Ctx, { timed, icons, drawn, media, moving }: Ready, t: 
   const { settings } = timed.film;
   const page = PAGES[settings.format];
   const colors = colorsOf(settings);
-  const one = (i: number, at: number) => {
-    const scene = timed.scenes[i];
+  const one = (c: Ctx, i: number, at: number) => {
+    let scene = timed.scenes[i];
+    // What moved in with the part before is there already.
+    if (goesOn(timed.scenes, i)) scene = { ...scene, from: scene.from - 1.5, media: { ...scene.media!, at: scene.media!.at - 1.1 } };
     const a = animationFor(scene, settings.version);
     c.fillStyle = a.ground === "accent" ? colors.accent : colors.ground;
     c.fillRect(0, 0, page.w, page.h);
-    const d: Draw = { c, page, colors, scene, t: at, icons, drawn: drawn.get(scene.id), settings, media: scene.media && media?.get(scene.media.src), all: media, moving };
+    const view = scene.camera && viewAt(scene.camera, (at - timed.scenes[i].from) / (scene.to - timed.scenes[i].from));
+    const inside = !!scene.media && ["picture", "cover"].includes(a.id);
+    const d: Draw = { view: inside ? view : undefined, c, page, colors, scene, t: at, icons, drawn: drawn.get(scene.id), settings, media: scene.media && media?.get(scene.media.src), all: media, moving };
     c.save();
+    if (view && !inside) look(c, page, view);
     a.draw(d);
     c.restore();
     c.globalAlpha = 1;
+    if (scene.adjust) adjust(c, page, scene.adjust);
+    scene.extras?.forEach((e, n) => drawExtra(c, e, at - timed.scenes[i].from, { page, media, colors, icons, moving, scene: `${scene.id} ${n}` }));
   };
   const i = sceneAt(timed, t);
   const scene = timed.scenes[i];
@@ -30,21 +39,10 @@ export function paint(c: Ctx, { timed, icons, drawn, media, moving }: Ready, t: 
     c.fillRect(0, 0, page.w, page.h);
     return;
   }
-  const v = ease(since(t, scene.from, COME));
-  if (i > 0 && v < 1) {
-    // The next scene comes up over the one before it, like a sheet.
-    c.save();
-    c.translate(0, -v * page.h * 0.18);
-    one(i - 1, scene.from);
-    c.restore();
-    c.save();
-    c.beginPath();
-    c.roundRect(0, (1 - v) * page.h, page.w, page.h + 80, 64 * (1 - v));
-    c.clip();
-    c.translate(0, (1 - v) * page.h);
-    one(i, t);
-    c.restore();
-  } else one(i, t);
+  const { name, seconds = ENTERS } = scene.enter ?? { name: settings.transition };
+  const v = i > 0 ? since(t, scene.from, Math.min(seconds, (scene.to - scene.from) * 0.6)) : 1;
+  if (v < 1) transition(c, page, name, v, (o) => one(o, i - 1, scene.from), (o) => one(o, i, t), "#000000");
+  else one(c, i, t);
   const said = subtitles ? subtitleAt(scene, t, page.words.most) : null;
   if (!said) return;
   const { size, y } = page.words;
