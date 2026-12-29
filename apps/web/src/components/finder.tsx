@@ -4,7 +4,7 @@ import { FolderGit2, type LucideIcon, Search } from "lucide-react";
 import { Dialog } from "radix-ui";
 import { useEffect, useRef, useState } from "react";
 import { filesQuery, productsQuery, reposQuery } from "@/lib/api";
-import { newUrl, PRODUCTS, productInfo } from "@/lib/products";
+import { infoOf, newUrl, PRODUCTS, siteUrl } from "@/lib/products";
 import { remember, useRecent } from "@/lib/recent";
 
 interface Hit { id: string; group: string; label: string; note: string; icon: LucideIcon; field?: string; go: () => void }
@@ -58,8 +58,8 @@ function Results({ user, repo, close }: { user: string; repo?: string; close: ()
     hits.push(...all.filter((h) => words.every((w) => `${h.label} ${h.note}`.toLowerCase().includes(w))).slice(0, most).map((h) => ({ ...h, group })));
   };
   const fileHit = (r: Parameters<typeof remember>[1], note: string) => {
-    const app = productInfo(r.app)!;
-    return { id: `file:${r.repo}/${r.path}`, label: r.title, note, icon: app.icon, field: app.field, go: () => { remember(user, r); void navigate({ to: "/file", search: { repo: r.repo, file: r.path } }); } };
+    const app = infoOf(r);
+    return { id: `file:${r.repo}/${r.path}`, label: r.title, note, icon: app.icon, field: app.field, go: () => { remember(user, r); const href = siteUrl(r, r.repo); if (href) location.assign(href); else void navigate({ to: "/file", search: { repo: r.repo, file: r.path } }); } };
   };
   add("Recent", 4, recent.map((r) => fileHit(r, `${r.repo.split("/")[1]}/${r.path}`)));
   const shown = new Set(hits.map((h) => h.id));

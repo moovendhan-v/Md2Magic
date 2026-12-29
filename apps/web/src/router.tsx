@@ -3,7 +3,7 @@ import { createRootRouteWithContext, createRoute, createRouter, lazyRouteCompone
 import { Button } from "@/components/ui/button";
 import { meQuery } from "@/lib/api";
 import { codeOf } from "@/lib/languages";
-import { productInfo, type ProductId } from "@/lib/products";
+import { type SuiteId, suiteInfo } from "@/lib/products";
 import { useSmooth } from "@/lib/smooth";
 import { Dashboard } from "@/pages/dashboard";
 import { Landing } from "@/pages/landing";
@@ -45,7 +45,7 @@ const login = createRoute({
 const dashboard = createRoute({
   getParentRoute: () => root,
   path: "/dashboard",
-  validateSearch: (s: Record<string, unknown>): { repo?: string; show?: ProductId } => ({ repo: /^[\w.-]+\/[\w.-]+$/.test(String(s.repo)) ? String(s.repo) : undefined, show: productInfo(s.show)?.id }),
+  validateSearch: (s: Record<string, unknown>): { repo?: string; show?: SuiteId } => ({ repo: /^[\w.-]+\/[\w.-]+$/.test(String(s.repo)) ? String(s.repo) : undefined, show: suiteInfo(s.show)?.id }),
   beforeLoad: async ({ context }) => {
     const me = await context.client.ensureQueryData(meQuery);
     if (!me.user) throw redirect({ to: "/login" });

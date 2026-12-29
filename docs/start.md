@@ -82,6 +82,8 @@ A file can also use a part of another file of the repository:
 
 md2video and md2image show the part itself, as it is in the other file now. You don't have to write the link: press **Repository** at the bottom left, open the file, and click the slide or the diagram. A picture inside such a slide has to be a link, or a picture that you also choose under **Media** or **Pictures**.
 
+**Save to GitHub** in md2video, md2image, md2db and md2api puts what you made into the repository, as one commit on the main branch. You see the folder and the name first, and nothing is replaced unless you say so. md2image can save the finished images with it. A finished film stays a download, because Git is not made for large files. The Markdown that makes it is saved.
+
 This works on the addresses below `md2magic.cybertechmind.com`, with one login. An app at an address of its own, such as `md2video.cybertechmind.com`, doesn't know your repositories.
 
 ## Use only one of them

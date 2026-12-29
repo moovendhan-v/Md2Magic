@@ -3,7 +3,7 @@ import type { FileEntry } from "./api";
 import { productInfo } from "./products";
 
 /** The files that were opened from here, the last one first. Only their names are kept, and only in this browser. */
-export type Recent = Pick<FileEntry, "path" | "title" | "app"> & { repo: string };
+export type Recent = Pick<FileEntry, "path" | "title" | "app" | "site"> & { repo: string };
 
 const KEY = "md2magic-recent";
 const MOST = 8;
@@ -35,8 +35,8 @@ function write(user: string, list: Recent[]) {
   for (const tell of listeners) tell();
 }
 
-export function remember(user: string, { repo, path, title, app }: Recent) {
-  write(user, [{ repo, path, title, app }, ...read(user).filter((r) => r.repo !== repo || r.path !== path)].slice(0, MOST));
+export function remember(user: string, { repo, path, title, app, site }: Recent) {
+  write(user, [{ repo, path, title, app, ...(site && { site }) }, ...read(user).filter((r) => r.repo !== repo || r.path !== path)].slice(0, MOST));
 }
 export const forgetRecent = (user: string) => write(user, []);
 
