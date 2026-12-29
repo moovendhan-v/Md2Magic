@@ -13,6 +13,7 @@ import { usePrepared } from "@/features/present/voice/use-prepared";
 import { usePresenterKeys } from "@/hooks/use-presenter-keys";
 import { useViewportWidth } from "@/hooks/use-viewport-width";
 import { seedDeck } from "@/player/seed";
+import { Library, type Colours } from "./library";
 import { Picture, type PictureAsk } from "./picture";
 import { useVoice } from "@/stores/voice";
 import { usePresent } from "@/stores/present";
@@ -27,6 +28,7 @@ import { usePresent } from "@/stores/present";
  * it reads itself aloud, and says `md2magic:played` at the end. An empty frame answers
  * `{ type: "md2magic:lines", id, md, brief, lang? }`, what a tour would say, with `{ type: "md2magic:lines", id, lines }`.
  * An empty frame also gives a slide as a picture, with the place of each block (picture.tsx).
+ * With `{ type: "md2magic:library", mode, accent, dark }` the frame is a place to choose slides from (library.tsx).
  * `lang` is the language of the text, if it is not English: a voice of the device reads it, whatever `voice` says.
  */
 interface Show {
@@ -45,21 +47,28 @@ interface Ask {
   n: number;
 }
 let asked = 0;
-const open = (md: string, name: string) => seedDeck({ v: 1, md, path: "deck.md", name, created: 0, opts: { notes: true, download: false, present: false } });
+const open = (md: string, name: string, assets?: Record<string, string>) => seedDeck({ v: 1, md, path: "deck.md", name, assets, created: 0, opts: { notes: true, download: false, present: false } });
+/** Images that come with a slide, by the names it has for them. */
+const imagesIn = (files: unknown) => Object.fromEntries(Object.entries(files ?? {}).filter(([, v]) => typeof v === "string" && /^data:image\/(png|jpeg|webp);/.test(v))) as Record<string, string>;
 
 export function Embed() {
   const [show, setShow] = useState<Show | null>(null);
+  const [library, setLibrary] = useState<Colours | null>(null);
   /** One after the other: there is one open deck in a page. */
   const [asks, setAsks] = useState<(Ask | PictureAsk)[]>([]);
   const ask = show ? undefined : asks[0];
   useEffect(() => {
-    if (ask) open(ask.md, "Slides");
+    if (ask) open(ask.md, "Slides", "files" in ask ? ask.files : undefined);
   }, [ask]);
   useEffect(() => {
     const hear = (e: MessageEvent) => {
       if (e.source !== window.parent || hearHost(e.data)) return;
       if (e.data?.type === "md2magic:lines" && typeof e.data.md === "string") return setAsks((all) => [...all, { id: e.data.id, md: e.data.md, brief: e.data.brief === true, lang: foreign(e.data.lang), n: ++asked }]);
-      if (e.data?.type === "md2magic:picture" && typeof e.data.md === "string") return setAsks((all) => [...all, { id: e.data.id, md: e.data.md, n: ++asked }]);
+      if (e.data?.type === "md2magic:picture" && typeof e.data.md === "string") return setAsks((all) => [...all, { id: e.data.id, md: e.data.md, files: imagesIn(e.data.files), n: ++asked }]);
+      if (e.data?.type === "md2magic:library") {
+        document.documentElement.classList.toggle("dark", !!e.data.dark);
+        return setLibrary({ mode: e.data.mode === "light" ? "light" : "dark", accent: /^#[0-9a-f]{6}$/i.test(e.data.accent) ? e.data.accent : "#60a5fa" });
+      }
       if (e.data?.type !== "md2magic:show" || typeof e.data.md !== "string") return;
       const { md, name, mode, index, dark } = e.data;
       const title = typeof name === "string" && name ? name : "Slides";
@@ -78,6 +87,7 @@ export function Embed() {
       </EngineProvider>
     );
   }
+  if (library) return <Library colours={library} />;
   if (!show) return null;
   return (
     <TooltipProvider delayDuration={300}>
