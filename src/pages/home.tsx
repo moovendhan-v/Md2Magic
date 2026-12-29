@@ -7,6 +7,7 @@ import { Live } from "@/components/live";
 import { Still, useReady } from "@/components/still";
 import { check } from "@/lib/check";
 import { readFilm } from "@/lib/film";
+import { useSmooth } from "@/lib/smooth";
 import { STOPS } from "@/lib/tour-stops";
 import { setSetting } from "@/lib/setting";
 
@@ -165,12 +166,13 @@ function Animations() {
 
 export function Home() {
   useDarkPage();
+  useSmooth();
   useEffect(() => { document.title = "md2video · One Markdown file becomes a film"; }, []);
   return (
     <div className="min-h-dvh bg-zinc-950 text-base text-zinc-50 selection:bg-rose-300 selection:text-zinc-950">
-      <Nav name="md2video" github={REPO} links={[["#why", "Why"], ["#versions", "Versions"], ["#ai", "Your AI"], ["#animations", "Animations"], [`${REPO}/blob/main/docs/guide.md`, "Guide"]]}><a href="/app" className="flex h-10 items-center rounded-lg bg-zinc-50 px-4 whitespace-nowrap text-sm font-medium text-zinc-950 outline-none hover:bg-zinc-200 focus-visible:ring-3 focus-visible:ring-zinc-50">Open the app</a></Nav>
+      <Nav name="md2video" github={REPO} links={[["#why", "Why"], ["#versions", "Versions"], ["#ai", "Your AI"], ["#animations", "Animations"], [`${REPO}/blob/main/docs/guide.md`, "Guide"]]}><a href="/app" className="flex h-10 items-center rounded-lg border border-zinc-800 px-4 whitespace-nowrap text-sm font-medium outline-none hover:bg-zinc-900 focus-visible:ring-3 focus-visible:ring-zinc-50">Open app</a></Nav>
       <main>
-        <Hero title="One Markdown file becomes a film" text="Write what happens, or let your AI write it. Your browser draws it, speaks it and saves the MP4.">
+        <Hero title="Write Markdown. Get the film." text="Write what happens, or let your AI write it. Your browser draws it, speaks it and saves the MP4.">
           <div className="flex flex-wrap gap-2"><a href="/app" className={MAIN_BUTTON}><Clapperboard className="size-5" /> Make a film</a><a href="#demo" className={SIDE_BUTTON}>See it move</a></div>
         </Hero>
         <Demo />
