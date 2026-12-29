@@ -172,3 +172,6 @@
 @keyframes front-filling { from { transform: scaleX(0); } }
 @keyframes front-page-in { from { opacity: 0; transform: translateY(14px); } }
 @keyframes front-line-in { from { opacity: 0; transform: translateX(-6px); } }
+
+/* The pages in front of the app are dark. So is what is behind them, or it flashes white while someone scrolls fast. */
+body:has(.front-page) { background: #09090b; }

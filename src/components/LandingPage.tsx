@@ -16,7 +16,7 @@ import { STOPS } from "./front/tour-stops";
 export function Frame({ onStart, children }: { onStart: () => void; children: ReactNode }) {
   useSmooth();
   return (
-    <div className="min-h-[100dvh] bg-zinc-950 font-sans text-base text-zinc-50 selection:bg-amber-300 selection:text-zinc-950">
+    <div className="front-page min-h-[100dvh] bg-zinc-950 font-sans text-base text-zinc-50 selection:bg-amber-300 selection:text-zinc-950">
       <Nav onStart={onStart} />
       {children}
       <Footer />
