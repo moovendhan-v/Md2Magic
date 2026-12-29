@@ -1,5 +1,6 @@
 import type { Draw, Rect } from "@/lib/draw";
-import type { TimedScene } from "@/lib/time";
+import { fit, font, type Ctx } from "@/lib/draw";
+import type { Scene } from "@/lib/film";
 
 export interface Animation {
   /** The name for `@use`, and of its folder. */
@@ -7,7 +8,13 @@ export interface Animation {
   /** For people and for AI: what it shows, and when to take it. */
   about: string;
   /** How well it suits a scene, from 0 (not at all) to 10. The best one is taken where nobody chose. */
-  suits(scene: TimedScene): number;
+  suits(scene: Scene & { credit?: boolean }): number;
+  /** What a scene must have for it, for the message when it isn't there. */
+  needs?: { what: string; has(scene: Scene): boolean };
+  /** Other words that people look for it with. */
+  like?: string;
+  /** The version of the rules that brought it, if it is chosen by itself. Older files stay as they are. */
+  since?: number;
   /** The colour of the video itself behind the whole scene. */
   ground?: "accent";
   draw(d: Draw): void;
@@ -31,3 +38,39 @@ export function grid({ page: { body, format } }: Draw, n: number, gap = 28): Rec
 }
 /** Which part the voice is at: the last one that came, while it speaks. */
 export const activeOf = (times: number[], t: number) => times.findLastIndex((at) => at <= t);
+
+export interface Words { high: number; draw(x: number, y: number, color: string, soft: string, align?: "left" | "center"): void }
+/** A name with a few words below it, as large as they fit. `y` is the top. */
+export function wordsOf(c: Ctx, item: { title: string; text: string }, w: number, { title = 44, text = 32, rows = 2, more = 3 } = {}): Words {
+  const name = fit(c, item.title, w, rows, title, 24, (p) => font(c, p, "display"));
+  const words = item.text ? fit(c, item.text, w, more, text, 20, (p) => font(c, p)) : { lines: [], px: 0 };
+  return {
+    high: name.lines.length * name.px * 1.12 + (words.lines.length ? 12 + words.lines.length * words.px * 1.36 : 0),
+    draw(x, y, color, soft, align = "left") {
+      c.textAlign = align;
+      c.textBaseline = "top";
+      font(c, name.px, "display");
+      c.fillStyle = color;
+      for (const l of name.lines) {
+        c.fillText(l, x, y);
+        y += name.px * 1.12;
+      }
+      font(c, words.px || 20);
+      c.fillStyle = soft;
+      y += 12;
+      for (const l of words.lines) {
+        c.fillText(l, x, y);
+        y += words.px * 1.36;
+      }
+    },
+  };
+}
+
+/** A cell such as `1,200 ms`, and how to write any other value in the same way. */
+export function numberOf(cell?: string): { value: number; write(v: number): string } | null {
+  const m = /^([^\d-]{0,4})(-?[\d,]*\.?\d+)\s*(.{0,12})$/.exec(cell?.trim() ?? "");
+  const value = m ? Number(m[2].replace(/,/g, "")) : NaN;
+  if (!m || !Number.isFinite(value)) return null;
+  const digits = /\.(\d+)$/.exec(m[2])?.[1].length ?? 0;
+  return { value, write: (v) => `${m[1]}${v.toLocaleString("en-US", { minimumFractionDigits: digits, maximumFractionDigits: digits, useGrouping: m[2].includes(",") })}${m[3] && !/^[%°]/.test(m[3]) ? " " : ""}${m[3]}` };
+}

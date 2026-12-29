@@ -13,6 +13,13 @@ export async function iconsFor(ids: string[]): Promise<Icons> {
   return Object.fromEntries(ids.flatMap((id) => (set[camel(id)] ? [[id, set[camel(id)]]] : [])));
 }
 
+/** Whether an icon with this name exists. */
+export async function iconTest() {
+  all ??= import("lucide").then((m) => m.icons as unknown as Icons);
+  const set = await all;
+  return (id: string) => camel(id) in set;
+}
+
 function pathOf([tag, a]: Shape): Path2D {
   const n = (k: string) => Number(a[k] ?? 0);
   if (tag === "path") return new Path2D(String(a.d));

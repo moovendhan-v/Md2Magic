@@ -2,6 +2,7 @@
 app: md2video
 title: How a sign-in works
 music: calm
+version: 1
 ---
 
 # How a sign-in works
@@ -30,7 +31,7 @@ direction right
 user "You" [icon: users]
 app "Browser" [icon: web]
 api "Server" [icon: nodejs]
-db "Sessions" [icon: postgresql]
+db "Sessions" [icon: postgres]
 
 1. user -> app : Sign in
 2. app -> api : Name and password

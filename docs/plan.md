@@ -1,0 +1,49 @@
+# Plan
+
+md2video turns one Markdown file into a film, in the browser of the person who wrote it. This is what is there, what comes next, and the rules that don't change.
+
+## Rules
+
+1. **The Markdown file is the source of truth.** Everything in a film comes from it, and nothing is kept on a server.
+2. **A picture depends only on the file and the moment.** The player and the MP4 use the same code, so a film is never a screen recording.
+3. **One clock.** The voice decides how long everything takes, and the pictures follow it.
+4. **An old file keeps its look.** `version: 1` at the top of a file says which rules and animations it was written for. An animation that is published doesn't change how it looks: a new look is a new animation, or a new version.
+5. **No costs.** No server, no paid AI, no account.
+
+## Linked with the family
+
+| From | What a film gets | How |
+| --- | --- | --- |
+| md2arch | Cloud architecture, workflows, sequences, database diagrams, ten styles | A block marked `md2arch`. It builds itself, and the camera follows the voice |
+| md2slides | Any slide of any deck, with its theme | A block marked `md2slides`. Its blocks appear one after the other |
+| Md2Magic | The film beside the documents, slides and diagrams of a repository | Later |
+
+## Steps
+
+- [x] **1. Proof.** One file becomes an MP4 with a voice.
+- [ ] **2. The app and the format**
+  - [x] `version` in the file
+  - [x] Messages with the number of the line, for people and for AI
+  - [x] More than 20 animations, with a gallery
+  - [x] Long films are written to the disk while they are made, where the browser can do that
+  - [x] A picture test for every animation, so that a change can't break other people's films
+- [ ] **3. AI and the terminal**
+  - [x] A guide for ChatGPT, Claude and others
+  - [x] The npm package `md2video`: open a file, check it, make the MP4 without a window, find an animation by its meaning
+  - [x] An MCP server in the same package, for Claude Code and others
+  - [ ] First publication on npm. After that each new version is published by GitHub, without a password
+  - [ ] Finding slides of md2slides by meaning from here too
+- [ ] **4. People contribute**
+  - [x] One folder for each animation, found by itself
+  - [ ] A page for each contributor, as in md2slides
+  - [ ] Themes: colours and letters as a small file
+- [ ] **5. Around it**
+  - [ ] Landing page and tour
+  - [ ] md2video in the app switcher, in Md2Magic and in VS Code
+  - [ ] Pictures and screen recordings of your own in a film
+  - [ ] More languages for the voice
+  - [ ] Subtitles that know the exact moment of each word, and an `.srt` file
+
+## How a contributed animation gets in
+
+It runs in other people's browsers, so a person reads all of its code before it is merged. It may only draw: no network, no storage, no changes to the page. A test looks for those, and another compares its pictures.

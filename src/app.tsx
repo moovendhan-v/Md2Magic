@@ -1,19 +1,29 @@
-import { Download, Loader2, X } from "lucide-react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { CircleAlert, Download, FileDown, Film as FilmIcon, FolderOpen, Info, Loader2, Shapes, Sparkles, X } from "lucide-react";
+import { DropdownMenu } from "radix-ui";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { ANIMATIONS } from "@/animations";
+import { AskAi } from "@/components/ask-ai";
+import { Gallery } from "@/components/gallery";
 import { Player } from "@/components/player";
 import { Button } from "@/components/ui/button";
 import { picturesOf, type Drawn } from "@/lib/ask";
+import { check, type Note } from "@/lib/check";
 import { readFilm } from "@/lib/film";
-import { iconsFor, type Icons } from "@/lib/icons";
+import { iconsFor, iconTest, type Icons } from "@/lib/icons";
+import { local } from "@/lib/local";
 import { fontsReady } from "@/lib/paint";
-import { CantSave, download, fileName, saveFilm } from "@/lib/save";
+import { CantSave, download, fileName, placeFor, saveFilm } from "@/lib/save";
 import { linesOf, makeVoice, MUSIC, musicOf, soundsOf, VOICES, type VoiceNews } from "@/lib/sound";
 import { setSetting } from "@/lib/setting";
 import { timeFilm } from "@/lib/time";
 import SAMPLE from "../examples/sign-in.md?raw";
 
+/** Every file in the folder `examples`. */
+const EXAMPLES = Object.values(import.meta.glob<string>("../examples/*.md", { eager: true, query: "?raw", import: "default" })).map((md) => ({ md, title: readFilm(md).title }));
+
 const KEY = "md2video-draft";
 const kept = () => {
+  if (local) return "";
   try { return localStorage.getItem(KEY) || SAMPLE; } catch { return SAMPLE; }
 };
 const FORMATS = [["wide", "Wide 16:9"], ["square", "Square 1:1"], ["tall", "Tall 9:16"]] as const;
@@ -39,11 +49,60 @@ export function App() {
   useEffect(() => {
     const timer = setTimeout(() => {
       setCalm(md);
-      try { localStorage.setItem(KEY, md); } catch { /* It is only not kept. */ }
+      if (!local) try { localStorage.setItem(KEY, md); } catch { /* It is only not kept. */ }
     }, 350);
     return () => clearTimeout(timer);
   }, [md]);
   const film = useMemo(() => readFilm(calm), [calm]);
+
+  // A file on the computer: what is typed goes into it, and what others write into it comes here.
+  const onDisk = useRef<string>(undefined);
+  useEffect(() => {
+    if (!local) return;
+    const { read, watch } = local;
+    const load = () => void read().then((text) => {
+      if (text === onDisk.current) return;
+      onDisk.current = text;
+      setMd(text);
+    });
+    load();
+    return watch(load);
+  }, []);
+  useEffect(() => {
+    if (!local || onDisk.current === undefined || calm === onDisk.current || !calm) return;
+    onDisk.current = calm;
+    local.write(calm).catch((e: Error) => setProblem(e.message));
+  }, [calm]);
+
+  const [isIcon, setIsIcon] = useState<(name: string) => boolean>();
+  const notes = useMemo(() => (calm ? check(calm, ANIMATIONS, isIcon) : []), [calm, isIcon]);
+  const [open, setOpen] = useState<"gallery" | "ai" | "">("");
+  const text = useRef<HTMLTextAreaElement>(null);
+  const goTo = (line: number) => {
+    const el = text.current;
+    if (!el) return;
+    const lines = md.split("\n");
+    const from = lines.slice(0, line - 1).reduce((n, l) => n + l.length + 1, 0);
+    el.focus();
+    el.setSelectionRange(from, from + (lines[line - 1]?.length ?? 0));
+    // About in the middle. Long lines take more than one row, so it is not exact.
+    el.scrollTop = Math.max(0, (el.scrollHeight * (line - 1)) / lines.length - el.clientHeight / 2);
+  };
+  /** Behind the scene in which the cursor is. */
+  const addScene = (example: string) => {
+    const at = text.current?.selectionStart ?? md.length;
+    let next = -1;
+    let inside = false;
+    let from = 0;
+    for (const l of md.split("\n")) {
+      if (/^ {0,3}(`{3,}|~{3,})/.test(l)) inside = !inside;
+      if (!inside && from > at && /^##? /.test(l)) { next = from; break; }
+      from += l.length + 1;
+    }
+    const [a, b] = next < 0 ? [md, ""] : [md.slice(0, next), md.slice(next)];
+    setMd(`${a.trimEnd()}\n\n${example.trim()}\n${b && `\n${b}`}`);
+    setOpen("");
+  };
 
   const [made, setMade] = useState(0);
   const sounds = useMemo(() => soundsOf(film), [film, made]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -57,8 +116,10 @@ export function App() {
   useEffect(() => {
     let gone = false;
     setDrawing(true);
-    void iconsFor([...new Set(film.scenes.flatMap((s) => s.items.flatMap((i) => (i.icon ? [i.icon] : []))))]).then((v) => gone || setIcons(v), () => {});
-    void picturesOf(film).then((v) => {
+    const named = film.scenes.flatMap((s) => [...s.items, ...(s.columns?.flatMap((c) => c.items) ?? [])].flatMap((i) => i.icon ?? []));
+    const drawnIcons = iconsFor([...new Set(named)]).then((v) => { if (!gone) setIcons(v); }, () => {});
+    if (named.length) void iconTest().then((is) => gone || setIsIcon(() => is), () => {});
+    void Promise.all([picturesOf(film), drawnIcons]).then(([v]) => {
       if (gone) return;
       setPictures(v);
       setDrawing(false);
@@ -99,21 +160,44 @@ export function App() {
   };
   const save = () =>
     run(async (signal) => {
+      const name = `${fileName(film.title)}.mp4`;
+      const disk = local?.makes ? undefined : await placeFor(name, timed.length).catch((e) => { throw e?.name === "AbortError" ? new CantSave("The video was not made, because no place was chosen for it.") : e; });
       await voice(signal);
       setWork({ what: "file", part: 0 });
       const all = soundsOf(film);
       const now = { ...newest.current.ready, timed: timeFilm(film, (l) => all.get(l)?.duration) };
-      download(await saveFilm(now, all, newest.current.music, (part) => setWork({ what: "file", part }), signal, subtitles), `${fileName(film.title)}.mp4`);
+      const video = await saveFilm(now, all, newest.current.music, (part) => setWork({ what: "file", part }), signal, subtitles, disk);
+      if (video && local?.makes) await local.give(video);
+      else if (video) download(video, name);
     });
+
+  // `npx md2video make`: no window and nobody who clicks.
+  const began = useRef(false);
+  const start = useCallback(async () => {
+    if (!(await save())) return;
+    void local?.tell({ done: true });
+  }, [film, ready, music]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (!local?.makes || began.current || !calm || drawing || !fonts || (film.settings.music !== "none" && !music)) return;
+    began.current = true;
+    void start();
+  }, [calm, drawing, fonts, music, film, start]);
+  useEffect(() => {
+    if (!local?.makes) return;
+    if (problem || pictures.problems.size) void local.tell({ error: problem || [...pictures.problems.values()].join(" ") });
+    else if (work) void local.tell(work.what === "file" ? { video: work.part } : { voice: work.of - work.news.left, of: work.of, loading: work.news.loading });
+  }, [work, problem, pictures]);
 
   const pick = (name: string) => (value: string) => setMd((m) => setSetting(m, name, value));
   const { settings } = film;
   const part = !work ? 0 : work.what === "file" ? work.part : 1 - work.news.left / Math.max(1, work.of);
+  const errors = notes.filter((n) => n.level === "error").length;
+  const saveText = () => download(new Blob([md], { type: "text/markdown" }), `${fileName(film.title)}.md`);
   return (
     <div className="flex min-h-dvh flex-col lg:h-dvh">
       <header className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b px-4 py-2.5">
         <h1 className="flex items-center gap-2 font-display text-lg font-extrabold tracking-tight" style={{ fontStretch: "expanded" }}><img src="/logo.svg" alt="" className="size-7" /> md2video</h1>
-        <div className="flex flex-wrap items-center gap-3 lg:ml-auto">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2 xl:ml-auto">
           <Choice name="Format" value={settings.format} of={FORMATS} onPick={pick("format")} />
           <Choice name="Theme" value={settings.theme} of={THEMES} onPick={pick("theme")} />
           <Choice name="Voice" value={settings.voice} of={VOICES} onPick={pick("voice")} />
@@ -121,9 +205,44 @@ export function App() {
           <Button onClick={() => void save()} disabled={!!work || drawing || !timed.length} className="bg-video text-white hover:bg-video/85"><Download /> Download MP4</Button>
         </div>
       </header>
-      <main className="grid min-h-0 flex-1 lg:grid-cols-[minmax(20rem,2fr)_3fr]">
-        <textarea aria-label="Markdown" value={md} onChange={(e) => setMd(e.target.value)} spellCheck={false} className="h-[45dvh] resize-none border-t bg-muted/40 p-4 font-mono text-[13px] leading-relaxed outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset lg:h-auto lg:border-t-0 lg:border-r" />
-        <div className="order-first flex min-w-0 flex-col gap-3 p-4 lg:order-none lg:min-h-0 lg:p-6">
+      <main className="grid min-h-0 flex-1 lg:grid-cols-[minmax(22rem,2fr)_3fr]">
+        <section aria-label="The file" className="flex min-h-0 min-w-0 flex-col border-t lg:border-t-0 lg:border-r">
+          <div className="flex flex-wrap items-center gap-1 border-b px-2 py-1.5">
+            <Button variant="ghost" size="sm" onClick={() => setOpen("ai")}><Sparkles /> Ask your AI</Button>
+            <Button variant="ghost" size="sm" onClick={() => setOpen("gallery")}><Shapes /> Animations</Button>
+            <DropdownMenu.Root>
+              <DropdownMenu.Trigger asChild><Button variant="ghost" size="sm"><FilmIcon /> Examples</Button></DropdownMenu.Trigger>
+              <DropdownMenu.Portal>
+                <DropdownMenu.Content align="start" sideOffset={6} className="z-50 min-w-56 rounded-xl border bg-popover p-1 text-sm text-popover-foreground shadow-lg">
+                  {EXAMPLES.map((e) => <DropdownMenu.Item key={e.title} onSelect={() => setMd(e.md)} className="cursor-pointer rounded-lg px-3 py-2 outline-none data-highlighted:bg-muted">{e.title}</DropdownMenu.Item>)}
+                </DropdownMenu.Content>
+              </DropdownMenu.Portal>
+            </DropdownMenu.Root>
+            <span className="ml-auto flex">
+              {local ? <span className="self-center px-2 text-xs text-muted-foreground" title="What you type is written into this file">{local.file}</span> : (
+                <>
+                  <Button asChild variant="ghost" size="icon" title="Open a file">
+                    <label className="cursor-pointer focus-within:ring-2 focus-within:ring-ring"><FolderOpen /><input type="file" accept=".md,.markdown,.txt" aria-label="Open a file" className="sr-only" onChange={(e) => { void e.target.files?.[0]?.text().then(setMd); e.target.value = ""; }} /></label>
+                  </Button>
+                  <Button variant="ghost" size="icon" onClick={saveText} aria-label="Save the text as a file" title="Save the text as a file"><FileDown /></Button>
+                </>
+              )}
+            </span>
+          </div>
+          <textarea ref={text} aria-label="Markdown" value={md} onChange={(e) => setMd(e.target.value)} spellCheck={false} className="h-[45dvh] w-full resize-none bg-muted/40 p-4 font-mono text-[13px] leading-relaxed outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset lg:h-auto lg:min-h-0 lg:flex-1" />
+          {!!notes.length && (
+            <div className="max-h-44 overflow-y-auto border-t p-2 text-sm">
+              <p className="px-2 pb-1 text-xs text-muted-foreground">{errors ? `${errors} to put right` : "Hints"}</p>
+              <ul>{notes.map((n: Note, i) => (
+                <li key={i}><button type="button" onClick={() => goTo(n.line)} className="flex w-full items-start gap-2 rounded-lg px-2 py-1 text-left outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring">
+                  {n.level === "error" ? <CircleAlert aria-label="Mistake" className="mt-0.5 size-4 shrink-0 text-destructive" /> : <Info aria-label="Hint" className="mt-0.5 size-4 shrink-0 text-muted-foreground" />}
+                  <span className="min-w-0 flex-1">{n.text}</span><span className="shrink-0 text-xs text-muted-foreground tabular-nums">line {n.line}</span>
+                </button></li>
+              ))}</ul>
+            </div>
+          )}
+        </section>
+        <section aria-label="The film" className="order-first flex min-w-0 flex-col gap-3 p-4 lg:order-none lg:min-h-0 lg:p-6">
           <Player ready={ready} sounds={sounds} music={music} subtitles={subtitles} onSubtitles={setSubtitles} busy={!!work} onPlay={() => run(voice)} />
           <div aria-live="polite" className="min-h-10 text-sm">
             {work ? (
@@ -137,8 +256,10 @@ export function App() {
               : pictures.problems.size ? <p role="alert" className="text-destructive">{[...pictures.problems].map(([id, why]) => `“${film.scenes[id]?.title || `Scene ${id + 1}`}”: ${why}`).join(" ")}</p>
               : <p className="text-muted-foreground">{drawing ? "Drawing…" : "All of it happens in your browser. Your text is not saved on a server."}</p>}
           </div>
-        </div>
+        </section>
       </main>
+      {open === "gallery" && <Gallery settings={settings} onPick={addScene} onClose={() => setOpen("")} />}
+      {open === "ai" && <AskAi onFilm={(m) => { setMd(m); setOpen(""); }} onClose={() => setOpen("")} />}
     </div>
   );
 }

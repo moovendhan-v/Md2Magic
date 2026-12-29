@@ -5,6 +5,8 @@ import { reveals } from "@/lib/time";
 export default animation({
   id: "compare",
   about: "A table whose rows come one after the other, with the last column in the colour of the video. For before and after, or this against that. Two to four columns, up to seven rows.",
+  like: "comparison table; this or that; options; difference between; features of products",
+  needs: { what: "a table", has: (s) => (s.table?.length ?? 0) > 1 },
   suits: (s) => ((s.table?.length ?? 0) > 1 ? 7 : 0),
   draw(d) {
     const { c, page: { body, format }, colors, scene, t } = d;

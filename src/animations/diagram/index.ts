@@ -8,6 +8,7 @@ const around = (r: Rect[], pad: number): Rect => {
   const y = Math.min(...r.map((b) => b.y)) - pad;
   return { x, y, w: Math.max(...r.map((b) => b.x + b.w)) + pad - x, h: Math.max(...r.map((b) => b.y + b.h)) + pad - y };
 };
+const within = (v: number, from: number, to: number) => Math.min(to, Math.max(from, v));
 const same = (a: string, b: string) => a.toLowerCase().trim() === b.toLowerCase().trim();
 
 /** What a sentence is about: boxes, and the arrows between them. */
@@ -23,6 +24,8 @@ function aboutOf(beat: TimedBeat, first: boolean, d: DrawnDiagram) {
 export default animation({
   id: "diagram",
   about: "An md2arch diagram that builds itself. The camera goes in on what the voice names, follows the arrows of a step, and goes out again. For a block marked `md2arch`.",
+  like: "architecture; cloud; aws; workflow; flowchart; process; sequence diagram; database diagram; system design; network",
+  needs: { what: "a block marked `md2arch`", has: (s) => s.block?.app === "arch" },
   suits: (s) => (s.block?.app === "arch" ? 9 : 0),
   draw(o) {
     const { c, page: { body, format }, colors, scene, t, drawn: d } = o;
@@ -43,8 +46,31 @@ export default animation({
       const scaleFor = (r: Rect) => Math.min(inner.w / r.w, inner.h / r.h);
       const whole = { x: d.all.x - pad, y: d.all.y - pad, w: d.all.w + pad * 2, h: d.all.h + pad * 2 };
       const least = Math.min(scaleFor(whole), 2.4);
-      const cameraFor = (r: Rect) => ({ x: r.x + r.w / 2, y: r.y + r.h / 2, z: r === whole ? least : Math.min(scaleFor(r), least * (format === "tall" ? 1.7 : 2.1), 3.4) });
-      let camera = cameraFor(whole);
+      const cameraFor = (r: Rect) => ({ x: r.x + r.w / 2, y: r.y + r.h / 2, z: r === whole ? least : Math.min(scaleFor(r), Math.max(2.7, least * 1.7), 3.4) });
+      const start = scene.from + 0.65;
+      const order = [...d.nodes].sort((a, b) => (format === "tall" ? a.y - b.y : a.x - b.x) || a.y - b.y).map((n) => n.id);
+      // It is there before the camera goes to the first part of it.
+      const next = scene.beats[1]?.from ?? scene.to;
+      const each = Math.min(0.5, Math.max(1.4, Math.min(4.2, next - start - 1.6)) / Math.max(1, order.length));
+      // A long one can hardly be read as a whole. So the camera goes along while it is built, and then shows all of it.
+      const near = Math.min(2.4, format === "tall" ? inner.w / whole.w : inner.h / whole.h);
+      const long = near > least * 1.25;
+      const middles = order.map((id) => d.nodes.find((n) => n.id === id)!.box).map((b) => (format === "tall" ? b.y + b.h / 2 : b.x + b.w / 2));
+      const opening = () => {
+        const all = cameraFor(whole);
+        if (!long) return all;
+        // The newest box is a little right of the middle. The mean over a short time makes the way smooth.
+        const along = (at: number) => {
+          const k = within((at - start - 0.3) / each, 0, middles.length - 1);
+          return mix(middles[Math.floor(k)], middles[Math.ceil(k)], k % 1);
+        };
+        const newest = [-3, -2, -1, 0, 1, 2, 3].reduce((sum, k) => sum + along(t + k * 0.13) / 7, 0);
+        const out = both((t - start - 0.2 - order.length * each - 0.2) / 1.1);
+        const seen = [Math.min(whole.w, inner.w / near) / 2, Math.min(whole.h, inner.h / near) / 2];
+        const at = format === "tall" ? { x: all.x, y: within(newest - seen[1] * 0.2, whole.y + seen[1], whole.y + whole.h - seen[1]) } : { x: within(newest - seen[0] * 0.3, whole.x + seen[0], whole.x + whole.w - seen[0]), y: all.y };
+        return { x: mix(at.x, all.x, out), y: mix(at.y, all.y, out), z: mix(near, least, out) };
+      };
+      let camera = opening();
       let look = 0;
       let now: ReturnType<typeof aboutOf> = { ids: [], wires: [] };
       let before = now;
@@ -53,6 +79,8 @@ export default animation({
         if (t < b.from - 0.1) return;
         const about = aboutOf(b, i === 0, d);
         const boxes = about.ids.flatMap((id) => [...d.nodes.filter((n) => n.id === id).map((n) => n.box), ...d.groups.filter((g) => g.id === id)]).concat(about.wires.flatMap((i) => [d.wires[i].box ?? [], d.labels.filter((l) => l.wire === i)].flat()));
+        // The beginning has its own way.
+        if (!i && !boxes.length) return void ([before, now, from] = [now, about, b.from]);
         const to = cameraFor(boxes.length ? around(boxes, 56) : whole);
         const v = both((t - b.from + 0.1) / 1);
         camera = { x: mix(camera.x, to.x, v), y: mix(camera.y, to.y, v), z: mix(camera.z, to.z, v) };
@@ -62,9 +90,6 @@ export default animation({
       c.translate(inner.x + inner.w / 2, inner.y + inner.h / 2);
       c.scale(camera.z, camera.z);
       c.translate(-camera.x, -camera.y);
-      const start = scene.from + 0.65;
-      const order = [...d.nodes].sort((a, b) => (format === "tall" ? a.y - b.y : a.x - b.x) || a.y - b.y).map((n) => n.id);
-      const each = Math.min(0.14, 1.6 / Math.max(1, order.length));
       const nodeAt = (id: string) => start + 0.3 + Math.max(0, order.indexOf(id)) * each;
       const change = both((t - from + 0.1) / 0.6);
       const inGroup = (a: typeof now, box: Rect) => a.ids.some((id) => d.groups.some((g) => g.id === id && box.x >= g.x && box.y >= g.y && box.x + box.w <= g.x + g.w + 1 && box.y + box.h <= g.y + g.h + 1));

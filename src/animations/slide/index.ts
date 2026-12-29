@@ -5,6 +5,8 @@ import { reveals } from "@/lib/time";
 export default animation({
   id: "slide",
   about: "A slide of md2slides whose blocks come one after the other. `@show 2: …` goes in on the second block. For a block marked `md2slides`, with one slide.",
+  like: "presentation; md2slides; deck; powerpoint; page of a presentation",
+  needs: { what: "a block marked `md2slides`", has: (s) => s.block?.app === "slides" },
   suits: (s) => (s.block?.app === "slides" ? 9 : 0),
   draw(o) {
     const { c, page, colors, scene, t, drawn: d } = o;

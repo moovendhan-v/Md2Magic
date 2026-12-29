@@ -4,6 +4,7 @@ import { fit, font, heading, panel, rising, since, spring } from "@/lib/draw";
 export default animation({
   id: "words",
   about: "One thought in large words. For a scene with only a sentence, or only a heading.",
+  like: "sentence; statement; message; takeaway; summary; conclusion",
   suits: () => 1,
   draw(d) {
     const { c, page, colors, scene, t } = d;

@@ -13,7 +13,7 @@ export function paint(c: Ctx, { timed, icons, drawn }: Ready, t: number, subtitl
   const colors = colorsOf(settings);
   const one = (i: number, at: number) => {
     const scene = timed.scenes[i];
-    const a = animationFor(scene);
+    const a = animationFor(scene, settings.version);
     c.fillStyle = a.ground === "accent" ? colors.accent : colors.ground;
     c.fillRect(0, 0, page.w, page.h);
     const d: Draw = { c, page, colors, scene, t: at, icons, drawn: drawn.get(scene.id), settings };

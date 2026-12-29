@@ -23,16 +23,20 @@ test("the sample becomes a film with every kind of scene", () => {
 });
 test("settings have safe values", () => {
   const s = readFilm("---\ntheme: pink\nformat: tall\naccent: red\nmusic: loud\ncredit: false\n---\n# Hi").settings;
-  assert.deepEqual(s, { voice: "af_heart", music: "calm", theme: "light", format: "tall", accent: "#e11d48", credit: false });
+  assert.deepEqual(s, { version: 1, voice: "af_heart", music: "calm", theme: "light", format: "tall", accent: "#e11d48", credit: false });
 });
 test("headings and @ inside code stay code", () => {
   const f = readFilm("# A\n\n````md\n## not a scene\n@say nor this\n```\n````\n\n@say yes");
   assert.equal(f.scenes.length, 1);
   assert.deepEqual(f.scenes[0].code.lines, ["## not a scene", "@say nor this", "```"]);
-  assert.deepEqual(f.scenes[0].beats, [{ text: "yes" }]);
+  assert.deepEqual(f.scenes[0].beats, [{ text: "yes", line: 9 }]);
 });
 test("lines for the voice", () => {
-  const b = (l) => readFilm(`# A\n${l}`).scenes[0].beats[0];
+  const b = (l) => {
+    const { line, ...rest } = readFilm(`# A\n${l}`).scenes[0].beats[0];
+    assert.equal(line, 2);
+    return rest;
+  };
   assert.deepEqual(b("@say: **Bold** and [a link](https://example.com)"), { text: "Bold and a link" });
   assert.deepEqual(b("@show api, The database: Look: here"), { show: ["api", "The database"], text: "Look: here" });
   assert.deepEqual(b("@all"), { show: [], text: "" });

@@ -1,0 +1,20 @@
+/** When `npx md2video` opened this page, the film is a file on the computer, and this talks to that command. */
+const meta = document.querySelector<HTMLMetaElement>('meta[name="md2video-token"]');
+const headers = { "x-md2video": meta?.content ?? "" };
+const at = (what: string) => `/_film/${what}`;
+
+export const local = meta && {
+  /** Make the video at once, and give it to the command. */
+  makes: meta.dataset.make === "true",
+  file: meta.dataset.file ?? "film.md",
+  read: () => fetch(at("text"), { headers }).then((r) => r.text()),
+  write: (md: string) => fetch(at("text"), { method: "PUT", headers, body: md }).then((r) => { if (!r.ok) throw new Error("The file could not be written."); }),
+  /** Calls `then` when someone else, such as an AI, changed the file. */
+  watch(then: () => void) {
+    const events = new EventSource(at(`events?token=${encodeURIComponent(meta.content)}`));
+    events.onmessage = then;
+    return () => events.close();
+  },
+  tell: (news: object) => fetch(at("news"), { method: "POST", headers, body: JSON.stringify(news) }).catch(() => {}),
+  give: (video: Blob) => fetch(at("video"), { method: "PUT", headers, body: video }),
+};

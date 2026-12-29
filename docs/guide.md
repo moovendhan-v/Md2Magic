@@ -14,6 +14,7 @@ This page is for people and for AI. To have an AI write a film, give it this pag
 
 | Name | Values | If it is missing |
 | --- | --- | --- |
+| `version` | `1`: the rules that this file was written for, so that it looks the same later | `1` |
 | `title` | The name of the film and of its file | The first heading |
 | `format` | `wide`, `square`, `tall` | `wide` |
 | `theme` | `light`, `dark` | `light` |
@@ -31,12 +32,25 @@ One of these for each scene:
 | `title` | The first scene: `# Title`, and a line of text |
 | `cards` | A list with `-`, two to eight things |
 | `steps` | A list with `1.`, two to six steps |
+| `checklist` | A list with `- [x] Done` and `- [ ] Open`, up to seven |
+| `timeline` | A list such as `- 2024: What happened` or `- 14:05: What happened`, three to eight moments |
 | `number` | A line such as `**42%** of all requests` |
+| `bars` | A table with a name and a number in each row, two to eight rows |
+| `line` | A table with a time and a number in each row, three to sixteen rows |
 | `compare` | A table, two to four columns and up to seven rows. The last column stands out |
+| `versus` | Two times `### Heading` with a list below each, such as before and after |
+| `quote` | Lines that begin with `>`. A last line such as `> — Name` is who said it |
+| `chat` | A list with who speaks, such as `- You: Text`, and `@use chat` |
 | `code` | A code block, up to about 16 lines. A name after the language is shown as the name of the file |
+| `diff` | A code block marked `diff`, with `-` and `+` in front of the lines |
+| `terminal` | A code block marked `console`. Lines that begin with `$ ` are typed |
 | `diagram` | A code block marked `md2arch` |
 | `slide` | A code block marked `md2slides`, with one slide |
 | `words` | Only a sentence |
+| `cycle` | A list of three to six things that begin again, and `@use cycle` |
+| `layers` | A list of three to six layers, the highest first, and `@use layers` |
+| `hub` | A line of text for the middle, a list of three to eight things around it, and `@use hub` |
+| `punch` | A sentence under twelve words that fills the picture, and `@use punch` |
 
 `@use words` on a line of its own chooses an animation by its name.
 
@@ -65,7 +79,7 @@ direction right
 
 app "Browser" [icon: web]
 api "Server" [icon: nodejs]
-db "Sessions" [icon: postgresql]
+db "Sessions" [icon: postgres]
 
 1. app -> api : Name and password
 2. api -> db : New session
@@ -73,7 +87,30 @@ db "Sessions" [icon: postgresql]
 ```
 ````
 
-Give arrows numbers to follow them with `@step`. md2arch has [more kinds of diagrams and all the icons](https://md2arch.cybertechmind.com).
+Give arrows numbers to follow them with `@step`. A workflow with decisions is a `diagram flowchart`:
+
+````markdown
+```md2arch
+diagram flowchart
+direction right
+
+order "New order" [icon: cart, shape: pill]
+paid "Paid?" [shape: diamond]
+send "Send it" [icon: box]
+ask "Remind the customer" [icon: mail]
+
+1. order -> paid
+2. paid -> send : yes
+3. paid -> ask : no
+```
+````
+
+- `group cloud "AWS Cloud" [color: #f59e0b] { … }` puts boxes into a frame. Groups can be in groups.
+- There are also `diagram sequence` and `diagram erd`.
+- Icons are `user`, `users`, `web`, `browser`, `mobile`, `server`, `database`, `queue`, `storage`, `mail`, `lock`, `key`, `cloud`, `ai`, `bot`, `git`, `card`, `cart`, `chart`, `clock`, `code`, brands such as `nodejs`, `postgres`, `redis`, `kafka`, `docker`, `github`, `cloudflare`, `stripe`, and clouds such as `aws-lambda`, `aws-api-gateway`, `aws-s3`, `gcp-cloud-run`, `azure-functions`, `k8s-pod`.
+- Up to about twelve boxes can be read in a video.
+
+[md2arch](https://md2arch.cybertechmind.com) shows all of it.
 
 ## Slides
 

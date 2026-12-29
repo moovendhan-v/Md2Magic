@@ -24,7 +24,7 @@ const [LEAD, PAUSE, TAIL] = [0.75, 0.32, 0.85];
 /** For a voice that isn't made yet, and for none at all. */
 export const guess = (text: string) => 0.35 + text.length * 0.064;
 
-const partsOf = (s: Scene) => s.items.length || s.code?.lines.length || (s.table ? s.table.length - 1 : 0) || (s.block ? 4 : 0);
+const partsOf = (s: Scene) => s.items.length || s.code?.lines.length || (s.table ? s.table.length - 1 : 0) || (s.block ? 4 : 0) || (s.columns?.reduce((n, c) => n + c.items.length + 1, 0) ?? 0);
 
 export function timeFilm(film: Film, lengthOf: (text: string) => number | undefined = () => undefined): Timed {
   let at = 0;
@@ -38,12 +38,12 @@ export function timeFilm(film: Film, lengthOf: (text: string) => number | undefi
       return { ...b, from: start, to };
     });
     // Without a voice there still has to be time to read it.
-    const read = LEAD + 1.4 + Math.min(12, partsOf(s) * 0.8) + (s.text.length + (s.number?.text.length ?? 0)) * 0.045;
+    const read = LEAD + 1.4 + Math.min(12, partsOf(s) * 0.8) + (s.text.length + (s.number?.text.length ?? 0) + (s.quote?.text.length ?? 0)) * 0.045;
     at = Math.max(beats.length ? t - PAUSE + TAIL : 0, from + (beats.length ? 2.6 : read));
     return { ...s, from, to: at, beats };
   });
   if (film.settings.credit && scenes.length) {
-    scenes.push({ id: scenes.length, title: "", credit: true, beats: [], text: "", items: [], ordered: false, from: at, to: at + 2.8 });
+    scenes.push({ id: scenes.length, line: 0, title: "", credit: true, beats: [], text: "", items: [], ordered: false, from: at, to: at + 2.8 });
     at += 2.8;
   }
   return { film, scenes, length: at };

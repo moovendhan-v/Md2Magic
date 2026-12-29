@@ -6,6 +6,8 @@ import { reveals } from "@/lib/time";
 export default animation({
   id: "steps",
   about: "What happens one after the other, on a line that grows. For a list with `1.`, of two to six steps.",
+  like: "process; how to; stages; in order; one after the other; tutorial",
+  needs: { what: "a list with `1.`", has: (s) => s.items.length > 0 },
   suits: (s) => (s.items.length && s.ordered ? 7 : 0),
   draw(d) {
     const { c, page: { body, format }, colors, scene, t, icons } = d;
@@ -17,7 +19,7 @@ export default animation({
     const flat = format === "wide";
     const each = (flat ? body.w : body.h) / n;
     const R = flat ? 52 : Math.min(48, each * 0.3);
-    const spot = (i: number) => (flat ? { x: body.x + each * i + R, y: body.y + 170 } : { x: body.x + R, y: body.y + each * i + each / 2 });
+    const spot = (i: number) => (flat ? { x: body.x + each * i + R, y: body.y + body.h * 0.32 } : { x: body.x + R, y: body.y + each * i + each / 2 });
     // The line, up to where the voice is.
     c.lineWidth = 8;
     c.lineCap = "round";

@@ -9,9 +9,10 @@
     "strict": true,
     "noUnusedLocals": true,
     "noEmit": true,
+    "resolveJsonModule": true,
     "skipLibCheck": true,
     "types": ["vite/client", "node"],
     "paths": { "@/*": ["./src/*"] }
   },
-  "include": ["src"]
+  "include": ["src", "cli"]
 }

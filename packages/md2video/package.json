@@ -1,0 +1,13 @@
+{
+  "name": "md2video",
+  "version": "0.1.0",
+  "description": "One Markdown file becomes an animated video with a voice, on your own computer. With diagrams, slides, subtitles and music, and an MCP server for your AI.",
+  "license": "MIT",
+  "type": "module",
+  "bin": { "md2video": "dist/index.js" },
+  "files": ["dist", "README.md", "LICENSE"],
+  "engines": { "node": ">=22" },
+  "repository": { "type": "git", "url": "git+https://github.com/moovendhan-v/md2video.git", "directory": "packages/md2video" },
+  "homepage": "https://md2video.cybertechmind.com",
+  "keywords": ["markdown", "video", "mp4", "animation", "explainer", "architecture", "diagram", "text-to-speech", "mcp"]
+}

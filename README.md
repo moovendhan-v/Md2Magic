@@ -47,9 +47,23 @@ api "Server" [icon: nodejs]
 @step 2: And the server answers with a cookie.
 ````
 
-[examples/sign-in.md](examples/sign-in.md) is a whole film with every kind of scene, and [docs/guide.md](docs/guide.md) explains all of it.
+In [examples](examples) are whole films: a sign-in, a cloud architecture and a workflow. And [docs/guide.md](docs/guide.md) explains all of it.
 
-## Start it on your computer
+## From the terminal
+
+```bash
+npx md2video@latest film.md
+```
+
+opens a film and follows every change to the file. `check` names each mistake with its line, `make` writes the MP4 without a window, and `mcp` gives all of it to Claude Code and other AI tools. [All commands](packages/md2video/README.md). It comes with the first release on npm.
+
+## Diagrams and slides
+
+A block marked `md2arch` becomes a cloud architecture, a workflow, a sequence or a database diagram that builds itself, and the camera follows the voice. A block marked `md2slides` is a slide of any deck. There are 22 animations, and a gallery that finds one by what you want to show.
+
+The search uses the small table of word meanings from md2slides (3.8 MB, made from [potion-base-8M](https://huggingface.co/minishlab/potion-base-8M), MIT). It runs in the browser and in the terminal.
+
+## Work on md2video
 
 Node.js 22.18 or newer:
 
@@ -74,6 +88,8 @@ Then open <http://localhost:4860>. You have to be online for the voice, the diag
 The first voice loads about 90 MB, once. After that it stays in the browser.
 
 ## Add an animation
+
+What comes next is in [the plan](docs/plan.md).
 
 Each animation is one folder in [`src/animations`](src/animations). [CONTRIBUTING.md](CONTRIBUTING.md) shows how to add yours.
 

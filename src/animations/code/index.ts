@@ -11,11 +11,13 @@ function* colored(line: string): Generator<[string, string]> {
 export default animation({
   id: "code",
   about: "Code that is written line by line, with colours. For a code block of up to about 16 lines. The word after the language is the name of the file.",
+  like: "source code; code snippet; function; example code; file",
+  needs: { what: "a code block", has: (s) => !!s.code },
   suits: (s) => (s.code ? 8 : 0),
   draw(d) {
     const { c, page: { body }, scene, t } = d;
     heading(d);
-    const code = scene.code ?? { lines: [], language: "" };
+    const code = scene.code ?? { lines: [], language: "", name: "", line: 0 };
     const lines = code.lines.map((l) => l.replace(/\t/g, "  "));
     const v = spring(since(t, scene.from + 0.3, 0.8));
     if (v <= 0 || !lines.length) return;

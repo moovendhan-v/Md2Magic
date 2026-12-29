@@ -4,6 +4,7 @@ import { ease, fit, font, panel, rising, since, wide } from "@/lib/draw";
 export default animation({
   id: "title",
   about: "The name of the video, very large, with one line below it. For the first scene.",
+  like: "opening; intro; name of the video; cover; start",
   suits: (s) => (s.id === 0 && !s.items.length && !s.code && !s.block && !s.table && !s.number ? 9 : 0),
   ground: "accent",
   draw({ c, page, colors, scene, t }) {

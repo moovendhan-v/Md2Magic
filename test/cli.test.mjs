@@ -1,0 +1,60 @@
+import assert from "node:assert/strict";
+import { execFileSync, spawn, spawnSync } from "node:child_process";
+import { existsSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { request } from "node:http";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import test from "node:test";
+
+const CLI = new URL("../packages/md2video/dist/index.js", import.meta.url).pathname;
+const skip = !existsSync(CLI) && "run `npm run package` first";
+const run = (...a) => execFileSync(process.execPath, [CLI, ...a], { encoding: "utf8" });
+const dir = mkdtempSync(join(tmpdir(), "md2video-"));
+
+test("check, find and new", { skip }, () => {
+  const file = join(dir, "film.md");
+  run("new", file);
+  assert.match(run("check", file), /ready/);
+  assert.match(run("find", "a loop that starts again"), /^cycle:/);
+  assert.match(run("find", "how our AWS cloud is built"), /^diagram:/);
+  const bad = join(dir, "bad.md");
+  writeFileSync(bad, "# A\n@use lin\n");
+  const r = spawnSync(process.execPath, [CLI, "check", bad], { encoding: "utf8" });
+  assert.equal(r.status, 1);
+  assert.match(r.stdout, /bad\.md:2: error: .*`line`/);
+});
+test("the page is only for this computer and for the page itself", { skip }, async (t) => {
+  const file = join(dir, "open.md");
+  writeFileSync(file, "# One\n");
+  const child = spawn(process.execPath, [CLI, file, "--no-open", "--port", "0"], { stdio: ["ignore", "pipe", "inherit"] });
+  t.after(() => child.kill());
+  const url = await new Promise((done) => child.stdout.once("data", (d) => done(/http\S+/.exec(String(d))[0])));
+  const { port } = new URL(url);
+  const as = (host, path) => new Promise((done) => request({ port, host: "127.0.0.1", path, headers: { host } }, (r) => { r.resume(); done(r.statusCode); }).end());
+  assert.equal(await as("evil.example", "/"), 403);
+  assert.equal(await as(`localhost:${port}`, "/_film/text"), 403);
+  assert.equal(await as(`localhost:${port}`, "/..%2f..%2fpackage.json"), 404);
+  const page = await fetch(url);
+  assert.match(page.headers.get("content-security-policy"), /default-src 'self'/);
+  const headers = { "x-md2video": /md2video-token" content="([^"]+)"/.exec(await page.text())[1] };
+  assert.equal(await (await fetch(`${url}_film/text`, { headers })).text(), "# One\n");
+  assert.equal((await fetch(`${url}_film/text`, { method: "PUT", body: "# Two\n" })).status, 403);
+  assert.equal((await fetch(`${url}_film/text`, { method: "PUT", body: "# Two\n", headers })).status, 204);
+  assert.equal(readFileSync(file, "utf8"), "# Two\n");
+  // A video is only taken by `make`.
+  assert.equal((await fetch(`${url}_film/video`, { method: "PUT", body: "x", headers })).status, 404);
+  const events = (await fetch(`${url}_film/events?token=${headers["x-md2video"]}`)).body.getReader();
+  await events.read();
+  setTimeout(() => writeFileSync(file, "# Three\n"), 100);
+  assert.match(new TextDecoder().decode((await events.read()).value), /data/);
+  await events.cancel();
+});
+test("the MCP server", { skip }, () => {
+  const ask = [{ method: "initialize", params: {} }, { method: "tools/list" }, { method: "tools/call", params: { name: "film_guide" } }, { method: "tools/call", params: { name: "check_film", arguments: { file: "nothing.md" } } }, { method: "nope" }].map((m, id) => JSON.stringify({ jsonrpc: "2.0", id, ...m })).join("\n");
+  const got = execFileSync(process.execPath, [CLI, "mcp"], { input: `${ask}\n`, encoding: "utf8" }).trim().split("\n").map((l) => JSON.parse(l)).sort((a, b) => a.id - b.id);
+  assert.equal(got[0].result.serverInfo.name, "md2video");
+  assert.deepEqual(got[1].result.tools.map((x) => x.name), ["film_guide", "find_animation", "check_film", "make_video"]);
+  assert.match(got[2].result.content[0].text, /How to write a film/);
+  assert.equal(got[3].result.isError, true);
+  assert.equal(got[4].error.code, -32601);
+});

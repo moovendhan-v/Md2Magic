@@ -6,9 +6,9 @@ const FPS = 30;
 export class CantSave extends Error {}
 
 /** Makes the MP4 in this browser, picture by picture, as fast as the computer can. Nothing is uploaded. */
-export async function saveFilm(ready: Ready, sounds: Sounds, music: AudioBuffer | null, tell: (part: number) => void, signal: AbortSignal, subtitles = true): Promise<Blob> {
+export async function saveFilm(ready: Ready, sounds: Sounds, music: AudioBuffer | null, tell: (part: number) => void, signal: AbortSignal, subtitles = true, disk?: FileSystemWritableFileStream): Promise<Blob | null> {
   if (typeof VideoEncoder === "undefined") throw new CantSave("This browser can't make videos. Use Chrome or Edge, or Safari 26 or newer.");
-  const { AudioBufferSource, BufferTarget, canEncodeAudio, CanvasSource, getFirstEncodableVideoCodec, Mp4OutputFormat, Output } = await import("mediabunny");
+  const { AudioBufferSource, BufferTarget, canEncodeAudio, CanvasSource, getFirstEncodableVideoCodec, Mp4OutputFormat, Output, StreamTarget } = await import("mediabunny");
   const { timed } = ready;
   const { w, h } = PAGES[timed.film.settings.format];
   const bitrate = 6_000_000;
@@ -20,12 +20,14 @@ export async function saveFilm(ready: Ready, sounds: Sounds, music: AudioBuffer 
   if (!silent && !(await canEncodeAudio("aac"))) (await import("@mediabunny/aac-encoder")).registerAacEncoder();
   const canvas = new OffscreenCanvas(w, h);
   const c = canvas.getContext("2d", { alpha: false })!;
-  const target = new BufferTarget();
-  const output = new Output({ format: new Mp4OutputFormat({ fastStart: "in-memory" }), target });
+  // A long film goes to the disk piece by piece. Its table of contents gets room at the beginning, as every player wants it.
+  const count = Math.ceil(timed.length * FPS);
+  const target = disk ? new StreamTarget(disk, { chunked: true }) : new BufferTarget();
+  const output = new Output({ format: new Mp4OutputFormat({ fastStart: disk ? "reserve" : "in-memory" }), target });
   const video = new CanvasSource(canvas, { codec, bitrate, keyFrameInterval: 2 });
-  output.addVideoTrack(video, { frameRate: FPS });
+  output.addVideoTrack(video, { frameRate: FPS, maximumPacketCount: count + 8 });
   const audio = silent ? null : new AudioBufferSource({ codec: "aac", bitrate: 160_000 });
-  if (audio) output.addAudioTrack(audio);
+  if (audio) output.addAudioTrack(audio, { maximumPacketCount: Math.ceil((timed.length * 48_000) / 1024) + 64 });
   try {
     await output.start();
     if (audio) {
@@ -34,7 +36,6 @@ export async function saveFilm(ready: Ready, sounds: Sounds, music: AudioBuffer 
       await audio.add(await ctx.startRendering());
       audio.close();
     }
-    const count = Math.ceil(timed.length * FPS);
     let last = performance.now();
     for (let i = 0; i < count; i++) {
       signal.throwIfAborted();
@@ -53,7 +54,7 @@ export async function saveFilm(ready: Ready, sounds: Sounds, music: AudioBuffer 
     throw e;
   }
   tell(1);
-  return new Blob([target.buffer!], { type: "video/mp4" });
+  return target instanceof BufferTarget ? new Blob([target.buffer!], { type: "video/mp4" }) : null;
 }
 
 export function download(file: Blob, name: string) {
@@ -62,3 +63,14 @@ export function download(file: Blob, name: string) {
   setTimeout(() => URL.revokeObjectURL(link.href), 60_000);
 }
 export const fileName = (title: string) => title.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-|-$/g, "").slice(0, 80) || "video";
+
+/** From here on, a film is written to the disk while it is made, instead of being kept in memory. */
+const LONG = 150;
+type Picker = (o: object) => Promise<FileSystemFileHandle>;
+/** Asks where a long film should go. Undefined for a short one, and in browsers that can't do it. */
+export async function placeFor(name: string, length: number): Promise<FileSystemWritableFileStream | undefined> {
+  const pick = (window as unknown as { showSaveFilePicker?: Picker }).showSaveFilePicker;
+  if (length < LONG || !pick) return;
+  const file = await pick({ suggestedName: name, types: [{ description: "Video", accept: { "video/mp4": [".mp4"] } }] });
+  return file.createWritable();
+}

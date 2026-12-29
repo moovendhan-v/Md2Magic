@@ -4,6 +4,8 @@
  */
 export interface Beat {
   text: string;
+  /** Where it is in the file, from 1. */
+  line: number;
   /** Boxes of a diagram to look at, by name or id. An empty list is all of it. */
   show?: string[];
   /** The arrows of a diagram with these numbers. */
@@ -13,25 +15,35 @@ export interface Item {
   title: string;
   text: string;
   icon?: string;
+  /** From `- [x]` and `- [ ]`. */
+  done?: boolean;
 }
 export interface Scene {
   id: number;
   title: string;
+  line: number;
   /** The animation someone chose with `@use`. */
   use?: string;
+  useLine?: number;
   beats: Beat[];
   text: string;
   items: Item[];
   /** Whether the items have numbers. */
   ordered: boolean;
+  /** Lists below a `### Heading` each. */
+  columns?: { title: string; items: Item[] }[];
+  quote?: { text: string; by: string };
   number?: { value: string; text: string };
   table?: string[][];
-  code?: { language: string; name?: string; lines: string[] };
+  code?: { language: string; name?: string; lines: string[]; line: number };
   /** A block that md2arch or md2slides draws. */
-  block?: { app: "arch" | "slides"; md: string };
+  block?: { app: "arch" | "slides"; md: string; line: number };
 }
 export type Format = "wide" | "square" | "tall";
+/** The newest rules and animations that a file can ask for with `version:`. */
+export const VERSION = 1;
 export interface Settings {
+  version: number;
   voice: string;
   music: string;
   theme: "light" | "dark";
@@ -50,7 +62,7 @@ export const ACCENT = "#e11d48";
 const plain = (s: string) => s.replace(/!?\[([^\]]*)\]\([^)]*\)/g, "$1").replace(/(\*\*|__|`)/g, "").replace(/\s+/g, " ").trim();
 const names = (s: string) => s.split(",").map((n) => n.trim()).filter(Boolean);
 
-function frontOf(md: string): [Record<string, string>, string] {
+export function frontOf(md: string): [Record<string, string>, string] {
   const m = /^---[ \t]*\n([\s\S]*?)\n---[ \t]*(?:\n|$)/.exec(md);
   if (!m) return [{}, md];
   const all = m[1].split("\n").flatMap((l) => {
@@ -61,25 +73,29 @@ function frontOf(md: string): [Record<string, string>, string] {
 }
 
 const one = <T extends string>(v: string | undefined, of: readonly T[], or: T) => (of.includes(v as T) ? (v as T) : or);
+export const CHOICES = { music: ["none", "calm", "focus", "bright"], theme: ["light", "dark"], format: ["wide", "square", "tall"], voice: ["af_heart", "am_michael", "bf_emma", "bm_george", "none"] } as const;
 const settingsOf = (f: Record<string, string>): Settings => ({
-  voice: f.voice || "af_heart",
-  music: one(f.music, ["none", "calm", "focus", "bright"], "calm"),
-  theme: one(f.theme, ["light", "dark"], "light"),
-  format: one(f.format, ["wide", "square", "tall"], "wide"),
+  version: Math.max(1, Math.trunc(Number(f.version)) || 1),
+  voice: one(f.voice, CHOICES.voice, "af_heart"),
+  music: one(f.music, CHOICES.music, "calm"),
+  theme: one(f.theme, CHOICES.theme, "light"),
+  format: one(f.format, CHOICES.format, "wide"),
   accent: /^#[0-9a-f]{6}$/i.test(f.accent ?? "") ? f.accent : ACCENT,
   credit: f.credit !== "false",
 });
 
-function itemOf(s: string): Item {
+function itemOf(all: string): Item {
+  const box = /^\[([ xX])\]\s+/.exec(all);
+  const s = box ? all.slice(box[0].length) : all;
   const icon = /^:([a-z0-9-]+):\s*/.exec(s);
   const rest = icon ? s.slice(icon[0].length) : s;
   // `**Title** text`, `Title: text`, or only a title.
-  const m = /^\*\*(.+?)\*\*[:.]?\s*(.*)$/.exec(rest) ?? /^([^:`]{2,48}):\s+(.+)$/.exec(rest);
-  return { title: plain(m?.[1] ?? rest).replace(/:$/, ""), text: plain(m?.[2] ?? ""), ...(icon && { icon: icon[1] }) };
+  const m = /^\*\*(.+?)\*\*[:.]?\s*(.*)$/.exec(rest) ?? /^(\d{1,2}:\d{2}|[^:`]{1,48}):\s+(.+)$/.exec(rest);
+  return { title: plain(m?.[1] ?? rest).replace(/:$/, ""), text: plain(m?.[2] ?? ""), ...(icon && { icon: icon[1] }), ...(box && { done: box[1] !== " " }) };
 }
 
 /** `@say text`, `@show api, db: text`, `@step 2: text`, `@all: text`. */
-function beatOf(line: string): Beat | null {
+function beatOf(line: string): Omit<Beat, "line"> | null {
   const m = /^@(say|all|show|step)\b[ \t]*(.*)$/i.exec(line);
   if (!m) return null;
   const [what, rest] = [m[1].toLowerCase(), m[2]];
@@ -96,45 +112,63 @@ export function readFilm(source: string): Film {
   const [front, body] = frontOf(source.replace(/\r\n?/g, "\n"));
   const film: Film = { title: front.title ?? "", scenes: [], settings: settingsOf(front) };
   let scene: Scene | undefined;
-  const open = (title: string) => {
-    scene = { id: film.scenes.length, title, beats: [], text: "", items: [], ordered: false };
+  const lines = body.split("\n");
+  /** The lines of the settings, which are above the text. */
+  const above = source.replace(/\r\n?/g, "\n").split("\n").length - lines.length;
+  let column: { title: string; items: Item[] } | undefined;
+  const open = (title: string, line: number) => {
+    column = undefined;
+    scene = { id: film.scenes.length, title, line, beats: [], text: "", items: [], ordered: false };
     film.scenes.push(scene);
     return scene;
   };
-  const lines = body.split("\n");
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i];
+    const at = above + i + 1;
     const fence = /^ {0,3}(`{3,}|~{3,})[ \t]*([\w+#-]*)[ \t]*(.*)$/.exec(line);
     if (fence) {
       const inside: string[] = [];
       const end = new RegExp(`^ {0,3}${fence[1][0]}{${fence[1].length},}[ \\t]*$`);
       while (++i < lines.length && !end.test(lines[i])) inside.push(lines[i]);
-      const s = scene ?? open(film.title);
+      const s = scene ?? open(film.title, at);
       const language = fence[2].toLowerCase();
-      if (language === "md2arch" || language === "arch") s.block = { app: "arch", md: `\`\`\`md2arch\n${inside.join("\n")}\n\`\`\`\n` };
-      else if (language === "md2slides" || language === "slides") s.block = { app: "slides", md: inside.join("\n") };
-      else s.code = { language, lines: inside, ...(fence[3] && { name: plain(fence[3]) }) };
+      if (language === "md2arch" || language === "arch") s.block = { app: "arch", md: `\`\`\`md2arch\n${inside.join("\n")}\n\`\`\`\n`, line: at };
+      else if (language === "md2slides" || language === "slides") s.block = { app: "slides", md: inside.join("\n"), line: at };
+      else s.code = { language, lines: inside, line: at, ...(fence[3] && { name: plain(fence[3]) }) };
       continue;
     }
     const head = /^(#{1,2})[ \t]+(.+?)[ \t]*#*$/.exec(line);
     if (head) {
-      open(plain(head[2]));
+      open(plain(head[2]), at);
       if (head[1] === "#" && !film.title) film.title = plain(head[2]);
       continue;
     }
     const text = line.trim();
     if (!text || /^<!--.*-->$/.test(text)) continue;
-    const s = scene ?? open(film.title);
+    const s = scene ?? open(film.title, at);
+    const sub = /^###+[ \t]+(.+?)[ \t]*#*$/.exec(text);
+    if (sub) {
+      (s.columns ??= []).push((column = { title: plain(sub[1]), items: [] }));
+      continue;
+    }
+    const said = beatOf(text);
+    const quote = /^>[ \t]?(.*)$/.exec(text);
     const use = /^@use[ \t]+:?[ \t]*([\w-]+)$/i.exec(text);
-    if (use) s.use = use[1].toLowerCase();
-    else if (beatOf(text)) s.beats.push(beatOf(text)!);
+    if (use) Object.assign(s, { use: use[1].toLowerCase(), useLine: at });
+    else if (said) s.beats.push({ ...said, line: at });
+    else if (quote) {
+      const by = /^(?:—|--|-)[ \t]*(.+)$/.exec(quote[1]);
+      s.quote ??= { text: "", by: "" };
+      if (by) s.quote.by = plain(by[1]);
+      else s.quote.text += (s.quote.text && quote[1] ? " " : "") + plain(quote[1]);
+    }
     else if (/^\|.*\|$/.test(text)) {
       if (!/^\|[\s:|-]+\|$/.test(text)) (s.table ??= []).push(cells(text));
     } else {
       const item = /^(?:([-*+])|(\d+)[.)])[ \t]+(.+)$/.exec(text);
       const number = /^\*\*([^*]*\d[^*]*)\*\*[:.]?\s*(.*)$/.exec(text);
       if (item) {
-        s.items.push(itemOf(item[3]));
+        (column ?? s).items.push(itemOf(item[3]));
         s.ordered ||= !!item[2];
       } else if (number && !s.number) s.number = { value: plain(number[1]), text: plain(number[2]) };
       else s.text += (s.text ? " " : "") + plain(text);

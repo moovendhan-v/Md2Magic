@@ -4,6 +4,8 @@ import { ease, fit, font, heading, rising, since } from "@/lib/draw";
 export default animation({
   id: "number",
   about: "One number that counts up, as large as the picture. For `**42%** and what it means`. Take only real numbers.",
+  like: "big number; statistic; percentage; counter; result; kpi",
+  needs: { what: "a line such as `**42%** of all requests`", has: (s) => !!s.number },
   suits: (s) => (s.number ? 8 : 0),
   ground: "accent",
   draw(d) {

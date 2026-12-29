@@ -6,6 +6,8 @@ import { reveals } from "@/lib/time";
 export default animation({
   id: "cards",
   about: "Two to eight things side by side, each with an icon. For a list with `-`. A card lights up while the voice speaks of it.",
+  like: "features; overview; parts; list of things; components; benefits",
+  needs: { what: "a list with `-`", has: (s) => s.items.length > 0 },
   suits: (s) => (s.items.length && !s.ordered ? 6 : 0),
   draw(d) {
     const { c, page, colors, scene, t, icons } = d;
