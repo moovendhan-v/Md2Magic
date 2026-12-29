@@ -1,8 +1,8 @@
-# Publishes packages/mcp to npm as md2arch-mcp.
+# Publishes packages/mcp to npm as @cybertechmind/md2magic-arch.
 # Raise the version in packages/mcp/package.json and merge: this publishes it, then adds the tag and GitHub release.
 # Pushing a tag such as mcp-v0.2.0 by hand works too.
 # npm's trusted publisher names this file, so renaming it stops publishing.
-name: Publish md2arch-mcp
+name: Publish @cybertechmind/md2magic-arch
 
 on:
   push:
@@ -38,7 +38,7 @@ jobs:
             echo "::error::The tag is $GITHUB_REF_NAME but packages/mcp/package.json says $version"
             exit 1
           fi
-          status=$(curl -sS --retry 3 -o /dev/null -w '%{http_code}' "https://registry.npmjs.org/md2arch-mcp/$version")
+          status=$(curl -sS --retry 3 -o /dev/null -w '%{http_code}' "https://registry.npmjs.org/@cybertechmind/md2magic-arch/$version")
           case "$status" in
             200) published=true; echo "::notice::$version is already on npm" ;;
             404) published=false ;;
@@ -56,12 +56,12 @@ jobs:
         env:
           VERSION: ${{ steps.version.outputs.version }}
         run: |
-          npm install --prefix "$RUNNER_TEMP/try" "$RUNNER_TEMP/md2arch-mcp-$VERSION.tgz"
+          npm install --prefix "$RUNNER_TEMP/try" "$RUNNER_TEMP/cybertechmind-md2magic-arch-$VERSION.tgz"
           test "$("$RUNNER_TEMP/try/node_modules/.bin/md2arch-mcp" --version)" = "$VERSION"
       - uses: actions/upload-artifact@v4
         with:
           name: package
-          path: ${{ runner.temp }}/md2arch-mcp-*.tgz
+          path: ${{ runner.temp }}/cybertechmind-md2magic-arch-*.tgz
           if-no-files-found: error
 
   # Apart from the build, so that no dependency's code runs where publishing is allowed.
@@ -86,7 +86,7 @@ jobs:
         if: needs.build.outputs.published == 'false'
         run: |
           case "$VERSION" in *-*) tag=next ;; *) tag=latest ;; esac
-          npm publish "./md2arch-mcp-$VERSION.tgz" --access public --provenance --tag "$tag"
+          npm publish "./cybertechmind-md2magic-arch-$VERSION.tgz" --access public --provenance --tag "$tag"
       - name: Tag and release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -94,4 +94,4 @@ jobs:
         run: |
           if gh release view "mcp-v$VERSION" > /dev/null 2>&1; then exit 0; fi
           case "$VERSION" in *-*) set -- --prerelease ;; *) set -- ;; esac
-          gh release create "mcp-v$VERSION" --target "$GITHUB_SHA" --title "md2arch-mcp $VERSION" --generate-notes "$@"
+          gh release create "mcp-v$VERSION" --target "$GITHUB_SHA" --title "@cybertechmind/md2magic-arch $VERSION" --generate-notes "$@"

@@ -133,8 +133,8 @@ export const PAINS = [
 ] as const;
 
 export const AI = [
-  { id: "mcp", name: "MCP", about: "Your agent changes the diagram that is open in your browser. You see each change on the canvas, and accept it or not. In Claude Code:", code: "claude mcp add md2arch -- npx -y md2arch-mcp" },
-  { id: "utcp", name: "UTCP", about: "The same tools over HTTP, for agents that call tools directly. Start it, and give your agent the address:", code: "npx -y md2arch-mcp serve\n\nhttp://127.0.0.1:4127/utcp" },
+  { id: "mcp", name: "MCP", about: "Your agent changes the diagram that is open in your browser. You see each change on the canvas, and accept it or not. In Claude Code:", code: "claude mcp add md2arch -- npx -y @cybertechmind/md2magic-arch" },
+  { id: "utcp", name: "UTCP", about: "The same tools over HTTP, for agents that call tools directly. Start it, and give your agent the address:", code: "npx -y @cybertechmind/md2magic-arch serve\n\nhttp://127.0.0.1:4127/utcp" },
   { id: "chat", name: "Any chat", about: "ChatGPT, Claude, Gemini and others only have to write the text. This page tells them how.", code: "Read https://md2arch.cybertechmind.com/llms-full.txt first.\nThen draw: ...\nGive me only the diagram." },
 ];
 export const AI_PROMPT = "Put a queue between the API and the emails.";
