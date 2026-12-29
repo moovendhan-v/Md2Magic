@@ -21,6 +21,7 @@ const SUITE = [
   ["https://md2arch.cybertechmind.com", "md2arch"],
   ["https://md2db.cybertechmind.com", "md2db"],
   ["https://md2api.cybertechmind.com", "md2api"],
+  ["https://md2video.cybertechmind.com", "md2video"],
 ];
 
 const Links = ({ name, links }: { name: string; links: string[][] }) => (
