@@ -36,7 +36,13 @@ export interface Draw {
   icons: Icons;
   media: Map<string, Media>;
   drawn?: Drawn;
+  /** Where words are, for whoever wants to change them in the image. */
+  marks?: Mark[];
 }
+/** The place of some words. `n`: which point of a list. */
+export interface Mark extends Rect { sheet: number; what: "title" | "text" | "label" | "button" | "item" | "quote" | "by" | "number"; n?: number }
+/** Says where a block was drawn. */
+export const marked = (d: Draw, what: Mark["what"], b: Block, n?: number): Block => (d.marks ? { ...b, draw(r, s) { d.marks!.push({ sheet: d.sheet.id, what, n, x: r.x, y: r.y, w: r.w, h: Math.min(r.h, b.high(r.w, s)) }); b.draw(r, s); } } : b);
 
 const rgb = (hex: string) => { const n = parseInt(hex.slice(1), 16); return [n >> 16, (n >> 8) & 255, n & 255]; };
 const hexOf = (v: number[]) => `#${v.map((x) => Math.round(Math.min(255, Math.max(0, x))).toString(16).padStart(2, "0")).join("")}`;

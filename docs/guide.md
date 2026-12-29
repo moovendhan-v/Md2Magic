@@ -99,7 +99,27 @@ They belong to the image that they stand in.
 | `@label New` | A small line above the heading, in your colour |
 | `@button Read more` | A button below the text. It is only drawn, because an image has no links |
 | `@sizes youtube` | Makes this image only in these sizes |
+| `@add text "New" at 80 15` | Puts something on top of the image. See below |
+| `@adjust contrast 20, warmth -10` | Light and colours of the picture: `brightness`, `contrast`, `saturation`, `warmth` and `vignette`, from -100 to 100 |
 | `@theme`, `@accent`, `@background`, `@align`, `@frame` | The setting, only for this image |
+
+## Things on top
+
+`@add` puts something on an image, whatever its layout is. Use it for one or two things that catch the eye, and not for text that the layout can show.
+
+````markdown
+# We ship on **Fridays**
+
+@add text "Really?" at 72 82 size 9 turn -8 color accent
+@add icon rocket at 85 14 size 16
+@add arrow at 36 93 to 48 86
+````
+
+- `text`, `label` (words on your colour), `icon`, `picture`, `box`, `circle`, `line` and `arrow`. Words and file names stand in quotes, and `\n` begins a new line.
+- `at 72 82` is the middle: 72 percent from the left and 82 from the top. `arrow` and `line` go from `at` to `to`.
+- `size` is in hundredths of the shorter side. For words it is the height of the letters. A box takes two, such as `size 40 20`.
+- `turn` is in degrees, and `color` is `accent` or six digits such as `#f59e0b`.
+- What is written last lies above the others. The places are the same in each size, so look at all sizes. An image with only `---` and `@add` lines is an empty page that you fill yourself.
 
 ## Layouts
 

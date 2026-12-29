@@ -2,6 +2,7 @@
  * Reads a Markdown file as images. Each heading, and each line with `---`, begins the next image. What is in it decides
  * how it looks: a list, a number, a table, code, a diagram, a picture. Lines that begin with `@` say more about it.
  */
+import { type Adjust, adjustOf, type Extra, extraOf } from "./extras.ts";
 import { sizeOf, type Size } from "./sizes.ts";
 
 export interface Item { title: string; text: string; icon?: string; /** From `- [x]` and `- [ ]`. */ done?: boolean }
@@ -27,6 +28,12 @@ export interface Sheet {
   /** A picture of your own: the name of a file, or an address. */
   media?: { src: string; text: string; line: number };
   block?: { app: "arch" | "slides"; md: string; line: number };
+  /** What lies on top, in the order in which it is drawn. */
+  extras?: (Extra & { line: number })[];
+  /** Light and colours of the picture. */
+  adjust?: Adjust & { line: number };
+  /** The lines that its words come from, so that they can be changed in the image. */
+  at: { text: number[]; items: number[]; quote: number[]; by?: number; number?: number; label?: number; button?: number; columns: { line: number; items: number[] }[] };
   /** What is different from the settings in this image. */
   own: Partial<Pick<Settings, "theme" | "accent" | "background" | "align" | "frame" | "sizes">>;
 }
@@ -117,9 +124,9 @@ export function imagesIn(md: string): { src: string; from: number; to: number }[
   }
   return out;
 }
-export const isEmpty = (s: Sheet) => !s.text && !s.items.length && !s.block && !s.code && !s.table && !s.quote && !s.number && !s.columns && !s.media && !s.label && !s.button;
+export const isEmpty = (s: Sheet) => !s.text && !s.items.length && !s.block && !s.code && !s.table && !s.quote && !s.number && !s.columns && !s.media && !s.label && !s.button && !s.extras;
 /** The words that can begin a line with `@`. */
-export const WORDS = ["use", "label", "button", "sizes", "theme", "accent", "background", "align", "frame"] as const;
+export const WORDS = ["use", "label", "button", "sizes", "theme", "accent", "background", "align", "frame", "adjust", "add"] as const;
 const cells = (l: string) => l.trim().replace(/^\||\|$/g, "").split(/(?<!\\)\|/).map((c) => plain(c.replace(/\\\|/g, "|")));
 
 export function readDoc(source: string): Doc {
@@ -137,7 +144,7 @@ export function readDoc(source: string): Doc {
   const open = (title: string, line: number) => {
     drop();
     column = undefined;
-    sheet = { id: doc.sheets.length, title: plain(title), rich: rich(title), line, text: "", items: [], ordered: false, own: {} };
+    sheet = { id: doc.sheets.length, title: plain(title), rich: rich(title), line, text: "", items: [], ordered: false, own: {}, at: { text: [], items: [], quote: [], columns: [] } };
     doc.sheets.push(sheet);
     return sheet;
   };
@@ -164,14 +171,16 @@ export function readDoc(source: string): Doc {
     if (!text || /^<!--.*-->$/.test(text)) continue;
     const s = sheet ?? open("", at);
     const sub = /^###+[ \t]+(.+?)[ \t]*#*$/.exec(text);
-    if (sub) { (s.columns ??= []).push((column = { title: plain(sub[1]), items: [] })); continue; }
+    if (sub) { (s.columns ??= []).push((column = { title: plain(sub[1]), items: [] })); s.at.columns.push({ line: at, items: [] }); continue; }
     const media = mediaIn(text);
     if (media) { s.media = { ...media, line: at }; continue; }
     const word = /^@([a-z]+)\b[ \t]*:?[ \t]*(.*)$/i.exec(text);
     if (word && (WORDS as readonly string[]).includes(word[1].toLowerCase())) {
       const [what, v] = [word[1].toLowerCase(), word[2].trim().replace(/^(["'])(.*)\1$/, "$2")];
       if (what === "use") Object.assign(s, { use: v.toLowerCase(), useLine: at });
-      else if (what === "label" || what === "button") s[what] = plain(v);
+      else if (what === "label" || what === "button") { s[what] = plain(v); s.at[what] = at; }
+      else if (what === "add") { const e = extraOf(v); if (e) (s.extras ??= []).push({ ...e, line: at }); }
+      else if (what === "adjust") { const a = adjustOf(v); if (a) s.adjust = { ...a, line: at }; }
       else if (what === "sizes") { if (sizesOf(v).length) s.own.sizes = sizesOf(v); }
       else if (what === "accent") { if (isColor(v)) s.own.accent = v; }
       else if (what === "background" ? isPicture(v) || (CHOICES.background as readonly string[]).includes(v) : (CHOICES[what as "theme"] as readonly string[]).includes(v)) Object.assign(s.own, { [what]: v });
@@ -181,8 +190,8 @@ export function readDoc(source: string): Doc {
     if (quote) {
       const by = /^(?:—|--|-)[ \t]*(.+)$/.exec(quote[1]);
       s.quote ??= { text: "", by: "" };
-      if (by) s.quote.by = plain(by[1]);
-      else s.quote.text += (s.quote.text && quote[1] ? " " : "") + plain(quote[1]);
+      if (by) { s.quote.by = plain(by[1]); s.at.by = at; }
+      else { if (quote[1]) s.at.quote.push(at); s.quote.text += (s.quote.text && quote[1] ? " " : "") + plain(quote[1]); }
     } else if (/^\|.*\|$/.test(text)) {
       if (!/^\|[\s:|-]+\|$/.test(text)) (s.table ??= []).push(cells(text));
     } else {
@@ -190,9 +199,10 @@ export function readDoc(source: string): Doc {
       const number = /^\*\*([^*]*\d[^*]*)\*\*[:.]?\s*(.*)$/.exec(text);
       if (item) {
         (column ?? s).items.push(itemOf(item[3]));
+        (column ? s.at.columns.at(-1)! : s.at).items.push(at);
         s.ordered ||= !!item[2];
-      } else if (number && !s.number && numberIn(number[1])) s.number = { value: plain(number[1]), text: plain(number[2]) };
-      else s.text += (s.text ? " " : "") + plain(text);
+      } else if (number && !s.number && numberIn(number[1])) { s.number = { value: plain(number[1]), text: plain(number[2]) }; s.at.number = at; }
+      else { s.text += (s.text ? " " : "") + plain(text); s.at.text.push(at); }
     }
   }
   drop();
@@ -204,11 +214,11 @@ export const lookOf = (doc: Doc, sheet: Sheet): Settings => ({ ...doc.settings, 
 /** Whether it is short enough to be shown as one large number. */
 export const numberIn = (s: string) => /\d/.test(s) && s.length < 14;
 /** The icons that a file needs. */
-export const iconNames = (doc: Doc) => [...new Set(doc.sheets.flatMap((s) => [...s.items, ...(s.columns?.flatMap((c) => c.items) ?? [])].flatMap((i) => i.icon ?? [])))];
+export const iconNames = (doc: Doc) => [...new Set(doc.sheets.flatMap((s) => [...s.items, ...(s.columns?.flatMap((c) => c.items) ?? [])].flatMap((i) => i.icon ?? []).concat(s.extras?.flatMap((e) => (e.kind === "icon" ? e.what : [])) ?? [])))];
 /** All images that are made: each one in each of its sizes. A long image has all of them inside, so it is only one. */
 export const shotsOf = (doc: Doc) => {
   const long = new Set<string>();
   return doc.sheets.flatMap((sheet) => lookOf(doc, sheet).sizes.flatMap((size) => (size.long && long.has(size.id) ? [] : (size.long && long.add(size.id), [{ sheet, size }]))));
 };
 /** What an image is called, for people. */
-export const nameOf = (s: Sheet) => s.title || s.text || s.quote?.text || s.number?.value || s.media?.text || (s.block?.app === "slides" ? /^#{1,3}[ \t]+(.+)$/m.exec(s.block.md)?.[1].replace(/[*`=]/g, "") : "") || `Image ${s.id + 1}`;
+export const nameOf = (s: Sheet) => s.title || s.text || s.quote?.text || s.number?.value || s.media?.text || s.extras?.find((e) => e.kind === "text" || e.kind === "label")?.what.replaceAll("\\n", " ") || (s.block?.app === "slides" ? /^#{1,3}[ \t]+(.+)$/m.exec(s.block.md)?.[1].replace(/[*`=]/g, "") : "") || `Image ${s.id + 1}`;

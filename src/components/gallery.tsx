@@ -2,6 +2,7 @@ import { Search } from "lucide-react";
 import { useDeferredValue, useMemo, useState } from "react";
 import { Paged } from "@/components/paged";
 import { Preview } from "@/components/still";
+import { carry } from "@/lib/drag";
 import { LAYOUTS } from "@/layouts";
 import type { Settings } from "@/lib/doc";
 import { find } from "@/lib/find";
@@ -21,7 +22,7 @@ export function Gallery({ settings, onPick }: { settings: Settings; onPick: (exa
         <ul className="grid grid-cols-2 gap-2.5">
           {shown.map((l) => (
             <li key={l.id}>
-              <button type="button" onClick={() => onPick(l.example)} title={l.about.replaceAll("`", "")} className="h-full w-full overflow-hidden rounded-lg border bg-card text-left outline-none transition hover:border-foreground/40 focus-visible:ring-2 focus-visible:ring-ring">
+              <button type="button" draggable onDragStart={(e) => carry(e, "layout", l.example)} onClick={() => onPick(l.example)} title={l.about.replaceAll("`", "")} className="h-full w-full overflow-hidden rounded-lg border bg-card text-left outline-none transition hover:border-foreground/40 focus-visible:ring-2 focus-visible:ring-ring">
                 <span className="block aspect-square bg-muted"><Preview example={l.example} use={l.id} settings={settings} /></span>
                 <span className="block px-2.5 py-2 text-sm font-medium">{l.id}</span>
               </button>

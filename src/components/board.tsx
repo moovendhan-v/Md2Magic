@@ -7,7 +7,7 @@ import { nameOf, shotsOf, type Sheet } from "@/lib/doc";
 import { pixels, type Size } from "@/lib/sizes";
 
 export interface Does {
-  pick(sheet: number, line: number): void;
+  pick(sheet: number, line: number, /** Shows it large. */ size?: Size): void;
   save(sheet: Sheet, size: Size): void;
   copy(sheet: Sheet, size: Size): Promise<void>;
   pdf(size: Size): void;
@@ -24,7 +24,7 @@ function Shot({ ready, sheet, size, picked, zoom, does, problem }: { ready: Read
   const name = size.long ? ready.doc.title : nameOf(sheet);
   return (
     <li className="group/shot max-w-[84vw] shrink-0 lg:max-w-full" style={{ width: widthOf(size, zoom) }}>
-      <button type="button" onClick={(e) => { const r = e.currentTarget.getBoundingClientRect(); const s = size.long && e.detail ? sheetAt(ready, size, (e.clientY - r.top) / r.height) : sheet; does.pick(s.id, s.line); }} aria-pressed={picked} aria-label={`${name}, ${size.name}. Go to its text`} className={`block w-full overflow-hidden rounded-lg ring-1 outline-none focus-visible:ring-3 focus-visible:ring-ring ${picked ? "ring-3 ring-brand" : "ring-border"}`}>
+      <button type="button" onClick={(e) => { const r = e.currentTarget.getBoundingClientRect(); const s = size.long && e.detail ? sheetAt(ready, size, (e.clientY - r.top) / r.height) : sheet; does.pick(s.id, s.line, size); }} aria-pressed={picked} aria-label={`${name}, ${size.name}. Open it`} className={`block w-full overflow-hidden rounded-lg ring-1 outline-none focus-visible:ring-3 focus-visible:ring-ring ${picked ? "ring-3 ring-brand" : "ring-border"}`}>
         <Still ready={ready} sheet={sheet} size={size} />
       </button>
       {problem && <p role="alert" className="mt-1.5 text-sm text-destructive">{problem}</p>}

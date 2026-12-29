@@ -1,5 +1,5 @@
 import type { Sheet } from "../lib/doc.ts";
-import { type Block, type Draw, stack, text } from "../lib/draw.ts";
+import { type Block, type Draw, marked, stack, text } from "../lib/draw.ts";
 import { icon } from "../lib/icons.ts";
 
 export interface Layout {
@@ -27,7 +27,9 @@ export interface Layout {
 export const iconBlock = ({ c, u, icons }: Draw, id: string, px: number, color: string): Block => ({ high: (_, s) => px * u * s, draw: (r, s) => icon(c, icons, id, r.x, r.y, px * u * s, color) });
 /** A name with a few words below it. */
 export const words = (d: Draw, i: { title: string; text: string }, { title = 36, text: small = 28, color = d.colors.text, soft = d.colors.soft, align = "left" as "left" | "center" } = {}) =>
-  stack(d, i.title && text(d, i.title, title, { color, weight: 650, lead: 1.24, align }), i.text && 8, i.text && text(d, i.text, small, { color: soft, align }));
+  named(d, i, stack(d, i.title && text(d, i.title, title, { color, weight: 650, lead: 1.24, align }), i.text && 8, i.text && text(d, i.text, small, { color: soft, align })));
+/** A point of the list, whose place is said. */
+const named = (d: Draw, i: object, b: Block) => { const n = d.sheet.items.findIndex((x) => x === i); return n < 0 ? b : marked(d, "item", b, n); };
 /** Something on the left with a fixed width, and a block beside it. */
 export const beside = ({ u }: Draw, left: Block, width: number, right: Block, gap = 22, middle = false): Block => ({
   high: (w, s) => Math.max(left.high(width * u * s, s), right.high(w - (width + gap) * u * s, s)),

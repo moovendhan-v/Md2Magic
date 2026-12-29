@@ -1,5 +1,6 @@
 import { type Doc, isPicture, lookOf, type Settings, type Sheet } from "./doc.ts";
-import { type Block, colorsOf, type Colors, type Ctx, type Draw, filled, flow, font, heightOf, mixed, onOf, panel, place, type Rect, sizeIn, stack, text, wide } from "./draw.ts";
+import { type Block, colorsOf, type Colors, type Ctx, type Draw, filled, flow, font, heightOf, type Mark, marked, mixed, onOf, panel, place, type Rect, sizeIn, stack, text, wide } from "./draw.ts";
+import { adjusted, drawExtra } from "./layers.ts";
 import type { Drawn } from "./ask.ts";
 import type { Icons } from "./icons.ts";
 import type { Media } from "./media.ts";
@@ -36,9 +37,9 @@ export function head(d: Draw, px: number, { words = true, rows = 5 } = {}): Bloc
     },
   } : undefined;
   const parts = [
-    sheet.label && text(d, sheet.label, Math.max(28, px * 0.25), { color: colors.ink, weight: 650, align, rows: 1 }), sheet.label && title && Math.max(16, px * 0.16),
-    title && text(d, title, px, { family: look, color: colors.text, align, rows }), under && px * 0.24,
-    under && text(d, under, Math.max(33, px * 0.31), { color: colors.soft, align, even: true }), button && Math.max(30, px * 0.36), button,
+    sheet.label && marked(d, "label", text(d, sheet.label, Math.max(28, px * 0.25), { color: colors.ink, weight: 650, align, rows: 1 })), sheet.label && title && Math.max(16, px * 0.16),
+    title && marked(d, sheet.rich ? "title" : "text", text(d, title, px, { family: look, color: colors.text, align, rows })), under && px * 0.24,
+    under && marked(d, "text", text(d, under, Math.max(33, px * 0.31), { color: colors.soft, align, even: true })), button && Math.max(30, px * 0.36), button && marked(d, "button", button),
   ];
   return stack(d, ...parts);
 }
@@ -218,15 +219,21 @@ export function partsOf(c: Ctx, ready: Ready, size: Size): { parts: Part[]; h: n
 }
 /** The space above and below what is in a part. */
 const ROOM = 78;
-function drawPart(c: Ctx, { doc, icons, media, drawn }: Ready, { sheet, look }: Part, size: Size) {
+/** The pictures of an image with their light and colours. What lies on top keeps its own. */
+function lit(media: Map<string, Media>, sheet: Sheet, look: Settings) {
+  if (!sheet.adjust) return media;
+  const own = [sheet.media?.src, look.background].flatMap((src) => (src && media.get(src) ? [[src, adjusted(media.get(src)!, sheet.adjust!)] as const] : []));
+  return new Map([...media, ...own]);
+}
+function drawPart(c: Ctx, { doc, icons, media, drawn }: Ready, { sheet, look }: Part, size: Size, marks?: Mark[]) {
   const u = size.w / 1000;
   const layout = layoutFor(sheet, look.version);
   const picture = isPicture(look.background) || !!layout.cover;
   const pad = size.w * 0.074;
   const area: Rect = { x: pad, y: ROOM * u, w: size.w - 2 * pad, h: size.h - 2 * ROOM * u, long: true };
-  layout.draw({ c, size, area, u, colors: colorsOf(look, picture), look, sheet, doc, icons, media, drawn: bestOf(drawn, sheet, size, { ...area, h: area.w * 1.15 }) });
+  layout.draw({ c, size, area, u, colors: colorsOf(look, picture), look, sheet, doc, icons, media: lit(media, sheet, look), drawn: bestOf(drawn, sheet, size, { ...area, h: area.w * 1.15 }), marks });
 }
-function paintLong(c: Ctx, ready: Ready, size: Size) {
+function paintLong(c: Ctx, ready: Ready, size: Size, marks?: Mark[]) {
   const { doc, media } = ready;
   const { parts, h } = partsOf(c, ready, size);
   const u = size.w / 1000;
@@ -241,9 +248,12 @@ function paintLong(c: Ctx, ready: Ready, size: Size) {
     c.beginPath();
     c.rect(0, 0, size.w, p.h);
     c.clip();
-    if (p.band) ground(c, { w: size.w, h: p.h }, colorsOf(p.look, isPicture(p.look.background)), p.look, u, isPicture(p.look.background) ? media.get(p.look.background) : undefined);
+    if (p.band) ground(c, { w: size.w, h: p.h }, colorsOf(p.look, isPicture(p.look.background)), p.look, u, isPicture(p.look.background) ? lit(media, p.sheet, p.look).get(p.look.background) : undefined);
     else if (i && !parts[i - 1].band) { c.fillStyle = colors.line; c.fillRect(pad, 0, size.w - 2 * pad, 2 * u); }
-    drawPart(c, ready, p, { ...size, h: p.h });
+    const mine: Mark[] = [];
+    drawPart(c, ready, p, { ...size, h: p.h }, marks && mine);
+    for (const e of p.sheet.extras ?? []) drawExtra(c, e, { page: { w: size.w, h: p.h, long: true }, look: p.look, media, colors: colorsOf(p.look, isPicture(p.look.background) || !!layoutFor(p.sheet, p.look.version).cover), icons: ready.icons });
+    marks?.push(...mine.map((m) => ({ ...m, y: m.y + p.y })));
     c.restore();
   });
   const low = { x: pad, y: h - (FOOT + 44) * u, w: size.w - 2 * pad, h: FOOT * u };
@@ -252,6 +262,12 @@ function paintLong(c: Ctx, ready: Ready, size: Size) {
 let ruler: Ctx | undefined;
 /** The size with its real height: a long image is only known once it is measured. */
 export const realSize = (ready: Ready, size: Size): Size => (size.long ? { ...size, h: partsOf((ruler ??= document.createElement("canvas").getContext("2d")!), ready, size).h } : size);
+/** The place of one image in what is drawn: all of it, or its part of a long one. */
+export function boxOf(ready: Ready, size: Size, sheet: Sheet): Rect {
+  if (!size.long) return { x: 0, y: 0, w: size.w, h: size.h };
+  const p = partsOf((ruler ??= document.createElement("canvas").getContext("2d")!), ready, size).parts.find((x) => x.sheet.id === sheet.id);
+  return { x: 0, y: p?.y ?? 0, w: size.w, h: p?.h ?? 0, long: true };
+}
 /** The part of a long image at a height from 0 to 1. */
 export function sheetAt(ready: Ready, size: Size, at: number): Sheet {
   const { parts, h } = partsOf((ruler ??= document.createElement("canvas").getContext("2d")!), ready, size);
@@ -259,15 +275,16 @@ export function sheetAt(ready: Ready, size: Size, at: number): Sheet {
 }
 
 /** Draws one image in one size. The canvas has this size, or is scaled to it by whoever calls. */
-export function paint(c: Ctx, { doc, icons, media, drawn }: Ready, sheet: Sheet, size: Size) {
+export function paint(c: Ctx, { doc, icons, media: given, drawn }: Ready, sheet: Sheet, size: Size, marks?: Mark[]) {
   if (size.long) {
     c.save();
     c.imageSmoothingEnabled = true;
     c.imageSmoothingQuality = "high";
-    paintLong(c, { doc, icons, media, drawn }, size);
+    paintLong(c, { doc, icons, media: given, drawn }, size, marks);
     return c.restore();
   }
   const look = lookOf(doc, sheet);
+  const media = lit(given, sheet, look);
   const layout: Layout = layoutFor(sheet, look.version);
   const { w, h } = size;
   // The same letters look alike in every shape. A long banner is seen small, so it gets larger ones.
@@ -285,12 +302,13 @@ export function paint(c: Ctx, { doc, icons, media, drawn }: Ready, sheet: Sheet,
   const all = doc.sheets.filter((s) => lookOf(doc, s).sizes.some((x) => x.id === size.id));
   const at = all.indexOf(sheet);
   const page = look.numbers && size.swipe && all.length > 1 && at >= 0 ? `${at + 1}/${all.length}` : "";
-  const d: Draw = { c, size, area, u, colors, look, sheet, doc, icons, media, drawn: bestOf(drawn, sheet, size, area) };
+  const d: Draw = { c, size, area, u, colors, look, sheet, doc, icons, media, drawn: bestOf(drawn, sheet, size, area), marks };
   const has = !!(look.brand || look.handle || look.logo || page);
   const low = { x: area.x, y: area.y + area.h - 46 * u, w: area.w, h: 46 * u };
   if (has) area.h -= (46 + 34) * u;
   layout.draw(d);
   if (has) foot(d, low, page, at < all.length - 1);
+  for (const e of sheet.extras ?? []) drawExtra(c, e, { page: size, look, media: given, colors, icons });
   c.restore();
 }
 

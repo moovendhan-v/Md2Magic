@@ -1,5 +1,6 @@
 import { CHOICES, frontOf, isColor, isEmpty, isPicture, names, readDoc, shotsOf, VERSION, WORDS, type Sheet } from "./doc.ts";
 import ARCH_ICONS from "./arch-icons.json" with { type: "json" };
+import { ADJUSTS, adjustOf, extraOf, KINDS } from "./extras.ts";
 import { SIZES, sizeOf } from "./sizes.ts";
 
 /** The icons that md2arch has. It draws a plain box for any other name. */
@@ -75,7 +76,18 @@ export function check(source: string, known: Known[], icons?: (name: string) => 
     if (!at) continue;
     const word = at[1].toLowerCase();
     if (!(WORDS as readonly string[]).includes(word)) add(i + 1, `\`@${at[1]}\` is not known, so it is shown as text.${nearest(at[1], WORDS) || ` There are ${list(WORDS.map((l) => `@${l}`))}.`}`);
-    else if (word !== "use") value(i + 1, word, at[2].replace(/^(["'])(.*)\1$/, "$2"), `@${word}`);
+    else if (word === "adjust") {
+      const bad = names(at[2]).map((p) => p.split(/[\s:]/)[0].toLowerCase()).find((n) => !(ADJUSTS as readonly string[]).includes(n));
+      if (!adjustOf(at[2])) add(i + 1, `\`@adjust\` takes ${list(ADJUSTS)} with a number from -100 to 100, such as \`@adjust contrast 20, warmth -10\`.${bad ? nearest(bad, ADJUSTS) : ""}`);
+    } else if (word === "add") {
+      const kind = at[2].split(/[\s"]/)[0].toLowerCase();
+      const e = extraOf(at[2]);
+      if (!(KINDS as readonly string[]).includes(kind)) add(i + 1, `\`@add\` needs what is added: ${list(KINDS)}.${nearest(kind, KINDS)}`);
+      else if (!e) add(i + 1, `\`@add ${kind}\` can't be read. Write it such as \`@add text "New" at 80 15 size 8 turn -8 color accent\` or \`@add arrow at 20 80 to 40 60\`. \`at\` counts in percent from the left and from the top.`);
+      else if (e.kind === "icon" && icons && !icons(e.what)) add(i + 1, `There is no icon \`${e.what}\`. The names are on lucide.dev/icons.`);
+      else if (e.kind === "picture" && !isPicture(e.what) && !e.what.startsWith("/samples/")) add(i + 1, "Write the name of a picture beside the file, such as `photo.jpg`, or a link that begins with `https://`.");
+      else if (e.x < 0 || e.x > 100 || e.y < 0 || e.y > 100) add(i + 1, "This lies outside of the image. `at` goes from 0 to 100, from the left and from the top.", "hint");
+    } else if (word !== "use") value(i + 1, word, at[2].replace(/^(["'])(.*)\1$/, "$2"), `@${word}`);
   }
   if (fence) add(fence.line, `This block has no end. Close it with ${fence.mark}.`);
 
@@ -99,6 +111,7 @@ export function check(source: string, known: Known[], icons?: (name: string) => 
     });
     if (s.title.length > 90) add(s.line, `This heading has ${s.title.length} letters. People read about six words before they scroll on.`, "hint");
   }
+  for (const s of doc.sheets) if (s.adjust && !s.media && !isPicture(s.own.background ?? doc.settings.background)) add(s.adjust.line, "`@adjust` changes a picture, and this image has none.", "hint");
   const least = Math.min(...shotsOf(doc).map((x) => x.size.letters ?? Infinity));
   if (doc.caption.length > least) add(lines.findIndex((l) => /^\s*[`~]{3,}\s*caption/.test(l)) + 1, `The text of the post has ${doc.caption.length} letters, and one of your sizes is for a place that takes ${least}.`, "hint");
   return notes.sort((a, b) => a.line - b.line);

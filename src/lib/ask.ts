@@ -175,6 +175,7 @@ export async function readyOf(doc: Doc): Promise<{ ready: Ready; problems: Map<n
       const inside = s.block?.app === "slides" ? imagesIn(s.block.md).map((i) => i.src).filter(isPicture) : [];
       return [
         ...(s.media ? [load(s.id, s.media.src)] : []), ...(isPicture(look.background) ? [load(s.id, look.background)] : []), ...(look.logo ? [load(s.id, look.logo)] : []),
+        ...(s.extras ?? []).flatMap((e) => (e.kind === "picture" ? [load(s.id, e.what)] : [])),
         // An address in a slide is loaded by md2slides if this page may not.
         ...inside.map((src) => load(s.id, src, !/^https:/i.test(src))),
       ];

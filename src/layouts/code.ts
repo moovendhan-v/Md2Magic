@@ -100,6 +100,7 @@ export const chat: Layout = {
           c.fillText(it.title, mine ? r.x + r.w - 6 * u * s - has : r.x + 6 * u * s + has, y + 27 * u * s);
         }
         const box = { x, y: y + top, w, h: all[i] - top };
+        d.marks?.push({ ...box, sheet: d.sheet.id, what: "item", n: i });
         panel(c, box, 30 * u * s, mine ? colors.accent : colors.card);
         t.draw({ x: x + pad(s), y: box.y + pad(s) * 0.75, w: w - 2 * pad(s), h: box.h }, s);
         y += all[i] + space;

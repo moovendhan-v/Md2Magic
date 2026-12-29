@@ -9,5 +9,5 @@ export function setSetting(md: string, name: string, value: string) {
   const front = line.test(m[1]) ? m[1].replace(line, () => `${name}: ${value}`) : `${m[1]}\n${name}: ${value}`;
   return `---\n${front}\n---${flat.slice(m[0].length)}`;
 }
-/** A colour needs quotes, because `#` begins a comment in YAML. */
-export const quoted = (v: string) => (/^#/.test(v) ? `"${v}"` : v);
+/** A colour and a handle need quotes, because `#` begins a comment in YAML, and `@` is not allowed. */
+export const quoted = (v: string) => (/^[#@]/.test(v) ? `"${v}"` : v);

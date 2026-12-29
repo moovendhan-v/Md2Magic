@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { readyOf } from "@/lib/ask";
 import { fontsReady, paint, realSize, type Ready } from "@/lib/compose";
+import type { Mark } from "@/lib/draw";
 import { nameOf, readDoc, type Doc, type Settings, type Sheet } from "@/lib/doc";
 import { quoted, setSetting } from "@/lib/setting";
-import type { Size } from "@/lib/sizes";
+import { type Size, sizeOf } from "@/lib/sizes";
 
 /** All that a file needs to be drawn. Until diagrams and pictures are there, the last ones stay. */
 export function useReady(doc: Doc): { ready: Ready; problems: Map<number, string>; busy: boolean } {
@@ -21,7 +22,7 @@ export function useReady(doc: Doc): { ready: Ready; problems: Map<number, string
   }, [got, doc, fonts]);
 }
 /** One image, as sharp as the screen shows it. */
-export function Still({ ready, sheet, size: asked, className = "" }: { ready: Ready; sheet?: Sheet; size: Size; className?: string }) {
+export function Still({ ready, sheet, size: asked, className = "", onDrawn }: { ready: Ready; sheet?: Sheet; size: Size; className?: string; /** Where the words are, and how large the image really is. */ onDrawn?: (marks: Mark[], size: Size) => void }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const [width, setWidth] = useState(0);
   // The width is there after the first look, and by then the letters can be measured.
@@ -41,12 +42,14 @@ export function Still({ ready, sheet, size: asked, className = "" }: { ready: Re
     el.height = Math.round(size.h * scale);
     const c = el.getContext("2d", { alpha: false })!;
     c.scale(el.width / size.w, el.height / size.h);
-    paint(c, ready, one, size);
-  }, [ready, one, size, width]);
+    const marks: Mark[] | undefined = onDrawn && [];
+    paint(c, ready, one, size, marks);
+    onDrawn?.(marks!, size);
+  }, [ready, one, size, width]); // eslint-disable-line react-hooks/exhaustive-deps
   return <canvas ref={canvas} width={size.w} height={size.h} role="img" aria-label={one && nameOf(one)} className={`block h-auto w-full object-contain ${className}`} />;
 }
 /** An example as a small picture. */
-export function Preview({ example, use, settings }: { example: string; use?: string; settings: Settings }) {
+export function Preview({ example, use, settings, square }: { example: string; use?: string; settings: Settings; /** Whatever sizes the example has. */ square?: boolean }) {
   const doc = useMemo(() => {
     let md = example;
     for (const [k, v] of [["theme", settings.theme], ["accent", quoted(settings.accent)], ["font", settings.font], ["background", settings.background.includes(".") ? "plain" : settings.background]]) md = setSetting(md, k, v);
@@ -55,5 +58,5 @@ export function Preview({ example, use, settings }: { example: string; use?: str
     return doc;
   }, [example, use, settings.theme, settings.accent, settings.font, settings.background]);
   const { ready } = useReady(doc);
-  return <Still ready={ready} size={doc.settings.sizes[0]} />;
+  return <Still ready={ready} size={square ? sizeOf("square")! : doc.settings.sizes[0]} />;
 }

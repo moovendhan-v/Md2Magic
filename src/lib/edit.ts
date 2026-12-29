@@ -1,4 +1,5 @@
 import { readDoc } from "./doc.ts";
+import { type Adjust, adjustText, type Extra, extraText } from "./extras.ts";
 
 /** Changes to a file that are made with the mouse. Each takes the Markdown and gives it back, so that the file stays the source of truth. */
 
@@ -84,3 +85,68 @@ export function setWord(md: string, sheet: number, word: string, value: string) 
   if (!value) return md;
   return HEAD.test(lines[s.line - 1]) ? rewrite(md, [], s.line + 1, `\n@${word} ${value}`) : rewrite(md, [], s.line, `@${word} ${value}\n`);
 }
+
+/** Writes a line in the place of another one, or takes that one out. */
+const swap = (md: string, line: number, text?: string) => (text === undefined ? rewrite(md, [line]) : flat(md).split("\n").map((l, i) => (i === line - 1 ? text : l)).join("\n"));
+/** Behind all that the image has. */
+const append = (md: string, sheet: number, line: string) => change(md, (all) => {
+  const text = all[sheet].trimEnd();
+  all[sheet] = `${text}${/^@\w/.test(text.slice(text.lastIndexOf("\n") + 1)) && /^@/.test(line) ? "\n" : "\n\n"}${line}`;
+});
+export function setAdjust(md: string, sheet: number, adjust: Adjust) {
+  const s = readDoc(flat(md)).sheets[sheet];
+  const line = adjustText(adjust) && `@adjust ${adjustText(adjust)}`;
+  if (!s) return md;
+  return s.adjust ? swap(md, s.adjust.line, line) : line ? append(md, sheet, line) : md;
+}
+export const addExtra = (md: string, sheet: number, extra: Extra) => (readDoc(flat(md)).sheets[sheet] ? append(md, sheet, `@add ${extraText(extra)}`) : md);
+/** Changes one, or takes it away. */
+export function setExtra(md: string, sheet: number, at: number, extra?: Extra) {
+  const old = readDoc(flat(md)).sheets[sheet]?.extras?.[at];
+  return old ? swap(md, old.line, extra && `@add ${extraText(extra)}`) : md;
+}
+/** What is written last lies above all others. */
+export function toFront(md: string, sheet: number, at: number) {
+  const e = readDoc(flat(md)).sheets[sheet]?.extras?.[at];
+  return e ? addExtra(setExtra(md, sheet, at), sheet, e) : md;
+}
+
+/** What stands before the words in a line: the marks of a heading, of a point with its icon, of a quote. */
+const MARKS = /^(\s*(?:#{1,6}[ \t]+|(?:[-*+]|\d+[.)])[ \t]+(?:\[[ xX]\][ \t]+)?(?::[a-z0-9-]+:[ \t]*)?|>[ \t]?(?:(?:—|--|-)[ \t]*)?|@(?:label|button)\b[ \t]*:?[ \t]*)?)(.*)$/i;
+/** The words of some lines as they are written. A `<br>` is a new line. */
+export const wordsOf = (md: string, lines: number[]) => { const all = flat(md).split("\n"); return lines.map((n) => MARKS.exec(all[n - 1] ?? "")![2].trim()).join(" ").replace(/\s*<br\s*\/?>\s*/gi, "\n"); };
+/** Other words in the place of these lines. Their marks stay. Without words the lines go. */
+export function setWords(md: string, lines: number[], text: string) {
+  const [first, ...rest] = lines;
+  if (!first) return md;
+  const words = text.trim().replace(/\s*\n\s*/g, "<br>");
+  if (!words) return rewrite(md, lines);
+  const all = flat(md).split("\n");
+  all[first - 1] = MARKS.exec(all[first - 1])![1] + words;
+  return rest.length ? rewrite(all.join("\n"), rest) : all.join("\n");
+}
+/** A heading for an image that has none yet. */
+export function addHeading(md: string, sheet: number, text: string) {
+  const s = readDoc(flat(md)).sheets[sheet];
+  if (!s || s.title) return md;
+  const line = flat(md).split("\n")[s.line - 1];
+  return /^\s*-{3,}\s*$/.test(line) ? swap(md, s.line, `## ${text}`) : rewrite(md, [], s.line, `## ${text}\n`);
+}
+/** A sentence below the heading. */
+export function addText(md: string, sheet: number, text: string) {
+  const s = readDoc(flat(md)).sheets[sheet];
+  return s && HEAD.test(flat(md).split("\n")[s.line - 1]) ? rewrite(md, [], s.line + 1, `\n${text}`) : append(md, sheet, text);
+}
+/** One more point behind the last one, written like that. `side`: which of two lists. */
+export function addPoint(md: string, sheet: number, side?: number) {
+  const s = readDoc(flat(md)).sheets[sheet];
+  const lines = side === undefined ? s?.at.items : s?.at.columns[side]?.items;
+  const last = lines?.at(-1);
+  if (!last) return md;
+  const was = flat(md).split("\n")[last - 1];
+  const mark = MARKS.exec(was)![1].replace(/\d+/, (n) => String(Number(n) + 1)).replace(/\[[xX]\]/, "[ ]");
+  const items = side === undefined ? s!.items : s!.columns![side].items;
+  return rewrite(md, [], last + 1, `${mark}${items.every((i) => i.text) ? "Another point: What it means" : "Another point"}`);
+}
+/** The icon of a point. */
+export const setIcon = (md: string, line: number, icon: string) => swap(md, line, flat(md).split("\n")[line - 1].replace(/^(\s*(?:[-*+]|\d+[.)])[ \t]+(?:\[[ xX]\][ \t]+)?)(?::[a-z0-9-]+:[ \t]*)?/, `$1:${icon}: `));

@@ -1,5 +1,5 @@
 import { compose, ratioOf } from "../lib/compose.ts";
-import { type Block, boxes, type Draw, font, panel, stack, text, wide } from "../lib/draw.ts";
+import { type Block, boxes, type Draw, font, marked, panel, stack, text, wide } from "../lib/draw.ts";
 
 import { beside, iconBlock, type Layout, rows, words } from "./kit.ts";
 
@@ -83,7 +83,7 @@ export const timeline: Layout = {
     const { c, u, colors, look, sheet: { items } } = d;
     font(c, 100, look);
     const w = Math.max(...items.map((i) => wide(c, i.title))) * 0.42 + 8;
-    const list = items.map((it) => beside(d, text(d, it.title, 42, { family: look, color: colors.ink, rows: 1 }), w, text(d, it.text, 36, { color: colors.text, weight: 550, lead: 1.3 }), 72));
+    const list = items.map((it) => beside(d, text(d, it.title, 42, { family: look, color: colors.ink, rows: 1 }), w, text(d, it.text, 36, { color: colors.text, weight: 550, lead: 1.3 }), 72)).map((b, i) => marked(d, "item", b, i));
     const all = rows(d, list, 44, 1.5);
     compose(d, { body: { ...all, draw(r, s) {
       const x = r.x + (w + 36) * u * s;

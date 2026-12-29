@@ -1,5 +1,5 @@
 import { compose, head, ratioOf } from "../lib/compose.ts";
-import { type Block, font, lift, mixed, panel, place, stack, text, wide } from "../lib/draw.ts";
+import { type Block, font, lift, marked, mixed, panel, place, stack, text, wide } from "../lib/draw.ts";
 import { icon } from "../lib/icons.ts";
 import { type Layout, numberOf, rows, words, beside } from "./kit.ts";
 
@@ -28,7 +28,7 @@ export const number: Layout = {
         c.fillText(n.value, align === "center" ? r.x + r.w / 2 : r.x, r.y + p * 0.835);
       },
     };
-    place(stack(d, h, 30, value, 24, n.text && text(d, n.text, 50, { color: colors.text, align, weight: 550, lead: 1.3, even: true, rows: 5 })), area, 1.5);
+    place(stack(d, h, 30, marked(d, "number", stack(d, value, 24, n.text && text(d, n.text, 50, { color: colors.text, align, weight: 550, lead: 1.3, even: true, rows: 5 })))), area, 1.5);
   },
 };
 export const bars: Layout = {

@@ -6,6 +6,7 @@ Write Markdown, and your browser draws the images: LinkedIn posts and carousels,
 
 - **One file is the source.** Change a word, and every size is drawn again. Keep it in Git beside your code.
 - **A blog post becomes an infographic.** Paste it, and its main points become one long image or a carousel. [md2video](https://md2video.cybertechmind.com) makes a video of the same file.
+- **Change it in the image.** Click the words, drag an arrow, an icon or a picture to its place, and choose another layout or style. Every change is one line of the Markdown, so your AI and the command can write it too.
 - **Every size has its own layout.** Nothing is cut or stretched, and a story keeps free what the app covers.
 - **No server.** Your browser draws everything. Your text and your pictures are not uploaded to us.
 - **AI writes, md2image draws.** Give [the guide](docs/guide.md) to ChatGPT, Claude or any other AI with your topic, and paste in what comes back.

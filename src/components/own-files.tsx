@@ -1,6 +1,7 @@
 import { Link2, Trash2, Upload } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { carry } from "@/lib/drag";
 import { isPictureFile } from "@/lib/doc";
 import { local } from "@/lib/local";
 import { mediaOf } from "@/lib/media";
@@ -25,7 +26,7 @@ function Thumb({ name }: { name: string }) {
 }
 
 /** Pictures from the computer or from a link. */
-export function OwnFiles({ now = "", onPick }: { now?: string; onPick: (id: string) => void }) {
+export function OwnFiles({ now = "", drag, onPick }: { now?: string; /** They can be dragged to the image. */ drag?: boolean; onPick: (id: string) => void }) {
   const [link, setLink] = useState(isLink(now) ? now : "");
   const [kept, setKept] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
@@ -61,7 +62,7 @@ export function OwnFiles({ now = "", onPick }: { now?: string; onPick: (id: stri
           <p className="mb-2 font-semibold">In this browser</p>
           <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-2">{kept.map((name) => (
             <li key={name} className="overflow-hidden rounded-lg border">
-              <button type="button" onClick={() => onPick(name)} title={name} className="block w-full min-w-0 text-left text-sm outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset">
+              <button type="button" draggable={drag} onDragStart={(e) => carry(e, "own", name)} onClick={() => onPick(name)} title={name} className="block w-full min-w-0 text-left text-sm outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset">
                 <span className="block aspect-video bg-muted"><Thumb name={name} /></span><span className="block truncate px-2 pt-1.5">{name}</span>
               </button>
               <Button variant="ghost" size="icon-xs" aria-label={`Remove ${name} from this browser`} title="Remove it from this browser" onClick={() => void dropOwn(name).then(look)}><Trash2 /></Button>

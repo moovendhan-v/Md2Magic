@@ -95,7 +95,7 @@ export function Editor({ md, doc, names, active, onChange, onSheet, onOwn, onSli
     if (o.ask) {
       onChange(inserts.clean, false);
       if (o.ask === "slides") return onMore(inserts.sheet);
-      if (o.ask === "own") return onOwn({ title: "Picture", kind: "own", value: "", options: [], pick: inserts.own });
+      if (o.ask === "own") return onOwn({ title: "Picture", kind: "own", value: "", options: [], pick: o.own ?? inserts.own });
       page.current?.children[(doc.sheets[inserts.sheet]?.line ?? 1) - 1]?.scrollIntoView({ block: "nearest" });
       return setOpen({ sheet: inserts.sheet });
     }

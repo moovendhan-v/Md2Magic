@@ -1,5 +1,5 @@
 import { compose, head } from "../lib/compose.ts";
-import { type Block, font, lift, panel, place, stack, text, wide } from "../lib/draw.ts";
+import { type Block, font, lift, marked, panel, place, stack, text, wide } from "../lib/draw.ts";
 import type { Layout } from "./kit.ts";
 
 export const title: Layout = {
@@ -44,7 +44,7 @@ export const quote: Layout = {
         }
       },
     };
-    const body = stack(d, mark, 34, text(d, q.text, 84, { family: look, color: colors.text, align, rows: 8 }), q.by && 34, q.by && text(d, q.by, 32, { color: colors.soft, align }));
+    const body = stack(d, mark, 34, marked(d, "quote", text(d, q.text, 84, { family: look, color: colors.text, align, rows: 8 })), q.by && 34, q.by && marked(d, "by", text(d, q.by, 32, { color: colors.soft, align })));
     if (d.sheet.title) compose(d, { body: { ...body, most: 0.9 } });
     else place(body, d.area, 1.3);
   },
@@ -79,7 +79,7 @@ export const post: Layout = {
         if (look.brand && look.handle) { font(c, 27 * u * s); c.fillStyle = soft; c.fillText(look.handle, r.x + k + 18 * u * s, r.y + k * 0.86); }
       },
     } : undefined;
-    const inner = stack(said, name, 34, sheet.rich && text(said, sheet.rich, 58, { color: ink, weight: 600, lead: 1.26, even: true }), 20, sheet.text && text(said, sheet.text, sheet.title ? 36 : 54, { color: sheet.title ? soft : ink, weight: 500, lead: 1.36, even: true }));
+    const inner = stack(said, name, 34, sheet.rich && marked(d, "title", text(said, sheet.rich, 58, { color: ink, weight: 600, lead: 1.26, even: true })), 20, sheet.text && marked(d, "text", text(said, sheet.text, sheet.title ? 36 : 54, { color: sheet.title ? soft : ink, weight: 500, lead: 1.36, even: true })));
     const pad = 64;
     place({
       high: (w, s) => inner.high(w - 2 * pad * u * s, s) + 2 * pad * u * s,

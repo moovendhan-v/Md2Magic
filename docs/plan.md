@@ -9,7 +9,8 @@ One Markdown file is the source, and the browser draws every image from it. Ther
 - Diagrams from md2arch, slides from md2slides, code with colours, charts, icons.
 - PNG, JPG and WebP, all images in a ZIP, and a PDF for a carousel. Files stay under the limit of each website.
 - The Markdown is inside of each PNG, so an image can be opened and changed again.
-- An editor with `/` for suggestions and with a click on every choice.
+- An editor like a small Canva: ready designs, a click on the words in the image, things on top that are dragged, and all of it is Markdown.
+- A text editor with `/` for suggestions and with a click on every choice.
 - A command, an MCP server and a guide for AI.
 
 ## Next

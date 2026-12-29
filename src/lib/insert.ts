@@ -14,6 +14,8 @@ export interface Insert extends Option {
   put?(): Put;
   /** Something else has to be asked first. */
   ask?: "slides" | "own" | "layout";
+  /** What becomes of the picture that was asked for. */
+  own?(src: string): string;
 }
 export interface Put { md: string; from: number; to: number; /** The image to show, if it is a new one. */ sheet?: number; /** The line whose menu is opened next. */ open?: number }
 export interface Inserts {
@@ -44,6 +46,14 @@ const DIAGRAMS: [value: string, name: string, about: string, like: string, text:
   ["flowchart", "Flowchart", "Steps and decisions", "md2arch diagram workflow process decision", "## What happens next\n\n```md2arch\ndiagram flowchart\ndirection right\n\nstart \"New order\" [icon: cart, shape: pill]\npaid \"Paid?\" [shape: diamond]\npack \"Pack it\" [icon: box]\nask \"Send a reminder\" [icon: mail]\n\n1. start -> paid\n2. paid -> pack : yes\n3. paid -> ask : no\n```"],
   ["sequence", "Messages in order", "Who asks whom, one after the other", "md2arch sequence diagram request response api", "## Who talks to whom\n\n```md2arch\ndiagram sequence\n\nbrowser \"Browser\" [icon: browser]\nserver \"Server\" [icon: server]\ndb \"Database\" [icon: database]\n\nbrowser -> server : Sign in\nserver -> db : Is it right?\ndb --> server : Yes\nserver --> browser : A cookie\n```"],
   ["tables", "Database tables", "Tables, their fields and what connects them", "md2arch erd entity relationship schema sql md2db", "## What we save\n\n```md2arch\ndiagram erd\n\nentity customers \"customers\" {\n  id uuid pk\n  email text\n}\nentity orders \"orders\" {\n  id uuid pk\n  customer_id uuid fk\n  total numeric\n}\ncustomers -> orders : has many\n```"],
+];
+/** What lies on top. It can be dragged to its place afterwards. */
+const TOPS: [value: string, name: string, about: string, like: string, text: string][] = [
+  ["words on top", "Words on top", "Anywhere, in any size", "text title sticker", "@add text \"«Your words»\" at 75 20 size 8"],
+  ["label on top", "Label on top", "Words on your colour", "badge tag new", "@add label \"«New»\" at 85 12"],
+  ["icon on top", "Icon on top", "From lucide.dev", "symbol lucide", "@add icon «rocket» at 85 15"],
+  ["arrow on top", "Arrow on top", "Points at something", "pointer line", "@add arrow at «35 50 to 65 50»"],
+  ["frame on top", "Frame on top", "Around what is important", "box rectangle highlight circle", "@add box at 50 50 size «40 20»"],
 ];
 const slide = (name: string, text: string) => `## ${name}\n\n\`\`\`md2slides\n# ${name === "Note" ? "Before you begin" : "The title of the slide"}\n\n${text}\n\`\`\``;
 const big = (s: string) => s[0].toUpperCase() + s.slice(1);
@@ -158,6 +168,9 @@ export function insertsAt(md: string, line: number, effects: Effect[], empty = f
         ...(sheet.own.sizes ? [] : [word("sizes", "Only in some sizes", "Such as a cover that is only for YouTube", "format youtube instagram")]),
         ...(sheet.media && !sheet.own.frame ? [word("frame", "Frame", "A browser or a phone around the picture", "screenshot mockup")] : []),
         ...(!sheet.block && !sheet.table && !sheet.media && !sheet.code ? [line1("point", "Point with an icon", "One more thing in a list", "bullet item list icon", "- :star: «Name»: What it means", mine)] : []),
+        ...(sheet.media && !sheet.adjust ? [line1("adjust", "Light and colours", "Of the picture: contrast, warmth and more", "@adjust brightness contrast saturation warmth vignette filter", "@adjust «contrast 20»", mine)] : []),
+        ...TOPS.map(([value, name, about, like, text]) => line1(value, name, about, `@add ${like}`, text, "On top of this image")),
+        { value: "own on top", name: "Your picture on top", about: "A small one, such as a photo or a logo", like: "@add picture photo sticker overlay", group: "On top of this image", ask: "own", own: (src: string) => here(`@add picture "${src}" at 75 25`).md } as Insert,
       ] : []),
       ...effects.filter((e) => !["slide", "diagram"].includes(e.id)).map((e): Insert => ({ value: e.id, name: big(e.id), about: e.about.replaceAll("`", ""), like: e.like, use: e.id, group: `${fresh}: ${/^(picture|cover|side)$/.test(e.id) ? "pictures" : "words, lists and numbers"}`, example: e.example, put: () => whole(e.example) })),
       { value: "own", name: "Your picture", about: "From your computer or a link", like: "image photo upload media screenshot", group: `${fresh}: pictures`, ask: "own" },

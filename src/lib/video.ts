@@ -1,3 +1,4 @@
+import { extraOf, extraText } from "./extras.ts";
 import { readDoc, type Sheet } from "./doc.ts";
 
 /** The same file as a film for md2video: the parts stay, and each one gets a sentence for the voice. */
@@ -27,6 +28,12 @@ export function toFilm(md: string): string {
       if (fence) { if (!drop) out.push(l); if (f && f[1].startsWith(fence) && !f[2]) fence = ""; continue; }
       if (f) { fence = f[1]; drop = f[2].toLowerCase() === "caption"; if (!drop) out.push(l); continue; }
       const word = /^\s*@([a-z]+)\b[ \t]*:?[ \t]*(\S*)/i.exec(l);
+      if (word?.[1].toLowerCase() === "add") {
+        // What lies on top is written in the same way there.
+        const e = extraOf(l.replace(/^\s*@add\b[ \t]*:?[ \t]*/i, ""));
+        if (e && (e.kind !== "picture" || /^https:/.test(e.what))) out.push(`@add ${extraText(e)}`);
+        continue;
+      }
       if (word) { if (word[1].toLowerCase() === "use" && ANIMATIONS.has(word[2].toLowerCase())) out.push(l); continue; }
       // A picture of your own is only in this browser and on this website.
       const own = /^\s*!\[[^\]]*\]\(\s*<?(.+?)>?\s*\)\s*$/.exec(l);
