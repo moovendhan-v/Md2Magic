@@ -2,10 +2,12 @@ import { CircleAlert, Download, FileDown, Film as FilmIcon, FolderOpen, GitCompa
 import { DropdownMenu } from "radix-ui";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ANIMATIONS } from "@/animations";
+import { AppSwitcher } from "@/components/apps";
 import { AskAi } from "@/components/ask-ai";
 import { Gallery } from "@/components/gallery";
 import { Player } from "@/components/player";
 import { textOf, Versions } from "@/components/versions";
+import { ThemeToggle } from "@/components/theme";
 import { Button } from "@/components/ui/button";
 import { picturesOf, type Drawn } from "@/lib/ask";
 import { check, type Note } from "@/lib/check";
@@ -202,12 +204,14 @@ export function App() {
   return (
     <div className="flex min-h-dvh flex-col lg:h-dvh">
       <header className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b px-4 py-2.5">
-        <h1 className="flex items-center gap-2 font-display text-lg font-extrabold tracking-tight" style={{ fontStretch: "expanded" }}><img src="/logo.svg" alt="" className="size-7" /> md2video</h1>
+        {!local && <AppSwitcher here="md2video" />}
+        <h1 className="font-display text-lg font-extrabold tracking-tight" style={{ fontStretch: "expanded" }}><a href={local ? "https://md2video.cybertechmind.com" : "/"} className="flex items-center gap-2 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring"><img src="/logo.svg" alt="" className="size-7" /> md2video</a></h1>
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2 xl:ml-auto">
           <Choice name="Format" value={settings.format} of={FORMATS} onPick={pick("format")} />
           <Choice name="Theme" value={settings.theme} of={THEMES} onPick={pick("theme")} />
           <Choice name="Voice" value={settings.voice} of={VOICES} onPick={pick("voice")} />
           <Choice name="Music" value={settings.music} of={MUSIC} onPick={pick("music")} />
+          <ThemeToggle />
           <Button onClick={() => void save()} disabled={!!work || drawing || !timed.length} className="bg-video text-white hover:bg-video/85"><Download /> Download MP4</Button>
         </div>
       </header>

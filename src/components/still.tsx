@@ -19,7 +19,7 @@ export function useReady(film: Film): Ready | undefined {
   return ready;
 }
 /** The end of a scene as a small picture, which moves while someone points at it. */
-export function Still({ ready, scene = 0 }: { ready?: Ready; scene?: number }) {
+export function Still({ ready, scene = 0, className = "max-h-80" }: { ready?: Ready; scene?: number; className?: string }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const [plays, setPlays] = useState(false);
   const { w, h } = PAGES[ready?.timed.film.settings.format ?? "wide"];
@@ -43,5 +43,5 @@ export function Still({ ready, scene = 0 }: { ready?: Ready; scene?: number }) {
     step();
     return () => cancelAnimationFrame(frame);
   }, [ready, plays, scene, w, h]);
-  return <canvas ref={canvas} width={w / 3} height={h / 3} onPointerEnter={() => setPlays(!matchMedia("(prefers-reduced-motion: reduce)").matches)} onPointerLeave={() => setPlays(false)} className="block h-auto max-h-80 w-full object-contain" aria-hidden />;
+  return <canvas ref={canvas} width={w / 3} height={h / 3} onPointerEnter={() => setPlays(!matchMedia("(prefers-reduced-motion: reduce)").matches)} onPointerLeave={() => setPlays(false)} className={`block h-auto w-full object-contain ${className}`} aria-hidden />;
 }

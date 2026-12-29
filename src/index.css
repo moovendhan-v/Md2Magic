@@ -9,6 +9,7 @@
 
 @theme inline {
   --color-video: #e11d48;
+  --color-field: #be123c;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
@@ -147,3 +148,5 @@ html {
 html.dark {
   color-scheme: dark;
 }
+
+@keyframes front-filling { from { transform: scaleX(0); } }
