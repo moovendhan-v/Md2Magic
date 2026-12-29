@@ -60,7 +60,7 @@ async function main() {
     let loaded = 0;
     const say = (s: string) => { if (s !== last) process.stderr.write(process.stderr.isTTY ? `\r\x1b[K${s}` : `${s}\n`); last = s; };
     say("Drawing");
-    await make(file, out, (n) => say(n.video !== undefined ? `Making the video: ${Math.floor(n.video * 10) * 10}%` : n.loading !== undefined ? `Loading the voice, only this once: ${(loaded = Math.max(loaded, Math.floor(n.loading / 10) * 10))}%` : `Making the voice: ${n.voice} of ${n.of} lines`), stop.signal).finally(() => process.stderr.isTTY && process.stderr.write("\r\x1b[K"));
+    await make(file, out, (n) => say(n.video !== undefined ? `Making the video: ${Math.floor(n.video * 10) * 10}%` : typeof n.loading === "number" ? `Loading the voice, only this once: ${(loaded = Math.max(loaded, Math.floor(n.loading / 10) * 10))}%` : `Making the voice: ${n.voice} of ${n.of} lines`), stop.signal).finally(() => process.stderr.isTTY && process.stderr.write("\r\x1b[K"));
     return console.log(out);
   }
   const port = Number(o.port);

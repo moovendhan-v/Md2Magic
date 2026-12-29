@@ -9,7 +9,7 @@ import { pipeline } from "node:stream/promises";
 import { Say, WEB } from "./files.ts";
 
 const TYPES: Record<string, string> = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".woff2": "font/woff2", ".ogg": "audio/ogg", ".wasm": "application/wasm" };
-export interface News { done?: boolean; error?: string; video?: number; voice?: number; of?: number; loading?: number }
+export interface News { done?: boolean; error?: string; video?: number; voice?: number; of?: number; loading?: number | null }
 const html = (s: string) => s.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
 
 /** Serves the app and one file, only to this computer. `out` is where a video goes. */
