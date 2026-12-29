@@ -12,6 +12,14 @@ npm run package && npm test && npm run test:pictures
 
 The last one needs Chrome.
 
+## A new template
+
+Put one complete Markdown file in `examples/<Genre>/`, for example `examples/Science/moon-phases.md`. The editor uses the folder name as the genre. Give the file a short title and add a link to the table in the README.
+
+Add an entry in `examples/catalog.json` keyed by the relative path without `.md`, such as `Science/moon-phases`. Write an `about` sentence that says when to pick it and what problem it solves. Use `like` for alternative phrases people might search for, separated by semicolons. The editor and MCP share this catalog. The theme and format come from the file itself.
+
+Open it from **Script → Templates** and check the result before submitting.
+
 ## A new animation
 
 Make a folder in `src/animations` with an `index.ts` and an `example.md`. It is found by itself: no list has to be changed.

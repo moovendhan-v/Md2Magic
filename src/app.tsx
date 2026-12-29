@@ -8,6 +8,7 @@ import { Editor, type EditorHandle } from "@/components/editor";
 import { Player } from "@/components/player";
 import { addMedia, isMediaFile, OwnFiles, type Kind } from "@/components/own-files";
 import { Shelf } from "@/components/shelf";
+import { Templates } from "@/components/templates";
 import { Window } from "@/components/window";
 import { Resizer, useSize } from "@/components/resizer";
 import { SaveTo } from "@/components/save-to";
@@ -29,6 +30,7 @@ import { Repository, useRepo } from "@/components/repository";
 import { Library, type Shelves } from "@/components/library";
 import { Elements, Panel, Sound, Texts, Transitions } from "@/components/panels";
 import { Stage } from "@/components/stage";
+import { EXAMPLES } from "@/lib/templates";
 import { local } from "@/lib/local";
 import { filled, useFilled } from "@/lib/filled";
 import { ask, HUB, opened, setOpened, wanted } from "@/lib/repo";
@@ -42,9 +44,6 @@ import { linesOf, addMusic, makeVoice, missingOf, musicOf, soundsOf, type VoiceN
 import { setSetting } from "@/lib/setting";
 import { sceneAt, srtOf, timeFilm } from "@/lib/time";
 import SAMPLE from "../examples/sign-in.md?raw";
-
-/** Every file in the folder `examples`. */
-const EXAMPLES = Object.values(import.meta.glob<string>("../examples/*.md", { eager: true, query: "?raw", import: "default" })).map((md) => ({ md, title: readFilm(md).title }));
 
 const KEY = "md2video-draft";
 const kept = () => {
@@ -133,7 +132,7 @@ export function App() {
 
   const [isIcon, setIsIcon] = useState<(name: string) => boolean>();
   const notes = useMemo(() => (calm ? check(calm, ANIMATIONS, isIcon) : []), [calm, isIcon]);
-  const [open, setOpen] = useState<"ai" | "versions" | "save" | "">("");
+  const [open, setOpen] = useState<"ai" | "templates" | "versions" | "save" | "">("");
   /** A file of your own is asked for, and what is to be done with it. */
   const [asks, setAsks] = useState<{ kind: Kind; now?: string; take: (id: string) => void } | null>(null);
   const editor = useRef<EditorHandle>(null);
@@ -443,14 +442,7 @@ export function App() {
           <div className="flex min-h-0 min-w-0 flex-1 flex-col">
           {tab === "text" && <div className="flex flex-wrap items-center border-b px-2 py-1.5 [&_[data-size=sm]]:px-1.5">
             <Button variant="ghost" size="sm" onClick={() => setOpen("ai")}><Sparkles /> Ask AI</Button>
-            <DropdownMenu.Root>
-              <DropdownMenu.Trigger asChild><Button variant="ghost" size="sm"><FilmIcon /> Examples</Button></DropdownMenu.Trigger>
-              <DropdownMenu.Portal>
-                <DropdownMenu.Content align="start" sideOffset={6} className="z-50 min-w-56 rounded-xl border bg-popover p-1 text-sm text-popover-foreground shadow-lg">
-                  {EXAMPLES.map((e) => <DropdownMenu.Item key={e.title} onSelect={() => { setOpened(); setMd(e.md); }} className="cursor-pointer rounded-lg px-3 py-2 outline-none data-highlighted:bg-muted">{e.title}</DropdownMenu.Item>)}
-                </DropdownMenu.Content>
-              </DropdownMenu.Portal>
-            </DropdownMenu.Root>
+            <Button variant="ghost" size="sm" onClick={() => setOpen("templates")}><FilmIcon /> Templates</Button>
             <Button variant="ghost" size="sm" onClick={() => setOpen("versions")}><GitCompare /> Changes</Button>
             <span className="ml-auto flex">
               {local ? <span className="self-center px-2 text-xs text-muted-foreground" title="What you type is written into this file">{local.file}</span> : (
@@ -517,6 +509,14 @@ export function App() {
           <Timeline md={md} ready={ready} sounds={sounds} music={music} missing={missing} making={work?.what === "voice"} playback={playback} picked={picked} onPick={setPicked} onLine={(n, mark) => { if (tab === "text") toLine(n, mark); }} onChange={(v) => { setMd(v); setCalm(v); }} undo={undo} redo={redo} top={top} onTop={showTop} onEnter={(s) => { setPicked(s); setTab("enter"); }} onDropped={(kind, value, at) => dropped(kind, value, at)} onFile={(f, at) => { const fail = (e: Error) => setProblem(e.message); if (isMusicFile(f.name)) void addMusic(f).then(takeMusic, fail); else if (isMediaFile(f.name)) void addMedia(f).then((id) => addOwn(id, at), fail); }} />
         </div>
       </main>
+      {open === "templates" && <Templates onClose={() => setOpen("")} onPick={(text) => {
+        setOpened();
+        setOver(null);
+        setProblem("");
+        apply(text);
+        showScene(0);
+        setOpen("");
+      }} />}
       {open === "versions" && <Versions md={md} onTake={(m) => { setMd(m); setOpen(""); }} onClose={() => setOpen("")} />}
       {asks && <Window title={asks.kind === "music" ? "Music of your own" : "A picture or a video"} onClose={() => setAsks(null)}><OwnFiles kind={asks.kind} now={asks.now} onPick={(id) => { asks.take(id); setAsks(null); }} /></Window>}
       {open === "save" && <SaveTo name={`videos/${fileName(film.title)}.md`} text={md} onClose={() => setOpen("")} />}

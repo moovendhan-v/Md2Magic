@@ -72,11 +72,41 @@ test("the page is only for this computer and for the page itself", { skip }, asy
   assert.match(new TextDecoder().decode((await events.read()).value), /data/);
   await events.cancel();
 });
+test("MCP finds whole templates by problem and returns the original source", { skip }, () => {
+  const cases = [
+    ["intermittent Playwright failures in CI", "flaky-test"],
+    ["slow Postgres query", "slow-query"],
+    ["undo a bad release", "rollback"],
+    ["rename API field", "api-migration"],
+    ["memory keeps growing", "memory-leak"],
+    ["architecture decision record", "design-decision"],
+  ];
+  const calls = [
+    ...cases.map(([words]) => ({ name: "find_film_template", arguments: { words } })),
+    { name: "find_film_template" },
+    { name: "get_film_template", arguments: { id: "Engineering/rollback" } },
+    { name: "get_film_template", arguments: { id: "unknown" } },
+    { name: "find_film_template", arguments: { words: "zzzxxyy" } },
+  ];
+  const input = calls.map((params, id) => JSON.stringify({ jsonrpc: "2.0", method: "tools/call", id, params })).join("\n") + "\n";
+  const results = execFileSync(process.execPath, [CLI, "mcp"], { input, encoding: "utf8" }).trim().split("\n")
+    .map((line) => JSON.parse(line)).sort((a, b) => a.id - b.id).map((r) => r.result);
+  const text = (i) => results.at(i).content[0].text;
+  for (const [i, [words, slug]] of cases.entries()) assert.equal(JSON.parse(text(i))[0].id, `Engineering/${slug}`, words);
+  const all = JSON.parse(text(-4));
+  const catalog = JSON.parse(readFileSync(new URL("../examples/catalog.json", import.meta.url), "utf8"));
+  assert.deepEqual(all.map((t) => t.id).sort(), Object.keys(catalog).sort());
+  for (const t of all) assert.ok(t.title && t.description && t.genre && t.look.theme && t.look.accent, t.id);
+  assert.equal(text(-3), readFileSync(new URL("../examples/Engineering/rollback.md", import.meta.url), "utf8"));
+  assert.equal(results.at(-2).isError, true);
+  assert.deepEqual(JSON.parse(text(-1)), []);
+});
+
 test("the MCP server", { skip }, () => {
   const ask = [{ method: "initialize", params: {} }, { method: "tools/list" }, { method: "tools/call", params: { name: "film_guide" } }, { method: "tools/call", params: { name: "check_film", arguments: { file: "nothing.md" } } }, { method: "nope" }].map((m, id) => JSON.stringify({ jsonrpc: "2.0", id, ...m })).join("\n");
   const got = execFileSync(process.execPath, [CLI, "mcp"], { input: `${ask}\n`, encoding: "utf8" }).trim().split("\n").map((l) => JSON.parse(l)).sort((a, b) => a.id - b.id);
   assert.equal(got[0].result.serverInfo.name, "md2video");
-  assert.deepEqual(got[1].result.tools.map((x) => x.name), ["film_guide", "find_animation", "check_film", "film_changes", "make_video"]);
+  assert.deepEqual(got[1].result.tools.map((x) => x.name), ["film_guide", "find_animation", "find_film_template", "get_film_template", "check_film", "film_changes", "make_video"]);
   assert.match(got[2].result.content[0].text, /How to write a film/);
   assert.equal(got[3].result.isError, true);
   assert.equal(got[4].error.code, -32601);

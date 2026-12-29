@@ -1,6 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { createInterface } from "node:readline";
+import { EXAMPLES, templatesFor } from "../src/lib/templates.ts";
 import GUIDE from "../docs/guide.md?raw";
 import { animations, changed, checked, Say, shown } from "./files.ts";
 import { make, srtFor } from "./open.ts";
@@ -15,6 +16,25 @@ const read = (file: string) => { if (!existsSync(file)) throw new Say(`There is 
 export const TOOLS: Tool[] = [
   { name: "film_guide", description: "How to write a film as a Markdown file: settings, scenes, the voice and the camera, diagrams, and what makes it good. Read this before you write one.", run: () => GUIDE },
   { name: "find_animation", description: "Find the animations that fit what a scene should show, by meaning. Each comes with an example that you can change.", args: { words: "What the scene shows, such as: how our system changed over the years" }, needs: ["words"], run: (a) => shown(animations(a.words).slice(0, 4)) },
+  {
+    name: "find_film_template",
+    description: "Choose a complete film by the problem to solve. Compare titles, use cases and theme settings, then call get_film_template with the best id.",
+    args: { words: "Situation and desired result, e.g. a Playwright test fails intermittently in CI. Omit to browse all templates." },
+    run: ({ words = "" }) => {
+      const hits = templatesFor(words);
+      return JSON.stringify((words.trim() ? hits.slice(0, 4) : hits).map(({ id, title, genre, about, look }) => ({ id, title, genre, description: about, look })));
+    },
+  },
+  {
+    name: "get_film_template",
+    description: "Get the editable Markdown and theme of one film. Keep the structure and replace the example facts with the user's own.",
+    args: { id: "An exact id returned by find_film_template" }, needs: ["id"],
+    run: ({ id }) => {
+      const template = EXAMPLES.find((t) => t.id === id);
+      if (!template) throw new Say("Unknown template. Choose an id from find_film_template.");
+      return template.md;
+    },
+  },
   { name: "check_film", description: "Check a film. It names each mistake with its line and how to put it right. Do this after every change, until it says ready.", args: { file: "The path of the Markdown file" }, needs: ["file"], run: (a) => checked(a.file!, read(a.file!)).text },
   { name: "film_changes", description: "What changed in a film, scene by scene, since a Git commit, an older Markdown file, or a video that md2video made. Use it to say what a new version does differently.", args: { file: "The path of the Markdown file", since: "A commit, branch or tag, or the path of an older .md or .mp4. Without it, the last commit." }, needs: ["file"], run: (a) => { read(a.file!); return changed(a.file!, a.since || undefined); } },
   { name: "make_video", description: "Make the animated video, an MP4, from a Markdown film that is ready. It takes a few minutes, and it needs Chrome or Edge on this computer.", args: { file: "The path of the Markdown file", out: "The path of the MP4. Without it, beside the file.", srt: "yes: also the subtitles as a file (.srt) beside the video, for YouTube and others", subtitles: "no: none in the picture, for a website that shows the .srt" }, needs: ["file"], writes: true, run: async (a) => {
