@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Database, FileText, LayoutGrid, Network, Presentation, Webhook } from "lucide-react";
+import { Clapperboard, Database, FileText, LayoutGrid, Network, Presentation, Webhook } from "lucide-react";
 import { appLinks } from "../lib/apps";
 
 const LOOK = {
@@ -9,6 +9,7 @@ const LOOK = {
   arch: [Network, "bg-violet-600 text-white"],
   db: [Database, "bg-emerald-700 text-white"],
   api: [Webhook, "bg-cyan-700 text-white"],
+  video: [Clapperboard, "bg-rose-600 text-white"],
 } as const;
 
 /* A button that opens the list of the other apps, below it or (up) above it. */
