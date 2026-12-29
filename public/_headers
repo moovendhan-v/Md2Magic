@@ -1,5 +1,5 @@
 /*
-  Content-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data:; frame-src https://md2arch.cybertechmind.com https://md2slides.cybertechmind.com; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'self' https://md2magic.cybertechmind.com
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: https:; frame-src https://md2arch.cybertechmind.com https://md2slides.cybertechmind.com; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'self' https://md2magic.cybertechmind.com
   X-Content-Type-Options: nosniff
   Referrer-Policy: no-referrer
 /assets/*

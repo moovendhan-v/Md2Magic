@@ -1,6 +1,7 @@
 import { Search } from "lucide-react";
 import { useDeferredValue, useEffect, useMemo, useState } from "react";
 import { ANIMATIONS } from "@/animations";
+import { Paged } from "@/components/paged";
 import { Still, useReady } from "@/components/still";
 import { EFFECT } from "@/components/timeline";
 import { readFilm, type Settings } from "@/lib/film";
@@ -40,12 +41,13 @@ export function Gallery({ settings, onPick }: { settings: Settings; onPick: (exa
     return found.filter((f) => f.score > 0 && f.score >= found[0].score * 0.55).slice(0, 9).map((f) => f.item);
   }, [asked, meaning]);
   return (
-    <div className="h-[45dvh] overflow-y-auto p-3 lg:h-auto lg:min-h-0 lg:flex-1" style={{ containerType: "inline-size" }}>
-      <label className="flex h-10 items-center gap-2 rounded-lg border bg-muted/40 px-3 focus-within:ring-2 focus-within:ring-ring">
+    <div className="flex h-[60dvh] flex-col lg:h-auto lg:min-h-0 lg:flex-1" style={{ containerType: "inline-size" }}>
+      <label className="mx-3 mt-3 flex shrink-0 h-10 items-center gap-2 rounded-lg border bg-muted/40 px-3 focus-within:ring-2 focus-within:ring-ring">
         <Search className="size-4 shrink-0 text-muted-foreground" />
         <input type="search" value={words} onChange={(e) => setWords(e.target.value)} placeholder="What do you want to show?" aria-label="Find an animation" className="min-w-0 flex-1 bg-transparent text-sm outline-none" />
       </label>
-      <p className="my-2.5 text-xs text-muted-foreground">Click to add it behind the chosen scene, or drag it to the timeline: between two scenes, or onto one.</p>
+      <p className="mx-3 my-2 shrink-0 text-xs text-muted-foreground">Click to add it behind the chosen scene, or drag it to the timeline: between two scenes, or onto one.</p>
+      <Paged count={shown.length} className="px-3 pb-3">
       <ul className="grid grid-cols-2 gap-2.5 @2xl:grid-cols-3">
         {shown.map((a) => (
           <li key={a.id}>
@@ -61,6 +63,7 @@ export function Gallery({ settings, onPick }: { settings: Settings; onPick: (exa
         ))}
       </ul>
       {!shown.length && <p className="text-sm text-muted-foreground">Nothing fits that. Try other words.</p>}
+      </Paged>
     </div>
   );
 }

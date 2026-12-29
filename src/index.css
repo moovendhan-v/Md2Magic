@@ -154,6 +154,9 @@ html.dark {
 /* The colours of the text. Each can be read on its ground. */
 .md-colors { --word: #7c3aed; --name: #0369a1; --text: #15803d; --number: #b45309; --voice: #be123c; --quiet: #71717a; }
 .dark .md-colors { --word: #c4b5fd; --name: #7dd3fc; --text: #86efac; --number: #fcd34d; --voice: #fda4af; --quiet: #8e8e99; }
+/* A click on it shows what else can stand there. */
+.md-spot { text-decoration: underline dotted color-mix(in oklab, currentColor 55%, transparent); text-underline-offset: 4px; text-decoration-thickness: 1.5px; border-radius: 3px; }
+.md-over { background: color-mix(in oklab, currentColor 22%, transparent); text-decoration-style: solid; }
 /* Only colours: another weight of the letters would move them away from the cursor. */
 .md-head { color: var(--voice); }
 .md-voice, .md-less { color: var(--voice); }

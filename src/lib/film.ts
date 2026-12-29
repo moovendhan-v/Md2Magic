@@ -80,12 +80,16 @@ export function frontOf(md: string): [Record<string, string>, string] {
   return [Object.fromEntries(all), md.slice(m[0].length)];
 }
 
+/** Music of your own: the name of a file, or an address. */
+export const isMusicFile = (id: string) => /\.(mp3|m4a|aac|ogg|oga|opus|wav|flac)$/i.test(id) && !/[\\/]/.test(id);
+export const isOwnMusic = (id = "") => /^https:\/\/\S+$/i.test(id) || isMusicFile(id);
+
 const one = <T extends string>(v: string | undefined, of: readonly T[], or: T) => (of.includes(v as T) ? (v as T) : or);
 export const CHOICES = { music: ["none", "calm", "focus", "bright"], theme: ["light", "dark"], format: ["wide", "square", "tall"], voice: ["af_heart", "am_michael", "bf_emma", "bm_george", "eleanor", "otis", "edith", "frank", "none"] } as const;
 const settingsOf = (f: Record<string, string>): Settings => ({
   version: Math.max(1, Math.trunc(Number(f.version)) || 1),
   voice: one(f.voice, CHOICES.voice, "af_heart"),
-  music: one(f.music, CHOICES.music, "calm"),
+  music: isOwnMusic(f.music) ? f.music : one(f.music, CHOICES.music, "calm"),
   theme: one(f.theme, CHOICES.theme, "light"),
   format: one(f.format, CHOICES.format, "wide"),
   accent: /^#[0-9a-f]{6}$/i.test(f.accent ?? "") ? f.accent : ACCENT,

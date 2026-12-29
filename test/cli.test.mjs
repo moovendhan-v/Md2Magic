@@ -41,6 +41,17 @@ test("the page is only for this computer and for the page itself", { skip }, asy
   assert.equal((await fetch(`${url}_film/text`, { method: "PUT", body: "# Two\n" })).status, 403);
   assert.equal((await fetch(`${url}_film/text`, { method: "PUT", body: "# Two\n", headers })).status, 204);
   assert.equal(readFileSync(file, "utf8"), "# Two\n");
+  // Files of your own: only sounds, pictures and videos beside the film, and to read, only what the film names.
+  const own = (name, more) => fetch(`${url}_film/own?name=${encodeURIComponent(name)}`, { headers, ...more });
+  writeFileSync(join(dir, "secret.mp3"), "no");
+  assert.equal((await own("secret.mp3")).status, 404);
+  for (const bad of ["../x.mp3", "open.md", ".env", ".x.mp3", "a/b.mp3"]) for (const method of ["GET", "PUT"]) assert.equal((await own(bad, { method, ...(method === "PUT" && { body: "x" }) })).status, 400, bad);
+  assert.equal((await own("song.mp3", { method: "PUT", body: "la" })).status, 204);
+  assert.equal((await own("song.mp3", { method: "PUT", body: "la" })).status, 204);
+  assert.equal((await own("song.mp3", { method: "PUT", body: "other" })).status, 409);
+  assert.equal(readFileSync(join(dir, "song.mp3"), "utf8"), "la");
+  writeFileSync(file, "---\nmusic: song.mp3\n---\n# Two\n");
+  assert.equal(await (await own("song.mp3")).text(), "la");
   // A video is only taken by `make`.
   assert.equal((await fetch(`${url}_film/video`, { method: "PUT", body: "x", headers })).status, 404);
   const events = (await fetch(`${url}_film/events?token=${headers["x-md2video"]}`)).body.getReader();

@@ -1,13 +1,9 @@
 import { arch } from "./ask.ts";
-import type { Film } from "./film.ts";
+import { isOwnMusic, type Film } from "./film.ts";
+import { keepOwn, ownFile } from "./own.ts";
 import type { Timed } from "./time.ts";
 
 export type Sounds = Map<string, AudioBuffer>;
-/** The small model makes speech faster than it is said. The large one sounds best, and many computers need longer for a sentence than it lasts. */
-export const FAST = [["eleanor", "Eleanor, calm"], ["otis", "Otis, deep"], ["edith", "Edith, soft"], ["frank", "Frank, rough"]] as const;
-export const BEST = [["af_heart", "Heart, American"], ["am_michael", "Michael, American"], ["bf_emma", "Emma, British"], ["bm_george", "George, British"]] as const;
-export const isFast = (voice: string) => FAST.some(([id]) => id === voice);
-export const MUSIC = [["none", "No music"], ["calm", "Calm"], ["focus", "Focus"], ["bright", "Bright"]] as const;
 export const linesOf = (film: Film) => (film.settings.voice === "none" ? [] : [...new Set(film.scenes.flatMap((s) => s.beats.map((b) => b.text)).filter(Boolean))]);
 
 /** Only for reading sound files: it never plays. */
@@ -62,12 +58,40 @@ export function makeVoice(film: Film, tell: (n: VoiceNews) => void, signal: Abor
   });
 }
 
+/** Own music gets as loud as the tracks that are here, so that the voice stays clear above it. */
+const LOUD = 0.085;
+function evened(sound: AudioBuffer) {
+  const all = Array.from({ length: sound.numberOfChannels }, (_, i) => sound.getChannelData(i));
+  let [sum, most, n] = [0, 0, 0];
+  for (const data of all) for (let i = 0; i < data.length; i += 7) { sum += data[i] ** 2; most = Math.max(most, Math.abs(data[i])); n++; }
+  const by = Math.min(LOUD / Math.max(1e-4, Math.sqrt(sum / Math.max(1, n))), 0.9 / Math.max(1e-4, most), 12);
+  for (const data of all) for (let i = 0; i < data.length; i++) data[i] *= by;
+  return sound;
+}
+const decoded = async (file: Blob) => {
+  if (file.size > 80_000_000) throw new Error("This file is larger than 80 MB.");
+  return evened(await reader().decodeAudioData(await file.arrayBuffer()).catch(() => { throw new Error("This is not a sound file that your browser can read."); }));
+};
+/** Loads music of your own, or says why that does not work. */
+export async function tryMusic(id: string) {
+  const track = Promise.resolve(tracks.get(id) ?? ownFile(id).then(decoded));
+  await track;
+  tracks.set(id, track);
+}
+/** Keeps a sound file from the computer, and gives back its name. */
+export async function addMusic(file: File) {
+  const track = await decoded(file);
+  const id = await keepOwn(file);
+  if (!isOwnMusic(id)) throw new Error("The name of the file has to end with .mp3, .m4a, .ogg, .wav or .flac.");
+  tracks.set(id, Promise.resolve(track));
+  return id;
+}
 const tracks = new Map<string, Promise<AudioBuffer>>();
 export function musicOf(film: Film): Promise<AudioBuffer> | null {
   const id = film.settings.music;
   if (id === "none") return null;
   if (!tracks.has(id)) {
-    const track = fetch(`/music/${id}.ogg`).then((r) => r.arrayBuffer()).then((b) => reader().decodeAudioData(b));
+    const track = isOwnMusic(id) ? ownFile(id).then(decoded) : fetch(`/music/${id}.ogg`).then((r) => r.arrayBuffer()).then((b) => reader().decodeAudioData(b));
     tracks.set(id, track);
     track.catch(() => tracks.delete(id));
   }

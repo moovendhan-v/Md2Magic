@@ -1,4 +1,4 @@
-import { CHOICES, frontOf, readFilm, VERSION, type Scene } from "./film.ts";
+import { CHOICES, frontOf, isOwnMusic, readFilm, VERSION, type Scene } from "./film.ts";
 import ARCH_ICONS from "./arch-icons.json" with { type: "json" };
 import { timeFilm } from "./time.ts";
 
@@ -65,7 +65,7 @@ export function check(source: string, known: Known[], icons?: (name: string) => 
   for (const [name, value] of Object.entries(front)) {
     if (!SETTINGS.includes(name)) add(lineOf(name), `There is no setting \`${name}\`.${nearest(name, SETTINGS) || ` The settings are ${list(SETTINGS)}.`}`);
     const of = CHOICES[name as keyof typeof CHOICES] as readonly string[] | undefined;
-    if (of && !of.includes(value)) add(lineOf(name), `\`${name}: ${value}\` is not known, so the usual one is used. Take one of ${list(of)}.`);
+    if (of && !of.includes(value) && !(name === "music" && isOwnMusic(value))) add(lineOf(name), `\`${name}: ${value}\` is not known, so the usual one is used. Take one of ${list(of)}.${name === "music" ? " For your own, write the name of a file such as `song.mp3`, or a link that begins with `https://`." : ""}`);
   }
   if (front.accent && !/^#[0-9a-f]{6}$/i.test(front.accent)) add(lineOf("accent"), `\`accent\` is a colour with six digits, such as \`"#2563eb"\`.`);
   if (front.version && !/^\d+$/.test(front.version)) add(lineOf("version"), "`version` is a whole number, such as `version: 1`.");

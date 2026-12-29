@@ -19,7 +19,7 @@ This page is for people and for AI. To have an AI write a film, give it this pag
 | `format` | `wide`, `square`, `tall` | `wide` |
 | `theme` | `light`, `dark` | `light` |
 | `voice` | `af_heart`, `am_michael`, `bf_emma`, `bm_george`: the most natural. `eleanor`, `otis`, `edith`, `frank`: made much faster. Or `none` | `af_heart` |
-| `music` | `none`, `calm`, `focus`, `bright` | `calm` |
+| `music` | `none`, `calm`, `focus`, `bright`. Or your own: a file name such as `song.mp3`, or a link that begins with `https://` | `calm` |
 | `accent` | A colour such as `"#2563eb"` | `"#e11d48"` |
 | `credit` | `false` leaves out the last picture | `true` |
 | `source` | `false` leaves this file out of the MP4. Otherwise the video has it inside, so that it can be opened and changed again | `true` |

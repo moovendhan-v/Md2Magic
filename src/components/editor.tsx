@@ -1,38 +1,108 @@
-import { useImperativeHandle, useMemo, useRef, type Ref } from "react";
-import { colored } from "@/lib/colored";
+import { ChevronDown } from "lucide-react";
+import { useCallback, useImperativeHandle, useMemo, useRef, useState, type Ref } from "react";
+import { OptionMenu } from "@/components/option-menu";
+import { colored, type Piece } from "@/lib/colored";
+import { setAnimation } from "@/lib/edit";
+import type { Film } from "@/lib/film";
+import { spotsOf, type Menu, type Spot } from "@/lib/options";
 
 export interface EditorHandle {
-  /** The place of the cursor, in letters. */
-  cursor(): number;
   /** Goes to a line, from 1. `mark` chooses all of it. */
   goTo(line: number, mark?: boolean): void;
   put(cursor: number): void;
 }
+/** Which menu is open: that of a place in a line, or that of a scene. */
+type Open = { line: number; nth: number; typing: boolean } | { scene: number };
+
+/** The pieces of a line, cut where a place with a menu begins and ends. */
+function cut(pieces: Piece[], spots: Spot[]) {
+  let at = 0;
+  return pieces.flatMap(([kind, text]) => {
+    const start = at;
+    at += text.length;
+    const edges = [...new Set([start, at, ...spots.flatMap((s) => [s.from, s.to]).filter((x) => x > start && x < start + text.length)])].sort((a, b) => a - b);
+    return edges.slice(0, -1).map((from, i) => ({ kind, text: text.slice(from - start, edges[i + 1] - start), spot: spots.findIndex((s) => from >= s.from && from < s.to) }));
+  });
+}
 
 /**
  * The text in colours. The letters are written by a layer below a clear text field, and both wrap in the same way.
- * The stripe on the left has the colour that the scene has on the timeline.
+ * The stripe on the left has the colour that the scene has on the timeline. What has dots below it has a menu.
  */
-export function Editor({ md, colors, active, onChange, onScene, handle }: { md: string; colors: string[]; active: number; onChange: (md: string) => void; /** The cursor was put into a scene. */ onScene: (scene: number) => void; handle: Ref<EditorHandle> }) {
+export function Editor({ md, film, colors, names, active, onChange, onScene, onOwnMusic, handle }: {
+  md: string; film: Film; colors: string[]; /** The animation of each scene. */ names: string[]; active: number;
+  onChange: (md: string, typing: boolean) => void; /** The cursor was put into a scene. */ onScene: (scene: number) => void; onOwnMusic: () => void; handle: Ref<EditorHandle>;
+}) {
   const box = useRef<HTMLDivElement>(null);
   const field = useRef<HTMLTextAreaElement>(null);
   const page = useRef<HTMLDivElement>(null);
-  const lines = useMemo(() => colored(md), [md]);
+  const [open, setOpen] = useState<Open | null>(null);
+  const [over, setOver] = useState("");
+  const [at, setAt] = useState(-1);
+  const shown = useRef<string[]>([]);
+
+  const spots = useMemo(() => {
+    const byLine = new Map<number, Spot[]>();
+    for (const s of spotsOf(md)) byLine.set(s.line, [...(byLine.get(s.line) ?? []), s]);
+    return byLine;
+  }, [md]);
+  const heads = useMemo(() => new Map(film.scenes.map((s) => [s.line, s.id])), [film]);
+  const lines = useMemo(() => colored(md).map((l, i) => ({ scene: l.scene, pieces: cut(l.pieces, spots.get(i + 1) ?? []) })), [md, spots]);
+  const texts = useMemo(() => md.split("\n"), [md]);
+  const placeOf = (cursor: number) => {
+    const before = md.slice(0, cursor).split("\n");
+    return { line: before.length, column: before.at(-1)!.length };
+  };
+
   useImperativeHandle(handle, () => ({
-    cursor: () => field.current?.selectionStart ?? md.length,
     put: (cursor) => field.current?.setSelectionRange(cursor, cursor),
     goTo: (line, mark) => {
       const [el, row] = [box.current, page.current?.children[line - 1] as HTMLElement | undefined];
       if (!el || !row) return;
       if (mark) {
-        const from = md.split("\n").slice(0, line - 1).reduce((n, l) => n + l.length + 1, 0);
+        const from = texts.slice(0, line - 1).reduce((n, l) => n + l.length + 1, 0);
         field.current?.focus({ preventScroll: true });
-        field.current?.setSelectionRange(from, from + (md.split("\n")[line - 1]?.length ?? 0));
+        field.current?.setSelectionRange(from, from + (texts[line - 1]?.length ?? 0));
       }
       const { offsetTop: top, offsetHeight: tall } = row;
       if (mark ? top < el.scrollTop || top + tall > el.scrollTop + el.clientHeight : true) el.scrollTo({ top: Math.max(0, top - (mark ? el.clientHeight / 2 : 16)), behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
     },
-  }), [md]);
+  }), [texts]);
+
+  const onShown = useCallback((v: string[]) => void (shown.current = v), []);
+  const close = useCallback(() => { setOpen(null); setAt(-1); }, []);
+  const spot = open && "line" in open ? spots.get(open.line)?.[open.nth] : undefined;
+  const menu = useMemo((): Menu | null => {
+    if (spot) return spot.menu();
+    const s = open && "scene" in open ? film.scenes[open.scene] : undefined;
+    return s ? { title: "Show this scene as", kind: "animation", value: s.use ?? "", options: [], scene: s.id, pick: (v) => setAnimation(md, s.id, v || undefined) } : null;
+  }, [spot, open, film, md]);
+  const anchor = useCallback(() => {
+    if (!open) return;
+    if ("scene" in open) return page.current?.querySelector(`[data-chip="${open.scene}"]`)?.getBoundingClientRect();
+    const row = page.current?.children[open.line - 1];
+    return (row?.querySelector(`[data-spot="${open.nth}"]`) ?? row)?.getBoundingClientRect();
+  }, [open]);
+  const pick = (value: string, dragging = false) => {
+    if (!menu) return;
+    const next = menu.kind === "animation" && !value && menu.scene !== undefined ? setAnimation(md, menu.scene) : menu.pick(value);
+    onChange(next, dragging);
+    if (menu.once || value === "wait" || (spot && menu.kind === "animation" && !value)) close();
+    else setOpen((o) => (o && "line" in o ? { ...o, typing: false } : o));
+    if (!spot || document.activeElement !== field.current) return;
+    // A field whose text is changed puts its cursor at the very end.
+    const cursor = texts.slice(0, spot.line - 1).reduce((n, l) => n + l.length + 1, 0) + spot.from;
+    requestAnimationFrame(() => field.current?.setSelectionRange(cursor, cursor));
+  };
+
+  /** The place with a menu that is under the pointer. */
+  const under = (x: number, y: number) => {
+    for (const el of page.current?.querySelectorAll<HTMLElement>("[data-spot]") ?? []) {
+      const near = el.getBoundingClientRect();
+      if (y < near.top - 2 || y > near.bottom + 2) continue;
+      if ([...el.getClientRects()].some((r) => x >= r.left - 1 && x <= r.right + 1 && y >= r.top - 2 && y <= r.bottom + 2)) return { line: Number(el.dataset.line), nth: Number(el.dataset.spot) };
+    }
+  };
   const layer = "col-start-1 row-start-1 min-w-0 py-3 pr-4 pl-5 font-mono text-[13px] leading-[1.65] whitespace-pre-wrap [overflow-wrap:anywhere] [tab-size:2]";
   return (
     <div ref={box} className="relative h-[45dvh] overflow-y-auto bg-muted/30 focus-within:ring-2 focus-within:ring-ring focus-within:ring-inset lg:h-auto lg:min-h-0 lg:flex-1">
@@ -41,21 +111,59 @@ export function Editor({ md, colors, active, onChange, onScene, handle }: { md: 
           {lines.map(({ pieces, scene }, i) => (
             <div key={i} className={`relative min-h-[1.65em] ${scene >= 0 && scene === active ? "md-active" : ""}`}>
               {scene >= 0 && <i className="absolute -left-5 h-full w-[3px]" style={{ background: colors[scene] }} />}
-              {pieces.map(([kind, text], k) => (kind ? <span key={k} className={`md-${kind}`}>{text}</span> : text))}
+              {pieces.map(({ kind, text, spot: nth }, k) => {
+                const mine = open && "line" in open && open.line === i + 1 && open.nth === nth;
+                return nth >= 0 ? <span key={k} data-line={i + 1} data-spot={nth} className={`md-spot ${kind && `md-${kind}`} ${mine || over === `${i + 1} ${nth}` ? "md-over" : ""}`}>{text}</span> : kind ? <span key={k} className={`md-${kind}`}>{text}</span> : text;
+              })}
+              {heads.has(i + 1) && names[heads.get(i + 1)!] && (
+                <button type="button" tabIndex={-1} data-chip={heads.get(i + 1)} onClick={() => { const s = heads.get(i + 1)!; onScene(s); setAt(-1); setOpen({ scene: s }); }} className="pointer-events-auto absolute top-0 -right-2 z-10 flex h-[1.65em] items-center gap-0.5 rounded-md border bg-background px-1.5 font-sans text-[11px] text-muted-foreground hover:text-foreground">{names[heads.get(i + 1)!]}<ChevronDown className="size-3" /></button>
+              )}
             </div>
           ))}
         </div>
         <textarea
-          ref={field} aria-label="Markdown" value={md} spellCheck={false} autoCapitalize="off" autoCorrect="off"
-          onChange={(e) => onChange(e.target.value)}
-          onClick={(e) => {
-            const line = md.slice(0, e.currentTarget.selectionStart).split("\n").length;
-            const { scene } = lines[line - 1] ?? { scene: -1 };
-            if (scene >= 0) onScene(scene);
+          ref={field} aria-label="Markdown" aria-describedby="menus" value={md} spellCheck={false} autoCapitalize="off" autoCorrect="off"
+          onChange={(e) => {
+            const { value, selectionStart } = e.target;
+            onChange(value, true);
+            // After `music:` or `@use` and such, the menu comes by itself, and what is typed narrows it.
+            const before = value.slice(0, selectionStart).split("\n");
+            const here = spotsOf(value).filter((s) => s.line === before.length);
+            const nth = here.findIndex((s) => before.at(-1)!.length >= s.from && before.at(-1)!.length <= s.to && s.menu().kind !== "color");
+            if (nth >= 0 && (here[nth].from === here[nth].to || (open && "line" in open && open.typing && open.line === before.length))) { setAt(-1); setOpen({ line: before.length, nth, typing: true }); } else close();
           }}
-          className={`relative block resize-none overflow-hidden bg-transparent text-transparent caret-foreground outline-none selection:bg-video/30 selection:text-transparent ${layer}`}
+          onPointerMove={(e) => { const s = e.pointerType === "mouse" ? under(e.clientX, e.clientY) : undefined; setOver(s ? `${s.line} ${s.nth}` : ""); }}
+          onPointerLeave={() => setOver("")}
+          onClick={(e) => {
+            const { selectionStart: a, selectionEnd: b } = e.currentTarget;
+            const { scene } = lines[placeOf(a).line - 1] ?? { scene: -1 };
+            if (scene >= 0) onScene(scene);
+            const s = a === b || e.detail === 0 ? under(e.clientX, e.clientY) : undefined;
+            setAt(-1);
+            setOpen(s ? { ...s, typing: false } : null);
+          }}
+          onKeyDown={(e) => {
+            if (e.key === " " && e.ctrlKey) {
+              const { line, column } = placeOf(e.currentTarget.selectionStart);
+              const nth = (spots.get(line) ?? []).findIndex((s) => column >= s.from && column <= s.to);
+              if (nth >= 0) { setAt(0); setOpen({ line, nth, typing: false }); }
+              return e.preventDefault();
+            }
+            if (!menu) return;
+            const all = shown.current;
+            if (e.key === "Escape") close();
+            else if (e.key === "ArrowDown" && all.length) setAt(Math.min(all.length - 1, at + 1));
+            else if (e.key === "ArrowUp" && all.length) setAt(Math.max(0, at - 1));
+            else if (e.key === "Enter" && at >= 0 && all[at] !== undefined) { pick(all[at]); close(); }
+            else if (e.key === "Tab" && open && "line" in open && open.typing && all.length) { pick(all[Math.max(0, at)]); close(); }
+            else return;
+            e.preventDefault();
+          }}
+          className={`relative block resize-none overflow-hidden bg-transparent text-transparent caret-foreground outline-none selection:bg-video/30 selection:text-transparent ${over ? "cursor-pointer" : ""} ${layer}`}
         />
+        <span id="menus" className="sr-only">Control and Space opens a menu where there is something to choose.</span>
       </div>
+      {menu && open && <OptionMenu key={"line" in open ? `${open.line} ${open.nth}` : `scene ${open.scene}`} menu={menu} typed={"line" in open && open.typing && spot ? texts[spot.line - 1].slice(spot.from, spot.to) : ""} anchor={anchor} film={film} moment={md} active={at} onActive={setAt} onPick={pick} onClose={close} onOwnMusic={() => { close(); onOwnMusic(); }} onShown={onShown} />}
     </div>
   );
 }

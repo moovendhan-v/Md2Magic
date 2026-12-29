@@ -98,9 +98,9 @@ interface Drag { what: "scene" | "end" | "beat"; scene: number; beat?: number; x
 const HEADS = 44;
 const seconds = (n: number) => `${n > 0 ? "+" : ""}${n.toFixed(1)} s`;
 
-export function Timeline({ md, ready, sounds, music, missing, making, playback, picked, onPick, onLine, onChange, undo, redo }: {
+export function Timeline({ md, ready, sounds, music, missing, making, playback, picked, onPick, onLine, onChange, undo, redo, onFile }: {
   md: string; ready: Ready; sounds: Sounds; music: AudioBuffer | null; missing: Set<string>; making: boolean; playback: Playback;
-  picked: number; onPick: (scene: number) => void; onLine: (line: number, mark?: boolean) => void; onChange: (md: string) => void; undo?: () => void; redo?: () => void;
+  picked: number; onPick: (scene: number) => void; onLine: (line: number, mark?: boolean) => void; onChange: (md: string) => void; undo?: () => void; redo?: () => void; /** A file from the computer was dropped here. */ onFile: (file: File) => void;
 }) {
   const { timed } = ready;
   const { film } = timed;
@@ -193,6 +193,7 @@ export function Timeline({ md, ready, sounds, music, missing, making, playback, 
   };
 
   const overEffect = (e: React.DragEvent) => {
+    if (e.dataTransfer.types.includes("Files")) return e.preventDefault();
     if (!e.dataTransfer.types.includes(EFFECT)) return;
     e.preventDefault();
     const t = secondAt(e.clientX);
@@ -207,6 +208,10 @@ export function Timeline({ md, ready, sounds, music, missing, making, playback, 
     return () => clearTimeout(timer);
   }, [said]);
   const dropEffect = (e: React.DragEvent) => {
+    if (e.dataTransfer.files.length) {
+      e.preventDefault();
+      return onFile(e.dataTransfer.files[0]);
+    }
     const a = ANIMATIONS.find((x) => x.id === e.dataTransfer.getData(EFFECT));
     setLand(null);
     if (!a || !land) return;

@@ -138,6 +138,47 @@ async function drawnDiagram(d: Record<string, unknown>): Promise<DrawnDiagram> {
   }
 }
 
+const pictures = new Map<string, Promise<string>>();
+const asImage = (svg: string) => `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+/** A diagram in one of the ten styles of md2arch, as a small picture. */
+export function lookPicture(block: string, look: string, dark: boolean): Promise<string> {
+  const lines = block.split("\n").filter((l) => !/^\s*style\s*:?\s*[\w-]+\s*$/.test(l));
+  const at = lines.findIndex((l) => /^\s*diagram\s/.test(l));
+  if (look) lines.splice(at + 1, 0, `style: ${look}`);
+  const md = `\`\`\`md2arch\n${lines.join("\n")}\n\`\`\`\n`;
+  const key = `${dark} ${md}`;
+  if (!pictures.has(key)) {
+    const made = arch.ask(md, { dark }).then((d) => asImage(String(d.svg)));
+    pictures.set(key, made);
+    made.catch(() => pictures.delete(key));
+    if (pictures.size > 60) pictures.delete(pictures.keys().next().value!);
+  }
+  return pictures.get(key)!;
+}
+const iconPictures = new Map<string, string>();
+/** The icons of md2arch, cut out of a diagram that has them. */
+export async function archIcons(names: string[], dark: boolean): Promise<Map<string, string>> {
+  const key = (n: string) => `${dark} ${n}`;
+  const open = names.filter((n) => !iconPictures.has(key(n)));
+  if (open.length) {
+    const d = await arch.ask(`\`\`\`md2arch\ndiagram architecture\n${open.map((n, i) => `n${i} "x" [icon: ${n}]`).join("\n")}\n\`\`\`\n`, { dark });
+    const doc = new DOMParser().parseFromString(String(d.svg), "image/svg+xml");
+    const defs = [...doc.querySelectorAll("defs")].map((x) => x.outerHTML).join("");
+    open.forEach((n, i) => {
+      const icon = doc.querySelector(`[data-node="n${i}"] svg`);
+      if (!icon) return;
+      icon.setAttribute("xmlns", "http://www.w3.org/2000/svg");
+      if (!icon.getAttribute("viewBox")) icon.setAttribute("viewBox", `0 0 ${icon.getAttribute("width") ?? 24} ${icon.getAttribute("height") ?? 24}`);
+      ["x", "y"].forEach((a) => icon.removeAttribute(a));
+      icon.setAttribute("width", "64");
+      icon.setAttribute("height", "64");
+      if (defs) icon.insertAdjacentHTML("afterbegin", defs);
+      iconPictures.set(key(n), asImage(new XMLSerializer().serializeToString(icon)));
+    });
+  }
+  return new Map(names.flatMap((n) => (iconPictures.has(key(n)) ? [[n, iconPictures.get(key(n))!]] : [])));
+}
+
 /** One slide in the look of the film. What it says about itself, between `---` at its top, comes first. */
 function slideText(md: string, { settings: s }: Film) {
   const own = /^\s*---[ \t]*\n([\s\S]*?)\n---[ \t]*\n/.exec(md);

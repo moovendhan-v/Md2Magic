@@ -13,6 +13,13 @@ export async function iconsFor(ids: string[]): Promise<Icons> {
   return Object.fromEntries(ids.flatMap((id) => (set[camel(id)] ? [[id, set[camel(id)]]] : [])));
 }
 
+const kebab = (id: string) => id.replace(/([a-z0-9])([A-Z])/g, "$1-$2").replace(/([a-zA-Z])(\d)/g, "$1-$2").toLowerCase();
+/** All of them, by the names that can stand in a film. */
+export async function allIcons(): Promise<Icons> {
+  all ??= import("lucide").then((m) => m.icons as unknown as Icons);
+  return Object.fromEntries(Object.entries(await all).flatMap(([id, shapes]) => { const name = [kebab(id), id.toLowerCase()].find((n) => camel(n) === id); return name ? [[name, shapes]] : []; }));
+}
+
 /** Whether an icon with this name exists. */
 export async function iconTest() {
   all ??= import("lucide").then((m) => m.icons as unknown as Icons);

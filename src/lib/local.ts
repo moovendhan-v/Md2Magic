@@ -9,6 +9,10 @@ export const local = meta && {
   file: meta.dataset.file ?? "film.md",
   read: () => fetch(at("text"), { headers }).then((r) => r.text()),
   write: (md: string) => fetch(at("text"), { method: "PUT", headers, body: md }).then((r) => { if (!r.ok) throw new Error("The file could not be written."); }),
+  /** Puts a file beside the film. */
+  keep: (name: string, file: Blob) => fetch(at(`own?name=${encodeURIComponent(name)}`), { method: "PUT", headers, body: file }).then((r) => { if (!r.ok) throw new Error(r.status === 409 ? `There is another file “${name}” beside the film already.` : "The file could not be put beside the film."); }),
+  /** A file beside the film, if the film names it. */
+  beside: (name: string) => fetch(at(`own?name=${encodeURIComponent(name)}`), { headers }).then((r) => (r.ok ? r.blob() : null)),
   /** Calls `then` when someone else, such as an AI, changed the file. */
   watch(then: () => void) {
     const events = new EventSource(at(`events?token=${encodeURIComponent(meta.content)}`));

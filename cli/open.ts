@@ -9,6 +9,7 @@ import { pipeline } from "node:stream/promises";
 import { at as versionAt, commits, Say, WEB } from "./files.ts";
 
 const TYPES: Record<string, string> = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".woff2": "font/woff2", ".ogg": "audio/ogg", ".wasm": "application/wasm" };
+const OWN = /\.(mp3|m4a|aac|ogg|oga|opus|wav|flac|png|jpe?g|webp|gif|avif|svg|mp4|webm|mov|m4v)$/i;
 export interface News { done?: boolean; error?: string; video?: number; voice?: number; of?: number; loading?: number | null }
 const html = (s: string) => s.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
 
@@ -31,6 +32,25 @@ export async function serve(file: string, { port = 0, out, news }: { port?: numb
       if (what === "GET versions") return res.writeHead(200, json).end(JSON.stringify(commits(file)));
       if (what === "GET version") return res.writeHead(200, { "Content-Type": "text/plain; charset=utf-8" }).end(versionAt(file, url.searchParams.get("id") ?? ""));
       if (what === "PUT text" && !out) { await writeFile(file, await text(req)); return res.writeHead(204).end(); }
+      if (url.pathname === "/_film/own") {
+        // Only names of sounds, pictures and videos in the folder of the film, and to read them, only what the film names.
+        const name = url.searchParams.get("name") ?? "";
+        if (name !== basename(name) || /^\.|[\\/\0]/.test(name) || !OWN.test(name)) return res.writeHead(400).end();
+        const path = join(dirname(file), name);
+        if (req.method === "GET") {
+          if (!readFileSync(file, "utf8").includes(name) || !(await stat(path).catch(() => null))?.isFile()) return res.writeHead(404).end();
+          return createReadStream(path).pipe(res.writeHead(200, { "Content-Type": "application/octet-stream", "Cache-Control": "no-store" }));
+        }
+        if (req.method === "PUT" && !out) {
+          const part = `${path}.part`;
+          try {
+            await pipeline(req, createWriteStream(part));
+            // The same file again is no other file.
+            if (existsSync(path)) { if (!readFileSync(path).equals(readFileSync(part))) return res.writeHead(409).end(); } else await rename(part, path);
+          } finally { await rm(part, { force: true }); }
+          return res.writeHead(204).end();
+        }
+      }
       if (what === "POST news") { news?.(JSON.parse(await text(req))); return res.writeHead(204).end(); }
       if (what === "PUT video" && out) {
         // Under another name first, so that a video is never half there.
