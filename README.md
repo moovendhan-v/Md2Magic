@@ -37,7 +37,36 @@ Four questions that I ask before I merge. Which one would you add?
 ```
 ````
 
-[How to write a file](docs/guide.md) has all sizes, layouts and settings. More files are in [examples](examples).
+[How to write a file](docs/guide.md) has all sizes, layouts and settings. See [examples](examples) for the original designs.
+
+## Image templates
+
+Open **Design → Ready designs** and search by title, genre or size. Try `Food` for a recipe card or `carousel` for a post with several pages. Choose a design to replace the current post. Undo brings it back.
+
+Each file includes a caption. Edit the headings and the text inside the `caption` block, then change `sizes` to export for other platforms.
+
+Search by the problem, too. Try `intermittent CI failure` or `query latency`. With MCP, `find_image_template` returns short descriptions and theme settings. Pass one result’s `id` to `get_image_template` to read the full Markdown.
+
+| Genre | Template | When to pick it | Sizes |
+| --- | --- | --- | --- |
+| Engineering | [Rename an API field safely](examples/Engineering/api-migration.md) | Guide clients through a versioned API field rename with compatibility tests and a retirement checklist. | linkedin |
+| Engineering | [Choose where search runs](examples/Engineering/design-decision.md) | Compare local and server search for an offline app and record how to test the decision. | carousel |
+| Engineering | [Fix a flaky save test](examples/Engineering/flaky-test.md) | Reproduce a timing failure in Playwright and replace a fixed sleep with a retrying assertion. | carousel |
+| Engineering | [Clean up a React listener](examples/Engineering/memory-leak.md) | Show how to remove a React event listener and check for callbacks after unmount. | linkedin, blog |
+| Engineering | [Roll back a checkout release](examples/Engineering/rollback.md) | Give responders a one-page checklist for reversing a checkout rollout and verifying payment recovery. | slide, square |
+| Engineering | [Speed up an orders query](examples/Engineering/slow-query.md) | Diagnose a slow PostgreSQL orders query and compare execution plans before and after adding a composite index. | infographic, carousel |
+| Crafts | [Sew on a button](examples/Crafts/sew-a-button.md) | Teach a clothing repair from the supply list through the final fit check. | infographic, carousel |
+| Design | [Make focus visible](examples/Design/focus-ring.md) | Show a CSS focus outline and invite a keyboard navigation check. | blog, linkedin |
+| Events | [Poetry after dark](examples/Events/open-mic.md) | Announce a poetry night with a stage schedule and instructions for performers. | instagram, story |
+| Fiction | [The last train](examples/Fiction/last-train.md) | Tell a midnight mystery as a text conversation and ask readers to write the next message. | story, instagram |
+| Finance | [A bike by June](examples/Finance/bike-fund.md) | Break a savings goal into costs, monthly deposits and a chart of the projected balance. | linkedin |
+| Food | [Mint and lime cooler](examples/Food/lime-cooler.md) | Share a two-serving drink recipe with exact quantities in five numbered steps. | pinterest, square |
+| Gardening | [The seed swap](examples/Gardening/seed-swap.md) | Invite gardeners to a seed exchange and show how to prepare and label packets. | instagram, link |
+| Photography | [A walk in red](examples/Photography/colour-walk.md) | Give photographers a five-shot checklist for a street walk based on one colour. | square, story |
+| Quiz | [Guess the animal](examples/Quiz/animal-quiz.md) | Invite children to guess a sea creature from three clues before revealing the answer. | square |
+| Science | [A year on Mars](examples/Science/mars-year.md) | Explain orbital periods with a planet comparison and a birthday calculation. | carousel |
+| Sports | [Beat the press](examples/Sports/beat-the-press.md) | Introduce a football tactics video about finding a free teammate under pressure. | youtube, x |
+| Travel | [Kyoto by the river](examples/Travel/kyoto-walk.md) | Map out a morning walk with landmarks in order and a short packing list. | instagram |
 
 ## In a terminal
 

@@ -10,6 +10,14 @@ npm install && npm run dev
 npm run package && npm test
 ```
 
+## A new template
+
+Put one complete Markdown file in `examples/<Genre>/`, for example `examples/Science/mars-year.md`. The editor uses the folder name as the genre. Give the file a short title and add a link to the table in the README.
+
+Add an entry in `examples/catalog.json` keyed by the relative path without `.md`, such as `Science/mars-year`. Write an `about` sentence that says when to pick it and what problem it solves. Use `like` for alternative phrases people might search for, separated by semicolons. The editor and MCP share this catalog. The theme and sizes come from the file itself.
+
+Open it from **Design → Ready designs** and check the result before submitting.
+
 ## A new layout
 
 Write it in one of the files in `src/layouts`, and add it to the list in `src/layouts/index.ts`.

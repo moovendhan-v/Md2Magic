@@ -1,10 +1,11 @@
+import { templatesFor } from "@/lib/templates";
 import { ArrowUpRight, Circle, Images, Minus, Search, Square, Sparkles, X } from "lucide-react";
 import { useDeferredValue, useEffect, useMemo, useState } from "react";
 import { Few, Panel, Part, TILE, Words } from "@/components/controls";
 import { OwnFiles } from "@/components/own-files";
 import { Preview } from "@/components/still";
 import { Button } from "@/components/ui/button";
-import { CHOICES, isPicture, readDoc, type Settings } from "@/lib/doc";
+import { CHOICES, isPicture, type Settings } from "@/lib/doc";
 import { carry } from "@/lib/drag";
 import { type Extra, newExtra } from "@/lib/extras";
 import { allIcons, type Icons } from "@/lib/icons";
@@ -75,15 +76,26 @@ export function Pictures({ where, onWhere, onPick }: { where: Where; onWhere: (w
 }
 
 /** Whole posts to begin with. */
-export function Ready({ examples, onPick, onCreate }: { examples: { title: string; md: string }[]; onPick: (md: string) => void; onCreate: () => void }) {
-  const shown = useMemo(() => examples.map((e) => ({ ...e, settings: readDoc(e.md).settings, count: readDoc(e.md).sheets.length })), [examples]);
+export function Ready({ onPick, onCreate }: { onPick: (md: string) => void; onCreate: () => void }) {
+  const [search, setSearch] = useState("");
+  const shown = templatesFor(search);
   return (
     <div className="h-[60dvh] overflow-y-auto p-3 lg:h-auto lg:min-h-0 lg:flex-1">
       <button type="button" onClick={onCreate} className="mb-3 flex w-full items-center gap-3 rounded-xl bg-field p-3.5 text-left text-white outline-none hover:bg-field/90 focus-visible:ring-3 focus-visible:ring-ring"><Sparkles className="size-5 shrink-0" /><span><span className="block text-sm font-semibold">From a blog post or an idea</span><span className="block text-xs text-white/85">Paste it, and it becomes images. Or ask your AI.</span></span></button>
+      <label className="mb-3 flex h-10 items-center gap-2 rounded-lg border bg-muted/40 px-3 focus-within:ring-2 focus-within:ring-ring">
+        <Search className="size-4 shrink-0 text-muted-foreground" />
+        <input type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Problem, genre or size" aria-label="Find a design" className="min-w-0 flex-1 bg-transparent text-sm outline-none" />
+      </label>
+      {!shown.length && <p className="text-sm text-muted-foreground">No designs found. Try another search.</p>}
       <ul className="grid grid-cols-2 gap-2.5">{shown.map((e) => (
-        <li key={e.title}><button type="button" onClick={() => onPick(e.md)} className="h-full w-full overflow-hidden rounded-lg border bg-card text-left outline-none transition hover:border-foreground/40 focus-visible:ring-2 focus-visible:ring-ring">
+        <li key={e.id} className="min-w-0"><button type="button" title={e.about} onClick={() => onPick(e.md)} className="h-full w-full overflow-hidden rounded-lg border bg-card text-left outline-none transition hover:border-foreground/40 focus-visible:ring-2 focus-visible:ring-ring">
           <span className="block aspect-square bg-muted"><Preview example={e.md} settings={e.settings} square /></span>
-          <span className="block truncate px-2.5 pt-2 text-sm font-medium">{e.title}</span><span className="flex items-center gap-1 px-2.5 pb-2 text-xs text-muted-foreground"><Images className="size-3" />{e.count}</span>
+          <span className="block truncate px-2.5 pt-2 text-sm font-medium">{e.title}</span>
+          {search.trim() && <span className="block px-2.5 py-1 text-xs leading-relaxed text-muted-foreground">{e.about}</span>}
+          <span className="flex items-center gap-1 px-2.5 pb-2 text-xs text-muted-foreground">
+            <span className="mr-auto truncate">{e.genre}</span>
+            <Images className="size-3 shrink-0" />{e.count}<span className="sr-only"> images</span>
+          </span>
         </button></li>
       ))}</ul>
       <p className="mt-3 text-xs text-muted-foreground">A design takes the place of what you have now. Undo brings it back.</p>
