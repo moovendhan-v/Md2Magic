@@ -69,7 +69,7 @@ A video changes when its file changes, and nothing else changes it.
 
 ## Diagrams and slides
 
-A block marked `md2arch` becomes a cloud architecture, a workflow, a sequence or a database diagram that builds itself, and the camera follows the voice. A block marked `md2slides` is a slide of any deck. There are 22 animations, and a gallery that finds one by what you want to show.
+A block marked `md2arch` becomes a cloud architecture, a workflow, a sequence or a database diagram that builds itself, and the camera follows the voice. A block marked `md2slides` is a slide of any deck; the app has the slides of md2slides to choose from. Pictures, videos and music of your own go in by name: `![The new page](demo.mp4)`. There are 24 animations, and a gallery that finds one by what you want to show.
 
 The search uses the small table of word meanings from md2slides (3.8 MB, made from [potion-base-8M](https://huggingface.co/minishlab/potion-base-8M), MIT). It runs in the browser and in the terminal.
 

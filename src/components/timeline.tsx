@@ -6,7 +6,7 @@ import { clock } from "@/components/player";
 import { Button } from "@/components/ui/button";
 import { PAGES } from "@/lib/draw";
 import { addScene, copyScene, moveScene, removeScene, setAnimation, setWait } from "@/lib/edit";
-import { animationOf, colorOf } from "@/lib/kinds";
+import { animationOf, colorOf, nameOf } from "@/lib/kinds";
 import { paint, type Ready } from "@/lib/paint";
 import type { Playback } from "@/lib/playback";
 import type { Sounds } from "@/lib/sound";
@@ -60,7 +60,7 @@ function Strip({ ready, scene, width, height }: { ready: Ready; scene: number; w
       gone = true;
       clearTimeout(timer);
     };
-  }, [film, ready.icons, ready.drawn, (ready as { fonts?: boolean }).fonts, scene, count, page, Math.round(each * sharp)]);
+  }, [film, ready.icons, ready.drawn, ready.media, (ready as { fonts?: boolean }).fonts, scene, count, page, Math.round(each * sharp)]);
   // Until the first picture is there, one sees the colour of the scene.
   return <canvas ref={canvas} width={Math.round(each * sharp) * count} height={Math.round(height * sharp)} className={`block h-full max-w-none ${drawn ? "" : "opacity-0"}`} style={{ width: each * count }} aria-hidden />;
 }
@@ -282,7 +282,7 @@ export function Timeline({ md, ready, sounds, music, missing, making, playback, 
                 const [d, color] = [drag?.on && drag.scene === s.id ? drag : null, s.credit ? "#52525b" : colorOf(animationOf(s, film.settings.version))];
                 const more = d?.what === "end" ? pauseOf(d) - (s.hold ?? 0) : 0;
                 const wide = Math.max(3, (s.to - s.from + more) * px - 2);
-                const name = s.credit ? "Made with md2video" : s.title || `Scene ${s.id + 1}`;
+                const name = s.credit ? "Made with md2video" : nameOf(s);
                 return (
                   <div key={s.id} className={`absolute top-1.5 h-16 ${d?.what === "scene" ? "z-20 opacity-80 shadow-xl" : ""}`} style={{ left: s.from * px + 1, width: wide, transform: d?.what === "scene" ? `translateX(${d.by}px)` : undefined }}>
                     <button

@@ -35,13 +35,14 @@ export async function serve(file: string, { port = 0, out, news }: { port?: numb
       if (url.pathname === "/_film/own") {
         // Only names of sounds, pictures and videos in the folder of the film, and to read them, only what the film names.
         const name = url.searchParams.get("name") ?? "";
-        if (name !== basename(name) || /^\.|[\\/\0]/.test(name) || !OWN.test(name)) return res.writeHead(400).end();
-        const path = join(dirname(file), name);
+        const parts = name.split("/");
+        if (parts.some((p) => !p || p.startsWith(".")) || /[\\\0:]/.test(name) || !OWN.test(name)) return res.writeHead(400).end();
+        const path = join(dirname(file), ...parts);
         if (req.method === "GET") {
           if (!readFileSync(file, "utf8").includes(name) || !(await stat(path).catch(() => null))?.isFile()) return res.writeHead(404).end();
           return createReadStream(path).pipe(res.writeHead(200, { "Content-Type": "application/octet-stream", "Cache-Control": "no-store" }));
         }
-        if (req.method === "PUT" && !out) {
+        if (req.method === "PUT" && !out && parts.length === 1) {
           const part = `${path}.part`;
           try {
             await pipeline(req, createWriteStream(part));

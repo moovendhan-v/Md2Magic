@@ -1,8 +1,9 @@
 /** What the animations draw with. All of it only depends on the moment, so that a video is the same as what was seen. */
-import type { Format, Settings } from "./film.ts";
+import { PLACES, type Format, type Settings } from "./film.ts";
 import type { TimedScene } from "./time.ts";
 import type { Icons } from "./icons.ts";
 import type { Drawn } from "./ask.ts";
+import type { Media, Moving } from "./media.ts";
 
 export type Ctx = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D;
 export interface Rect { x: number; y: number; w: number; h: number }
@@ -28,6 +29,11 @@ export interface Draw {
   /** What md2arch or md2slides drew for this scene. */
   drawn?: Drawn;
   settings: Settings;
+  /** The picture or the video of this scene. */
+  media?: Media;
+  /** All of the film, by name or address, and what gives the pictures of videos. */
+  all?: Map<string, Media>;
+  moving?: Moving;
 }
 
 export const PAGES: Record<Format, Page> = {
@@ -129,6 +135,45 @@ export function rising(c: Ctx, lines: string[], x: number, y: number, step: numb
       at += wide(c, word) + space;
     }
   });
+}
+
+/** Where the camera is: a part of the whole, from 0 to 1, and how close. */
+export interface Camera { x: number; y: number; z: number }
+export function cameraOf(scene: TimedScene, t: number): Camera {
+  let camera = { x: 0.5, y: 0.5, z: 1 + 0.05 * clamp((t - scene.from) / (scene.to - scene.from)) };
+  for (const b of scene.beats) {
+    if (t < b.from - 0.1) break;
+    if (!b.show) continue;
+    const at = PLACES[b.show[0]?.toLowerCase()];
+    const m = both(since(t, b.from - 0.1, 1.1));
+    const to = at ? { x: at[0], y: at[1], z: 1.9 } : { x: 0.5, y: 0.5, z: 1.03 };
+    camera = { x: mix(camera.x, to.x, m), y: mix(camera.y, to.y, m), z: mix(camera.z, to.z, m) };
+  }
+  return camera;
+}
+/** The nearest of the small pictures. */
+export const stillAt = (m: Media, t: number) => {
+  const at = m.length ? ((t % m.length) + m.length) % m.length : 0;
+  return m.stills.reduce((a, b) => (Math.abs(b.at - at) < Math.abs(a.at - at) ? b : a)).image;
+};
+/** Draws a picture so that it fills the place, and nothing beside it comes into view. */
+export function filled({ c, moving, scene, t }: Draw, m: Media, r: Rect, { x, y, z }: Camera = { x: 0.5, y: 0.5, z: 1 }, begin = 0) {
+  const at = begin + Math.max(0, t - scene.from - 0.4);
+  const image = moving?.frame(m, `${scene.id}`, at) ?? stillAt(m, at);
+  const scale = Math.max(r.w / m.w, r.h / m.h) * z;
+  const [w, h] = [m.w * scale, m.h * scale];
+  c.imageSmoothingQuality = "high";
+  c.drawImage(image, r.x + Math.min(0, Math.max(r.w - w, r.w / 2 - x * w)), r.y + Math.min(0, Math.max(r.h - h, r.h / 2 - y * h)), w, h);
+}
+/** The picture or the video of the scene. */
+export function media(o: Draw, r: Rect, camera?: Camera) {
+  if (!o.media) return;
+  o.c.save();
+  o.c.beginPath();
+  o.c.rect(r.x, r.y, r.w, r.h);
+  o.c.clip();
+  filled(o, o.media, r, camera, o.scene.media?.at);
+  o.c.restore();
 }
 
 export function heading({ c, page, colors, scene, t }: Draw, color = colors.text) {

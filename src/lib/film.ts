@@ -42,7 +42,8 @@ export interface Scene {
   number?: { value: string; text: string };
   table?: string[][];
   code?: { language: string; name?: string; lines: string[]; line: number };
-  /** A block that md2arch or md2slides draws. */
+  /** A picture or a video of your own: the name of a file or an address, and the second at which a video begins. */
+  media?: { src: string; at: number; text: string; line: number };
   block?: { app: "arch" | "slides"; md: string; line: number };
 }
 export type Format = "wide" | "square" | "tall";
@@ -80,6 +81,8 @@ export function frontOf(md: string): [Record<string, string>, string] {
   return [Object.fromEntries(all), md.slice(m[0].length)];
 }
 
+/** The parts of a picture that `@show` knows. */
+export const PLACES: Record<string, [number, number]> = { left: [0.25, 0.5], right: [0.75, 0.5], top: [0.5, 0.25], bottom: [0.5, 0.75], middle: [0.5, 0.5], "top left": [0.25, 0.25], "top right": [0.75, 0.25], "bottom left": [0.25, 0.75], "bottom right": [0.75, 0.75] };
 /** Music of your own: the name of a file, or an address. */
 export const isMusicFile = (id: string) => /\.(mp3|m4a|aac|ogg|oga|opus|wav|flac)$/i.test(id) && !/[\\/]/.test(id);
 export const isOwnMusic = (id = "") => /^https:\/\/\S+$/i.test(id) || isMusicFile(id);
@@ -119,6 +122,27 @@ function beatOf(line: string): Omit<Beat, "line"> | null {
   return what === "step" ? { text, step: about.trim() } : { text, show: names(about) };
 }
 
+/** `![What it is](photo.jpg)`, alone on its line. `clip.mp4#t=5` begins at the fifth second. */
+export function mediaIn(line: string): { src: string; at: number; text: string } | null {
+  const m = /^!\[([^\]]*)\]\(\s*<?(.+?)>?\s*\)$/.exec(line.trim());
+  if (!m) return null;
+  const at = /#t=(\d+(?:\.\d+)?)$/.exec(m[2]);
+  return { text: plain(m[1]), src: at ? m[2].slice(0, at.index) : m[2], at: Number(at?.[1] ?? 0) };
+}
+/** The pictures in a slide of md2slides, where they stand in its text: images, rows of a gallery, and the image of a layout. */
+export function imagesIn(md: string): { src: string; from: number; to: number }[] {
+  const out: { src: string; from: number; to: number }[] = [];
+  let gallery = false;
+  let from = 0;
+  for (const line of md.split("\n")) {
+    if (/^\s*:::/.test(line)) gallery = /^\s*:::\s*gallery\b/.test(line);
+    for (const m of line.matchAll(gallery ? /^(\s*-\s+)([^|]*?)(?=\s*(?:\||$))/g : /(!\[[^\]]*\]\(\s*|<!--.*?\bimage:[ \t]*)([^);]*?)(?=\s*(?:\)|;|-->))/g)) out.push({ src: m[2], from: from + m.index + m[1].length, to: from + m.index + m[1].length + m[2].length });
+    from += line.length + 1;
+  }
+  return out;
+}
+const isEmpty = (s: Scene) => !s.text && !s.items.length && !s.beats.length && !s.block && !s.code && !s.table && !s.quote && !s.number && !s.columns && !s.media && !s.use && !s.hold;
+
 const cells = (l: string) => l.trim().replace(/^\||\|$/g, "").split(/(?<!\\)\|/).map((c) => plain(c.replace(/\\\|/g, "|")));
 
 export function readFilm(source: string): Film {
@@ -129,7 +153,11 @@ export function readFilm(source: string): Film {
   /** The lines of the settings, which are above the text. */
   const above = source.replace(/\r\n?/g, "\n").split("\n").length - lines.length;
   let column: { title: string; items: Item[] } | undefined;
+  /** A scene that a line with `---` opened, until there is something in it. */
+  let bare: Scene | undefined;
   const open = (title: string, line: number) => {
+    if (bare && isEmpty(bare)) film.scenes.pop();
+    bare = undefined;
     column = undefined;
     scene = { id: film.scenes.length, title, line, beats: [], text: "", items: [], ordered: false };
     film.scenes.push(scene);
@@ -157,11 +185,20 @@ export function readFilm(source: string): Film {
       continue;
     }
     const text = line.trim();
+    if (/^-{3,}$/.test(text)) {
+      bare = open("", at);
+      continue;
+    }
     if (!text || /^<!--.*-->$/.test(text)) continue;
     const s = scene ?? open(film.title, at);
     const sub = /^###+[ \t]+(.+?)[ \t]*#*$/.exec(text);
     if (sub) {
       (s.columns ??= []).push((column = { title: plain(sub[1]), items: [] }));
+      continue;
+    }
+    const media = mediaIn(text);
+    if (media) {
+      s.media = { ...media, line: at };
       continue;
     }
     const said = beatOf(text);
@@ -196,6 +233,7 @@ export function readFilm(source: string): Film {
       else s.text += (s.text ? " " : "") + plain(text);
     }
   }
+  if (bare && isEmpty(bare)) film.scenes.pop();
   if (!film.title) film.title = film.scenes[0]?.title || "A film";
   return film;
 }

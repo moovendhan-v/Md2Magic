@@ -1,5 +1,6 @@
 import { arch } from "./ask.ts";
 import { isOwnMusic, type Film } from "./film.ts";
+import { clipKey, clipSounds } from "./media.ts";
 import { keepOwn, ownFile } from "./own.ts";
 import type { Timed } from "./time.ts";
 
@@ -9,7 +10,7 @@ export const linesOf = (film: Film) => (film.settings.voice === "none" ? [] : [.
 /** Only for reading sound files: it never plays. */
 const reader = () => new OfflineAudioContext(2, 1, 48_000);
 const made = new Map<string, AudioBuffer>();
-export const soundsOf = (film: Film): Sounds => new Map(linesOf(film).flatMap((l) => (made.has(`${film.settings.voice} ${l}`) ? [[l, made.get(`${film.settings.voice} ${l}`)!]] : [])));
+export const soundsOf = (film: Film): Sounds => new Map([...linesOf(film).flatMap((l): [string, AudioBuffer][] => (made.has(`${film.settings.voice} ${l}`) ? [[l, made.get(`${film.settings.voice} ${l}`)!]] : [])), ...clipSounds(film)]);
 
 /** Lines that a voice can't say. They stay silent, with the time to read them. */
 const silent = new Set<string>();
@@ -98,6 +99,8 @@ export function musicOf(film: Film): Promise<AudioBuffer> | null {
   return tracks.get(id)!;
 }
 
+/** Something that is heard over the music. `at`: the second of a video at which it begins. */
+interface Heard { text: string; from: number; to: number; at?: number }
 /** So that every word stays clear, and what it is when nobody speaks. */
 const [BELOW, ALONE] = [0.1, 0.34];
 
@@ -126,16 +129,21 @@ export function arrange(ctx: BaseAudioContext, out: AudioNode, first: Timed, fir
   const end = (n?: AudioBufferSourceNode) => { try { n?.stop(); } catch { /* It has ended by itself. */ } };
   const put = (timed: Timed, sounds: Sounds, music: AudioBuffer | null) => {
     const from = ctx.currentTime - zero;
-    const beats = timed.scenes.flatMap((s) => s.beats).filter((b) => b.text);
-    const keyOf = (b: { from: number; text: string }) => `${b.from.toFixed(3)} ${b.text}`;
+    // What a video says itself is heard where nobody speaks over it.
+    const beats: Heard[] = timed.scenes.flatMap((s): Heard[] => {
+      const said = s.beats.filter((b) => b.text);
+      return said.length || !s.media || !sounds.has(clipKey(s.media.src)) ? said : [{ text: clipKey(s.media.src), from: s.from + 0.4, to: s.to, at: s.media.at }];
+    });
+    const keyOf = (b: Heard) => `${b.from.toFixed(3)} ${b.at === undefined ? "" : b.to.toFixed(3)} ${b.text}`;
     const keys = new Set(beats.map(keyOf));
     for (const [key, node] of voices) if (!keys.has(key)) { end(node); voices.delete(key); }
     for (const b of beats) {
       const sound = sounds.get(b.text);
-      if (!sound || voices.has(keyOf(b)) || b.from + sound.duration <= from) continue;
-      const node = new AudioBufferSourceNode(ctx, { buffer: sound });
+      if (!sound || voices.has(keyOf(b)) || (b.at === undefined ? b.from + sound.duration : b.to) <= from) continue;
+      const node = new AudioBufferSourceNode(ctx, { buffer: sound, loop: b.at !== undefined });
       node.connect(out);
-      node.start(Math.max(ctx.currentTime, zero + b.from), Math.max(0, from - b.from));
+      node.start(Math.max(ctx.currentTime, zero + b.from), ((b.at ?? 0) + Math.max(0, from - b.from)) % sound.duration);
+      if (b.at !== undefined) node.stop(zero + b.to);
       voices.set(keyOf(b), node);
     }
     if (track && track.buffer !== music) { end(track); track = undefined; }

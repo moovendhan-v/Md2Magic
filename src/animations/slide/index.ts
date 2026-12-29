@@ -1,5 +1,5 @@
 import { animation } from "../kit";
-import { both, clamp, ease, heading, lift, mix, panel, since, spring, type Rect } from "@/lib/draw";
+import { both, clamp, ease, filled, heading, lift, mix, panel, since, spring, type Rect } from "@/lib/draw";
 import { reveals } from "@/lib/time";
 
 export default animation({
@@ -47,6 +47,19 @@ export default animation({
       c.translate(-camera.x, -camera.y);
       c.drawImage(d.empty, 0, 0, d.width, d.height);
       const base = c.globalAlpha;
+      // A video plays where its picture is: below the blocks, or as a part of one.
+      const play = (block: number, alpha: number) => d.clips?.forEach((r) => {
+        const m = o.all?.get(r.src);
+        if (r.block !== block || !m) return;
+        c.save();
+        c.globalAlpha = base * alpha;
+        c.beginPath();
+        c.roundRect(r.x, r.y, r.w, r.h, r.radius);
+        c.clip();
+        filled(o, m, r, undefined, r.at);
+        c.restore();
+      });
+      play(-1, 1);
       const sharp = d.full.width / d.width;
       const at = reveals(scene, d.blocks.map(() => ""));
       d.blocks.forEach((b, i) => {
@@ -57,6 +70,7 @@ export default animation({
         if (seen <= 0 || r.w <= 0 || r.h <= 0) return;
         c.globalAlpha = base * seen;
         c.drawImage(d.full, r.x * sharp, r.y * sharp, r.w * sharp, r.h * sharp, r.x, r.y, r.w, r.h);
+        play(i, seen);
       });
       c.globalAlpha = base;
     }

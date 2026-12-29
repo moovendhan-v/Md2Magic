@@ -1,6 +1,6 @@
 import ARCH_ICONS from "./arch-icons.json" with { type: "json" };
 import { setWait } from "./edit.ts";
-import { ACCENT, isOwnMusic, readFilm, type Scene } from "./film.ts";
+import { ACCENT, imagesIn, isOwnMusic, mediaIn, PLACES, readFilm, type Scene } from "./film.ts";
 import { BEST, FAST, FORMATS, MUSIC, THEMES, type Named } from "./names.ts";
 import { setSetting } from "./setting.ts";
 
@@ -8,8 +8,8 @@ import { setSetting } from "./setting.ts";
 export interface Option { value: string; name?: string; about?: string; group?: string }
 export interface Menu {
   title: string;
-  /** How it is shown. `animation`: the scene in each animation. `look`: the diagram in each style. `many`: more than one can be chosen. */
-  kind: "list" | "many" | "icon" | "arch-icon" | "look" | "color" | "number" | "animation";
+  /** How it is shown. `animation`: the scene in each animation. `look`: the diagram in each style. `own`: a picture or a video of your own. `slides`: another slide of md2slides. `many`: more than one can be chosen. */
+  kind: "list" | "many" | "own" | "slides" | "icon" | "arch-icon" | "look" | "color" | "number" | "animation";
   value: string;
   options: Option[];
   /** The text after a choice. */
@@ -149,6 +149,15 @@ export function spotsOf(source: string): Spot[] {
     });
   };
   const slides = (a: number, b: number) => {
+    const text = lines.slice(a, b).join("\n");
+    for (const { src, from, to } of imagesIn(text)) {
+      const line = a + text.slice(0, from).split("\n").length;
+      const start = text.lastIndexOf("\n", from - 1) + 1;
+      const [x, y] = [from - start, to - start];
+      // A place without a picture yet is clicked by its name.
+      const l = lines[line - 1];
+      add(line, src ? x : Math.max(0, l.lastIndexOf("![", x), l.lastIndexOf("image:", x)), src ? y : l.slice(0, y).trimEnd().length + (l[y] === ")" ? 1 : 0), { title: "Picture or video", kind: "own", options: [], value: src, pick: (v) => put(line, x, y, l.startsWith("-->", y) ? `${v} ` : v) });
+    }
     let front = /^---\s*$/.test(lines[a] ?? "");
     for (let i = a; i < b; i++) {
       const l = lines[i];
@@ -203,7 +212,10 @@ export function spotsOf(source: string): Spot[] {
       const end = new RegExp(`^ {0,3}${fence[2][0]}{${fence[2].length},}[ \\t]*$`);
       while (++i < lines.length && !end.test(lines[i]));
       if (/^(md2)?arch$/i.test(fence[3])) arch(from, i, scene);
-      else if (/^(md2)?slides$/i.test(fence[3])) slides(from, i);
+      else if (/^(md2)?slides$/i.test(fence[3])) {
+        add(n, fence[1].length, fence[0].length, { title: "Another slide", kind: "slides", options: [], scene: scene?.id });
+        slides(from, i);
+      }
       else add(n, fence[1].length, fence[0].length, { title: "Language", kind: "list", options: LANGUAGES });
       continue;
     }
@@ -215,7 +227,7 @@ export function spotsOf(source: string): Spot[] {
       const end = l.trimEnd().length;
       if (word === "use") { add(n, value, Math.max(value, end), { title: "Show this scene as", kind: "animation", options: [], scene: scene.id }); continue; }
       if (word === "wait") { add(n, value, Math.max(value, end), { title: "Seconds without a voice", kind: "number", options: [], value: at[4].replace(/\s*s$/, "") }); continue; }
-      const parts = scene.block?.app === "arch" ? partsOf(scene.block.md) : null;
+      const parts = scene.block?.app === "arch" ? partsOf(scene.block.md) : scene.media ? { boxes: plain(...Object.keys(PLACES)), steps: [] } : null;
       const beat = scene.beats.findIndex((b) => b.line === n);
       const colon = word === "say" ? -1 : at[4].indexOf(":");
       const text = word === "say" ? at[4] : colon < 0 ? (word === "all" ? at[4] : "") : at[4].slice(colon + 1).trim();
@@ -225,7 +237,7 @@ export function spotsOf(source: string): Spot[] {
         options: [
           { value: "say", about: "The voice says it" },
           ...(parts ? [{ value: "all", about: "And the camera shows all of it" }] : []),
-          ...(parts?.boxes.length ? [{ value: "show", about: "And the camera goes to a box" }] : []),
+          ...(parts?.boxes.length ? [{ value: "show", about: scene.media ? "And the camera goes closer to a part" : "And the camera goes to a box" }] : []),
           ...(parts?.steps.length ? [{ value: "step", about: "And the camera follows an arrow" }] : []),
           { value: "wait", name: "Add a pause before it", about: "One second" },
         ],
@@ -233,7 +245,8 @@ export function spotsOf(source: string): Spot[] {
       });
       const till = colon < 0 ? end : value + colon;
       if (word === "step" && parts?.steps.length) add(n, value, till, { title: "Follow which arrow?", kind: "list", options: parts.steps });
-      if (word === "show" && parts?.boxes.length) {
+      if (word === "show" && scene.media) add(n, value, till, { title: "Go closer to which part?", kind: "list", options: parts!.boxes });
+      else if (word === "show" && parts?.boxes.length) {
         const chosen = l.slice(value, till).split(",").map((x) => x.trim()).filter(Boolean);
         const is = (o: Option, x: string) => [o.value, o.about].some((k) => k?.toLowerCase() === x.toLowerCase());
         add(n, value, till, {
@@ -245,6 +258,14 @@ export function spotsOf(source: string): Spot[] {
           },
         });
       }
+      continue;
+    }
+    const own = mediaIn(l);
+    if (own) {
+      const from = l.lastIndexOf(own.src);
+      add(n, from, from + own.src.length, { title: "Picture or video", kind: "own", options: [], scene: scene?.id });
+      const begin = /#t=([\d.]+)/.exec(l);
+      if (begin) add(n, begin.index + 3, begin.index + begin[0].length, { title: "The video begins at this second", kind: "number", options: [] });
       continue;
     }
     const icon = /^(\s*(?:[-*+]|\d+[.)])\s+(?:\[[ xX]\]\s+)?):([a-z0-9-]+):/.exec(l);

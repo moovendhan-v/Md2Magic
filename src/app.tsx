@@ -1,4 +1,4 @@
-import { CircleAlert, Download, FileDown, Film as FilmIcon, FolderOpen, GitCompare, Info, Loader2, Shapes, Sparkles, Type, X, Zap } from "lucide-react";
+import { CircleAlert, Download, FileDown, ImagePlus, Plus, Presentation, Film as FilmIcon, FolderOpen, GitCompare, Info, Loader2, Shapes, Sparkles, Type, X, Zap } from "lucide-react";
 import { DropdownMenu } from "radix-ui";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ANIMATIONS } from "@/animations";
@@ -7,21 +7,24 @@ import { AskAi } from "@/components/ask-ai";
 import { Editor, type EditorHandle } from "@/components/editor";
 import { Gallery } from "@/components/gallery";
 import { Player } from "@/components/player";
-import { OwnMusic } from "@/components/own-music";
+import { addMedia, isMediaFile, OwnFiles, type Kind } from "@/components/own-files";
+import { Shelf } from "@/components/shelf";
+import { Window } from "@/components/window";
 import { Resizer, useSize } from "@/components/resizer";
 import { ThemeToggle } from "@/components/theme";
 import { Timeline } from "@/components/timeline";
 import { Button } from "@/components/ui/button";
 import { textOf, Versions } from "@/components/versions";
-import { picturesOf, type Drawn } from "@/lib/ask";
+import { picturesOf, type Pictures } from "@/lib/ask";
 import { check, type Note } from "@/lib/check";
-import { addScene } from "@/lib/edit";
+import { addScene, mediaScene, setSlide, slideScene } from "@/lib/edit";
+import { mediaOf } from "@/lib/media";
 import { iconNames, isMusicFile, isOwnMusic, readFilm, type Film } from "@/lib/film";
 import { useHistory } from "@/lib/history";
 import { iconsFor, iconTest, type Icons } from "@/lib/icons";
 import { local } from "@/lib/local";
 import { keepMade } from "@/lib/made";
-import { animationOf, colorOf } from "@/lib/kinds";
+import { animationOf, colorOf, nameOf } from "@/lib/kinds";
 import { BEST, FAST, FORMATS, isFast, MUSIC, THEMES, type Named } from "@/lib/names";
 import { fontsReady } from "@/lib/paint";
 import { usePlayback } from "@/lib/playback";
@@ -90,9 +93,16 @@ export function App() {
 
   const [isIcon, setIsIcon] = useState<(name: string) => boolean>();
   const notes = useMemo(() => (calm ? check(calm, ANIMATIONS, isIcon) : []), [calm, isIcon]);
-  const [open, setOpen] = useState<"ai" | "versions" | "music" | "">("");
+  const [open, setOpen] = useState<"ai" | "versions" | "">("");
+  /** A file of your own is asked for, and what is to be done with it. */
+  const [asks, setAsks] = useState<{ kind: Kind; now?: string; take: (id: string) => void } | null>(null);
   const editor = useRef<EditorHandle>(null);
-  const [tab, setTab] = useState<"text" | "effects">("text");
+  const [tab, setTab] = useState<"text" | "add">("text");
+  const [shelf, setShelf] = useState<"effects" | "slides" | "files">("effects");
+  /** Once the slides were there, they stay. */
+  const [slidesOnce, setSlidesOnce] = useState(false);
+  /** The scene whose slide is to be another one. */
+  const [other, setOther] = useState<number | null>(null);
   /** The scene that is chosen on the timeline, or in which the cursor is. */
   const [picked, setPicked] = useState(0);
   // Ctrl Z also takes back what was done with the mouse, wherever the hand is.
@@ -115,10 +125,10 @@ export function App() {
   const [made, setMade] = useState(0);
   const [speed, setSpeed] = useState<number>();
   const missing = useMemo(() => missingOf(film), [film, made]); // eslint-disable-line react-hooks/exhaustive-deps
-  const sounds = useMemo(() => soundsOf(film), [film, made]); // eslint-disable-line react-hooks/exhaustive-deps
+  const [pictures, setPictures] = useState<Pictures>({ drawn: new Map(), problems: new Map(), media: new Map() });
+  const sounds = useMemo(() => soundsOf(film), [film, made, pictures.media]); // eslint-disable-line react-hooks/exhaustive-deps
   const timed = useMemo(() => timeFilm(film, (l) => sounds.get(l)?.duration), [film, sounds]);
   const [icons, setIcons] = useState<Icons>({});
-  const [pictures, setPictures] = useState<{ drawn: Map<number, Drawn>; problems: Map<number, string> }>({ drawn: new Map(), problems: new Map() });
   const [music, setMusic] = useState<AudioBuffer | null>(null);
   const [musicProblem, setMusicProblem] = useState("");
   const [fonts, setFonts] = useState(false);
@@ -138,7 +148,7 @@ export function App() {
     void Promise.resolve(musicOf(film)).then((v) => { if (!gone) { setMusic(v); setMusicProblem(""); } }, (e: Error) => { if (!gone) { setMusic(null); setMusicProblem(isOwnMusic(film.settings.music) ? `The music: ${e.message}` : "The music could not be loaded."); } });
     return () => void (gone = true);
   }, [film]);
-  const ready = useMemo(() => ({ timed, icons, drawn: pictures.drawn, fonts }), [timed, icons, pictures, fonts]);
+  const ready = useMemo(() => ({ timed, icons, drawn: pictures.drawn, media: pictures.media, fonts }), [timed, icons, pictures, fonts]);
 
   const [subtitles, setSubtitles] = useState(true);
   const [work, setWork] = useState<Work | null>(null);
@@ -211,10 +221,10 @@ export function App() {
         await voice(signal);
         // All of it is asked for again, although most is known: what the page shows can be of another moment than this film.
         const [parts, icons, sound] = await Promise.all([picturesOf(film), iconsFor(iconNames(film)), musicOf(film)?.catch((e: Error) => { throw new CantSave(isOwnMusic(film.settings.music) ? `The music: ${e.message}` : "The music could not be loaded."); }) ?? null, fontsReady()]);
-        for (const [id, why] of parts.problems) throw new CantSave(`“${film.scenes[id].title || `Scene ${id + 1}`}”: ${why}`);
+        for (const [id, why] of parts.problems) throw new CantSave(`“${nameOf(film.scenes[id])}”: ${why}`);
         setWork({ what: "file", part: 0 });
         const all = soundsOf(film);
-        const now = { timed: timeFilm(film, (l) => all.get(l)?.duration), icons, drawn: parts.drawn, fonts: true };
+        const now = { timed: timeFilm(film, (l) => all.get(l)?.duration), icons, drawn: parts.drawn, media: parts.media, fonts: true };
         const video = await saveFilm(now, all, sound, (part) => setWork({ what: "file", part }), signal, subtitles, calm, disk);
         if (!local) keepMade(film.title, calm);
         if (video && local?.makes) await local.give(video);
@@ -248,6 +258,22 @@ export function App() {
     setCalm(next);
     void musicOf(readFilm(next))?.then(setMusic, () => {});
   };
+  const askMusic = () => setAsks({ kind: "music", now: film.settings.music, take: takeMusic });
+  const jump = useRef<number | null>(null);
+  /** New scenes behind the chosen one. */
+  const addScenes = (texts: string[]) => {
+    const next = texts.reduce((text, t, i) => addScene(text, Math.min(picked + 1 + i, readFilm(text).scenes.length), t), md);
+    setMd(next);
+    setCalm(next);
+    jump.current = Math.min(picked + 1, readFilm(next).scenes.length - 1);
+  };
+  const addOwn = (id: string) => void mediaOf(id).then((m) => addScenes([mediaScene(id, m.length)]), (e: Error) => setProblem(e.message));
+  const showShelf = (which: typeof shelf) => {
+    setTab("add");
+    setShelf(which);
+    if (which === "slides") setSlidesOnce(true);
+    else setOther(null);
+  };
   const pick = (name: string) => (value: string) => setMd(setSetting(md, name, value));
   const { settings } = film;
   const part = !work ? 0 : work.what === "file" ? work.part : 1 - work.news.left / Math.max(1, work.of);
@@ -264,6 +290,12 @@ export function App() {
     const s = timed.scenes[i];
     if (s && !plays && !busy) seek(s.from, true);
   };
+  // What was added is shown.
+  useEffect(() => {
+    if (jump.current === null) return;
+    showScene(jump.current);
+    jump.current = null;
+  }, [timed]); // eslint-disable-line react-hooks/exhaustive-deps
   const [side, setSide] = useSize("side", 500);
   const [low, setLow] = useSize("low", 232);
   const toLine = (n: number, mark?: boolean) => {
@@ -281,7 +313,7 @@ export function App() {
           <Choice name="Theme" value={settings.theme} of={THEMES} onPick={pick("theme")} />
           <label title="The colour of the film" className="grid size-8 cursor-pointer place-items-center rounded-lg border focus-within:ring-2 focus-within:ring-ring"><i className="size-4 rounded-full" style={{ background: settings.accent }} /><input type="color" aria-label="The colour of the film" value={settings.accent} onChange={(e) => pick("accent")(`"${e.target.value}"`)} className="sr-only" /></label>
           <Choice name="Voice" value={settings.voice} of={VOICES} onPick={pick("voice")} />
-          <Choice name="Music" value={settings.music} of={{ "": MUSIC, "Your own": [...(isOwnMusic(settings.music) ? [[settings.music, settings.music.split("/").pop()!.slice(0, 40)] as const] : []), ["+", "From your computer or a link…"]] }} onPick={(v) => (v === "+" ? setOpen("music") : pick("music")(v))} />
+          <Choice name="Music" value={settings.music} of={{ "": MUSIC, "Your own": [...(isOwnMusic(settings.music) ? [[settings.music, settings.music.split("/").pop()!.slice(0, 40)] as const] : []), ["+", "From your computer or a link…"]] }} onPick={(v) => (v === "+" ? askMusic() : pick("music")(v))} />
           <ThemeToggle />
           <Button onClick={() => void save()} disabled={busy || drawing || !timed.length} className="bg-field text-white hover:bg-field/85"><Download /> Download MP4</Button>
         </div>
@@ -291,7 +323,7 @@ export function App() {
           <Resizer label="Width of the text" across value={side} onChange={setSide} />
           <div className="flex flex-wrap items-center border-b px-2 py-1.5 [&_[data-size=sm]]:px-1.5">
             <span className="mr-1 flex rounded-lg bg-muted p-0.5">
-              {([["text", "Text", Type], ["effects", "Effects", Shapes]] as const).map(([id, label, Icon]) => (
+              {([["text", "Text", Type], ["add", "Add", Plus]] as const).map(([id, label, Icon]) => (
                 <button key={id} type="button" aria-pressed={tab === id} onClick={() => setTab(id)} className={`flex h-6.5 items-center gap-1.5 rounded-md px-2.5 text-[0.8rem] font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring ${tab === id ? "bg-background shadow-sm" : "text-muted-foreground hover:text-foreground"}`}><Icon className="size-3.5" /> {label}</button>
               ))}
             </span>
@@ -316,8 +348,23 @@ export function App() {
               )}
             </span>
           </div>
-          {tab === "text" ? <Editor handle={editor} md={md} film={film} colors={colors} names={kinds} active={active} onChange={(v, typing) => { setMd(v, typing); if (!typing) setCalm(v); }} onScene={showScene} onOwnMusic={() => setOpen("music")} />
-            : <Gallery settings={settings} onPick={(example) => { setMd(addScene(md, picked + 1, example)); setPicked(picked + 1); }} />}
+          {tab === "text" ? <Editor handle={editor} md={md} film={film} colors={colors} names={kinds} active={active} onChange={(v, typing) => { setMd(v, typing); if (!typing) setCalm(v); }} onScene={showScene} onOwnMusic={askMusic} onOwn={(menu) => setAsks({ kind: "media", now: menu.value, take: (id) => { const next = menu.pick(id); setMd(next); setCalm(next); } })} onSlides={(s) => { setOther(s); showShelf("slides"); }} />
+            : (
+              <div role="tablist" aria-label="What to add" className="flex shrink-0 gap-1 border-b px-3 py-1.5">
+                {([["effects", "Effects", Shapes], ["slides", "Slides", Presentation], ["files", "Your pictures and videos", ImagePlus]] as const).map(([id, label, Icon]) => (
+                  <button key={id} type="button" role="tab" aria-selected={shelf === id} onClick={() => showShelf(id)} className={`flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-[0.8rem] font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring ${shelf === id ? "bg-muted" : "text-muted-foreground hover:text-foreground"}`}><Icon className="size-3.5" /> {label}</button>
+                ))}
+              </div>
+            )}
+          {tab === "add" && shelf === "effects" && <Gallery settings={settings} onPick={(example) => addScenes([example])} />}
+          {tab === "add" && shelf === "files" && <div className="h-[60dvh] overflow-y-auto p-3 lg:h-auto lg:min-h-0 lg:flex-1"><OwnFiles kind="media" onPick={addOwn} /></div>}
+          {slidesOnce && <div className={tab === "add" && shelf === "slides" ? "contents" : "hidden"}><Shelf settings={settings} replaces={other === null || !film.scenes[other] ? undefined : nameOf(film.scenes[other])} onKeep={() => { setOther(null); setTab("text"); }} onPick={(slides) => {
+            if (other === null) return addScenes(slides.map(slideScene));
+            const next = setSlide(md, other, slides[0] ?? "");
+            setMd(next);
+            setCalm(next);
+            setOther(null);
+          }} /></div>}
           {!!notes.length && (
             <div className="max-h-44 overflow-y-auto border-t p-2 text-sm">
               <p className="px-2 pb-1 text-xs text-muted-foreground">{errors ? `${errors} to put right` : "Hints"}</p>
@@ -342,18 +389,18 @@ export function App() {
                 <Button variant="ghost" size="sm" onClick={() => stop.current?.abort(new Error("Stopped"))}><X /> Stop</Button>
               </div>
             ) : problem ? <p role="alert" className="text-destructive">{problem}</p>
-              : pictures.problems.size ? <p role="alert" className="text-destructive">{[...pictures.problems].map(([id, why]) => `“${film.scenes[id]?.title || `Scene ${id + 1}`}”: ${why}`).join(" ")}</p>
-              : musicProblem ? <p role="alert" className="flex flex-wrap items-center gap-2 text-destructive">{musicProblem} <Button variant="outline" size="sm" onClick={() => setOpen("music")}>Choose music</Button></p>
+              : pictures.problems.size ? <p role="alert" className="text-destructive">{[...pictures.problems].map(([id, why]) => `“${film.scenes[id] ? nameOf(film.scenes[id]) : id + 1}”: ${why}`).join(" ")}</p>
+              : musicProblem ? <p role="alert" className="flex flex-wrap items-center gap-2 text-destructive">{musicProblem} <Button variant="outline" size="sm" onClick={askMusic}>Choose music</Button></p>
               : <p className="text-muted-foreground">{drawing ? "Drawing…" : "All of it happens in your browser. Your text is not saved on a server."}</p>}
           </div>
         </section>
         <div className="relative order-2 h-60 min-w-0 border-t lg:order-none lg:col-span-2 lg:h-auto lg:min-h-0">
           <Resizer label="Height of the timeline" value={low} onChange={setLow} />
-          <Timeline md={md} ready={ready} sounds={sounds} music={music} missing={missing} making={work?.what === "voice"} playback={playback} picked={picked} onPick={setPicked} onLine={toLine} onChange={(v) => { setMd(v); setCalm(v); }} undo={undo} redo={redo} onFile={(f) => { if (isMusicFile(f.name)) void addMusic(f).then(takeMusic, (e: Error) => setProblem(e.message)); }} />
+          <Timeline md={md} ready={ready} sounds={sounds} music={music} missing={missing} making={work?.what === "voice"} playback={playback} picked={picked} onPick={setPicked} onLine={toLine} onChange={(v) => { setMd(v); setCalm(v); }} undo={undo} redo={redo} onFile={(f) => { const fail = (e: Error) => setProblem(e.message); if (isMusicFile(f.name)) void addMusic(f).then(takeMusic, fail); else if (isMediaFile(f.name)) void addMedia(f).then(addOwn, fail); }} />
         </div>
       </main>
       {open === "versions" && <Versions md={md} onTake={(m) => { setMd(m); setOpen(""); }} onClose={() => setOpen("")} />}
-      {open === "music" && <OwnMusic now={settings.music} onPick={(id) => { takeMusic(id); setOpen(""); }} onClose={() => setOpen("")} />}
+      {asks && <Window title={asks.kind === "music" ? "Music of your own" : "A picture or a video"} onClose={() => setAsks(null)}><OwnFiles kind={asks.kind} now={asks.now} onPick={(id) => { asks.take(id); setAsks(null); }} /></Window>}
       {open === "ai" && <AskAi onFilm={(m) => { setMd(m); setOpen(""); }} onClose={() => setOpen("")} />}
     </div>
   );

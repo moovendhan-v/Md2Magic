@@ -1,4 +1,4 @@
-import { CHOICES, frontOf, isOwnMusic, readFilm, VERSION, type Scene } from "./film.ts";
+import { CHOICES, frontOf, isOwnMusic, PLACES, readFilm, VERSION, type Scene } from "./film.ts";
 import ARCH_ICONS from "./arch-icons.json" with { type: "json" };
 import { timeFilm } from "./time.ts";
 
@@ -93,12 +93,13 @@ export function check(source: string, known: Known[], icons?: (name: string) => 
     const chosen = known.find((k) => k.id === s.use);
     if (s.use && !chosen) add(s.useLine ?? s.line, `There is no animation \`${s.use}\`.${nearest(s.use, known.map((k) => k.id)) || ` There are ${list(known.map((k) => k.id))}.`}`);
     if (chosen?.needs && !chosen.needs.has(s)) add(s.useLine ?? s.line, `\`@use ${s.use}\` needs ${chosen.needs.what}.`);
-    if (!s.title && !s.text && !s.items.length && !s.block && !s.code && !s.table && !s.quote && !s.number && !s.columns) add(s.line, "This scene has nothing to show.");
+    if (!s.title && !s.text && !s.items.length && !s.block && !s.code && !s.table && !s.quote && !s.number && !s.columns && !s.media) add(s.line, "This scene has nothing to show.");
     const most = [["items", s.items.length, 8], ["rows", (s.table?.length ?? 1) - 1, s.table?.[0].length === 2 ? 16 : 7], ["columns", s.table?.[0].length ?? 0, 4], ["lines of code", s.code?.lines.length ?? 0, 18], ["sides", s.columns?.length ?? 0, 2]] as const;
     for (const [what, is, max] of most) if (is > max) add(s.line, `${name} has ${is} ${what}, and only ${max} can be shown or read. Make two scenes of it.`);
-    const kinds = [s.items.length && "a list", s.table && "a table", s.code && "code", s.block && `an md2${s.block.app} block`, s.quote && "a quote", s.columns && "two sides"].filter(Boolean);
+    const kinds = [s.items.length && "a list", s.table && "a table", s.code && "code", s.block && `an md2${s.block.app} block`, s.quote && "a quote", s.media && "a picture", s.columns && "two sides"].filter(Boolean);
     if (kinds.length > 1) add(s.line, `${name} has ${kinds.join(" and ")}, but a scene shows one of them. Give each its own \`## Heading\`.`);
     if (icons) for (const i of [...s.items, ...(s.columns?.flatMap((c) => c.items) ?? [])]) if (i.icon && !icons(i.icon)) add(lines.findIndex((l) => l.includes(`:${i.icon}:`)) + 1 || s.line, `There is no icon \`${i.icon}\`. The names are on lucide.dev/icons.`);
+    if (s.media && /[\\]|^file:|^http:/i.test(s.media.src)) add(s.media.line, "Write the name of a file beside the film, such as `photo.jpg`, or a link that begins with `https://`.");
     if (s.block?.app === "arch") s.block.md.split("\n").forEach((l, i) => {
       // Something like `"Table" [icon: aws-dynamodb]`, and no address of a picture.
       const icon = /\[[^\]]*\bicon:\s*([\w-]+)\s*[,\]]/.exec(l)?.[1].toLowerCase();
@@ -107,7 +108,8 @@ export function check(source: string, known: Known[], icons?: (name: string) => 
     const parts = s.block?.app === "arch" ? partsOf(s.block.md) : null;
     for (const b of s.beats) {
       if (b.step !== undefined || b.show?.length) {
-        if (!s.block) add(b.line, `\`@${b.step !== undefined ? "step" : "show"}\` is for a scene with a diagram or a slide.`);
+        if (s.media && b.step === undefined) { for (const n of b.show ?? []) if (!(n.toLowerCase() in PLACES)) add(b.line, `In a picture, \`@show\` takes ${list(Object.keys(PLACES))}.`); }
+        else if (!s.block) add(b.line, `\`@${b.step !== undefined ? "step" : "show"}\` is for a scene with a diagram, a slide or a picture.`);
         else if (parts && b.step !== undefined && !parts.steps.has(b.step)) add(b.line, `The diagram has no arrow with the number ${b.step}.${parts.steps.size ? ` It has ${[...parts.steps].filter((x) => /\d$/.test(x)).join(", ")}.` : " Begin an arrow with `1.` to give it one."}`);
         else if (parts && b.show) for (const n of b.show) if (!parts.names.has(n.toLowerCase())) add(b.line, `The diagram has no box \`${n}\`.${nearest(n, [...parts.names])}`);
         if (s.block?.app === "slides" && b.show?.some((n) => !/^\d+$/.test(n))) add(b.line, "On a slide, `@show` takes the number of a block, such as `@show 2: …`.");

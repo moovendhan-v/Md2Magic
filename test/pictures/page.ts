@@ -47,13 +47,13 @@ async function sheet(id: string): Promise<string> {
     if (id !== "credit") film.scenes[0].use ??= id;
     const timed = timeFilm(film);
     const icons = await iconsFor(film.scenes.flatMap((s) => [...s.items, ...(s.columns?.flatMap((c) => c.items) ?? [])].flatMap((i) => i.icon ?? [])));
-    const { drawn, problems } = await picturesOf(film);
+    const { drawn, media, problems } = await picturesOf(film);
     if (problems.size) throw new Error([...problems.values()].join());
     const { w, h } = PAGES[format as Format];
     const big = Object.assign(document.createElement("canvas"), { width: w, height: h });
     const from = id === "credit" ? timed.scenes[1].from : 0;
     [0.25, 0.6, 0.93].forEach((part, i) => {
-      paint(big.getContext("2d", { alpha: false })!, { timed, icons, drawn }, from + (timed.length - from) * part, false);
+      paint(big.getContext("2d", { alpha: false })!, { timed, icons, drawn, media }, from + (timed.length - from) * part, false);
       o.imageSmoothingQuality = "high";
       o.drawImage(big, i * 320, top, w / SMALL, h / SMALL);
     });

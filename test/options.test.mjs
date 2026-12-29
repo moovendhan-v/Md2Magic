@@ -48,6 +48,7 @@ test("every place names what is there, and choosing the same changes nothing", (
   for (const md of [...FILMS, MD]) for (const s of spotsOf(md)) {
     const m = s.menu();
     assert.ok(s.from <= s.to && s.to <= md.split("\n")[s.line - 1].length);
+    if (/^(own|slides)$/.test(m.kind)) continue;
     if (m.once || m.kind === "many" || (m.kind === "look" && !m.value)) continue;
     if (m.options.length && !["arch-icon", "icon"].includes(m.kind)) assert.ok(m.options.some((o) => o.value === m.value), `${m.title}: ${m.value}`);
     const same = m.pick(m.value);
@@ -100,4 +101,14 @@ test("slides", () => {
   assert.match(styled, /:::cards style=glass cols=2/);
   assert.match(at(styled, "glass").pick("outline"), /style=outline cols/);
   assert.match(at(md, "NOTE").pick("TIP"), /\[!TIP\] x/);
+});
+test("pictures and videos of your own", () => {
+  const md = "## A\n\n![](clip.mp4#t=2)\n\n@show left: Here.\n\n---\n\n```md2slides\n<!-- layout: image-left; image: -->\n# B\n![Our team](team photo.jpg)\n:::gallery\n- a.png | One\n:::\n```\n";
+  assert.match(at(md, "clip.mp4").pick("my clip.mov"), /!\[\]\(my clip\.mov#t=2\)/);
+  assert.match(at(md, "2").pick("5"), /#t=5\)/);
+  assert.match(at(md, "left").pick("top right"), /@show top right: Here/);
+  assert.match(at(md, "team photo.jpg").pick("x.png"), /!\[Our team\]\(x\.png\)/);
+  assert.match(at(md, "a.png").pick("x.png"), /- x\.png \| One/);
+  assert.match(at(md, "image:").pick("x.png"), /image: x\.png -->/);
+  assert.equal(at(md, "md2slides").kind, "slides");
 });

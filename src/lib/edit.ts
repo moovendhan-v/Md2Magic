@@ -1,8 +1,9 @@
 import { readFilm } from "./film.ts";
+import { timeFilm } from "./time.ts";
 
 /** Changes to a film that are made with the mouse. Each takes the Markdown and gives it back, so that the file stays the source of truth. */
 
-const HEAD = /^#{1,2}[ \t]/;
+const HEAD = /^(?:#{1,2}[ \t]|-{3,}[ \t]*(?:\n|$))/;
 const flat = (md: string) => md.replace(/\r\n?/g, "\n");
 
 /** What is above the first scene, and the text of each scene. */
@@ -14,7 +15,7 @@ function cut(md: string) {
 }
 /** A scene without a heading can only be the first one. */
 const join = (top: string, scenes: string[], title: string) =>
-  `${[top, ...scenes.map((s, i) => (i && !HEAD.test(s) ? `## ${title}\n\n${s}` : s))].map((s) => s.trim()).filter(Boolean).join("\n\n")}\n`;
+  `${[top, ...scenes.map((s, i) => (i ? (HEAD.test(s) ? s : `## ${title}\n\n${s}`) : s.replace(/^-{3,}[ \t]*\n/, "")))].map((s) => s.trim()).filter(Boolean).join("\n\n")}\n`;
 
 const change = (md: string, how: (scenes: string[]) => void) => {
   const { film, top, scenes } = cut(md);
@@ -62,4 +63,27 @@ export function setWait(md: string, scene: number, beat: number | undefined, sec
   if (old.length) return rewrite(flat(md).split("\n").map((l, i) => (i === old[0] - 1 ? line : l)).join("\n"), old.slice(1));
   if (b) return rewrite(md, [], b.line, line);
   return change(md, (all) => void (all[scene] = `${all[scene].trimEnd()}\n${s.beats.length ? "" : "\n"}${line}`));
+}
+
+/** A slide of md2slides as a scene, or in the place of the slide that a scene has. */
+export function slideScene(slide: string) {
+  // Code in the slide has fences of its own.
+  const mark = "`".repeat(Math.max(3, ...[...slide.matchAll(/`{3,}/g)].map((m) => m[0].length + 1)));
+  return `---\n\n${mark}md2slides\n${slide.trim()}\n${mark}`;
+}
+export function setSlide(md: string, scene: number, slide: string) {
+  const lines = flat(md).split("\n");
+  const b = readFilm(flat(md)).scenes[scene]?.block;
+  if (!b) return md;
+  const mark = /`{3,}|~{3,}/.exec(lines[b.line - 1])![0];
+  let end = b.line;
+  while (end < lines.length && !new RegExp(`^ {0,3}${mark[0]}{${mark.length},}[ \\t]*$`).test(lines[end])) end++;
+  lines.splice(b.line - 1, end - b.line + 2, ...slideScene(slide).split("\n").slice(2));
+  return lines.join("\n");
+}
+/** A picture or a video of your own as a scene. A video gets the time that it needs. */
+export function mediaScene(src: string, length: number) {
+  const scene = `---\n\n![](${src})`;
+  const more = Math.round((Math.min(60, length) - timeFilm(readFilm(scene.slice(5))).scenes[0].to) * 10) / 10;
+  return more > 0 ? `${scene}\n\n@wait ${more}` : scene;
 }

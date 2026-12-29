@@ -29,9 +29,9 @@ function cut(pieces: Piece[], spots: Spot[]) {
  * The text in colours. The letters are written by a layer below a clear text field, and both wrap in the same way.
  * The stripe on the left has the colour that the scene has on the timeline. What has dots below it has a menu.
  */
-export function Editor({ md, film, colors, names, active, onChange, onScene, onOwnMusic, handle }: {
+export function Editor({ md, film, colors, names, active, onChange, onScene, onOwnMusic, onOwn, onSlides, handle }: {
   md: string; film: Film; colors: string[]; /** The animation of each scene. */ names: string[]; active: number;
-  onChange: (md: string, typing: boolean) => void; /** The cursor was put into a scene. */ onScene: (scene: number) => void; onOwnMusic: () => void; handle: Ref<EditorHandle>;
+  onChange: (md: string, typing: boolean) => void; /** The cursor was put into a scene. */ onScene: (scene: number) => void; onOwnMusic: () => void; /** A place for a file of your own was clicked. */ onOwn: (menu: Menu) => void; /** Another slide is wanted for a scene. */ onSlides: (scene: number) => void; handle: Ref<EditorHandle>;
 }) {
   const box = useRef<HTMLDivElement>(null);
   const field = useRef<HTMLTextAreaElement>(null);
@@ -95,6 +95,14 @@ export function Editor({ md, film, colors, names, active, onChange, onScene, onO
     requestAnimationFrame(() => field.current?.setSelectionRange(cursor, cursor));
   };
 
+  const show = (s?: { line: number; nth: number }) => {
+    const m = s && spots.get(s.line)?.[s.nth]?.menu();
+    if (m?.kind === "own" || m?.kind === "slides") {
+      close();
+      return m.kind === "own" ? onOwn(m) : onSlides(m.scene ?? 0);
+    }
+    setOpen(s ? { ...s, typing: false } : null);
+  };
   /** The place with a menu that is under the pointer. */
   const under = (x: number, y: number) => {
     for (const el of page.current?.querySelectorAll<HTMLElement>("[data-spot]") ?? []) {
@@ -129,7 +137,7 @@ export function Editor({ md, film, colors, names, active, onChange, onScene, onO
             // After `music:` or `@use` and such, the menu comes by itself, and what is typed narrows it.
             const before = value.slice(0, selectionStart).split("\n");
             const here = spotsOf(value).filter((s) => s.line === before.length);
-            const nth = here.findIndex((s) => before.at(-1)!.length >= s.from && before.at(-1)!.length <= s.to && s.menu().kind !== "color");
+            const nth = here.findIndex((s) => before.at(-1)!.length >= s.from && before.at(-1)!.length <= s.to && !/^(color|own|slides)$/.test(s.menu().kind));
             if (nth >= 0 && (here[nth].from === here[nth].to || (open && "line" in open && open.typing && open.line === before.length))) { setAt(-1); setOpen({ line: before.length, nth, typing: true }); } else close();
           }}
           onPointerMove={(e) => { const s = e.pointerType === "mouse" ? under(e.clientX, e.clientY) : undefined; setOver(s ? `${s.line} ${s.nth}` : ""); }}
@@ -140,13 +148,13 @@ export function Editor({ md, film, colors, names, active, onChange, onScene, onO
             if (scene >= 0) onScene(scene);
             const s = a === b || e.detail === 0 ? under(e.clientX, e.clientY) : undefined;
             setAt(-1);
-            setOpen(s ? { ...s, typing: false } : null);
+            show(s);
           }}
           onKeyDown={(e) => {
             if (e.key === " " && e.ctrlKey) {
               const { line, column } = placeOf(e.currentTarget.selectionStart);
               const nth = (spots.get(line) ?? []).findIndex((s) => column >= s.from && column <= s.to);
-              if (nth >= 0) { setAt(0); setOpen({ line, nth, typing: false }); }
+              if (nth >= 0) { setAt(0); show({ line, nth }); }
               return e.preventDefault();
             }
             if (!menu) return;

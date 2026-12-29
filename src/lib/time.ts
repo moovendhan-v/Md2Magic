@@ -24,7 +24,7 @@ const [LEAD, PAUSE, TAIL] = [0.75, 0.32, 0.85];
 /** For a voice that isn't made yet, and for none at all. */
 export const guess = (text: string) => 0.35 + text.length * 0.064;
 
-const partsOf = (s: Scene) => s.items.length || s.code?.lines.length || (s.table ? s.table.length - 1 : 0) || (s.block ? 4 : 0) || (s.columns?.reduce((n, c) => n + c.items.length + 1, 0) ?? 0);
+const partsOf = (s: Scene) => s.items.length || s.code?.lines.length || (s.table ? s.table.length - 1 : 0) || (s.block ? 4 : s.media ? 3 : 0) || (s.columns?.reduce((n, c) => n + c.items.length + 1, 0) ?? 0);
 
 export function timeFilm(film: Film, lengthOf: (text: string) => number | undefined = () => undefined): Timed {
   let at = 0;

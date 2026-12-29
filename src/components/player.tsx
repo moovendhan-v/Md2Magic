@@ -1,8 +1,9 @@
 import { Captions, CaptionsOff, Loader2, Maximize, Pause, Play, RotateCcw, SkipBack, SkipForward } from "lucide-react";
 import * as React from "react";
-import { useEffect, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { PAGES } from "@/lib/draw";
+import { Moving } from "@/lib/media";
 import { paint, type Ready } from "@/lib/paint";
 import type { Playback } from "@/lib/playback";
 
@@ -14,10 +15,20 @@ export function Player({ ready, playback, subtitles, onSubtitles, busy }: { read
   const box = useRef<HTMLDivElement>(null);
   const { timed, plays, waits, shown, toggle, seek, go, watch } = playback;
   const page = PAGES[ready.timed.film.settings.format];
-  useEffect(() => watch((at, t) => {
-    const c = canvas.current?.getContext("2d", { alpha: false });
-    if (c) paint(c, ready, t, subtitles && at > 0 && at === t);
-  }), [watch, ready, subtitles, page]);
+  const again = useRef<() => void>(undefined);
+  const moving = useMemo(() => new Moving(() => again.current?.()), []);
+  useEffect(() => () => moving.stop(), [moving, ready.media]);
+  useEffect(() => {
+    let last: [number, number] = [0, 0];
+    const draw = (at: number, t: number) => {
+      last = [at, t];
+      const c = canvas.current?.getContext("2d", { alpha: false });
+      if (c) paint(c, { ...ready, moving }, t, subtitles && at > 0 && at === t);
+    };
+    // The picture of a video that was not there yet.
+    again.current = () => draw(...last);
+    return watch(draw);
+  }, [watch, ready, moving, subtitles, page]);
 
   const ended = shown >= timed.length - 0.05;
   return (

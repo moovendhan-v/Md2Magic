@@ -1,4 +1,5 @@
 import { PAGES } from "./draw.ts";
+import { Moving } from "./media.ts";
 import { paint, type Ready } from "./paint.ts";
 import { asComment } from "./source.ts";
 import { arrange, type Sounds } from "./sound.ts";
@@ -10,6 +11,8 @@ export class CantSave extends Error {}
 export async function saveFilm(ready: Ready, sounds: Sounds, music: AudioBuffer | null, tell: (part: number) => void, signal: AbortSignal, subtitles = true, md = "", disk?: FileSystemWritableFileStream): Promise<Blob | null> {
   if (typeof VideoEncoder === "undefined") throw new CantSave("This browser can't make videos. Use Chrome or Edge, or Safari 26 or newer.");
   const { AudioBufferSource, BufferTarget, canEncodeAudio, CanvasSource, getFirstEncodableVideoCodec, Mp4OutputFormat, Output, StreamTarget } = await import("mediabunny");
+  const moving = new Moving();
+  ready = { ...ready, moving };
   const { timed } = ready;
   const { w, h } = PAGES[timed.film.settings.format];
   const bitrate = 6_000_000;
@@ -41,7 +44,11 @@ export async function saveFilm(ready: Ready, sounds: Sounds, music: AudioBuffer 
     let last = performance.now();
     for (let i = 0; i < count; i++) {
       signal.throwIfAborted();
-      paint(c, ready, i / FPS, subtitles);
+      // Again with the right picture of each video, if one was not there yet.
+      for (let tries = 0; tries < 4; tries++) {
+        paint(c, ready, i / FPS, subtitles);
+        if (!(await moving.settle())) break;
+      }
       await video.add(i / FPS, 1 / FPS);
       // The page can still be used meanwhile.
       if (performance.now() - last > 60) {
@@ -54,6 +61,8 @@ export async function saveFilm(ready: Ready, sounds: Sounds, music: AudioBuffer 
   } catch (e) {
     await output.cancel().catch(() => {});
     throw e;
+  } finally {
+    moving.stop();
   }
   tell(1);
   return target instanceof BufferTarget ? new Blob([target.buffer!], { type: "video/mp4" }) : null;

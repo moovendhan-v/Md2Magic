@@ -10,14 +10,29 @@ export class NotHere extends Error {}
 export const isLink = (id: string) => /^https:\/\//i.test(id);
 const store = () => caches.open(STORE);
 
+async function same(a: Blob, b: Blob) {
+  if (a.size !== b.size) return false;
+  const [x, y] = await Promise.all([a, b].map(async (v) => new Uint8Array(await crypto.subtle.digest("SHA-256", await v.arrayBuffer()))));
+  return x.every((v, i) => v === y[i]);
+}
 /** A name that can stand in the text of a film. */
 const nameOf = (name: string) => name.replace(/[^\p{L}\p{N}._ -]+/gu, " ").replace(/\s+/g, " ").replace(/^[. ]+/, "").trim().slice(-80);
 export async function keepOwn(file: File): Promise<string> {
-  const name = nameOf(file.name) || "file";
-  if (local && !local.makes) await local.keep(name, file);
-  else await (await store()).put(at(name), new Response(file)).catch(() => { throw new Error("There is no room for this file in your browser."); });
-  void navigator.storage?.persist?.();
-  return name;
+  const wanted = nameOf(file.name) || "file";
+  // Another file with the same name gets another one, so that a film that has the first stays as it is.
+  for (let i = 1; ; i++) {
+    const name = i === 1 ? wanted : wanted.replace(/(\.\w+)?$/, (end) => ` ${i}${end}`);
+    if (local && !local.makes) {
+      if (await local.keep(name, file)) return name;
+      continue;
+    }
+    const all = await store();
+    const there = await all.match(at(name));
+    if (there && !(await same(await there.blob(), file))) continue;
+    if (!there) await all.put(at(name), new Response(file, { headers: { "Content-Type": file.type || "application/octet-stream" } })).catch(() => { throw new Error("There is no room for this file in your browser."); });
+    void navigator.storage?.persist?.();
+    return name;
+  }
 }
 export async function ownNames(): Promise<string[]> {
   if (!("caches" in window)) return [];

@@ -63,6 +63,9 @@ export function colored(md: string): ColoredLine[] {
       return line([["quiet", l.slice(0, at)], ["word", f[2]], ["text", f[3]]]);
     }
     if (/^#{1,6}[ \t]/.test(l)) return line([["head", l]]);
+    if (/^\s*-{3,}\s*$/.test(l)) return line([["head", l]]);
+    const own = /^(\s*!\[)([^\]]*)(\]\(\s*)(.+?)(\s*\)\s*)$/.exec(l);
+    if (own) return line([["mark", own[1]], ["said", own[2]], ["mark", own[3]], ["name", own[4]], ["mark", own[5]]]);
     if (/^\s*<!--.*-->\s*$/.test(l)) return line([["quiet", l]]);
     // `@show api, db: Text`: the command, what it is about, and what is said.
     const at = /^(\s*@(say|all|show|step|use|wait)\b)([ \t]*)(.*)$/i.exec(l);

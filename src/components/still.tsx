@@ -13,7 +13,7 @@ export function useReady(film: Film): Ready | undefined {
     let gone = false;
     const timed = timeFilm(film);
     setReady({ timed, icons: {}, drawn: new Map() });
-    void Promise.all([iconsFor(iconNames(film)), picturesOf(film)]).then(([icons, p]) => gone || setReady({ timed, icons, drawn: p.drawn }), () => {});
+    void Promise.all([iconsFor(iconNames(film)), picturesOf(film)]).then(([icons, p]) => gone || setReady({ timed, icons, drawn: p.drawn, media: p.media }), () => {});
     return () => void (gone = true);
   }, [film]);
   return ready;

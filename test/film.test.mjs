@@ -84,3 +84,11 @@ test("a setting changes one line, and nothing else", () => {
   assert.equal(setSetting("---\napp: md2video\n---\n# A", "voice", "none"), "---\napp: md2video\nvoice: none\n---\n# A");
   assert.equal(readFilm(setSetting("# A", "format", "tall")).settings.format, "tall");
 });
+test("a picture, and scenes without a heading", () => {
+  const film = readFilm("# A\n\n---\n\n![The team](our photo.jpg)\n\n---\n\n## B\n\nText\n\n---\n");
+  assert.deepEqual(film.scenes.map((s) => s.title), ["A", "", "B"]);
+  assert.deepEqual(film.scenes[1].media, { text: "The team", src: "our photo.jpg", at: 0, line: 5 });
+  assert.equal(film.scenes[1].line, 3);
+  assert.deepEqual(film.scenes.map((s) => s.id), [0, 1, 2]);
+  assert.equal(readFilm("![](https://x.example/a.mp4#t=2.5)").scenes[0].media.at, 2.5);
+});

@@ -6,7 +6,7 @@ This page is for people and for AI. To have an AI write a film, give it this pag
 
 - Between two lines of `---` at the top are the settings.
 - `# Title` is the first scene. Text below it is a second, smaller line.
-- Each `## Heading` begins the next scene.
+- Each `## Heading` begins the next scene. A line with `---` begins one without a heading.
 - What is in a scene decides how it looks.
 - Lines that begin with `@` are for the voice and the camera.
 
@@ -47,6 +47,8 @@ One of these for each scene:
 | `terminal` | A code block marked `console`. Lines that begin with `$ ` are typed |
 | `diagram` | A code block marked `md2arch` |
 | `slide` | A code block marked `md2slides`, with one slide |
+| `picture` | A picture or a video: `![What it is](photo.jpg)` |
+| `cover` | The same, and `@use cover`: it fills everything, with the heading on top |
 | `words` | Only a sentence |
 | `cycle` | A list of three to six things that begin again, and `@use cycle` |
 | `layers` | A list of three to six layers, the highest first, and `@use layers` |
@@ -64,6 +66,7 @@ An item of a list can have an icon and a text: `- :database: Database: Remembers
 | `@say Text` | The voice says it |
 | `@show api, db: Text` | The camera goes to these boxes of the diagram, by id or name |
 | `@show 2: Text` | The camera goes to the second block of a slide |
+| `@show left: Text` | The camera goes closer to a part of a picture: `left`, `right`, `top`, `bottom`, `middle`, `top left`, `top right`, `bottom left`, `bottom right` |
 | `@step 2: Text` | The camera follows the arrow with this number |
 | `@all: Text` | The camera shows all of it again |
 | `@wait 1.5` | Nobody speaks for so many seconds before the next line. After the last line, the scene stays longer |
@@ -126,6 +129,27 @@ ask "Remind the customer" [icon: mail]
 :::
 ```
 ````
+
+Slides can have pictures and videos of your own, such as `![Our team](team.jpg)` or `![The new page](demo.mp4)`. In the app, **Add → Slides** has the slides of md2slides to choose from.
+
+## Your own pictures, videos and music
+
+```markdown
+## The new page
+
+![Search, now with filters](demo.mp4)
+
+@say This is the new search.
+@show top right: The filters are up here.
+```
+
+- The name is that of a file. On the website, choose the file once under **Add → Your pictures and videos**: it stays in your browser and is not uploaded. With `npx md2video` it is a file beside the film, also in a folder: `images/demo.mp4`.
+- Or a link that begins with `https://`. The website of the file has to allow it.
+- `demo.mp4#t=5` begins at the fifth second. A video that is shorter than its scene begins again.
+- The sound of a video is heard in scenes in which nobody speaks. `@wait 8` keeps such a scene for longer.
+- Music of your own: `music: song.mp3` in the settings.
+
+An AI can't see your files. Tell it their names and what is on them.
 
 ## What makes a film good
 

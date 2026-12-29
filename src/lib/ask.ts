@@ -1,4 +1,5 @@
-import type { Film, Scene } from "./film.ts";
+import { imagesIn, mediaIn, type Film, type Scene } from "./film.ts";
+import { mediaOf, smallOf, type Media } from "./media.ts";
 import type { Rect } from "./draw.ts";
 
 /**
@@ -6,12 +7,12 @@ import type { Rect } from "./draw.ts";
  * message. All of it happens in this browser: a frame gets the text from this page and not from a server.
  */
 const ARCH = import.meta.env.VITE_ARCH ?? "https://md2arch.cybertechmind.com";
-const SLIDES = import.meta.env.VITE_SLIDES ?? "https://md2slides.cybertechmind.com";
+export const SLIDES = import.meta.env.VITE_SLIDES ?? "https://md2slides.cybertechmind.com";
 
 export interface Part extends Rect { id: string; label: string; image: HTMLCanvasElement }
 export interface Wire { from: string; to: string; step?: string; color: string; width: number; dashed: boolean; path?: SVGPathElement; shape?: Path2D; long: number; box?: Rect; image?: Part }
 export interface DrawnDiagram { app: "arch"; background: string; all: Rect; rest: Part | null; groups: Part[]; heads: Part[]; nodes: (Part & { box: Rect })[]; wires: Wire[]; labels: (Part & { wire: number })[] }
-export interface DrawnSlide { app: "slides"; full: ImageBitmap; empty: ImageBitmap; width: number; height: number; blocks: Rect[] }
+export interface DrawnSlide { app: "slides"; full: ImageBitmap; empty: ImageBitmap; width: number; height: number; blocks: Rect[]; /** Where videos of your own play. */ clips?: (Rect & { src: string; at: number; radius: number; block: number })[] }
 export type Drawn = DrawnDiagram | DrawnSlide;
 
 class Frame {
@@ -189,16 +190,36 @@ function slideText(md: string, { settings: s }: Film) {
 }
 
 const known = new Map<string, Promise<Drawn>>();
-function drawnFor(scene: Scene, film: Film): Promise<Drawn> {
+/** An address with `#t=5` begins at the fifth second. */
+const refOf = (src: string) => mediaIn(`![](${src || " "})`) ?? { src, at: 0 };
+function drawnFor(scene: Scene, film: Film, media: Map<string, Media>): Promise<Drawn> {
   const { app, md } = scene.block!;
   const { theme, format } = film.settings;
   // A diagram that goes to the right is small in a tall video.
   const text = app === "slides" ? slideText(md, film) : format === "tall" ? md.replace(/^(\s*direction[ \t]+)right\b/m, "$1down") : md;
-  const key = `${app} ${theme} ${text}`;
+  // Pictures of your own go along under short names.
+  const files: Record<string, string> = {};
+  const names = new Map<string, { src: string; at: number }>();
+  let md2 = text;
+  if (app === "slides") for (const i of imagesIn(text).reverse()) {
+    const ref = refOf(i.src);
+    const m = media.get(ref.src);
+    if (!m) continue;
+    const name = `own-${names.size + 1}.webp`;
+    names.set(name, ref);
+    files[name] = smallOf(m);
+    md2 = md2.slice(0, i.from) + name + md2.slice(i.to);
+  }
+  const own: [string, object?] = names.size ? [md2, { files }] : [text];
+  const clipsOf = (d: Record<string, unknown>) => ((d.images ?? []) as { name: string; x: number; y: number; width: number; height: number; radius: number; block: number }[]).flatMap((i) => {
+    const ref = names.get(i.name);
+    return ref && media.get(ref.src)?.length ? [{ ...ref, x: i.x, y: i.y, w: i.width, h: i.height, radius: i.radius, block: i.block }] : [];
+  });
+  const key = `${app} ${theme} ${text} ${Object.values(files).map((f) => f.length)}`;
   if (!known.has(key)) {
     const made = app === "arch"
       ? arch.ask(text, { dark: theme === "dark" }).then(drawnDiagram)
-      : slides.ask(text).then(async (d): Promise<Drawn> => ({ app: "slides", full: await createImageBitmap(d.full as Blob), empty: await createImageBitmap(d.empty as Blob), width: d.width as number, height: d.height as number, blocks: (d.blocks as { x: number; y: number; width: number; height: number }[]).map((b) => ({ x: b.x, y: b.y, w: b.width, h: b.height })) }));
+      : slides.ask(...own).then(async (d): Promise<Drawn> => ({ clips: clipsOf(d), app: "slides", full: await createImageBitmap(d.full as Blob), empty: await createImageBitmap(d.empty as Blob), width: d.width as number, height: d.height as number, blocks: (d.blocks as { x: number; y: number; width: number; height: number }[]).map((b) => ({ x: b.x, y: b.y, w: b.width, h: b.height })) }));
     known.set(key, made);
     // A mistake in a text, or a lost connection, is asked again the next time.
     made.catch(() => known.delete(key));
@@ -207,12 +228,21 @@ function drawnFor(scene: Scene, film: Film): Promise<Drawn> {
   return known.get(key)!;
 }
 
-export interface Pictures { drawn: Map<number, Drawn>; problems: Map<number, string> }
+export interface Pictures { drawn: Map<number, Drawn>; media: Map<string, Media>; problems: Map<number, string> }
 export async function picturesOf(film: Film): Promise<Pictures> {
-  const out: Pictures = { drawn: new Map(), problems: new Map() };
+  const out: Pictures = { drawn: new Map(), problems: new Map(), media: new Map() };
+  await Promise.all(film.scenes.map(async (s) => {
+    // An address in a slide is loaded by md2slides if this page may not.
+    const inside = s.block?.app === "slides" ? imagesIn(s.block.md).map((i) => refOf(i.src).src).filter((src) => /^https:|\.\w{3,4}$/i.test(src)) : [];
+    for (const src of [...(s.media ? [s.media.src] : []), ...inside]) try {
+      out.media.set(src, await mediaOf(src));
+    } catch (e) {
+      if (s.media || !/^https:/i.test(src)) out.problems.set(s.id, e instanceof Error ? e.message : String(e));
+    }
+  }));
   await Promise.all(film.scenes.filter((s) => s.block).map(async (s) => {
     try {
-      out.drawn.set(s.id, await drawnFor(s, film));
+      out.drawn.set(s.id, await drawnFor(s, film, out.media));
     } catch (e) {
       out.problems.set(s.id, e instanceof Error ? e.message : String(e));
     }

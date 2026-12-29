@@ -45,7 +45,7 @@ test("the page is only for this computer and for the page itself", { skip }, asy
   const own = (name, more) => fetch(`${url}_film/own?name=${encodeURIComponent(name)}`, { headers, ...more });
   writeFileSync(join(dir, "secret.mp3"), "no");
   assert.equal((await own("secret.mp3")).status, 404);
-  for (const bad of ["../x.mp3", "open.md", ".env", ".x.mp3", "a/b.mp3"]) for (const method of ["GET", "PUT"]) assert.equal((await own(bad, { method, ...(method === "PUT" && { body: "x" }) })).status, 400, bad);
+  for (const bad of ["../x.mp3", "open.md", ".env", ".x.mp3", "a/../../b.mp3", "/etc/a.mp3", "a/.b/c.png"]) for (const method of ["GET", "PUT"]) assert.equal((await own(bad, { method, ...(method === "PUT" && { body: "x" }) })).status, 400, bad);
   assert.equal((await own("song.mp3", { method: "PUT", body: "la" })).status, 204);
   assert.equal((await own("song.mp3", { method: "PUT", body: "la" })).status, 204);
   assert.equal((await own("song.mp3", { method: "PUT", body: "other" })).status, 409);

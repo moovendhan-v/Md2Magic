@@ -4,7 +4,7 @@ import test from "node:test";
 import { changes } from "../src/lib/changes.ts";
 import { check } from "../src/lib/check.ts";
 import { colored } from "../src/lib/colored.ts";
-import { addScene, copyScene, moveScene, removeScene, setAnimation, setWait } from "../src/lib/edit.ts";
+import { addScene, copyScene, mediaScene, moveScene, removeScene, setAnimation, setSlide, setWait, slideScene } from "../src/lib/edit.ts";
 import { readFilm } from "../src/lib/film.ts";
 import { timeFilm } from "../src/lib/time.ts";
 
@@ -62,4 +62,19 @@ test("the colours leave every letter where it is", () => {
   }
   assert.deepEqual(colored(MD).filter((l) => l.pieces[0]?.[0] === "head").map((l) => l.scene), [0, 1, 2]);
   assert.deepEqual(colored("@show api: The server")[0].pieces.map((p) => p[0]), ["voice", "", "name", "mark", "said"]);
+});
+test("slides, pictures and videos as scenes", () => {
+  const slide = "# One\n```js\na\n```";
+  const md = addScene(addScene("# A\n", 1, slideScene(slide)), 2, mediaScene("clip.mp4", 20));
+  const film = readFilm(md);
+  assert.equal(film.scenes.length, 3);
+  assert.equal(film.scenes[1].block.md, slide);
+  assert.ok(Math.abs(timeFilm(film).scenes[2].to - timeFilm(film).scenes[2].from - 20) < 0.11);
+  assert.equal(readFilm(setSlide(md, 1, "# Two")).scenes[1].block.md, "# Two");
+  assert.equal(readFilm(setSlide(md, 1, "# Two")).scenes.length, 3);
+  // Its line stays with a scene that is moved, also to the beginning.
+  const first = readFilm(moveScene(md, 2, 0));
+  assert.equal(first.scenes[0].media.src, "clip.mp4");
+  assert.deepEqual(first.scenes.map((s) => s.title), ["", "A", ""]);
+  assert.equal(readFilm(removeScene(md, 1)).scenes.length, 2);
 });

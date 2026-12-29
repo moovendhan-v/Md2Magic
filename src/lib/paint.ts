@@ -1,13 +1,14 @@
 import { animationFor } from "@/animations";
 import { colorsOf, ease, font, PAGES, panel, since, wide, type Ctx, type Draw } from "./draw.ts";
 import type { Drawn } from "./ask.ts";
+import type { Media, Moving } from "./media.ts";
 import type { Icons } from "./icons.ts";
 import { COME, sceneAt, subtitleAt, type Timed } from "./time.ts";
 
-export interface Ready { timed: Timed; icons: Icons; drawn: Map<number, Drawn> }
+export interface Ready { timed: Timed; icons: Icons; drawn: Map<number, Drawn>; media?: Map<string, Media>; /** Without it, a video is a few small pictures. */ moving?: Moving }
 
 /** One picture of the film. The same moment always gives the same picture. */
-export function paint(c: Ctx, { timed, icons, drawn }: Ready, t: number, subtitles = true) {
+export function paint(c: Ctx, { timed, icons, drawn, media, moving }: Ready, t: number, subtitles = true) {
   const { settings } = timed.film;
   const page = PAGES[settings.format];
   const colors = colorsOf(settings);
@@ -16,7 +17,7 @@ export function paint(c: Ctx, { timed, icons, drawn }: Ready, t: number, subtitl
     const a = animationFor(scene, settings.version);
     c.fillStyle = a.ground === "accent" ? colors.accent : colors.ground;
     c.fillRect(0, 0, page.w, page.h);
-    const d: Draw = { c, page, colors, scene, t: at, icons, drawn: drawn.get(scene.id), settings };
+    const d: Draw = { c, page, colors, scene, t: at, icons, drawn: drawn.get(scene.id), settings, media: scene.media && media?.get(scene.media.src), all: media, moving };
     c.save();
     a.draw(d);
     c.restore();
