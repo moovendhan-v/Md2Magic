@@ -67,7 +67,7 @@ export default function LandingPage({ onLaunchEditor }: { onLaunchEditor: (text?
           <button type="button" onClick={start} className={MAIN_BUTTON}>Start writing</button>
         </section>
       </main>
-      <Tour here="md2docs" stops={STOPS} />
+      <Tour here="md2docs" stops={STOPS}><button type="button" onClick={start} className={MAIN_BUTTON}>Start writing</button></Tour>
     </Frame>
   );
 }
