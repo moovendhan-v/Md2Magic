@@ -43,6 +43,13 @@ const kept = () => {
   try { return localStorage.getItem(KEY) || SAMPLE; } catch { return SAMPLE; }
 };
 
+/** A film from another app of the family, such as md2image. It is behind `#` in the address, so no server ever sees it. */
+let given = "";
+if (!local && location.hash.startsWith("#film=")) {
+  try { given = decodeURIComponent(location.hash.slice(6)); } catch { /* It was cut on its way. */ }
+  history.replaceState(null, "", location.pathname);
+}
+
 const VOICES: Record<string, Named> = { "Fast: plays almost at once": FAST, "Most natural: takes longer": BEST, "": [["none", "No voice"]] };
 function Choice({ name, value, of, onPick }: { name: string; value: string; of: Named | Record<string, Named>; onPick: (v: string) => void }) {
   const options = (list: Named) => list.map(([id, label]) => <option key={id} value={id}>{label}</option>);
@@ -61,6 +68,12 @@ type Work = { what: "voice"; news: VoiceNews; of: number } | { what: "file"; par
 
 export function App() {
   const { md, change: setMd, undo, redo } = useHistory(kept);
+  // Undo brings back what was there before.
+  useEffect(() => {
+    if (!given) return;
+    setMd(given);
+    given = "";
+  }, [setMd]);
   /** A moment after the last letter, so that not every letter asks for a picture. */
   const [calm, setCalm] = useState(md);
   useEffect(() => {
