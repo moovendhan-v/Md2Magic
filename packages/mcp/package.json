@@ -1,9 +1,9 @@
 {
   "name": "@cybertechmind/md2magic",
-  "version": "0.1.5",
+  "version": "0.1.6",
   "license": "MIT",
   "description": "One MCP server for documents, slides, diagrams, databases, APIs, videos and images. Your AI sees two small tools, and finds the others when it needs them.",
-  "keywords": ["mcp", "utcp", "markdown", "slides", "diagram", "architecture", "documentation", "database", "openapi"],
+  "keywords": ["mcp", "utcp", "markdown", "slides", "diagram", "architecture", "documentation", "database", "openapi", "runbook"],
   "homepage": "https://md2magic.cybertechmind.com",
   "repository": { "type": "git", "url": "git+https://github.com/moovendhan-v/Md2Magic.git", "directory": "packages/mcp" },
   "type": "module",

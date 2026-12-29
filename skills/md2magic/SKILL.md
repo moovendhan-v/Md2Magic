@@ -37,7 +37,7 @@ For documentation or a design, use the topics of the subject itself. Where a top
 
 If they write to you in another language, write the page in it, and put `language: ta` (its code) in the front matter, so that it is not read by an English voice. If they want a file of a repository in more languages, follow "Other languages" in the format.
 
-For a runbook, write `runbook: true` in the front matter and the steps as a numbered list. Each step has one thing to do, its command in a code block, `- Expect: ...`, and `- If not: go to step 5` where that helps. Write values as `<DB_HOST>` or `$HOST`, and never write a real password or key. **Run it** on the page then goes through it step by step. Only write commands that you found in the repository or know to be right.
+For a runbook, write `runbook: true` in the front matter and the steps as a numbered list. Each step has one thing to do, its command in a code block, `- Expect: ...`, and `- If not: go to step 5` where that helps. For commands that differ by machine, write a line `On a Mac with Apple Silicon:`, `On a Mac with Intel:`, `On a Mac:`, `On Windows:` or `On Linux:` above each block, and the reader only sees their own. `- Check: ` with a command in backticks says whether a step is done already. `npx -y @cybertechmind/md2magic run file.md` opens it with a button that runs each command. Write values as `<DB_HOST>` or `$HOST`, and never write a real password or key. **Run it** on the page then goes through it step by step. Only write commands that you found in the repository or know to be right.
 
 ### A document to send
 

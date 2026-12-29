@@ -4,7 +4,8 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { canvasOf } from "../../web/src/lib/canvas.ts";
 import { dangersOf, fill, isSecret, isTyped, oddIn, textOf, typedIn, valuesIn } from "../../web/src/lib/command.ts";
-import { begin, clock, goTo, lasted, mark, parseRun, placeOf, reportOf, resultsOf, undo, withoutSecrets } from "../../web/src/lib/run.ts";
+import { machinesIn } from "../../web/src/lib/machine.ts";
+import { alreadyDone, begin, clock, goTo, lasted, mark, parseRun, placeOf, reportOf, resultsOf, undo, withoutSecrets } from "../../web/src/lib/run.ts";
 import { codeIn, commandsIn, runbookIn, runbookOf } from "../../web/src/lib/runbook.ts";
 
 const open = (text) => canvasOf({ text, app: "docs", path: "page.md" });
@@ -214,4 +215,37 @@ test("runbook: the example and what AI tools are told", () => {
   const told = /^````md\n(---\nrunbook: true[\s\S]*?)^````$/m.exec(read("apps/web/public/llms-full.txt"))[1];
   const taught = runbookOf(open(told));
   assert.ok(taught.steps.length >= 2 && taught.values.length && taught.steps.some((s) => s.ifNot.some((n) => n.step !== undefined)));
+});
+
+test("machines: the names that count", () => {
+  for (const [said, is] of [["Mac", "mac-arm mac-intel"], ["a Mac with Apple Silicon", "mac-arm"], ["MacBook (M1)", "mac-arm"], ["M1/M2/M3", "mac-arm"], ["Intel Mac", "mac-intel"], ["a Mac with an Intel processor", "mac-intel"], ["**macOS** and Linux", "mac-arm mac-intel linux"], ["Windows 11", "windows"], ["any machine", "mac-arm mac-intel windows linux"], ["the server", ""], ["Windows Server", ""], ["apple", ""], ["machine", ""], ["", ""]]) assert.equal((machinesIn(said) ?? []).join(" "), is, said);
+});
+
+test("machines: a runbook only shows what is for one of them", () => {
+  const text = "# T\n\n1. **Install it.**\n\n   On a Mac with Apple Silicon:\n\n   ```sh\n   arm\n   # On Windows:\n   ```\n\n   On a Mac with Intel:\n\n   ```sh\n   intel\n   ```\n\n   - On Windows:\n     ```powershell\n     win <NAME>\n     ```\n   - Linux: use `apt install`\n\n   - Check: `it --version`\n   - Expect: a number\n2. Open a new terminal\n   - Only on: Windows\n3. On the server: restart it\n   - If not: go to step 2\n   - If not: go to step 1\n\n## On Linux\n\n1. Enable it\n";
+  const c = open(`---\nrunbook: true\n---\n${text}`);
+  const on = (m) => runbookOf(c, m);
+  assert.deepEqual(["mac-arm", "mac-intel", "windows", "linux"].map((m) => codeIn(on(m).steps[0].body).map((x) => x.source.trim())), [["arm\n# On Windows:"], ["intel"], ["win <NAME>"], ["apt install"]]);
+  assert.deepEqual(["mac-arm", "windows", "linux"].map((m) => titles(on(m))), [["Install it", "On the server: restart it"], ["Install it", "Open a new terminal", "On the server: restart it"], ["Install it", "On the server: restart it", "Enable it"]]);
+  assert.deepEqual(["mac-arm", "windows"].map((m) => on(m).values.length), [0, 1], "it only asks for what it needs");
+  assert.deepEqual(on("mac-arm").steps[0].check, ["it --version"]);
+  assert.deepEqual(on("mac-arm").steps[0].expect, ["a number"], "what is for all comes after the parts");
+  assert.deepEqual(["mac-arm", "windows"].map((m) => on(m).steps.find((s) => s.number === 3).ifNot.map((n) => n.step)), [[undefined, 0], [1, 0]], "a step that is not for this machine is no place to go");
+  assert.equal(on().steps.length, 4, "without a machine, all of it is there");
+  assert.deepEqual(whole("# T\n\n1. Look at the server: it is up\n   - Check: the logs").machines, []);
+
+  const real = open(read("examples/set-up-a-project.md"));
+  assert.deepEqual(["mac-arm", "mac-intel", "windows", "linux"].map((m) => runbookOf(real, m).steps.length), [6, 6, 7, 6]);
+  assert.match(codeIn(runbookOf(real, "mac-arm").steps[0].body)[0].source, /opt\/homebrew/);
+  assert.match(codeIn(runbookOf(real, "mac-intel").steps[0].body)[0].source, /usr\/local/);
+});
+
+test("machines: steps that were done already, and the report", () => {
+  const book = runbookOf(open("---\nrunbook: true\n---\n# T\n\n1. a\n   - Only on: Mac\n2. b\n3. c"), "mac-intel");
+  const run = alreadyDone(begin(book, 0, {}, "mac-intel"), book, [book.steps[0].id], 1000);
+  assert.equal(placeOf(run, book), 1);
+  assert.deepEqual(parseRun(JSON.stringify(run)), { ...run, ended: undefined });
+  const report = reportOf(run, book, { now: 2000, ahead: 0 });
+  assert.match(report, /- \*\*Machine:\*\* Mac\n/);
+  assert.match(report, /Step 1, a: \*\*done\*\*[^\n]*\n  > It was there already\./);
 });
