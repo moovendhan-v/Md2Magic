@@ -58,7 +58,7 @@ export const STOPS: Stop[] = [
     id: "new", title: "What is new in an API", says: [[0, "When an API changes, you see only what is new, and what you have to update."], [5.28, "Your AI gets the same list, as a plan."]], seconds: 8.25, view: "#new > :last-child",
     acts: [{ at: 2.4, on: "#new [role=switch]", until: CHECKED }],
   },
-  { id: "apps", title: "Five free apps", says: [[0, "That makes five apps."], [1.83, "Each one does one job, and all of them are free."]], seconds: 4.68, view: "#apps", acts: [{ at: 3.2, on: "#apps > :last-child", see: true }] },
+  { id: "apps", title: "Six free apps", says: [[0, "That makes six apps."], [1.54, "Each one does one job, and all of them are free."]], seconds: 4.25, view: "#apps", acts: [{ at: 2.8, on: "#apps > :last-child", see: true }] },
   { id: "tasks", title: "Then do the work", says: [[0, "And when it is time to do the work, TaskFlow has the boards and the sprints."], [4.67, "You host it on your own server."]], seconds: 6.58, view: "#tasks > *" },
   {
     id: "yours", title: "No lock-in", says: [[0, "Now the important part: no lock-in."], [2.91, "I switch Md2Magic off."], [5.2, "And look, your files are all still there, in your own GitHub."]], seconds: 8.72, view: "#yours",

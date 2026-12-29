@@ -1,4 +1,4 @@
-import { Braces, Database, FileText, type LucideIcon, Network, Presentation } from "lucide-react";
+import { Braces, Clapperboard, Database, FileText, type LucideIcon, Network, Presentation } from "lucide-react";
 
 export type ProductId = "docs" | "slides" | "arch" | "db" | "api";
 /** The products that have a page here and take the login. */
@@ -87,14 +87,29 @@ export const API: ProductInfo<"api"> = {
   accent: "text-cyan-400",
 };
 
-/** All of the suite, in the order in which it is shown. */
+/** It makes films in the browser, and has nothing to edit in a repository here. */
+export const VIDEO: ProductInfo<"video"> = {
+  id: "video",
+  name: "md2video",
+  makes: "Video",
+  make: "video",
+  icon: Clapperboard,
+  text: "One Markdown file becomes a film with a voice. Your browser draws it and saves the MP4.",
+  points: ["Diagrams that build themselves", "Voice, subtitles and music", "See each scene before and now"],
+  color: "text-video",
+  field: "bg-video-field text-white",
+  accent: "text-rose-400",
+};
+
+/** What the first screen shows with an example, in this order. */
 export const SUITE = [...PRODUCTS, DB, API];
 export type SuiteId = (typeof SUITE)[number]["id"];
 
 /** These need no login here, so they are only links. */
 export const SITES = [
-  { info: DB, href: "https://db.md2magic.cybertechmind.com", open: "See a database", start: "Database docs", from: "from DBML or SQL" },
-  { info: API, href: "https://api.md2magic.cybertechmind.com", open: "See an API", start: "API docs", from: "from Swagger or OpenAPI" },
+  { info: DB, href: "https://db.md2magic.cybertechmind.com", see: "https://db.md2magic.cybertechmind.com/?example", open: "See a database", start: "Database docs", from: "from DBML or SQL" },
+  { info: API, href: "https://api.md2magic.cybertechmind.com", see: "https://api.md2magic.cybertechmind.com/?example", open: "See an API", start: "API docs", from: "from Swagger or OpenAPI" },
+  { info: VIDEO, href: "https://video.md2magic.cybertechmind.com/app", see: "https://video.md2magic.cybertechmind.com", open: "See a film", start: "Video", from: "from Markdown" },
 ];
 
 /** The task app beside the suite. It opens no files, so it is no product here. */

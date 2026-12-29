@@ -3,6 +3,8 @@ import { type ChildProcess, spawn } from "node:child_process";
 export interface Message { jsonrpc?: string; id?: number | string | null; method?: string; params?: unknown; result?: unknown; error?: { code: number; message: string } }
 /** The first time, npx has to fetch the package. */
 const PATIENCE = 120_000;
+/** Making a video takes minutes. A server that ends is noticed at once. */
+const LONG = 1_800_000;
 
 /** Reads one message from each line. */
 export function lines(hear: (m: Message) => void, wrong: () => void = () => {}) {
@@ -54,7 +56,7 @@ export class Child {
   private request(method: string, params: unknown) {
     return new Promise<unknown>((ok, no) => {
       const id = ++this.last;
-      const timer = setTimeout(() => { this.open.delete(id); no(new Error(`${this.run[0]} did not answer`)); }, PATIENCE);
+      const timer = setTimeout(() => { this.open.delete(id); no(new Error(`${this.run[0]} did not answer`)); }, method === "tools/call" ? LONG : PATIENCE);
       this.open.set(id, { ok: (v) => { clearTimeout(timer); ok(v); }, no: (e) => { clearTimeout(timer); no(e); } });
       this.send({ id, method, params });
     });
