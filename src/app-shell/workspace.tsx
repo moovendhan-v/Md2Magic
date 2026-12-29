@@ -34,6 +34,7 @@ import { StudioView } from "@/features/studio/studio-view";
 import { TemplatesView } from "@/features/templates/templates-view";
 import { useGlobalKeys } from "@/hooks/use-global-keys";
 import { useFileLink } from "@/hooks/use-file-link";
+import { useSharedRepo } from "@/hooks/use-shared-repo";
 import { useMeQuery, useReposQuery } from "@/hooks/use-queries";
 import { isSignedOut } from "@/services/git/github-provider";
 import { readFileLink, readNewLink } from "@/domain/file-link";
@@ -62,6 +63,7 @@ function Shell() {
   useGlobalKeys();
   useRepoHostRegistration();
   useSavedDiagram();
+  useSharedRepo();
   useFileLink();
   const login = useMeQuery().data?.user?.login ?? "";
   useDraftSaving(login);
