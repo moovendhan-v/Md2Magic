@@ -155,7 +155,7 @@ function Pains() {
 
 function Footer() {
   const own = [["https://youtu.be/2PVrCLR6hVQ", "Watch the film"], [DOCS, "Documentation"], ["/llms-full.txt", "Syntax reference"], ["/icons.txt", "Icon names"], [`${REPO}/tree/main/packages/mcp`, "MCP server"], ["/utcp.json", "UTCP tools"], [VSCODE, "VS Code"], [REPO, "GitHub"]];
-  const suite = [["https://md2magic.cybertechmind.com", "Md2Magic"], ["https://md2docs.cybertechmind.com", "md2docs"], ["https://md2slides.cybertechmind.com", "md2slides"], ["https://md2db.cybertechmind.com", "md2db"], ["https://md2api.cybertechmind.com", "md2api"]];
+  const suite = [["https://md2magic.cybertechmind.com", "Md2Magic"], ["https://md2docs.cybertechmind.com", "md2docs"], ["https://md2slides.cybertechmind.com", "md2slides"], ["https://md2db.cybertechmind.com", "md2db"], ["https://md2api.cybertechmind.com", "md2api"], ["https://md2video.cybertechmind.com", "md2video"]];
   return (
     <footer className="border-t border-zinc-800">
       <div className={`${WIDE} flex flex-wrap items-center justify-between gap-x-12 gap-y-6 py-8 text-sm text-zinc-400`}>
