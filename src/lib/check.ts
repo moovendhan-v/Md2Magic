@@ -97,13 +97,14 @@ export function check(source: string, known: Known[], icons?: (name: string) => 
     const name = s.title ? `“${s.title}”` : "This image";
     const chosen = known.find((k) => k.id === s.use);
     if (s.use && !chosen) add(s.useLine ?? s.line, `There is no layout \`${s.use}\`.${nearest(s.use, known.map((k) => k.id)) || ` There are ${list(known.map((k) => k.id))}.`}`);
-    if (chosen?.needs && !chosen.needs.has(s)) add(s.useLine ?? s.line, `\`@use ${s.use}\` needs ${chosen.needs.what}.`);
+    if (chosen?.needs && !s.ref && !chosen.needs.has(s)) add(s.useLine ?? s.line, `\`@use ${s.use}\` needs ${chosen.needs.what}.`);
     if (!s.title && isEmpty(s)) add(s.line, "This image has nothing to show.");
     const most = [["points", s.items.length, 8], ["rows", (s.table?.length ?? 1) - 1, s.table?.[0].length === 2 ? 16 : 8], ["columns", s.table?.[0].length ?? 0, 4], ["lines of code", s.code?.lines.length ?? 0, 24], ["sides", s.columns?.length ?? 0, 2]] as const;
     for (const [what, is, max] of most) if (is > max) add(s.line, `${name} has ${is} ${what}, and only ${max} can be read on a phone. Make two images of it.`);
-    const kinds = [s.items.length && "a list", s.table && "a table", s.code && "code", s.block && `an md2${s.block.app} block`, s.quote && "a quote", s.media && "a picture", s.columns && "two sides"].filter(Boolean);
+    const kinds = [s.items.length && "a list", s.table && "a table", s.code && "code", s.block && `an md2${s.block.app} block`, s.quote && "a quote", s.media && "a picture", s.ref && "a part of another file", s.columns && "two sides"].filter(Boolean);
     if (kinds.length > 1) add(s.line, `${name} has ${kinds.join(" and ")}, but an image shows one of them. Give each its own \`## Heading\`.`);
     if (icons) for (const i of [...s.items, ...(s.columns?.flatMap((c) => c.items) ?? [])]) if (i.icon && !icons(i.icon)) add(lines.findIndex((l) => l.includes(`:${i.icon}:`)) + 1 || s.line, `There is no icon \`${i.icon}\`. The names are on lucide.dev/icons.`);
+    if (s.ref && /[\\]|^file:|^http:/i.test(s.ref.path)) add(s.ref.line, "Write the name of a file beside this one, such as `deck.md#3`, or a link that begins with `https://`.");
     if (s.media && !s.media.src.startsWith("/samples/") && !isPicture(s.media.src)) add(s.media.line, "Write the name of a picture beside the file, such as `photo.jpg`, or a link that begins with `https://`.");
     if (s.block?.app === "arch") s.block.md.split("\n").forEach((l, i) => {
       const icon = /\[[^\]]*\bicon:\s*([\w-]+)\s*[,\]]/.exec(l)?.[1].toLowerCase();

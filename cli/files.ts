@@ -1,9 +1,10 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { basename, resolve } from "node:path";
+import { basename, dirname, resolve } from "node:path";
 import { icons } from "lucide";
 import { LAYOUTS } from "../src/layouts/index.ts";
 import { check, summary, written } from "../src/lib/check.ts";
+import { readDoc } from "../src/lib/doc.ts";
 import { find } from "../src/lib/find.ts";
 import { sourceIn } from "../src/lib/pack.ts";
 
@@ -25,6 +26,7 @@ const camel = (id: string) => id.split("-").map((p) => p.charAt(0).toUpperCase()
 export const isIcon = (id: string) => camel(id) in icons;
 export function checked(file: string, md: string): { text: string; bad: boolean } {
   const notes = check(md, LAYOUTS, isIcon);
+  for (const { ref } of readDoc(md).sheets) if (ref && !/^https:/i.test(ref.path) && !existsSync(resolve(dirname(file), ref.path))) notes.push({ level: "error", line: ref.line, text: `There is no file \`${ref.path}\` beside ${basename(file)}.` });
   const bad = notes.some((n) => n.level === "error");
   return { bad, text: [written(basename(file), notes), `${basename(file)}: ${bad ? "please put the errors right" : "ready"}, ${summary(md)}`].filter(Boolean).join("\n") };
 }

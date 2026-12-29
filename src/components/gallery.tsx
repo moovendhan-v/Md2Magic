@@ -1,11 +1,24 @@
 import { Search } from "lucide-react";
-import { useDeferredValue, useMemo, useState } from "react";
+import { type ReactNode, useDeferredValue, useMemo, useState } from "react";
 import { Paged } from "@/components/paged";
 import { Preview } from "@/components/still";
 import { carry } from "@/lib/drag";
 import { LAYOUTS } from "@/layouts";
 import type { Settings } from "@/lib/doc";
 import { find } from "@/lib/find";
+
+/** An image that can be clicked or dragged. */
+export function Card({ name, use, text, shows = text, settings, onPick }: { name: string; use?: string; text: string; /** What the picture is of, if `text` is a link to it. */ shows?: string; settings: Settings; onPick: (text: string) => void }) {
+  return (
+    <li className="min-w-0">
+      <button type="button" draggable onDragStart={(e) => carry(e, "layout", text)} onClick={() => onPick(text)} title="Click to add it, or drag it to the images" className="h-full w-full overflow-hidden rounded-lg border bg-card text-left outline-none transition hover:border-foreground/40 focus-visible:ring-2 focus-visible:ring-ring">
+        <span className="block aspect-square bg-muted"><Preview example={shows} use={use} settings={settings} /></span>
+        <span className="block truncate px-2.5 py-2 text-sm font-medium">{name}</span>
+      </button>
+    </li>
+  );
+}
+export const Grid = ({ children }: { children: ReactNode }) => <ul className="grid grid-cols-2 gap-2.5">{children}</ul>;
 
 /** All layouts. A click adds one behind the image that is chosen. */
 export function Gallery({ settings, onPick }: { settings: Settings; onPick: (example: string) => void }) {

@@ -13,7 +13,7 @@ export function useReady(doc: Doc): { ready: Ready; problems: Map<number, string
   useEffect(() => void fontsReady().finally(() => setFonts(true)), []);
   useEffect(() => {
     let gone = false;
-    void readyOf(doc).then((v) => gone || setGot(v), () => {});
+    void readyOf(doc).then((v) => gone || setGot({ ...v, ready: { ...v.ready, doc } }), () => {});
     return () => void (gone = true);
   }, [doc]);
   return useMemo(() => {

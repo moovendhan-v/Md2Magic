@@ -58,8 +58,11 @@ export function slideSheet(slide: string) {
 }
 export function setSlide(md: string, sheet: number, slide: string) {
   const lines = flat(md).split("\n");
-  const b = readDoc(flat(md)).sheets[sheet]?.block;
-  if (!b) return md;
+  const now = readDoc(flat(md)).sheets[sheet];
+  // A slide of another file: the link goes, and the slide is here.
+  if (now?.ref) lines.splice(now.ref.line - 1, 1, ...slideSheet(slide).split("\n").slice(2));
+  const b = now?.block;
+  if (!b) return lines.join("\n");
   const mark = /`{3,}|~{3,}/.exec(lines[b.line - 1])![0];
   let end = b.line;
   while (end < lines.length && !new RegExp(`^ {0,3}${mark[0]}{${mark.length},}[ \\t]*$`).test(lines[end])) end++;

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { execFileSync, spawn, spawnSync } from "node:child_process";
-import { existsSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, existsSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { request } from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -49,13 +49,25 @@ test("the page is only for this computer and for the page itself", { skip }, asy
   const own = (name, more) => fetch(`${url}_doc/own?name=${encodeURIComponent(name)}`, { headers, ...more });
   writeFileSync(join(dir, "secret.png"), "no");
   assert.equal((await own("secret.png")).status, 404);
-  for (const bad of ["../x.png", "open.md", ".env", ".x.png", "a/../../b.png", "/etc/a.png", "a/.b/c.png"]) for (const method of ["GET", "PUT"]) assert.equal((await own(bad, { method, ...(method === "PUT" && { body: "x" }) })).status, 400, bad);
+  for (const bad of ["../x.png", ".env", ".x.png", "a/../../b.png", "/etc/a.png", "a/.b/c.png"]) for (const method of ["GET", "PUT"]) assert.equal((await own(bad, { method, ...(method === "PUT" && { body: "x" }) })).status, 400, bad);
   assert.equal((await own("song.png", { method: "PUT", body: "la" })).status, 204);
   assert.equal((await own("song.png", { method: "PUT", body: "la" })).status, 204);
   assert.equal((await own("song.png", { method: "PUT", body: "other" })).status, 409);
   assert.equal(readFileSync(join(dir, "song.png"), "utf8"), "la");
   writeFileSync(file, "# Two\n\n![](song.png)\n");
   assert.equal(await (await own("song.png")).text(), "la");
+  // A Markdown file is only read, and only if this one names it. So is a picture that it has.
+  mkdirSync(join(dir, "talks"), { recursive: true });
+  writeFileSync(join(dir, "talks/deck.md"), "# Deck\n\n![](price.png)\n");
+  writeFileSync(join(dir, "talks/price.png"), "p");
+  writeFileSync(join(dir, "talks/other.png"), "o");
+  assert.equal((await own("talks/deck.md")).status, 404);
+  assert.equal((await own("talks/price.png")).status, 404);
+  writeFileSync(file, "# Two\n\n![](talks/deck.md#1)\n");
+  assert.match(await (await own("talks/deck.md")).text(), /^# Deck/);
+  assert.equal(await (await own("talks/price.png")).text(), "p");
+  assert.equal((await own("talks/other.png")).status, 404);
+  assert.equal((await own("new.md", { method: "PUT", body: "x" })).status, 400);
   // An image is only taken by `make`.
   assert.equal((await fetch(`${url}_doc/image?name=a.png`, { method: "PUT", body: "x", headers })).status, 404);
   const events = (await fetch(`${url}_doc/events?token=${headers["x-md2image"]}`)).body.getReader();

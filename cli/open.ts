@@ -9,7 +9,21 @@ import { pipeline } from "node:stream/promises";
 import { Say, WEB } from "./files.ts";
 
 const TYPES: Record<string, string> = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".woff2": "font/woff2" };
+/** Whether a file names another one, or names a Markdown file that does. */
+function names(file: string, name: string): boolean {
+  const text = readFileSync(file, "utf8");
+  if (text.includes(name)) return true;
+  return [...text.matchAll(/\]\(\s*<?([^()<>#\\:]+\.(?:md|markdown))/gi)].some(([, deck]) => {
+    const at = deck.trim().split("/");
+    if (at.some((p) => !p || p.startsWith("."))) return false;
+    const folder = at.slice(0, -1).map((p) => `${p}/`).join("");
+    const path = join(dirname(file), ...at);
+    return name.startsWith(folder) && existsSync(path) && readFileSync(path, "utf8").includes(name.slice(folder.length));
+  });
+}
 const OWN = /\.(png|jpe?g|webp|gif|avif|svg)$/i;
+/** What a file can take a part of. It is only read. */
+const PARTS = /\.(md|markdown|dbml)$/i;
 export interface News { done?: boolean; error?: string }
 const html = (s: string) => s.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
 
@@ -33,10 +47,10 @@ export async function serve(file: string, { port = 0, out, news, made }: { port?
         // Only names of pictures in the folder of the file, and to read them, only what the file names.
         const name = url.searchParams.get("name") ?? "";
         const parts = name.split("/");
-        if (parts.some((p) => !p || p.startsWith(".")) || /[\\\0:]/.test(name) || !OWN.test(name)) return res.writeHead(400).end();
+        if (parts.some((p) => !p || p.startsWith(".")) || /[\\\0:]/.test(name) || !(OWN.test(name) || (req.method === "GET" && PARTS.test(name)))) return res.writeHead(400).end();
         const path = join(dirname(file), ...parts);
         if (req.method === "GET") {
-          if (!readFileSync(file, "utf8").includes(name) || !(await stat(path).catch(() => null))?.isFile()) return res.writeHead(404).end();
+          if (!names(file, name) || !(await stat(path).catch(() => null))?.isFile()) return res.writeHead(404).end();
           return createReadStream(path).pipe(res.writeHead(200, { "Content-Type": "application/octet-stream", "Cache-Control": "no-store" }));
         }
         if (req.method === "PUT" && !out && parts.length === 1) {

@@ -6,6 +6,8 @@ import { type Adjust, adjustOf, type Extra, extraOf } from "./extras.ts";
 import { sizeOf, type Size } from "./sizes.ts";
 
 export interface Item { title: string; text: string; icon?: string; /** From `- [x]` and `- [ ]`. */ done?: boolean }
+/** `deck.md#3`: a part of another file, and whether it was read. */
+export interface Ref { path: string; part: string; line: number; got?: boolean }
 export interface Sheet {
   id: number;
   /** Without marks. In `rich`, what is important is between `HOT` and `COLD`, and `\n` begins a new line. */
@@ -28,6 +30,8 @@ export interface Sheet {
   /** A picture of your own: the name of a file, or an address. */
   media?: { src: string; text: string; line: number };
   block?: { app: "arch" | "slides"; md: string; line: number };
+  /** What it shows is in another file, and `lib/refs.ts` gets it from there. */
+  ref?: Ref;
   /** What lies on top, in the order in which it is drawn. */
   extras?: (Extra & { line: number })[];
   /** Light and colours of the picture. */
@@ -112,6 +116,13 @@ export function mediaIn(line: string): { src: string; text: string } | null {
   const m = /^!\[([^\]]*)\]\(\s*<?(.+?)>?\s*\)$/.exec(line.trim());
   return m && { text: plain(m[1]), src: m[2] };
 }
+export function refOf(src: string): Pick<Ref, "path" | "part"> | null {
+  const m = /^([^#?]+\.(?:md|markdown|dbml))(?:#([^\s#]*))?$/i.exec(src.trim());
+  if (!m) return null;
+  let part = m[2] ?? "";
+  try { part = decodeURIComponent(part); } catch { /* It stays as it is. */ }
+  return { path: m[1], part };
+}
 /** The pictures in a slide of md2slides, where they stand in its text. */
 export function imagesIn(md: string): { src: string; from: number; to: number }[] {
   const out: { src: string; from: number; to: number }[] = [];
@@ -124,7 +135,7 @@ export function imagesIn(md: string): { src: string; from: number; to: number }[
   }
   return out;
 }
-export const isEmpty = (s: Sheet) => !s.text && !s.items.length && !s.block && !s.code && !s.table && !s.quote && !s.number && !s.columns && !s.media && !s.label && !s.button && !s.extras;
+export const isEmpty = (s: Sheet) => !s.text && !s.items.length && !s.block && !s.code && !s.table && !s.quote && !s.number && !s.columns && !s.media && !s.ref && !s.label && !s.button && !s.extras;
 /** The words that can begin a line with `@`. */
 export const WORDS = ["use", "label", "button", "sizes", "theme", "accent", "background", "align", "frame", "adjust", "add"] as const;
 const cells = (l: string) => l.trim().replace(/^\||\|$/g, "").split(/(?<!\\)\|/).map((c) => plain(c.replace(/\\\|/g, "|")));
@@ -173,7 +184,12 @@ export function readDoc(source: string): Doc {
     const sub = /^###+[ \t]+(.+?)[ \t]*#*$/.exec(text);
     if (sub) { (s.columns ??= []).push((column = { title: plain(sub[1]), items: [] })); s.at.columns.push({ line: at, items: [] }); continue; }
     const media = mediaIn(text);
-    if (media) { s.media = { ...media, line: at }; continue; }
+    if (media) {
+      const ref = refOf(/^!\[[^\]]*\]\(\s*<?(.+?)>?\s*\)$/.exec(text)?.[1] ?? "");
+      if (ref) s.ref = { ...ref, line: at };
+      else s.media = { ...media, line: at };
+      continue;
+    }
     const word = /^@([a-z]+)\b[ \t]*:?[ \t]*(.*)$/i.exec(text);
     if (word && (WORDS as readonly string[]).includes(word[1].toLowerCase())) {
       const [what, v] = [word[1].toLowerCase(), word[2].trim().replace(/^(["'])(.*)\1$/, "$2")];

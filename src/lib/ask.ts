@@ -1,3 +1,4 @@
+import { filled } from "./filled.ts";
 import { imagesIn, isPicture, lookOf, type Doc, type Settings, type Sheet } from "./doc.ts";
 import { iconNames } from "./doc.ts";
 import { keysOf, type Ready } from "./compose.ts";
@@ -163,8 +164,8 @@ function drawnFor(sheet: Sheet, look: Settings, tall: boolean, media: Map<string
 }
 
 /** All that a file needs to be drawn, and what is missing, by the number of the image. */
-export async function readyOf(doc: Doc): Promise<{ ready: Ready; problems: Map<number, string> }> {
-  const problems = new Map<number, string>();
+export async function readyOf(plain: Doc): Promise<{ ready: Ready; problems: Map<number, string> }> {
+  const { doc, problems } = await filled(plain);
   const why = (e: unknown) => (e instanceof Error ? e.message : String(e));
   const ready: Ready = { doc, icons: {}, media: new Map(), drawn: new Map() };
   const load = (id: number, src: string, tell = true) => mediaOf(src).then((m) => void ready.media.set(src, m), (e) => { if (tell) problems.set(id, why(e)); });

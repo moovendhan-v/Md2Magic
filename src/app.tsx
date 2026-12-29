@@ -1,4 +1,4 @@
-import { ChevronDown, CircleAlert, FileText, FolderOpen, Images, Info, LayoutTemplate, Palette, Redo2, Shapes, SlidersHorizontal, Type, Undo2, X, Image as Picture } from "lucide-react";
+import { ChevronDown, CircleAlert, FileText, FolderGit2, FolderOpen, Images, Info, LayoutTemplate, Palette, Redo2, Shapes, SlidersHorizontal, Type, Undo2, X, Image as Picture } from "lucide-react";
 import { DropdownMenu } from "radix-ui";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { AppSwitcher } from "@/components/apps";
@@ -12,6 +12,7 @@ import { Gallery } from "@/components/gallery";
 import { Inspector } from "@/components/inspector";
 import { addPicture, OwnFiles } from "@/components/own-files";
 import { Elements, Pictures, Ready as Designs, Style, Texts, type Where } from "@/components/panels";
+import { Repository, useRepo } from "@/components/repository";
 import { Resizer, useSize } from "@/components/resizer";
 import { Shelf } from "@/components/shelf";
 import { type Field, linesOf } from "@/components/stage";
@@ -26,6 +27,8 @@ import { lookOf, nameOf, readDoc, shotsOf } from "@/lib/doc";
 import type { Carries } from "@/lib/drag";
 import { addExtra, addSheet, copySheet, mediaSheet, moveSheet, removeSheet, setExtra, setSlide, setWord, setWords, slideSheet, wordsOf } from "@/lib/edit";
 import { type Extra, newExtra } from "@/lib/extras";
+import { useFilled } from "@/lib/filled";
+import { setOpenPath } from "@/lib/repo";
 import { useHistory } from "@/lib/history";
 import { iconTest } from "@/lib/icons";
 import { local } from "@/lib/local";
@@ -45,7 +48,7 @@ const MENU = "z-50 rounded-xl border bg-popover p-1 text-sm text-popover-foregro
 const ENTRY = "flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-3 py-2 text-left outline-none data-highlighted:bg-muted";
 const Menu = ({ button, children, align = "start", className = "min-w-56" }: { button: ReactNode; children: ReactNode; align?: "start" | "end"; className?: string }) => <DropdownMenu.Root><DropdownMenu.Trigger asChild>{button}</DropdownMenu.Trigger><DropdownMenu.Portal><DropdownMenu.Content align={align} sideOffset={6} collisionPadding={8} className={`${MENU} max-h-[min(34rem,var(--radix-dropdown-menu-content-available-height))] overflow-y-auto ${className}`}>{children}</DropdownMenu.Content></DropdownMenu.Portal></DropdownMenu.Root>;
 
-const TOOLS = [["design", "Design", LayoutTemplate], ["text", "Text", Type], ["elements", "Elements", Shapes], ["pictures", "Pictures", Picture], ["style", "Style", Palette], ["edit", "Edit", SlidersHorizontal], ["markdown", "Markdown", FileText]] as const;
+const TOOLS = [["design", "Design", LayoutTemplate], ["text", "Text", Type], ["elements", "Elements", Shapes], ["pictures", "Pictures", Picture], ["style", "Style", Palette], ["edit", "Edit", SlidersHorizontal], ["markdown", "Markdown", FileText], ["repo", "Repository", FolderGit2]] as const;
 type Tool = (typeof TOOLS)[number][0];
 const TOOL = "md2image-tool";
 const lastTool = (): Tool => {
@@ -68,8 +71,11 @@ export function App() {
     return () => clearTimeout(timer);
   }, [md]);
   const [asking, setAsking] = useState<string>();
-  const doc = useMemo(() => readDoc(asking ?? calm), [asking, calm]);
-  const { ready, problems, busy } = useReady(doc);
+  const plain = useMemo(() => readDoc(asking ?? calm), [asking, calm]);
+  const { doc, problems: broken, waits } = useFilled(plain);
+  const repo = useRepo();
+  const { ready, problems: missing, busy } = useReady(doc);
+  const problems = useMemo(() => new Map([...missing, ...broken]), [missing, broken]);
   const [problem, setProblem] = useState("");
   const fail = (e: unknown) => { if (!(e instanceof CantSave)) console.error(e); setProblem(e instanceof Error ? e.message : String(e)); };
 
@@ -248,7 +254,7 @@ export function App() {
   // `md2image make`: no window and nobody who clicks.
   const began = useRef(false);
   useEffect(() => {
-    if (!local?.makes || began.current || !doc.sheets.length) return;
+    if (!local?.makes || began.current || !doc.sheets.length || waits) return;
     began.current = true;
     const { give, tell } = local;
     void (async () => {
@@ -264,7 +270,7 @@ export function App() {
         await tell({ done: true });
       } catch (e) { await tell({ error: e instanceof Error ? e.message : String(e) }); }
     })();
-  }, [doc]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [doc, waits]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const { settings } = doc;
   const kinds = useMemo(() => doc.sheets.map((s) => layoutFor(s, settings.version).id), [doc, settings.version]);
@@ -302,8 +308,8 @@ export function App() {
       </header>
       <main className="flex min-h-0 flex-1 flex-col lg:flex-row">
         <nav aria-label="Tools" className="order-2 flex shrink-0 overflow-x-auto border-t bg-muted/30 p-1 [scrollbar-width:none] lg:order-none lg:w-[4.75rem] lg:flex-col lg:gap-1 lg:border-t-0 lg:border-r">
-          {TOOLS.map(([id, name, Icon]) => (
-            <button key={id} type="button" aria-pressed={open && tool === id} onClick={() => (open && tool === id ? setOpen(false) : show(id))} className={`grid min-w-[3.2rem] flex-1 place-items-center gap-1 rounded-lg py-2 text-[10px] font-medium lg:flex-none lg:text-[11px] outline-none focus-visible:ring-2 focus-visible:ring-ring lg:min-w-0 ${id === "edit" ? "xl:hidden" : ""} ${id === "markdown" ? "lg:mt-auto" : ""} ${open && tool === id ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"}`}><Icon className={`size-5 ${open && tool === id ? "text-brand" : ""}`} />{name}</button>
+          {TOOLS.filter(([id]) => !local || id !== "repo").map(([id, name, Icon]) => (
+            <button key={id} type="button" aria-pressed={open && tool === id} onClick={() => (open && tool === id ? setOpen(false) : show(id))} className={`grid min-w-[3.2rem] flex-1 place-items-center gap-1 rounded-lg py-2 text-[10px] font-medium lg:flex-none lg:text-[11px] outline-none focus-visible:ring-2 focus-visible:ring-ring lg:min-w-0 ${id === "edit" ? "xl:hidden" : ""} ${id === "markdown" ? "lg:mt-auto" : ""} ${open && tool === id ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"}`}><Icon className={`size-5 ${open && tool === id ? "text-brand" : ""}`} />{id === "repo" ? <span className="max-w-full truncate px-1">{repo.split("/")[1] || name}</span> : name}</button>
           ))}
         </nav>
         <section aria-label={TOOLS.find(([id]) => id === tool)![1]} className={`relative order-3 min-h-0 min-w-0 flex-col border-t lg:order-none lg:w-[min(var(--side),45vw)] lg:shrink-0 lg:border-t-0 lg:border-r ${open ? "flex" : "hidden"} ${tool === "edit" ? "xl:hidden" : ""}`}>
@@ -316,6 +322,7 @@ export function App() {
             put(setSlide(md, other, slides[0] ?? ""));
             setOther(null);
           }} /></div>}
+          {tool === "repo" && <Repository md={md} settings={settings} onOpen={(text, path) => { setOpenPath(path); begin(text); }} onPick={addSheets} />}
           {tool === "text" && <Texts onAdd={addTop} />}
           {tool === "elements" && <Elements onAdd={addTop} />}
           {tool === "pictures" && <Pictures where={where} onWhere={setWhere} onPick={(id) => (where === "top" ? addTop(newExtra("picture", id)) : where === "page" ? addSheets([mediaSheet(id)]) : put(setWord(md, active, "background", id)))} />}
