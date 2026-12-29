@@ -167,7 +167,7 @@ export function Demo() {
   const tab = TABS[active].id;
   return (
     <Stage tabs={TABS} active={active} onTab={setActive} auto={auto} onAuto={setAuto}>
-      <div className="grid gap-5 lg:h-[38rem] lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:gap-6">
+      <div className="grid gap-5 lg:h-[39rem] lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:gap-6">
         <Editor file="parcels.yaml" start={DEMO} text={text} onText={(t) => { setAuto(false); setText(t); }} problem={problem} />
         <div role="region" aria-label={TABS[active].name} onPointerDown={() => setAuto(false)} className="min-w-0 overflow-auto rounded-xl bg-background text-foreground max-lg:h-[32rem]">
           {api && (tab === "page" ? <Page api={api} /> : tab === "code" ? <InCode api={api} /> : was && (tab === "breaks" ? <Breaks was={was} is={api} /> : <Plan was={was} is={api} />))}
