@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useDeck } from "@/app-shell/deck-context";
+import { useDeck, withLinks } from "@/app-shell/deck-context";
 import { assetCandidates } from "@/domain/deck/assets";
 import { stripComments } from "@/domain/source/comments";
 import { stripNotes } from "@/domain/source/notes";
@@ -22,10 +22,25 @@ export interface ShareLink {
   payload: SharePayload;
 }
 
+/** The deck's text with the parts of other files in it: a copy carries those parts, not the whole files. */
+async function linkedSource({ src, path, repo }: { src: string; path: string; repo: string }): Promise<string> {
+  const load = useRepoHost.getState().loadData;
+  const asked = new Set<string>();
+  for (;;) {
+    const { md, wanted } = withLinks(src, repo, path, asked);
+    // A file can link to the next one.
+    const next = wanted.filter((c) => !asked.has(fileKey(repo, c[0])));
+    if (!load || !next.length) return md;
+    await Promise.all(next.map((c) => load(repo, c)));
+    for (const c of next) asked.add(fileKey(repo, c[0]));
+  }
+}
+
 /** Load the deck's images from its repository: ones on slides nobody opened yet are missing until then. */
-export async function loadDeckImages(deck: { src: string; path: string; repo: string }) {
+export async function loadDeckImages(open: { src: string; path: string; repo: string }) {
   const host = useRepoHost.getState().host;
   if (!host) return;
+  const deck = { ...open, src: await linkedSource(open) };
   const paths = useWorkspace.getState().paths[deck.repo] ?? [];
   await Promise.all(
     relativeImages(deck.src).map((ref) => {
@@ -45,7 +60,7 @@ async function loadDeckData(deck: { src: string; path: string; repo: string }) {
 export async function buildPayload(open: { src: string; path: string; repo: string }, s: ShareSettings, now = Date.now()): Promise<SharePayload> {
   // Left out of the text itself: a link carries the whole of it, whatever the viewer shows.
   const clean = (md: string) => stripComments(s.notes ? md : stripNotes(md));
-  const deck = { ...open, src: clean(open.src) };
+  const deck = { ...open, src: clean(await linkedSource(open)) };
   await Promise.all([loadDeckImages(deck), loadDeckData(deck)]);
   const files = useWorkspace.getState().files;
   const slides = new Set<string>();
@@ -95,7 +110,7 @@ export function useShareLink(settings: ShareSettings, password: string, enabled:
       const payload = await buildPayload({ src, path, repo }, settings);
       const encoded = await encodeShare(payload, password || undefined);
       const url = `${location.origin}/v#${encoded}`;
-      if (alive) setMade({ link: { url, bytes: url.length, health: linkHealth(url), missingImages: relativeImages(src).filter((r) => !payload.assets?.[r]), payload }, settings, password });
+      if (alive) setMade({ link: { url, bytes: url.length, health: linkHealth(url), missingImages: relativeImages(payload.md).filter((r) => !payload.assets?.[r]), payload }, settings, password });
     }, 150);
     return () => {
       alive = false;

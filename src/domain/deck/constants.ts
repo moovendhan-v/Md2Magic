@@ -104,6 +104,7 @@ export const SYNTAX: [string, string][] = [
   ["**b** *i* `code` ==mark== ~~del~~ [link](url) :rocket:", "Inline formatting + icons in any text"],
   ["<!-- zoom: 0.8 -->", "Scale the slide content (fit dense slides)"],
   ["<!-- clicks: true -->", "Reveal blocks one per click while presenting (front-matter clicks: true for all)"],
+  ["![](notes.md#checkout)", "Show a part of another file: below a heading (#checkout), a slide (#3), or #diagram-1, #table-1, #list-1, #code-1. It stays as it is there"],
   ["<!-- src: ./other.md -->", "Import slides from another file in the same repo"],
   ["```arch", "Architecture diagram with logos — User => Next.js: HTTPS · A -> B · A --> B (dashed) · A <-> B. Boxes: AWS { … }. Name [logo] | small text"],
   ["```mermaid", "Any Mermaid diagram (flowchart, sequence, class, state, ER, gantt, pie, mindmap, timeline, gitGraph …) — rendered and themed"],

@@ -21,6 +21,8 @@ export function findChosen(deck: Deck, at: Chosen | null, current: number): Targ
     let first: Target | null = null;
     for (const block of slide.groups.flat()) {
       if ((block.source ?? block).line !== at.line) continue;
+      // From another file: one thing here, whatever it is made of.
+      if (block.linked) return { slide, index: i, block };
       const from = block.rowOffset ?? 0;
       const n = (block.type === "table" ? block.tableRows : block.rows)?.length ?? 0;
       if (at.row !== undefined && (at.row < 0 || (at.row >= from && at.row < from + n))) return { slide, index: i, block, row: at.row, col: at.col };

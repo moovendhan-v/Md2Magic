@@ -1,6 +1,7 @@
 import { execFile } from "node:child_process";
 import { userInfo } from "node:os";
 import * as vscode from "vscode";
+import { linkCandidates, partLinks } from "../../src/domain/deck/links";
 import type { EmbedSettings, HostMessage, WebviewMessage } from "../../src/embed/vscode/protocol";
 import { webviewHtml } from "./html";
 
@@ -79,14 +80,16 @@ export function bindWebview(webview: vscode.Webview, document: vscode.TextDocume
     }
     send({ type: "data", path, text });
   };
+  /** Another Markdown file is only read when this deck has a link to it. */
+  const linked = (path: string) => partLinks(document.getText()).some((l) => linkCandidates(nameOf(document.uri), l).includes(path));
   const readData = (path: string) => {
     const uri = uriOf(path);
-    if (!/\.(csv|tsv)$/i.test(path) || !inside(uri)) return send({ type: "data", path, text: null });
+    if (!(/\.(csv|tsv)$/i.test(path) || (/\.(md|markdown)$/i.test(path) && linked(path))) || !inside(uri)) return send({ type: "data", path, text: null });
     reading.set(uri.toString(), path);
     void sendData(uri, path);
   };
   const listData = async () => send({ type: "dataFiles", paths: root ? (await vscode.workspace.findFiles("**/*.{csv,tsv}", "**/node_modules/**", 500)).map(nameOf).sort() : [] });
-  const watcher = vscode.workspace.createFileSystemWatcher("**/*.{csv,tsv}");
+  const watcher = vscode.workspace.createFileSystemWatcher("**/*.{csv,tsv,md,markdown}");
   const changed = (uri: vscode.Uri) => {
     const path = reading.get(uri.toString());
     if (path) void sendData(uri, path);

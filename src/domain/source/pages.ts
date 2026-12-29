@@ -46,8 +46,8 @@ function cutAt(L: string[], b: Block | undefined): Cut | null {
   const whole = { at: commentsAbove(L, b.line), close: [], open: [] };
   const row = b.codeOffset ?? b.rowOffset ?? 0;
   if (!b.source || !row) return whole;
-  // Code taken from another file is one line here.
-  if (b.imported) return null;
+  // What is taken from another file is one line here.
+  if (b.imported || b.linked) return null;
   const head = L[b.line];
   const indent = head.match(/^\s*/)![0];
   if (b.type === "code") return { at: b.line + 1 + row, close: [`${indent}\`\`\``], open: [shiftLines(head, row)] };

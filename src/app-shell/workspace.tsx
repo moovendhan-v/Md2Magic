@@ -16,6 +16,7 @@ import { RestoreDialog } from "@/features/drafts/restore-dialog";
 import { SignOutDialog } from "@/features/drafts/sign-out-dialog";
 import { useDraftSaving } from "@/features/drafts/use-draft-saving";
 import { DiagramDialog } from "@/features/editor/diagram-dialog";
+import { PartDialog } from "@/features/editor/part-dialog";
 import { EditorView } from "@/features/editor/editor-view";
 import { NewSlideDialog } from "@/features/editor/new-slide-dialog";
 import { PrintRoot } from "@/features/present/print-root";
@@ -89,6 +90,7 @@ function Shell() {
       <AiDialog />
       <NewSlideDialog />
       <DiagramDialog />
+      <PartDialog />
       <RepoPickerDialog />
       <ShareDialog />
       <ExportDialog />

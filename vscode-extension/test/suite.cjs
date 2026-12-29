@@ -79,5 +79,21 @@ exports.run = async function run() {
   await vscode.window.showTextDocument(csv);
   await vscode.commands.executeCommand("workbench.action.files.revert");
   bound.dispose();
+
+  // Another Markdown file: only one that the deck links to, and only from the folder.
+  const linking = await vscode.workspace.openTextDocument({ language: "markdown", content: "# A\n\n![](demo.md#2)\n\n![](../README.md)\n\n```md\n![](notes.md)\n```\n" });
+  const reads = [];
+  let ask;
+  const other = { ...webview, postMessage: async (m) => reads.push(m), onDidReceiveMessage: (fn) => ((ask = fn), { dispose() {} }) };
+  // Named as a file of the folder, with the text above.
+  const inFolder = { uri: doc.uri, fileName: doc.fileName, languageId: doc.languageId, getText: () => linking.getText() };
+  const second = bindWebview(other, inFolder, ext.extensionUri);
+  const read = (p) => reads.filter((m) => m.type === "data" && m.path === p).at(-1);
+  for (const [p, open] of [["demo.md", true], ["../README.md", false], ["README.md", false], ["notes.md", false], ["package.json", false]]) {
+    ask({ type: "readData", path: p });
+    await until(() => read(p), p);
+    assert.equal(typeof read(p).text === "string", open, `${p} is ${open ? "" : "not "}read when linked`);
+  }
+  second.dispose();
   console.log("md2slides VS Code integration tests passed");
 };
