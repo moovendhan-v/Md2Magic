@@ -25,7 +25,7 @@ Open the file later at [md2slides.cybertechmind.com](https://md2slides.cybertech
 
 ## What it runs, sends and stores
 
-- **Runs:** a local MCP server, the npm package [`md2slides-mcp`](https://www.npmjs.com/package/md2slides-mcp), started with `npx` at a fixed version. The first start downloads it from npm.
+- **Runs:** a local MCP server, the npm package [`@cybertechmind/md2magic-slides`](https://www.npmjs.com/package/@cybertechmind/md2magic-slides), started with `npx` at a fixed version. The first start downloads it from npm.
 - **Writes:** only `.md` files, inside the project you have open. In an app without a project they go into the `md2slides` folder in your home folder.
 - **Sends:** nothing. The server makes no network requests, and there is no tracking or account.
 - **Preview links:** the deck is packed into the part of the link after `#`, which browsers don't send to the website. Anyone who has the link can read the deck.

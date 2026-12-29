@@ -1,9 +1,9 @@
-# md2slides-mcp
+# @cybertechmind/md2magic-slides
 
 An [MCP](https://modelcontextprotocol.io) server for **md2slides**, with setup for [UTCP](https://utcp.io) clients. It lets Claude (or any MCP client) write Markdown slide decks straight into your repo. Every deck is validated by the same Rust/Wasm engine the md2slides app uses.
 
 ```bash
-npx -y md2slides-mcp
+npx -y @cybertechmind/md2magic-slides
 ```
 
 ## Connect it
@@ -19,7 +19,7 @@ Before Claude Code 2.1.292, run `claude plugin marketplace add moovendhan-v/md2-
 Or add only the server:
 
 ```bash
-claude mcp add md2slides -- npx -y md2slides-mcp
+claude mcp add md2slides -- npx -y @cybertechmind/md2magic-slides
 ```
 
 **Claude Desktop** (`claude_desktop_config.json`)
@@ -27,7 +27,7 @@ claude mcp add md2slides -- npx -y md2slides-mcp
 ```json
 {
   "mcpServers": {
-    "md2slides": { "command": "npx", "args": ["-y", "md2slides-mcp"] }
+    "md2slides": { "command": "npx", "args": ["-y", "@cybertechmind/md2magic-slides"] }
   }
 }
 ```
@@ -63,14 +63,14 @@ The `new_deck` prompt runs the whole flow for a topic.
 [UTCP](https://utcp.io) (Universal Tool Calling Protocol) lets an agent call tools directly, next to your other UTCP tools. In your project folder:
 
 ```bash
-npx -y md2slides-mcp utcp init
+npx -y @cybertechmind/md2magic-slides utcp init
 ```
 
 ```bash
 claude mcp add utcp -e UTCP_CONFIG_FILE="$PWD/.utcp_config.json" -- npx -y @utcp/code-mode-mcp
 ```
 
-`utcp init` adds two entries to `.utcp_config.json` and keeps everything else in it. (`md2slides-mcp utcp` only prints them.)
+`utcp init` adds two entries to `.utcp_config.json` and keeps everything else in it. (`npx @cybertechmind/md2magic-slides utcp` only prints them.)
 
 | Entry | What it gives the agent |
 | --- | --- |
@@ -81,7 +81,7 @@ claude mcp add utcp -e UTCP_CONFIG_FILE="$PWD/.utcp_config.json" -- npx -y @utcp
 
 ## Part of Md2Magic
 
-[md2slides](https://md2slides.cybertechmind.com) is one of the [Md2Magic](https://md2magic.cybertechmind.com) tools, which keep documents, slides, diagrams, database and API pages as Markdown in your own GitHub repository. They are free and open source (MIT). For architecture diagrams from your assistant, there is [`md2arch-mcp`](https://www.npmjs.com/package/md2arch-mcp).
+[md2slides](https://md2slides.cybertechmind.com) is one of the [Md2Magic](https://md2magic.cybertechmind.com) tools, which keep documents, slides, diagrams, database and API pages as Markdown in your own GitHub repository. They are free and open source (MIT). For architecture diagrams from your assistant, there is [`@cybertechmind/md2magic-arch`](https://www.npmjs.com/package/@cybertechmind/md2magic-arch).
 
 ## Options
 

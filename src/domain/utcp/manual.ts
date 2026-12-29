@@ -4,7 +4,7 @@ import { BRAND } from "@/lib/brand";
 /**
  * md2slides for UTCP (Universal Tool Calling Protocol, https://utcp.io): the public list of tools
  * the website serves at /utcp.json, and the client config that points at it. Used by the website
- * and by `npx md2slides-mcp utcp`.
+ * and by `npx @cybertechmind/md2magic-slides utcp`.
  */
 
 /** Said the same way by the MCP server (packages/mcp). */

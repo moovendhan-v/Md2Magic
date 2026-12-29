@@ -7354,7 +7354,7 @@
       "cat": "Developer",
       "author": "Moovendhan V",
       "authorGithub": "moovendhan-v",
-      "md": "<!-- layout: custom:terminal-hero -->\n^ Quick start\n# One command to your first deck\nInstall nothing. npx runs the md2slides MCP server and Claude writes the slides.\n```bash\n$ npx -y md2slides-mcp\nmd2slides MCP 0.1.5 ready · workspace ~/acme\n✓ create_deck decks/q3.md · 6 slides · 0 problems\n→ preview: md2slides.cybertechmind.com/v#AQB…\n```\n",
+      "md": "<!-- layout: custom:terminal-hero -->\n^ Quick start\n# One command to your first deck\nInstall nothing. npx runs the md2slides MCP server and Claude writes the slides.\n```bash\n$ npx -y @cybertechmind/md2magic-slides\nmd2slides MCP 0.1.5 ready · workspace ~/acme\n✓ create_deck decks/q3.md · 6 slides · 0 problems\n→ preview: md2slides.cybertechmind.com/v#AQB…\n```\n",
       "stars": 0,
       "community": true,
       "look": {

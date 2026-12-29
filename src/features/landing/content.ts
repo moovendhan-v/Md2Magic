@@ -162,7 +162,7 @@ export const SHELVES: { name: string; ids: string[] }[] = [
   { name: "Eye-catchers", ids: ["explain-it-as-a-comic", "one-big-decision", "nonprofit-impact", "trip-itinerary", "paid-twice", "hackathon-demo"] },
 ];
 
-const MCP_JSON = '"md2slides": {\n  "command": "npx",\n  "args": ["-y", "md2slides-mcp"]\n}';
+const MCP_JSON = '"md2slides": {\n  "command": "npx",\n  "args": ["-y", "@cybertechmind/md2magic-slides"]\n}';
 
 export interface SetupClient {
   name: string;
@@ -192,7 +192,7 @@ export const AI_SETUP: { id: "plugin" | "mcp" | "utcp"; name: string; about: str
       { name: "Claude Desktop", how: "Settings → Developer → Edit Config, paste this, then restart Claude.", code: `{\n  "mcpServers": {\n    ${MCP_JSON.replace(/\n/g, "\n    ")}\n  }\n}` },
       { name: "Cursor", how: "Put this in .cursor/mcp.json.", code: `{\n  "mcpServers": {\n    ${MCP_JSON.replace(/\n/g, "\n    ")}\n  }\n}` },
       { name: "VS Code", how: "Put this in .vscode/mcp.json.", code: `{\n  "servers": {\n    ${MCP_JSON.replace(/\n/g, "\n    ")}\n  }\n}` },
-      { name: "Claude Code", how: "Without the plugin: run this in your project folder.", code: "claude mcp add md2slides -- npx -y md2slides-mcp" },
+      { name: "Claude Code", how: "Without the plugin: run this in your project folder.", code: "claude mcp add md2slides -- npx -y @cybertechmind/md2magic-slides" },
     ],
     prompt: "Make a 6-slide client update in decks/acme-q3.md: results as stats, the new architecture as a Mermaid diagram, and next quarter's plan.",
     result: ["create_deck decks/acme-q3.md · 6 slides · 0 problems", "preview: md2slides.cybertechmind.com/v#AQBVj1F…"],
@@ -202,8 +202,8 @@ export const AI_SETUP: { id: "plugin" | "mcp" | "utcp"; name: string; about: str
     name: "UTCP",
     about: "The Universal Tool Calling Protocol lets an agent call this website’s tools directly, next to your other UTCP tools. It can write files too.",
     clients: [
-      { name: "Claude Code", how: "Run both lines in your project folder.", code: 'npx -y md2slides-mcp utcp init\nclaude mcp add utcp -e UTCP_CONFIG_FILE="$PWD/.utcp_config.json" -- npx -y @utcp/code-mode-mcp' },
-      { name: "Claude Desktop", how: "Run “npx -y md2slides-mcp utcp init” in a folder, then add this with the path it prints.", code: '{\n  "mcpServers": {\n    "utcp": {\n      "command": "npx",\n      "args": ["-y", "@utcp/code-mode-mcp"],\n      "env": {\n        "UTCP_CONFIG_FILE": "/path/to/.utcp_config.json"\n      }\n    }\n  }\n}' },
+      { name: "Claude Code", how: "Run both lines in your project folder.", code: 'npx -y @cybertechmind/md2magic-slides utcp init\nclaude mcp add utcp -e UTCP_CONFIG_FILE="$PWD/.utcp_config.json" -- npx -y @utcp/code-mode-mcp' },
+      { name: "Claude Desktop", how: "Run “npx -y @cybertechmind/md2magic-slides utcp init” in a folder, then add this with the path it prints.", code: '{\n  "mcpServers": {\n    "utcp": {\n      "command": "npx",\n      "args": ["-y", "@utcp/code-mode-mcp"],\n      "env": {\n        "UTCP_CONFIG_FILE": "/path/to/.utcp_config.json"\n      }\n    }\n  }\n}' },
       { name: "Config file", how: "Already using UTCP? Add this to manual_call_templates.", code: `{\n  "name": "md2slides",\n  "call_template_type": "http",\n  "http_method": "GET",\n  "url": "${BRAND.url}/utcp.json"\n}` },
     ],
     prompt: "Make a 6-slide client update for Acme: results as stats, the new architecture as a Mermaid diagram, and next quarter's plan. Give me the link.",

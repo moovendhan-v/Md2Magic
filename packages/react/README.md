@@ -74,7 +74,7 @@ import "@cybertechmind/md2slides-react/styles.css";
 
 ## Part of Md2Magic
 
-[md2slides](https://md2slides.cybertechmind.com) is one of the [Md2Magic](https://md2magic.cybertechmind.com) tools, which keep documents, slides, diagrams, database and API pages as Markdown in your own GitHub repository. They are free and open source (MIT). To let an AI assistant write the decks, there is [`md2slides-mcp`](https://www.npmjs.com/package/md2slides-mcp).
+[md2slides](https://md2slides.cybertechmind.com) is one of the [Md2Magic](https://md2magic.cybertechmind.com) tools, which keep documents, slides, diagrams, database and API pages as Markdown in your own GitHub repository. They are free and open source (MIT). To let an AI assistant write the decks, there is [`@cybertechmind/md2magic-slides`](https://www.npmjs.com/package/@cybertechmind/md2magic-slides).
 
 ## Building
 
