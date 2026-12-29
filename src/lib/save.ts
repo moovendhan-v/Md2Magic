@@ -1,12 +1,13 @@
 import { PAGES } from "./draw.ts";
 import { paint, type Ready } from "./paint.ts";
+import { asComment } from "./source.ts";
 import { arrange, type Sounds } from "./sound.ts";
 
 const FPS = 30;
 export class CantSave extends Error {}
 
 /** Makes the MP4 in this browser, picture by picture, as fast as the computer can. Nothing is uploaded. */
-export async function saveFilm(ready: Ready, sounds: Sounds, music: AudioBuffer | null, tell: (part: number) => void, signal: AbortSignal, subtitles = true, disk?: FileSystemWritableFileStream): Promise<Blob | null> {
+export async function saveFilm(ready: Ready, sounds: Sounds, music: AudioBuffer | null, tell: (part: number) => void, signal: AbortSignal, subtitles = true, md = "", disk?: FileSystemWritableFileStream): Promise<Blob | null> {
   if (typeof VideoEncoder === "undefined") throw new CantSave("This browser can't make videos. Use Chrome or Edge, or Safari 26 or newer.");
   const { AudioBufferSource, BufferTarget, canEncodeAudio, CanvasSource, getFirstEncodableVideoCodec, Mp4OutputFormat, Output, StreamTarget } = await import("mediabunny");
   const { timed } = ready;
@@ -24,6 +25,7 @@ export async function saveFilm(ready: Ready, sounds: Sounds, music: AudioBuffer 
   const count = Math.ceil(timed.length * FPS);
   const target = disk ? new StreamTarget(disk, { chunked: true }) : new BufferTarget();
   const output = new Output({ format: new Mp4OutputFormat({ fastStart: disk ? "reserve" : "in-memory" }), target });
+  if (md && timed.film.settings.source) output.setMetadataTags({ title: timed.film.title, comment: asComment(md, timed.film.settings.version) });
   const video = new CanvasSource(canvas, { codec, bitrate, keyFrameInterval: 2 });
   output.addVideoTrack(video, { frameRate: FPS, maximumPacketCount: count + 8 });
   const audio = silent ? null : new AudioBufferSource({ codec: "aac", bitrate: 160_000 });

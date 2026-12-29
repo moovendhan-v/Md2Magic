@@ -15,6 +15,9 @@ export const local = meta && {
     events.onmessage = then;
     return () => events.close();
   },
+  /** The commits in Git that changed the file. */
+  versions: () => fetch(at("versions"), { headers }).then((r) => r.json() as Promise<{ id: string; about: string; title: string }[]>),
+  version: (id: string) => fetch(at(`version?id=${encodeURIComponent(id)}`), { headers }).then((r) => (r.ok ? r.text() : Promise.reject(new Error("Git can't show this version.")))),
   tell: (news: object) => fetch(at("news"), { method: "POST", headers, body: JSON.stringify(news) }).catch(() => {}),
   give: (video: Blob) => fetch(at("video"), { method: "PUT", headers, body: video }),
 };

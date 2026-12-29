@@ -22,6 +22,7 @@ This page is for people and for AI. To have an AI write a film, give it this pag
 | `music` | `none`, `calm`, `focus`, `bright` | `calm` |
 | `accent` | A colour such as `"#2563eb"` | `"#e11d48"` |
 | `credit` | `false` leaves out the last picture | `true` |
+| `source` | `false` leaves this file out of the MP4. Otherwise the video has it inside, so that it can be opened and changed again | `true` |
 
 ## What a scene can show
 

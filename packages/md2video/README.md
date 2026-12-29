@@ -18,6 +18,8 @@ The first writes an example, and the second opens it. Change the file in your ed
 | `md2video new <film.md>` | Begins with an example |
 | `md2video check [film.md]` | Names each mistake with its line |
 | `md2video make [film.md]` | Makes the MP4 without a window. Needs Chrome or Edge |
+| `md2video changes [film.md] [since]` | What changed since a commit, an older file or a video |
+| `md2video source <film.mp4>` | The Markdown file that is inside of a video |
 | `md2video find "<words>"` | Finds an animation by what you want to show |
 | `md2video guide` | How to write a film, for you or for your AI |
 | `md2video mcp` | The same for AI tools, as an MCP server |

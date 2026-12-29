@@ -6,7 +6,7 @@ import { homedir, platform } from "node:os";
 import { spawn, type ChildProcess } from "node:child_process";
 import { basename, dirname, extname, join, normalize, sep } from "node:path";
 import { pipeline } from "node:stream/promises";
-import { Say, WEB } from "./files.ts";
+import { at as versionAt, commits, Say, WEB } from "./files.ts";
 
 const TYPES: Record<string, string> = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".woff2": "font/woff2", ".ogg": "audio/ogg", ".wasm": "application/wasm" };
 export interface News { done?: boolean; error?: string; video?: number; voice?: number; of?: number; loading?: number | null }
@@ -27,6 +27,9 @@ export async function serve(file: string, { port = 0, out, news }: { port?: numb
       if ((req.headers["x-md2video"] ?? url.searchParams.get("token")) !== token) return res.writeHead(403).end();
       const what = `${req.method} ${url.pathname.slice(7)}`;
       if (what === "GET text") return res.writeHead(200, { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" }).end(readFileSync(file));
+      const json = { "Content-Type": "application/json", "Cache-Control": "no-store" };
+      if (what === "GET versions") return res.writeHead(200, json).end(JSON.stringify(commits(file)));
+      if (what === "GET version") return res.writeHead(200, { "Content-Type": "text/plain; charset=utf-8" }).end(versionAt(file, url.searchParams.get("id") ?? ""));
       if (what === "PUT text" && !out) { await writeFile(file, await text(req)); return res.writeHead(204).end(); }
       if (what === "POST news") { news?.(JSON.parse(await text(req))); return res.writeHead(204).end(); }
       if (what === "PUT video" && out) {

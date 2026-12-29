@@ -1,16 +1,18 @@
-import { CircleAlert, Download, FileDown, Film as FilmIcon, FolderOpen, Info, Loader2, Shapes, Sparkles, X } from "lucide-react";
+import { CircleAlert, Download, FileDown, Film as FilmIcon, FolderOpen, GitCompare, Info, Loader2, Shapes, Sparkles, X } from "lucide-react";
 import { DropdownMenu } from "radix-ui";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ANIMATIONS } from "@/animations";
 import { AskAi } from "@/components/ask-ai";
 import { Gallery } from "@/components/gallery";
 import { Player } from "@/components/player";
+import { textOf, Versions } from "@/components/versions";
 import { Button } from "@/components/ui/button";
 import { picturesOf, type Drawn } from "@/lib/ask";
 import { check, type Note } from "@/lib/check";
-import { readFilm, type Film } from "@/lib/film";
+import { iconNames, readFilm } from "@/lib/film";
 import { iconsFor, iconTest, type Icons } from "@/lib/icons";
 import { local } from "@/lib/local";
+import { keepMade } from "@/lib/made";
 import { fontsReady } from "@/lib/paint";
 import { CantSave, download, fileName, placeFor, saveFilm } from "@/lib/save";
 import { linesOf, makeVoice, MUSIC, musicOf, soundsOf, VOICES, type VoiceNews } from "@/lib/sound";
@@ -41,8 +43,6 @@ function Choice({ name, value, of, onPick }: { name: string; value: string; of: 
 }
 
 type Work = { what: "voice"; news: VoiceNews; of: number } | { what: "file"; part: number };
-
-const iconNames = (film: Film) => [...new Set(film.scenes.flatMap((s) => [...s.items, ...(s.columns?.flatMap((c) => c.items) ?? [])].flatMap((i) => i.icon ?? [])))];
 
 export function App() {
   const [md, setMd] = useState(kept);
@@ -78,7 +78,7 @@ export function App() {
 
   const [isIcon, setIsIcon] = useState<(name: string) => boolean>();
   const notes = useMemo(() => (calm ? check(calm, ANIMATIONS, isIcon) : []), [calm, isIcon]);
-  const [open, setOpen] = useState<"gallery" | "ai" | "">("");
+  const [open, setOpen] = useState<"gallery" | "ai" | "versions" | "">("");
   const text = useRef<HTMLTextAreaElement>(null);
   const goTo = (line: number) => {
     const el = text.current;
@@ -170,7 +170,8 @@ export function App() {
         setWork({ what: "file", part: 0 });
         const all = soundsOf(film);
         const now = { timed: timeFilm(film, (l) => all.get(l)?.duration), icons, drawn: parts.drawn, fonts: true };
-        const video = await saveFilm(now, all, sound, (part) => setWork({ what: "file", part }), signal, subtitles, disk);
+        const video = await saveFilm(now, all, sound, (part) => setWork({ what: "file", part }), signal, subtitles, calm, disk);
+        if (!local) keepMade(film.title, calm);
         if (video && local?.makes) await local.give(video);
         else if (video) download(video, name);
       } catch (e) {
@@ -223,11 +224,12 @@ export function App() {
                 </DropdownMenu.Content>
               </DropdownMenu.Portal>
             </DropdownMenu.Root>
+            <Button variant="ghost" size="sm" onClick={() => setOpen("versions")}><GitCompare /> Changes</Button>
             <span className="ml-auto flex">
               {local ? <span className="self-center px-2 text-xs text-muted-foreground" title="What you type is written into this file">{local.file}</span> : (
                 <>
-                  <Button asChild variant="ghost" size="icon" title="Open a file">
-                    <label className="cursor-pointer focus-within:ring-2 focus-within:ring-ring"><FolderOpen /><input type="file" accept=".md,.markdown,.txt" aria-label="Open a file" className="sr-only" onChange={(e) => { void e.target.files?.[0]?.text().then(setMd); e.target.value = ""; }} /></label>
+                  <Button asChild variant="ghost" size="icon" title="Open a Markdown file, or the film inside of an MP4">
+                    <label className="cursor-pointer focus-within:ring-2 focus-within:ring-ring"><FolderOpen /><input type="file" accept=".md,.markdown,.txt,.mp4" aria-label="Open a file or a video" className="sr-only" onChange={(e) => { const f = e.target.files?.[0]; if (f) void textOf(f).then((t) => { setMd(t); setProblem(""); }, (why: Error) => setProblem(why.message)); e.target.value = ""; }} /></label>
                   </Button>
                   <Button variant="ghost" size="icon" onClick={saveText} aria-label="Save the text as a file" title="Save the text as a file"><FileDown /></Button>
                 </>
@@ -264,6 +266,7 @@ export function App() {
         </section>
       </main>
       {open === "gallery" && <Gallery settings={settings} onPick={addScene} onClose={() => setOpen("")} />}
+      {open === "versions" && <Versions md={md} onTake={(m) => { setMd(m); setOpen(""); }} onClose={() => setOpen("")} />}
       {open === "ai" && <AskAi onFilm={(m) => { setMd(m); setOpen(""); }} onClose={() => setOpen("")} />}
     </div>
   );

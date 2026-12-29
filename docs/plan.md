@@ -8,7 +8,10 @@ md2video turns one Markdown file into a film, in the browser of the person who w
 2. **A picture depends only on the file and the moment.** The player and the MP4 use the same code, so a film is never a screen recording.
 3. **One clock.** The voice decides how long everything takes, and the pictures follow it.
 4. **An old file keeps its look.** `version: 1` at the top of a file says which rules and animations it was written for. An animation that is published doesn't change how it looks: a new look is a new animation, or a new version.
-5. **No costs.** No server, no paid AI, no account.
+5. **The file format is a promise.** AI, contributors and old files depend on it. A word in it never changes its meaning. New words may come, and older versions of md2video show them as text.
+6. **A video knows its file.** Its text is inside of the MP4, so one can always see what changed, and change it again.
+7. **Made in the browser, also from the terminal.** The command starts the Chrome or Edge that is already there, without a window. So there is one way of drawing and not two, and nothing else to install.
+8. **No costs.** No server, no paid AI, no account.
 
 ## Linked with the family
 
@@ -26,6 +29,8 @@ md2video turns one Markdown file into a film, in the browser of the person who w
   - [x] Messages with the number of the line, for people and for AI
   - [x] More than 20 animations, with a gallery
   - [x] Long films are written to the disk while they are made, where the browser can do that
+  - [x] Versions: what changed in each scene, before and now, since a video, a commit in Git or another file
+  - [x] The Markdown inside of every MP4, and a message when a video is older than its file
   - [x] A picture test for every animation, so that a change can't break other people's films
 - [ ] **3. AI and the terminal**
   - [x] A guide for ChatGPT, Claude and others
@@ -42,6 +47,7 @@ md2video turns one Markdown file into a film, in the browser of the person who w
   - [ ] md2video in the app switcher, in Md2Magic and in VS Code
   - [ ] Pictures and screen recordings of your own in a film
   - [ ] More languages for the voice
+  - [ ] Only the changed scenes are made again, for long films
   - [ ] Subtitles that know the exact moment of each word, and an `.srt` file
 
 ## How a contributed animation gets in

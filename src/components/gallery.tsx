@@ -1,57 +1,26 @@
 import { Search } from "lucide-react";
-import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
+import { useDeferredValue, useEffect, useMemo, useState } from "react";
 import { ANIMATIONS } from "@/animations";
+import { Still, useReady } from "@/components/still";
 import { Window } from "@/components/window";
-import { picturesOf, type Drawn } from "@/lib/ask";
-import { PAGES } from "@/lib/draw";
 import { readFilm, type Settings } from "@/lib/film";
 import { find } from "@/lib/find";
-import { iconsFor, type Icons } from "@/lib/icons";
 import type { Meaning } from "@/lib/meaning";
-import { paint, type Ready } from "@/lib/paint";
 import { meaningModel } from "@/lib/search";
 import { setSetting } from "@/lib/setting";
-import { timeFilm } from "@/lib/time";
 
 type One = (typeof ANIMATIONS)[number];
 
-/** A small picture of an animation, which moves while someone points at it. */
 function Preview({ of, settings }: { of: One; settings: Settings }) {
-  const canvas = useRef<HTMLCanvasElement>(null);
-  const [plays, setPlays] = useState(false);
-  const [ready, setReady] = useState<Ready>();
-  useEffect(() => {
-    let gone = false;
+  const film = useMemo(() => {
     let md = of.example;
     for (const [k, v] of [["credit", "false"], ["theme", settings.theme], ["accent", settings.accent]]) md = setSetting(md, k, v);
     const film = readFilm(md);
     // Alone in its film it is the first scene, for which a title would be chosen.
     if (film.scenes[0]) film.scenes[0].use ??= of.id;
-    const timed = timeFilm(film);
-    const show = (icons: Icons, drawn: Map<number, Drawn>) => gone || setReady({ timed, icons, drawn });
-    show({}, new Map());
-    void Promise.all([iconsFor(film.scenes.flatMap((s) => [...s.items, ...(s.columns?.flatMap((c) => c.items) ?? [])].flatMap((i) => i.icon ?? []))), picturesOf(film)]).then(([icons, p]) => show(icons, p.drawn), () => {});
-    return () => void (gone = true);
+    return film;
   }, [of, settings.theme, settings.accent]);
-  useEffect(() => {
-    const c = canvas.current?.getContext("2d", { alpha: false });
-    if (!c || !ready) return;
-    const draw = (t: number) => {
-      c.setTransform(1 / 3, 0, 0, 1 / 3, 0, 0);
-      paint(c, ready, t, false);
-    };
-    if (!plays) return draw(Math.max(0, ready.timed.length - 0.9));
-    let frame = 0;
-    const zero = performance.now();
-    const step = () => {
-      draw(((performance.now() - zero) / 1000) % ready.timed.length);
-      frame = requestAnimationFrame(step);
-    };
-    step();
-    return () => cancelAnimationFrame(frame);
-  }, [ready, plays]);
-  const { w, h } = PAGES.wide;
-  return <canvas ref={canvas} width={w / 3} height={h / 3} onPointerEnter={() => setPlays(!matchMedia("(prefers-reduced-motion: reduce)").matches)} onPointerLeave={() => setPlays(false)} className="block aspect-video w-full" aria-hidden />;
+  return <div className="aspect-video"><Still ready={useReady(film)} /></div>;
 }
 
 export function Gallery({ settings, onPick, onClose }: { settings: Settings; onPick: (example: string) => void; onClose: () => void }) {

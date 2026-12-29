@@ -57,6 +57,15 @@ npx md2video@latest film.md
 
 opens a film and follows every change to the file. `check` names each mistake with its line, `make` writes the MP4 without a window, and `mcp` gives all of it to Claude Code and other AI tools. [All commands](packages/md2video/README.md). It comes with the first release on npm.
 
+## Versions
+
+A video changes when its file changes, and nothing else changes it.
+
+- **Every MP4 has its text inside.** Open the video in md2video, or run `md2video source film.mp4`, and you have the Markdown again. `source: false` leaves it out.
+- **See what changed.** Changes in the app shows each scene before and now: since the last video, since any commit in Git, or against another file. `md2video changes` says it in words.
+- **Know when a video is old.** `md2video check` says when the MP4 beside a film was made from an older version, and `make` does nothing when nothing changed.
+- **An old file keeps its look.** `version: 1` in the file holds it to the animations that it was written for.
+
 ## Diagrams and slides
 
 A block marked `md2arch` becomes a cloud architecture, a workflow, a sequence or a database diagram that builds itself, and the camera follows the voice. A block marked `md2slides` is a slide of any deck. There are 22 animations, and a gallery that finds one by what you want to show.

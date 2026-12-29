@@ -51,6 +51,8 @@ export interface Settings {
   accent: string;
   /** The last picture, which says what made it. */
   credit: boolean;
+  /** Whether the MP4 has this file inside. */
+  source: boolean;
 }
 export interface Film {
   title: string;
@@ -82,6 +84,7 @@ const settingsOf = (f: Record<string, string>): Settings => ({
   format: one(f.format, CHOICES.format, "wide"),
   accent: /^#[0-9a-f]{6}$/i.test(f.accent ?? "") ? f.accent : ACCENT,
   credit: f.credit !== "false",
+  source: f.source !== "false",
 });
 
 function itemOf(all: string): Item {
@@ -177,3 +180,5 @@ export function readFilm(source: string): Film {
   if (!film.title) film.title = film.scenes[0]?.title || "A film";
   return film;
 }
+/** The icons that a film needs. */
+export const iconNames = (film: Film) => [...new Set(film.scenes.flatMap((s) => [...s.items, ...(s.columns?.flatMap((c) => c.items) ?? [])].flatMap((i) => i.icon ?? [])))];

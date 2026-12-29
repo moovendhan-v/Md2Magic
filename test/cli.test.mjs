@@ -53,7 +53,7 @@ test("the MCP server", { skip }, () => {
   const ask = [{ method: "initialize", params: {} }, { method: "tools/list" }, { method: "tools/call", params: { name: "film_guide" } }, { method: "tools/call", params: { name: "check_film", arguments: { file: "nothing.md" } } }, { method: "nope" }].map((m, id) => JSON.stringify({ jsonrpc: "2.0", id, ...m })).join("\n");
   const got = execFileSync(process.execPath, [CLI, "mcp"], { input: `${ask}\n`, encoding: "utf8" }).trim().split("\n").map((l) => JSON.parse(l)).sort((a, b) => a.id - b.id);
   assert.equal(got[0].result.serverInfo.name, "md2video");
-  assert.deepEqual(got[1].result.tools.map((x) => x.name), ["film_guide", "find_animation", "check_film", "make_video"]);
+  assert.deepEqual(got[1].result.tools.map((x) => x.name), ["film_guide", "find_animation", "check_film", "film_changes", "make_video"]);
   assert.match(got[2].result.content[0].text, /How to write a film/);
   assert.equal(got[3].result.isError, true);
   assert.equal(got[4].error.code, -32601);
@@ -66,4 +66,26 @@ test("a video from the terminal", { skip }, () => {
   const video = readFileSync(out);
   assert.equal(video.toString("latin1", 4, 8), "ftyp");
   assert.ok(video.length > 10_000);
+  // It has its text inside, so it is known when it is old.
+  assert.equal(run("source", out), readFileSync(file, "utf8"));
+  assert.match(run("changes", file, out), /Nothing/);
+  assert.equal(run("make", file).trim(), out);
+  assert.equal(readFileSync(out).compare(video), 0);
+  writeFileSync(file, `${readFileSync(file, "utf8")}\n## More\n\nText\n`);
+  assert.match(run("changes", file, out), /\+ “More” is new/);
+  assert.match(run("check", file), /short\.mp4 is of an older version/);
+});
+test("versions in Git", { skip }, () => {
+  const repo = mkdtempSync(join(tmpdir(), "md2video-"));
+  const git = (...a) => execFileSync("git", ["-c", "user.name=T", "-c", "user.email=t@example.com", "-c", "commit.gpgsign=false", ...a], { cwd: repo });
+  const file = join(repo, "film.md");
+  git("init", "-q");
+  writeFileSync(file, "# One\n");
+  git("add", "film.md");
+  git("commit", "-qm", "First");
+  writeFileSync(file, "# One\n\n## Two\n\nText\n");
+  assert.match(run("changes", file), /“Two” is new/);
+  assert.notEqual(spawnSync(process.execPath, [CLI, "changes", file, "nothing"]).status, 0);
+  assert.notEqual(spawnSync(process.execPath, [CLI, "changes", file, "--", "--output=x"]).status, 0);
+  assert.ok(!existsSync(join(repo, "x")));
 });

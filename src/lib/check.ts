@@ -32,7 +32,7 @@ const nearest = (word: string, of: readonly string[]) => {
 };
 const list = (of: readonly string[]) => of.map((o) => `\`${o}\``).join(", ");
 
-const SETTINGS = ["app", "version", "title", "format", "theme", "voice", "music", "accent", "credit"];
+const SETTINGS = ["app", "version", "title", "format", "theme", "voice", "music", "accent", "credit", "source"];
 const LINES = ["say", "show", "step", "all", "use"];
 
 /** The boxes and numbered arrows that an md2arch block has. */
