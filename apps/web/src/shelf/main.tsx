@@ -5,7 +5,7 @@ import { createRoot } from "react-dom/client";
 import { GitHubIcon } from "@/components/brand";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { ApiError, type FileEntry, fileQuery, filesQuery, meQuery, reposQuery, saveBlob, saveFiles, versionsQuery } from "@/lib/api";
+import { ApiError, type FileEntry, fileQuery, filesQuery, imageQuery, meQuery, reposQuery, saveBlob, saveFiles, versionsQuery } from "@/lib/api";
 import { chooseRepo, chosenRepo, useChosenRepo } from "@/lib/chosen";
 import { infoOf, suiteInfo } from "@/lib/products";
 import { ago } from "@/lib/time";
@@ -13,14 +13,14 @@ import "../index.css";
 
 /*
  * The repository that all apps work in, for an app of the suite to have in a frame. The login stays here: the app
- * never gets it, and only reads the Markdown files of the chosen repository.
+ * never gets it, and only reads the files and the pictures of the chosen repository.
  *   to the app:    { type: "md2magic:ready" }
  *   from the app:  { type: "md2magic:shelf", mode: "repos" | "files", dark? }
  *                  With mode "files", `only` is the app whose files are shown.
  *   to the app:    { type: "md2magic:repo", repo } when someone chose another one
  *   to the app:    { type: "md2magic:picked", repo, path, app, title, text } when someone chose a file
- *   from the app:  { type: "md2magic:ask", id, what: "files" }, { …, what: "file", path, version? } or { …, what: "versions", path }
- *   to the app:    { type: "md2magic:answer", id, repo, value } or { …, error }
+ *   from the app:  { type: "md2magic:ask", id, what: "files" }, { …, what: "file", path, version? } { …, what: "versions", path } or { …, what: "picture", path }
+ *   to the app:    { type: "md2magic:answer", id, repo, value } or { …, error }. The value of a picture is a Blob
  * Saving is always done here, by the person: the app says what, and they see where it goes and press the button.
  *   from the app:  { type: "md2magic:shelf", mode: "save", dark?, file: { name, text, path?, base?, extras? } }
  *                  `path` and `base`: where the text came from and what it was then. `extras`: what more there is, in words.
@@ -35,6 +35,7 @@ const inSuite = (origin: string) => {
   return protocol === location.protocol && port === location.port && hostname.endsWith(`.${location.hostname}`);
 };
 const tell = (message: object) => { if (app) parent.postMessage(message, app); };
+const PICTURE = /\.(png|jpe?g|gif|webp|avif|svg)$/i;
 const READS = /\.(md|markdown|dbml)$/i;
 
 /** The APIs that were read. Their other parts can be in files of their own, and those that they name are read too. */
@@ -45,6 +46,10 @@ async function answer(what: unknown, path: unknown, version: unknown) {
   const repo = chosenRepo();
   if (!repo) throw new Error("No repository is chosen yet.");
   if (what === "files") return { repo, value: (await client.fetchQuery(filesQuery(repo))).files.map(({ path, title, app, site }) => ({ path, title, app: site ?? app })) };
+  if (what === "picture") {
+    if (typeof path !== "string" || !PICTURE.test(path)) throw new Error("Only pictures can be read like this.");
+    return { repo, value: await client.fetchQuery(imageQuery(repo, path)) };
+  }
   // Any Markdown file, and of the others only those that the list has, such as the description of an API.
   const at = version === undefined ? undefined : String(version);
   if ((what !== "file" && what !== "versions") || typeof path !== "string" || (at !== undefined && !/^[0-9a-f]{40,64}$/.test(at)) || !(READS.test(path) || isNamed(path) || (await client.fetchQuery(filesQuery(repo))).files.some((f) => f.path === path))) throw new Error("Only Markdown files can be read.");

@@ -80,7 +80,7 @@ A file can also use a part of another file of the repository:
 | `notes.md#checkout` | What is below the heading “Checkout” |
 | `notes.md#diagram-2` | The second diagram. Also `list-1`, `table-1` and `code-1` |
 
-md2video and md2image show the part itself, as it is in the other file now. You don't have to write the link: press **Repository** at the bottom left, open the file, and click the slide or the diagram. A picture inside such a slide has to be a link, or a picture that you also choose under **Media** or **Pictures**.
+md2video and md2image show the part itself, as it is in the other file now. You don't have to write the link: press **Repository** at the bottom left, open the file, and click the slide or the diagram. Pictures inside such a slide come along, also from a private repository. They can lie beside the deck or be named from the top of the repository, as in md2slides, and have up to 12 MB.
 
 **Save to GitHub** in md2video, md2image, md2db and md2api puts what you made into the repository, as one commit on the main branch. You see the folder and the name first, and nothing is replaced unless you say so. md2image can save the finished images with it. A finished film stays a download, because Git is not made for large files. The Markdown that makes it is saved.
 

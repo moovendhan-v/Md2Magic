@@ -123,6 +123,8 @@ async function github(req) {
     return send(200, searchParams.get("page") === "1" ? Array.from({ length: 50 }, () => commit("c".repeat(40), { login: "ada", avatar_url: "https://example.com/a.png" })) : [commit("d".repeat(40), null)]);
   }
   if (pathname === "/repos/ada/notes") return send(200, { default_branch: "main", private: false, permissions: { push: !saved.refuses } });
+  if (pathname === "/repos/ada/notes/contents/talks/img/a%20b.svg") return new Response("<svg/>");
+  if (pathname === "/repos/ada/notes/contents/talks/img/large.png") return new Response(Buffer.alloc(12_000_001));
   if (pathname === "/repos/ada/notes/contents/talks") return send(200, [{ path: "talks/a b.md" }, ...(saved.main ? [{ path: "talks/a b.md.voice" }] : [])]);
   if (pathname.startsWith("/repos/ada/notes/git/") || pathname === "/repos/ada/notes/contents/talks/a%20b.md.voice") return voices(req, pathname, searchParams, send);
   if (pathname === "/repos/ada/empty/git/trees/HEAD") return send(409, { message: "Git Repository is empty." });
@@ -375,6 +377,23 @@ test("an app saves files with one commit, and takes nobody's place unasked", asy
   assert.deepEqual(saved.objects.get(commit.tree).tree.map((f) => f.path), ["new/film.md", "new/film-images/1.png"]);
   assert.equal((await save({ message: "Again", replace: true, files: [{ path: "talks/a b.md", sha: one }] })).status, 201);
   Object.assign(saved, before);
+});
+
+test("an app gets the pictures of a file, and nothing else that way", async () => {
+  const { cookie } = await signIn();
+  const get = (path, headers = { cookie }) => ask("hub.localhost", `/api/repos/ada/notes/image?${new URLSearchParams({ path })}`, { headers });
+  const got = await get("talks/img/a b.svg");
+  assert.equal(got.status, 200);
+  assert.equal(got.text, "<svg/>");
+  assert.match(got.headers["content-type"], /^image\/svg\+xml/);
+  // It is never a page of this site, whoever wrote it.
+  assert.equal(got.headers["content-disposition"], "attachment");
+  assert.equal(got.headers["x-content-type-options"], "nosniff");
+  assert.equal(got.headers["cross-origin-resource-policy"], "same-origin");
+  assert.equal((await get("talks/img/a b.svg", {})).status, 401);
+  assert.equal((await get("talks/img/none.png")).status, 404);
+  assert.equal((await get("talks/img/large.png")).status, 413);
+  for (const path of ["../a.png", "/a.png", "a//b.png", "a/./b.png", ".env", "a.md", "a.html", ".png", "a\\b.png", ""]) assert.equal((await get(path)).status, 400, path);
 });
 
 test("a voice is saved on a branch of its own, and goes with a shared link", async () => {

@@ -244,6 +244,21 @@ export class GitHubService {
     return Buffer.from(await res.arrayBuffer());
   }
 
+  /** A picture by its path, as it is there now. */
+  async image(token: string, repo: string, path: string): Promise<Buffer> {
+    const where = path.split("/").map(encodeURIComponent).join("/");
+    const res = await this.ask(token, `/repos/${repo}/contents/${where}`, undefined, "application/vnd.github.raw+json");
+    const chunks: Uint8Array[] = [];
+    let size = Number(res.headers.get("content-length") ?? 0);
+    if (size <= MAX_SAVED) {
+      size = 0;
+      // Not all of it is kept if it is too much, whatever GitHub said before.
+      for await (const chunk of res.body ?? []) if ((size += chunk.length) <= MAX_SAVED) chunks.push(chunk); else break;
+    } else await res.body?.cancel();
+    if (size > MAX_SAVED) throw new HttpException("This picture is larger than 12 MB", 413);
+    return Buffer.concat(chunks);
+  }
+
   /** The text of many files, by their sha. What can't be read is left out: the app is then guessed from the path. */
   private async texts(token: string, repo: string, entries: Entry[]) {
     let bytes = 0;
