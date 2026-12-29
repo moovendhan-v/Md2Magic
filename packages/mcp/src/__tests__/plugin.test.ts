@@ -21,7 +21,7 @@ describe("Claude plugin", () => {
   it("starts an exact version of the MCP server", () => {
     const { command, args } = json(`${dir}.mcp.json`).mcpServers.md2slides;
     expect(command).toBe("npx");
-    expect(args).toEqual(["-y", expect.stringMatching(/^md2slides-mcp@\d+\.\d+\.\d+$/)]);
+    expect(args).toEqual(["-y", expect.stringMatching(/^@cybertechmind\/md2magic-slides@\d+\.\d+\.\d+$/)]);
   });
 
   it("only names tools the server has", () => {

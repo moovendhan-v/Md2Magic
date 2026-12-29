@@ -2,7 +2,7 @@
   "mcpServers": {
     "md2slides": {
       "command": "npx",
-      "args": ["-y", "md2slides-mcp@0.2.6"]
+      "args": ["-y", "@cybertechmind/md2magic-slides@0.2.46"]
     }
   }
 }

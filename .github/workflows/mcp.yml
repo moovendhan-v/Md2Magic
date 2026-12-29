@@ -1,6 +1,6 @@
 name: MCP server
 
-# PRs: build and test the md2slides-mcp package. publish.yml releases it from main.
+# PRs: build and test the @cybertechmind/md2magic-slides package. publish.yml releases it from main.
 on:
   pull_request:
     paths: ["packages/mcp/**", "plugins/**", ".claude-plugin/**", "src/engine/**", "src/domain/share/**", "src/domain/utcp/**", "src/domain/search/**", "public/search/**", "public/llms-full.txt", "src/data/**"]

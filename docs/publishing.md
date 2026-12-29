@@ -5,7 +5,7 @@ Push to `main` (or merge a pull request) and everything that changed is publishe
 | What | Where | Who does it |
 | --- | --- | --- |
 | Website | md2slides.cybertechmind.com | Cloudflare, from the same push |
-| `md2slides-mcp` (MCP server, UTCP setup) | npm | `.github/workflows/publish.yml` |
+| `@cybertechmind/md2magic-slides` (MCP server, UTCP setup) | npm | `.github/workflows/publish.yml` |
 | `@cybertechmind/md2slides-react` | npm | `.github/workflows/publish.yml` |
 | VS Code extension | VS Code Marketplace, plus a GitHub release with the `.vsix`; Open VSX when `OVSX_PAT` is set | `.github/workflows/publish.yml` |
 
@@ -51,7 +51,7 @@ If a `VSCE_PAT` secret exists, the workflow uses it instead. Those tokens (globa
 
 `plugins/md2slides` is published by being on `main`: Claude Code installs it from this repository. Users get a change only when `version` in `plugins/md2slides/.claude-plugin/plugin.json` goes up, so raise it with every change.
 
-The plugin runs a fixed version of `md2slides-mcp` (`plugins/md2slides/.mcp.json`), as Anthropic's directory requires. After a new version of that package is on npm, set it there and raise the plugin's `version`.
+The plugin runs a fixed version of `@cybertechmind/md2magic-slides` (`plugins/md2slides/.mcp.json`), as Anthropic's directory requires. After a new version of that package is on npm, set it there and raise the plugin's `version`.
 
 Check it, and try it without installing:
 

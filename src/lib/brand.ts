@@ -6,8 +6,8 @@ export const BRAND = {
   repo: "https://github.com/moovendhan-v/md2-slides",
   /** Public app URL (preview links from the MCP server, canonical links). Override with NEXT_PUBLIC_SITE_URL / MD2SLIDES_APP_URL. */
   url: "https://md2slides.cybertechmind.com",
-  /** npm package that runs the MCP server: `npx -y md2slides-mcp`. */
-  mcpPackage: "md2slides-mcp",
+  /** npm package that runs the MCP server: `npx -y @cybertechmind/md2magic-slides`. */
+  mcpPackage: "@cybertechmind/md2magic-slides",
   /** Installs the Claude plugin in plugins/md2slides. */
   pluginInstall: "claude plugin install md2slides --marketplace moovendhan-v/md2-slides",
   /** VS Code Marketplace page of the extension in vscode-extension/. */

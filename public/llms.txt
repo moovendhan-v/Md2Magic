@@ -25,7 +25,7 @@
 
 ## Tools
 
-- [md2slides-mcp](https://www.npmjs.com/package/md2slides-mcp): `npx -y md2slides-mcp`, an MCP server that finds templates, checks decks and writes them into the user's project
+- [@cybertechmind/md2magic-slides](https://www.npmjs.com/package/@cybertechmind/md2magic-slides): `npx -y @cybertechmind/md2magic-slides`, an MCP server that finds templates, checks decks and writes them into the user's project
 - [UTCP manual](https://md2slides.cybertechmind.com/utcp.json): the same over plain HTTP, without a key
 - Check a deck: `POST https://md2slides.cybertechmind.com/api/tools/validate` with `{"markdown": "..."}` answers with the number of slides, their titles, and problems with their line
 

@@ -1,7 +1,7 @@
 {
   "name": "md2slides",
   "displayName": "md2slides",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Write slide decks and architecture diagrams as Markdown files in your project, checked by the md2slides engine.",
   "author": { "name": "Moovendhan V", "url": "https://github.com/moovendhan-v" },
   "homepage": "https://md2slides.cybertechmind.com",

@@ -105,19 +105,19 @@ Before Claude Code 2.1.292, run `claude plugin marketplace add moovendhan-v/md2-
 
 How to release it and submit it to Anthropic's directory: [docs/publishing.md](docs/publishing.md#claude-plugin).
 
-## MCP server (`npx -y md2slides-mcp`)
+## MCP server (`npx -y @cybertechmind/md2magic-slides`)
 
 `packages/mcp` is an MCP server that lets Claude write decks into your repo:
 
 ```bash
-claude mcp add md2slides -- npx -y md2slides-mcp
+claude mcp add md2slides -- npx -y @cybertechmind/md2magic-slides
 ```
 
 - **Tools:** `get_syntax`, `search_library`, `get_example`, `list_blocks`, `list_templates`, `validate_deck`, `create_deck`, `update_deck`, `read_deck`, `preview_link`, plus a `new_deck` prompt.
 - **Where decks go:** no path to configure. The server writes into the project the client has open (its working folder or MCP workspace roots). Claude Desktop has no project, so its decks go into `~/md2slides`; `--root` overrides both.
 - **How decks are written:** each deck is validated by the same Wasm engine, then written inside the workspace. It refuses paths outside the workspace and won't overwrite by accident. Claude gets back a `/v#…` preview link.
 - **To the dashboard:** push the file and it appears in the dashboard.
-- **UTCP:** the website lists its tools at `/utcp.json` (`src/domain/utcp/manual.ts`, routes in `src/app/api/tools/`), and `npx md2slides-mcp utcp init` sets up a [UTCP](https://utcp.io) client.
+- **UTCP:** the website lists its tools at `/utcp.json` (`src/domain/utcp/manual.ts`, routes in `src/app/api/tools/`), and `npx @cybertechmind/md2magic-slides utcp init` sets up a [UTCP](https://utcp.io) client.
 - **Build:** `npm run mcp:build`. Details are in [packages/mcp/README.md](packages/mcp/README.md).
 
 ## Community templates
