@@ -53,6 +53,11 @@ export const STOPS: Stop[] = [
     ],
   },
   {
+    id: "together", title: "The apps work together", seconds: 11.65, view: "main > section:last-child > :last-child",
+    says: [[0, "A database is one part of the story."], [2.55, "md2arch draws the system around it."], [5.27, "md2api explains the API in front of it."], [8.78, "And Md2Magic shows all of it on one page."]],
+    apps: ["", "md2arch", "md2api", "Md2Magic"],
+  },
+  {
     id: "end", title: "That's the tour", seconds: 4.55, view: "main > section:last-child > :last-child",
     says: [[0, "That's the tour."], [1.22, "It's free. Look at the example, or open a file of your own."]],
   },
