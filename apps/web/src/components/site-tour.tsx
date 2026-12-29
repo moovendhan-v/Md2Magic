@@ -243,11 +243,12 @@ export function SiteTour() {
     const own = (e: Event) => { if (e.isTrusted && (e.type === "wheel" || !bar.current?.contains(e.target as Node))) pause(); };
     let timer = 0;
     const show = () => { setNear(true); clearTimeout(timer); timer = window.setTimeout(() => setNear(false), IDLE); };
+    // Not for what the tour presses itself.
     addEventListener("pointermove", (e) => { if (e.isTrusted && e.pointerType === "mouse") show(); }, by);
     show();
     for (const type of ["wheel", "touchmove", "pointerdown"]) addEventListener(type, own, by);
     addEventListener("keydown", (e) => { show(); key(e); }, { signal: ended.signal });
-    addEventListener("pointerdown", show, by);
+    addEventListener("pointerdown", (e) => { if (e.isTrusted) show(); }, by);
     bar.current?.querySelector<HTMLElement>("[data-play]")?.focus({ preventScroll: true });
     return () => { clearTimeout(timer); ended.abort(); document.body.removeAttribute("data-touring"); };
   }, [open]);
