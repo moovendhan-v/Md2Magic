@@ -55,7 +55,7 @@ In [examples](examples) are whole films: a sign-in, a cloud architecture and a w
 npx md2video@latest film.md
 ```
 
-opens a film and follows every change to the file. `check` names each mistake with its line, `make` writes the MP4 without a window, and `mcp` gives all of it to Claude Code and other AI tools. [All commands](packages/md2video/README.md). It comes with the first release on npm.
+opens a film and follows every change to the file. `check` names each mistake with its line, `make` writes the MP4 without a window, and `mcp` gives all of it to Claude Code and other AI tools. [All commands](packages/md2video/README.md).
 
 ## Versions
 
