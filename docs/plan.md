@@ -44,8 +44,9 @@ md2video turns one Markdown file into a film, in the browser of the person who w
   - [ ] Themes: colours and letters as a small file
 - [ ] **5. Around it**
   - [x] Landing page that plays real films
-  - [ ] A spoken tour on the landing page
-  - [ ] md2video in the app switcher, in Md2Magic and in VS Code
+  - [x] A spoken tour on the landing page
+  - [x] md2video in the app switcher and in Md2Magic
+  - [ ] md2video in VS Code
   - [ ] Pictures and screen recordings of your own in a film
   - [ ] More languages for the voice
   - [ ] Only the changed scenes are made again, for long films

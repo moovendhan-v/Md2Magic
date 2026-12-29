@@ -1,11 +1,13 @@
 import { ArrowRight, ChartColumn, Clapperboard, GitBranch, History, Network } from "lucide-react";
 import { useDeferredValue, useEffect, useMemo, useState } from "react";
 import { ANIMATIONS } from "@/animations";
+import { Tour } from "@/components/page-tour";
 import { Closing, Editor, Field, Footer, Hero, MAIN_BUTTON, Nav, type Pain, Pains, Paper, Points, Questions, Section, SIDE_BUTTON, Stage, type Tab, useDarkPage, useNear, type Way, YourAi } from "@/components/front";
 import { Live } from "@/components/live";
 import { Still, useReady } from "@/components/still";
 import { check } from "@/lib/check";
 import { readFilm } from "@/lib/film";
+import { STOPS } from "@/lib/tour-stops";
 import { setSetting } from "@/lib/setting";
 
 const REPO = "https://github.com/moovendhan-v/md2video";
@@ -180,6 +182,7 @@ export function Home() {
         <Questions items={FAQ} />
         <Closing title="What should people understand?"><a href="/app" className={MAIN_BUTTON}>Make a film <ArrowRight className="size-4" /></a></Closing>
       </main>
+      <Tour here="md2video" stops={STOPS} />
       <Footer name="md2video" links={[["/app", "App"], [`${REPO}/blob/main/docs/guide.md`, "Guide"], ["/llms.txt", "For AI"], [`${REPO}/blob/main/CONTRIBUTING.md`, "Add an animation"], [REPO, "GitHub"]]} />
     </div>
   );
