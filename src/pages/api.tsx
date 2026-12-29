@@ -1,5 +1,5 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, BookOpen, ChevronDown, ExternalLink, History, Menu as MenuIcon, MoreHorizontal, Pencil, TriangleAlert, X } from "lucide-react";
+import { ArrowLeft, BookOpen, ChevronDown, ExternalLink, History, Menu as MenuIcon, MoreHorizontal, Pencil, Save, TriangleAlert, X } from "lucide-react";
 import { DropdownMenu } from "radix-ui";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { stringify } from "yaml";
@@ -9,6 +9,7 @@ import { download, Menu } from "@/components/menu";
 import { addressFor } from "@/components/server";
 import { Resize } from "@/components/resize";
 import { Sidebar } from "@/components/sidebar";
+import { SaveDraft, YourRepo } from "@/components/your-repo";
 import { ThemeToggle } from "@/components/theme";
 import { Button } from "@/components/ui/button";
 import { type Address, back, go, type Place, useBack, type View } from "@/lib/address";
@@ -16,6 +17,7 @@ import { operationIn, serversOf } from "@/lib/api";
 import { diff, historyOf } from "@/lib/diff";
 import { lastDifferent, newsOf } from "@/lib/news";
 import { plan } from "@/lib/plan";
+import { hub } from "@/lib/repo";
 import { blobUrl } from "@/lib/github";
 import { helper, logo, program, tell } from "@/lib/host";
 import { closeHub } from "@/lib/hub";
@@ -55,6 +57,7 @@ export function ApiPage({ address, place }: { address: Address; place: Place }) 
   const task = (ops?: string[]) => plan(got.data!.api, news!, { from: was!.name, to: version ? version.slice(0, 7) : "now", ops, rest: "Ask me for them, or use the MCP server of md2api." });
   const [side, setSide] = useState(false);
   const [said, setSaid] = useState<string>();
+  const [saving, setSaving] = useState(false);
   const main = useRef<HTMLElement>(null);
   const [server] = useServer(keyOf(place));
 
@@ -80,7 +83,7 @@ export function ApiPage({ address, place }: { address: Address; place: Place }) 
   const edit = (line?: number) => {
     if (!file) return;
     if (inside) return tell({ type: "edit", line: line ?? (op ? lineOf(file.text, op) : hasModel ? lineOf(file.text, { model: address.model! }) : undefined) });
-    if (place.from !== "draft") keepDraft(file);
+    if (place.from !== "draft") keepDraft({ ...file, ...(place.from === "github" && { from: { repo: place.at.repo, base: file.text } }) });
     cache.removeQueries({ queryKey: ["api", "draft"] });
     go({ place: { from: "draft" }, view: "edit", op: address.op, model: address.model });
   };
@@ -129,14 +132,14 @@ export function ApiPage({ address, place }: { address: Address; place: Place }) 
           {side && <button type="button" aria-label="Close the list" className="fixed inset-0 z-30 bg-black/50 lg:hidden" onClick={() => setSide(false)} />}
           <aside className={`relative min-h-0 w-76 max-w-[85vw] lg:w-[var(--list,19rem)] lg:max-w-[45vw] border-r bg-background max-lg:fixed max-lg:inset-y-0 max-lg:left-0 max-lg:z-40 max-lg:transition-[translate,visibility] ${side ? "" : "max-lg:invisible max-lg:-translate-x-full"}`}>
             {side && <Button variant="ghost" size="icon" aria-label="Close the list" className="absolute top-3 -right-11 bg-background lg:hidden" onClick={() => setSide(false)}><X /></Button>}
-            <Sidebar api={api} address={address} news={news} onPick={() => setSide(false)} />
+            <div className="flex h-full min-h-0 flex-col"><div className="min-h-0 flex-1"><Sidebar api={api} address={address} news={news} onPick={() => setSide(false)} /></div>{!inside && hub() && <div className="border-t p-2"><YourRepo className="w-full" onPick={() => setSide(false)} /></div>}</div>
             <Resize part="list" label="Width of the list" className="-right-2 max-lg:hidden" />
           </aside>
         </>}
         <main ref={main} className="relative flex min-h-0 min-w-0 flex-col overflow-y-auto *:shrink-0 lg:col-start-2">
           {version && <p className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b bg-changed/10 px-5 py-2 text-sm">You see an old version{shown && `, from ${new Date(shown.date).toLocaleDateString("en", { dateStyle: "medium" })}`}. <To to={{ ...address, version: undefined }} className="font-medium underline underline-offset-4">Go to the latest</To></p>}
           {inside && !web && wrong && api && <button type="button" onClick={() => edit(wrong.problems[0].line)} className="flex items-baseline gap-2 border-b bg-removed/10 px-5 py-2 text-left text-sm hover:bg-removed/15"><span className="shrink-0 font-medium">Line {wrong.problems[0].line}.</span> <span className="[overflow-wrap:anywhere]">{wrong.problems[0].message}</span></button>}
-          {place.from === "draft" && address.view !== "edit" && file && <p className="border-b px-5 py-2 text-sm text-muted-foreground">This draft is only in your browser.<span className="max-sm:hidden"> Save the file, and commit it to your repository.</span></p>}
+          {place.from === "draft" && file && (address.view !== "edit" || hub()) && <p className="flex items-center gap-3 border-b px-5 py-2 text-sm text-muted-foreground"><span className="min-w-0 flex-1">This draft is only in your browser.{!hub() && <span className="max-sm:hidden"> Save the file, and commit it to your repository.</span>}</span>{hub() && <Button size="sm" onClick={() => setSaving(true)}><Save /> Save to GitHub</Button>}</p>}
           {address.view === "edit" && file ? <Edit key={file.name} name={file.name} kind={file.kind} text={file.text} onChange={() => void cache.invalidateQueries({ queryKey: ["api", "draft"], refetchType: "none" })} />
             : address.view === "changes" && list ? <div className="mx-auto w-full max-w-4xl p-5 sm:p-10"><Changes key={list[0]?.id} address={address} versions={list} past={past.data} diffs={diffs} loading={past.isPending && list.length > 0} /></div>
             : address.view === "changes" && versions.error ? <Message title="The versions can't be read" text={versions.error.message} to={{ ...address, view: "docs" }} />
@@ -149,6 +152,7 @@ export function ApiPage({ address, place }: { address: Address; place: Place }) 
               : <Overview api={api} address={address} place={keyOf(place)} from={from} file={file!.name} versions={version ? undefined : list} diffs={diffs} />)}
         </main>
       </div>
+      {saving && <SaveDraft onClose={() => setSaving(false)} />}
       <div role="status" className="pointer-events-none fixed inset-x-0 bottom-5 z-50 text-center">{said && <span className="inline-block rounded-lg bg-primary px-3.5 py-2 text-sm text-primary-foreground shadow-lg">{said}</span>}</div>
     </div>
   );

@@ -26,15 +26,18 @@ export async function chooseOld(p: Place, file: globalThis.File): Promise<string
 }
 
 const DRAFT = "md2api:draft";
+export interface Draft extends File { /** The repository that it came from, and what it was there. The name is then its path. */ from?: { repo: string; base: string } }
 // A file that is too large for the storage of the browser is still there until the page is closed.
-let now: File | undefined;
-export function draft(): File | undefined {
+let now: Draft | undefined;
+export function draft(): Draft | undefined {
   if (now) return now;
   try { return JSON.parse(localStorage.getItem(DRAFT) ?? "null") ?? undefined; } catch { return undefined; }
 }
-export function keepDraft(d: File): boolean {
-  now = d;
-  try { localStorage.setItem(DRAFT, JSON.stringify({ name: d.name, kind: d.kind, text: d.text })); return true; } catch { return false; }
+export function keepDraft(d: Draft): boolean {
+  // What is written in a file does not change where it came from.
+  const old = draft();
+  now = { name: d.name, kind: d.kind, text: d.text, from: d.from ?? (old?.name === d.name ? old.from : undefined) };
+  try { localStorage.setItem(DRAFT, JSON.stringify(now)); return true; } catch { return false; }
 }
 
 async function fromWeb(url: string): Promise<string> {

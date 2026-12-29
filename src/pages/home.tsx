@@ -3,6 +3,7 @@ import { type DragEvent, useEffect, useState } from "react";
 import { To } from "@/components/bits";
 import { Closing, Field, Footer, Hero, InVsCode, MAIN_BUTTON, Nav, type Pain, Pains, Paper, Points, Questions, Section, useDarkPage, type Way, YourAi } from "@/components/front";
 import { OpenFile, openFile, OpenLink } from "@/components/open";
+import { YourRepo } from "@/components/your-repo";
 import { Button } from "@/components/ui/button";
 import { type Address, EXAMPLE, go } from "@/lib/address";
 import { kindOfText } from "@/lib/source";
@@ -102,6 +103,7 @@ export function Home({ wrong }: { wrong?: boolean }) {
         <Hero title="API docs from the file you have" text="Open your OpenAPI or Swagger file. You get a page for each endpoint, a way to try it, and what every commit changed.">
           <div className="space-y-3">
             {wrong && <p role="alert" className="text-sm text-destructive">This address is not one of a .yaml, .json or .md file.</p>}
+            <YourRepo className="w-full">Open a file of your repository</YourRepo>
             <OpenLink />
             <div className="flex flex-wrap items-center gap-2"><OpenFile /><Button variant="outline" className="h-11 px-4" onClick={write}><Pencil /> Write a new one</Button>{old && <Button variant="ghost" className="h-11 max-w-full px-4" onClick={() => go({ place: { from: "draft" }, view: "docs" })}><span className="truncate">Go on with {old.name.split("/").at(-1)}</span></Button>}</div>
             {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
