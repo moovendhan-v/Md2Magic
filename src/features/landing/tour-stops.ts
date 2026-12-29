@@ -51,6 +51,11 @@ export const STOPS: Stop[] = [
     says: [[0, "In VS Code, the slides are right beside your file."], [3.42, "It works offline, and without an account."]],
   },
   {
+    id: "together", title: "The apps work together", seconds: 11.64, view: "main > section:last-child > :last-child",
+    says: [[0, "Your slides don't have to stand alone."], [2.25, "A diagram from md2arch goes right on a slide."], [5.93, "The same file can hold the whole document, too."], [8.77, "And Md2Magic shows all of it on one page."]],
+    apps: ["", "md2arch", "md2docs", "Md2Magic"],
+  },
+  {
     id: "end", title: "That's the tour", seconds: 4.69, view: "main > section:last-child > :last-child",
     says: [[0, "That's the tour."], [1.22, "Your next talk is a text file. It's free, so just try it."]],
   },
