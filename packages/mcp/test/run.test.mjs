@@ -7,7 +7,7 @@ import path from "node:path";
 import { after, before, test } from "node:test";
 
 const cli = path.join(import.meta.dirname, "../dist/cli.js");
-const dir = realpathSync(mkdtempSync(path.join(tmpdir(), "md2magic-run-test-")));
+const dir = realpathSync.native(mkdtempSync(path.join(tmpdir(), "md2magic-run-test-")));
 const isWindows = process.platform === "win32";
 writeFileSync(path.join(dir, "setup.md"), "# Set up\n\n1. Say hello\n\n   ```sh\n   echo hello\n   ```\n");
 
