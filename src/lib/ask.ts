@@ -124,6 +124,7 @@ async function drawnDiagram(d: Record<string, unknown>): Promise<DrawnDiagram> {
       wires.push(wire);
     }
     const rest = [...main.children].filter((e) => e.tagName !== "defs" && !e.matches("[data-node], [data-group], [data-edge]") && !e.querySelector("[data-node], [data-group], [data-edge]"));
+    if (!nodes.length && !edges.length && !rest.length) throw new Error("There is nothing to draw in this diagram. Look at its text again.");
     return {
       app: "arch", background, all: { x, y, w: width, h: height }, wires,
       rest: await partOf(rest, "rest"),

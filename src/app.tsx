@@ -122,8 +122,8 @@ export function App() {
         </div>
       </header>
       <main className="grid min-h-0 flex-1 lg:grid-cols-[minmax(20rem,2fr)_3fr]">
-        <textarea aria-label="Markdown" value={md} onChange={(e) => setMd(e.target.value)} spellCheck={false} className="h-[45dvh] resize-none border-b bg-muted/40 p-4 font-mono text-[13px] leading-relaxed outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset lg:h-auto lg:border-r lg:border-b-0" />
-        <div className="flex min-h-[60dvh] min-w-0 flex-col gap-3 p-4 lg:min-h-0 lg:p-6">
+        <textarea aria-label="Markdown" value={md} onChange={(e) => setMd(e.target.value)} spellCheck={false} className="h-[45dvh] resize-none border-t bg-muted/40 p-4 font-mono text-[13px] leading-relaxed outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset lg:h-auto lg:border-t-0 lg:border-r" />
+        <div className="order-first flex min-w-0 flex-col gap-3 p-4 lg:order-none lg:min-h-0 lg:p-6">
           <Player ready={ready} sounds={sounds} music={music} subtitles={subtitles} onSubtitles={setSubtitles} busy={!!work} onPlay={() => run(voice)} />
           <div aria-live="polite" className="min-h-10 text-sm">
             {work ? (

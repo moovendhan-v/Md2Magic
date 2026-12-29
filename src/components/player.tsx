@@ -1,4 +1,5 @@
 import { Captions, CaptionsOff, Maximize, Pause, Play, RotateCcw } from "lucide-react";
+import * as React from "react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { PAGES } from "@/lib/draw";
@@ -101,7 +102,7 @@ export function Player({ ready, sounds, music, subtitles, onSubtitles, onPlay, b
       }}
       className="flex min-h-0 flex-1 flex-col gap-3 bg-background [&:fullscreen]:p-4"
     >
-      <div className="relative grid min-h-0 flex-1 place-items-center" style={{ containerType: "size" }}>
+      <div className="relative grid h-[min(62dvh,var(--tall))] min-h-0 place-items-center lg:h-auto lg:flex-1" style={{ containerType: "size", "--tall": `${(100 * page.h) / page.w}vw` } as React.CSSProperties}>
         <button type="button" onClick={() => void toggle()} aria-label={plays ? "Pause" : "Play"} className="group relative overflow-hidden rounded-2xl shadow-2xl ring-1 ring-border outline-none focus-visible:ring-[3px] focus-visible:ring-ring" style={{ width: `min(100cqw, ${(100 * page.w) / page.h}cqh)`, aspectRatio: `${page.w} / ${page.h}` }}>
           <canvas ref={canvas} width={page.w} height={page.h} className="block size-full" />
           {!plays && !busy && (
