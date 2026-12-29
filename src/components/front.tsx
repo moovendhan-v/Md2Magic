@@ -197,7 +197,7 @@ function Question({ title, text }: { title: string; text: string }) {
 export const Questions = ({ items }: { items: [string, string][] }) => <section id="faq" className={`${WIDE} grid scroll-mt-4 gap-8 pt-20 sm:pt-28 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] lg:gap-12`}><h2 className="font-display text-3xl font-extrabold tracking-tight sm:text-4xl">Good to know</h2><div className="divide-y divide-zinc-800 border-y border-zinc-800">{items.map(([q, a]) => <Question key={q} title={q} text={a} />)}</div></section>;
 export const Closing = ({ title, children }: { title: string; children: ReactNode }) => <section className={`${WIDE} flex flex-wrap items-center justify-between gap-6 py-20 sm:py-28`}><Title>{title}</Title>{children}</section>;
 
-const SUITE = ["Md2Magic", "md2docs", "md2slides", "md2arch", "md2db", "md2api", "md2video"];
+const SUITE = ["Md2Magic", "md2docs", "md2slides", "md2arch", "md2db", "md2api", "md2video", "md2image"];
 export function Footer({ name, links }: { name: string; links: [string, string][] }) {
   const suite = SUITE.filter((s) => s !== name).map((s): [string, string] => [`https://${s.toLowerCase()}.cybertechmind.com`, s]);
   return (
