@@ -7,6 +7,8 @@ import { Button } from "@/components/ui/button";
 import { type Address, go } from "@/lib/address";
 import { kindOfText } from "@/lib/source";
 import { draft, keepDraft } from "@/lib/use-db";
+import { Tour } from "@/components/page-tour";
+import { STOPS } from "@/lib/tour-stops";
 import { Demo, Versions } from "@/pages/home-demo";
 
 const START = `Project my_app {
@@ -93,6 +95,7 @@ export function Home({ wrong }: { wrong?: boolean }) {
         <Questions items={FAQ} />
         <Closing title="Start with the file you have"><To to={EXAMPLE} className={MAIN_BUTTON}>See the example <ArrowRight className="size-4" /></To></Closing>
       </main>
+      <Tour stops={STOPS} />
       <Footer name="md2db" links={[["https://youtu.be/2PVrCLR6hVQ", "Watch the film"], ["/docs", "Documentation"], ["/llms.txt", "For AI"], [VSCODE, "VS Code"], [REPO, "GitHub"]]} />
     </div>
   );
