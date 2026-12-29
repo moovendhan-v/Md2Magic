@@ -116,7 +116,7 @@ export const IMAGE: ProductInfo<"image"> = {
 };
 
 /** What the first screen shows with an example, in this order. */
-export const SUITE = [...PRODUCTS, DB, API];
+export const SUITE = [...PRODUCTS, DB, API, VIDEO, IMAGE];
 export type SuiteId = (typeof SUITE)[number]["id"];
 
 /** These need no login here, so they are only links. */
@@ -144,4 +144,4 @@ export const openUrl = (startUrl: string, repo: string, file: string) => link(st
 /** The address that starts something new in a repository, with a diagram in it if there is one. */
 export const newUrl = (startUrl: string, repo: string, diagram?: string) => link(startUrl, { repo, ...(diagram ? { diagram } : {}) });
 
-export const productInfo = (id: unknown) => SUITE.find((p) => p.id === id);
+export const productInfo = (id: unknown) => [...PRODUCTS, DB, API].find((p) => p.id === id);
