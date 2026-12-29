@@ -1,11 +1,11 @@
-# Publishes packages/md2image-cli to npm when the version in its package.json was raised on main. Nothing else is needed, and there is no token.
+# Publishes packages/md2magic-image to npm when the version in its package.json was raised on main. Nothing else is needed, and there is no token.
 # npm trusts this file by its name, so renaming it stops publishing.
 name: Publish to npm
 
 on:
   push:
     branches: [main]
-    paths: [packages/md2image-cli/package.json]
+    paths: [packages/md2magic-image/package.json]
   workflow_dispatch:
 
 permissions:
@@ -21,6 +21,6 @@ jobs:
       contents: write
       id-token: write
     with:
-      folder: packages/md2image-cli
+      folder: packages/md2magic-image
       check: npm run package && npm test
       tag: npm-v

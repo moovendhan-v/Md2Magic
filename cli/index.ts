@@ -2,6 +2,7 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { parseArgs } from "node:util";
 import SAMPLE from "../examples/1-carousel.md?raw";
 import GUIDE from "../docs/guide.md?raw";
+import { fromPost } from "../src/lib/post.ts";
 import { checked, doc, layouts, Say, shown, textIn } from "./files.ts";
 import { mcp } from "./mcp.ts";
 import { folderFor, make, serve, show } from "./open.ts";
@@ -10,6 +11,7 @@ const HELP = `md2image ${__VERSION__}: one Markdown file becomes images for post
 
   md2image [post.md]          Open the file in your browser. What you or your AI write into it is shown at once
   md2image new <post.md>      Begin with an example
+  md2image from <article.md>  Make an infographic of an article, or a carousel with --as carousel
   md2image check [post.md]    Name each mistake with its line
   md2image make [post.md]     Make all images without a window. Needs Chrome or Edge
   md2image source <post.png>  The Markdown file that is inside of an image
@@ -17,6 +19,7 @@ const HELP = `md2image ${__VERSION__}: one Markdown file becomes images for post
   md2image guide              How to write a file, for you or for your AI
   md2image mcp                The same for Claude Code and other AI tools
 
+      --as <kind>        infographic or carousel, for md2image from
   -o, --out <folder>     Where the images go (post-images, beside the file)
   -p, --port <number>    The port of the page (4880)
       --no-open          Only say the address
@@ -24,9 +27,9 @@ const HELP = `md2image ${__VERSION__}: one Markdown file becomes images for post
 
 The file stays on this computer. Diagrams and slides are drawn by md2arch and md2slides inside your browser, so for them you have to be online.`;
 
-const COMMANDS = ["new", "check", "make", "source", "find", "guide", "mcp"];
+const COMMANDS = ["new", "from", "check", "make", "source", "find", "guide", "mcp"];
 async function main() {
-  const { values: o, positionals } = parseArgs({ allowPositionals: true, options: { out: { type: "string", short: "o" }, port: { type: "string", short: "p", default: "4880" }, "no-open": { type: "boolean" }, version: { type: "boolean", short: "v" }, help: { type: "boolean", short: "h" } } });
+  const { values: o, positionals } = parseArgs({ allowPositionals: true, options: { as: { type: "string", default: "infographic" }, out: { type: "string", short: "o" }, port: { type: "string", short: "p", default: "4880" }, "no-open": { type: "boolean" }, version: { type: "boolean", short: "v" }, help: { type: "boolean", short: "h" } } });
   if (o.version) return console.log(__VERSION__);
   if (o.help) return console.log(HELP);
   const cmd = COMMANDS.includes(positionals[0]) ? positionals.shift()! : "open";
@@ -40,7 +43,19 @@ async function main() {
     const name = positionals[0] ?? "post.md";
     if (existsSync(name)) throw new Say(`${name} is already there.`);
     writeFileSync(name, SAMPLE);
-    return console.log(`${name} is there. Now: npx md2image-cli@latest ${name}`);
+    return console.log(`${name} is there. Now: npx @cybertechmind/md2magic-image@latest ${name}`);
+  }
+  if (cmd === "from") {
+    if (!positionals[0]) throw new Say("Which article? For example: md2image from article.md");
+    if (o.as !== "infographic" && o.as !== "carousel") throw new Say("--as is infographic or carousel.");
+    const article = doc(positionals[0]);
+    const name = positionals[1] ?? `${article.replace(/\.[^./\\]+$/, "")}-${o.as}.md`;
+    if (existsSync(name)) throw new Say(`${name} is already there.`);
+    const { md, cut } = fromPost(readFileSync(article, "utf8"), o.as);
+    if (!md) throw new Say("There is no text in this article.");
+    writeFileSync(name, md);
+    return console.log(`${name} is there.${cut ? ` ${cut} more parts had no room.` : ""} It has the main sentences of the article. An AI can write it shorter, with the guide.
+Now: npx @cybertechmind/md2magic-image@latest ${name}`);
   }
   if (cmd === "source") {
     if (!positionals[0]) throw new Say("Which image? For example: md2image source post.png");

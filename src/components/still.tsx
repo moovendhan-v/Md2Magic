@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { readyOf } from "@/lib/ask";
-import { fontsReady, paint, type Ready } from "@/lib/compose";
+import { fontsReady, paint, realSize, type Ready } from "@/lib/compose";
 import { nameOf, readDoc, type Doc, type Settings, type Sheet } from "@/lib/doc";
 import { quoted, setSetting } from "@/lib/setting";
 import type { Size } from "@/lib/sizes";
@@ -21,9 +21,11 @@ export function useReady(doc: Doc): { ready: Ready; problems: Map<number, string
   }, [got, doc, fonts]);
 }
 /** One image, as sharp as the screen shows it. */
-export function Still({ ready, sheet, size, className = "" }: { ready: Ready; sheet?: Sheet; size: Size; className?: string }) {
+export function Still({ ready, sheet, size: asked, className = "" }: { ready: Ready; sheet?: Sheet; size: Size; className?: string }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const [width, setWidth] = useState(0);
+  // The width is there after the first look, and by then the letters can be measured.
+  const size = useMemo(() => (width ? realSize(ready, asked) : asked), [ready, asked, width]);
   const one = sheet ?? ready.doc.sheets[0];
   useEffect(() => {
     const el = canvas.current!;
@@ -34,7 +36,7 @@ export function Still({ ready, sheet, size, className = "" }: { ready: Ready; sh
   useEffect(() => {
     const el = canvas.current!;
     if (!width || !one) return;
-    const scale = Math.min(1.5, (width * Math.min(3, devicePixelRatio || 1)) / size.w);
+    const scale = Math.min(1.5, 16_000 / size.h, (width * Math.min(3, devicePixelRatio || 1)) / size.w);
     el.width = Math.round(size.w * scale);
     el.height = Math.round(size.h * scale);
     const c = el.getContext("2d", { alpha: false })!;

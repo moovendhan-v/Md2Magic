@@ -6,7 +6,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
 
-const CLI = new URL("../packages/md2image-cli/dist/index.js", import.meta.url).pathname;
+const CLI = new URL("../packages/md2magic-image/dist/index.js", import.meta.url).pathname;
 const skip = !existsSync(CLI) && "run `npm run package` first";
 const run = (...a) => execFileSync(process.execPath, [CLI, ...a], { encoding: "utf8" });
 const dir = mkdtempSync(join(tmpdir(), "md2image-"));
@@ -17,6 +17,10 @@ test("check, find and new", { skip }, () => {
   assert.match(run("check", file), /ready/);
   assert.match(run("find", "before and after"), /^versus:/);
   assert.match(run("find", "how our AWS cloud is built"), /^diagram:/);
+  const article = join(dir, "article.md");
+  writeFileSync(article, "# Less is more\n\nWe removed half of our code.\n\n## What went first\n\n- The old login\n- A cache\n");
+  run("from", article);
+  assert.match(run("check", join(dir, "article-infographic.md")), /ready/);
   const bad = join(dir, "bad.md");
   writeFileSync(bad, "# A\n@use punh\n");
   const r = spawnSync(process.execPath, [CLI, "check", bad], { encoding: "utf8" });

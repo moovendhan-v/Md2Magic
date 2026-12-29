@@ -6,7 +6,21 @@ import type { Media } from "./media.ts";
 import type { Size } from "./sizes.ts";
 
 export type Ctx = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D;
-export interface Rect { x: number; y: number; w: number; h: number }
+export interface Rect { x: number; y: number; w: number; h: number; /** A part of a long image. It is as high as it needs to be, so its own shape says nothing: layouts take it for a square. */ long?: boolean }
+/** While a long image is measured, layouts say how high they are instead of drawing. */
+let asks: ((h: number) => void) | undefined;
+export function heightOf(draw: () => void): number | undefined {
+  let h: number | undefined;
+  asks = (v) => (h = v);
+  try { draw(); } finally { asks = undefined; }
+  return h;
+}
+/** Blocks below each other in a long image, with the space above each. */
+export function flow(r: Rect, parts: { b: Block; s: number; h: number; gap: number }[]) {
+  if (asks) return asks(parts.reduce((n, p) => n + p.gap + p.h, 0));
+  let y = r.y;
+  for (const { b, s, h, gap } of parts) { b.draw({ x: r.x, y: y + gap, w: r.w, h }, s); y += gap + h; }
+}
 export interface Colors { ground: string; card: string; text: string; soft: string; line: string; /** The colour itself, for areas. */ accent: string; /** Letters on the colour. */ on: string; /** The colour for letters on the ground: it can always be read. */ ink: string; dark: boolean; /** Important words get a box in this colour. */ box?: string; boxed?: string }
 export interface Draw {
   c: Ctx;
@@ -161,6 +175,12 @@ export function sizeIn(b: Block, w: number, h: number, most = b.most ?? 1.3) {
 }
 /** Draws it as large as it fits, in the middle of what is left. */
 export function place(b: Block, r: Rect, most?: number, up = false) {
+  if (r.long) {
+    const s = sizeIn(b, r.w, r.w * 0.8, Math.min(1, most ?? b.most ?? 1));
+    const h = b.high(r.w, s);
+    flow(r, [{ b, s, h, gap: 0 }]);
+    return { s, h };
+  }
   const s = sizeIn(b, r.w, r.h, most);
   const need = Math.min(r.h, b.high(r.w, s));
   const h = Math.min(r.h, need * (b.grow ?? 1));

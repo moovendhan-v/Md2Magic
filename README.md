@@ -1,10 +1,11 @@
 # md2image
 
-Write Markdown, and your browser draws the images: LinkedIn posts and carousels, Instagram posts and stories, YouTube thumbnails, blog covers and link previews.
+Write Markdown, and your browser draws the images: LinkedIn posts and carousels, Instagram posts and stories, YouTube thumbnails, blog covers, link previews and long infographics.
 
 ![Images that md2image made](docs/images.png)
 
 - **One file is the source.** Change a word, and every size is drawn again. Keep it in Git beside your code.
+- **A blog post becomes an infographic.** Paste it, and its main points become one long image or a carousel. [md2video](https://md2video.cybertechmind.com) makes a video of the same file.
 - **Every size has its own layout.** Nothing is cut or stretched, and a story keeps free what the app covers.
 - **No server.** Your browser draws everything. Your text and your pictures are not uploaded to us.
 - **AI writes, md2image draws.** Give [the guide](docs/guide.md) to ChatGPT, Claude or any other AI with your topic, and paste in what comes back.
@@ -42,22 +43,28 @@ Four questions that I ask before I merge. Which one would you add?
 It needs Node.js 22 or newer.
 
 ```bash
-npx md2image-cli@latest post.md
+npx @cybertechmind/md2magic-image@latest post.md
 ```
 
 This opens the file in your browser and follows every change. To make all images without a window:
 
 ```bash
-npx md2image-cli@latest make post.md
+npx @cybertechmind/md2magic-image@latest make post.md
+```
+
+To begin with an article instead of an empty file:
+
+```bash
+npx @cybertechmind/md2magic-image@latest from article.md
 ```
 
 And for Claude Code:
 
 ```bash
-claude mcp add md2image -- npx -y md2image-cli@latest mcp
+claude mcp add md2image -- npx -y @cybertechmind/md2magic-image@latest mcp
 ```
 
-The package `md2image` on npm belongs to somebody else. Ours is `md2image-cli`.
+The package `md2image` on npm belongs to somebody else. Ours is `@cybertechmind/md2magic-image`.
 
 ## Work on it
 

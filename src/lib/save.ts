@@ -1,5 +1,5 @@
 import { type Doc, lookOf, nameOf, type Sheet, shotsOf } from "./doc.ts";
-import { fontsReady, paint, type Ready } from "./compose.ts";
+import { fontsReady, paint, realSize, type Ready } from "./compose.ts";
 import { pdf, sourceIn, withSource, zip } from "./pack.ts";
 import type { Size } from "./sizes.ts";
 
@@ -9,8 +9,12 @@ export type Kind = "png" | "jpg" | "webp";
 const TYPE = { png: "image/png", jpg: "image/jpeg", webp: "image/webp" } as const;
 export const slug = (s: string) => s.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-+|-+$/g, "").slice(0, 60) || "image";
 
-const canvasOf = (ready: Ready, sheet: Sheet, size: Size, scale: number) => {
-  const canvas = Object.assign(document.createElement("canvas"), { width: size.w * scale, height: size.h * scale });
+/** Browsers have a limit for how high a picture may be, and phones one for all of its pixels. */
+const most = (s: Size, scale: number) => Math.min(scale, 16_000 / s.h, Math.sqrt(60_000_000 / (s.w * s.h)));
+const canvasOf = (ready: Ready, sheet: Sheet, asked: Size, want: number) => {
+  const size = realSize(ready, asked);
+  const scale = size.long ? most(size, want) : want;
+  const canvas = Object.assign(document.createElement("canvas"), { width: Math.round(size.w * scale), height: Math.round(size.h * scale) });
   const c = canvas.getContext("2d", { alpha: false })!;
   c.scale(scale, scale);
   paint(c, ready, sheet, size);

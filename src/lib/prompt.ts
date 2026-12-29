@@ -11,6 +11,13 @@ md2image draws images for posts, carousels, stories and thumbnails from one Mark
 
 ${GUIDE}`;
 
+/** The same for an article: a better text than what can be cut out of it without an AI. */
+export const promptForPost = (post: string, aim: "infographic" | "carousel") => promptFor(`Turn this article into ${aim === "infographic" ? "one long infographic, with `sizes: infographic`" : "a carousel, with `sizes: carousel, instagram`"}. Many people will never read the article, so they have to understand it from the picture alone. Take six to ten parts. Draw how things work as a diagram, show numbers as charts, and keep the text very short. Use only facts and numbers that are in the article.
+
+<article>
+${post.trim() || "(paste your article here, or its address if your AI can open websites)"}
+</article>`);
+
 /** The file in an answer of an AI, which often has a sentence and a fence around it. */
 export function docIn(answer: string): string {
   const text = answer.replace(/\r\n?/g, "\n").trim();

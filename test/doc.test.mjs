@@ -10,6 +10,8 @@ import { SETTINGS, spotsOf } from "../src/lib/options.ts";
 import { setSetting } from "../src/lib/setting.ts";
 import { SIZES, sizeOf } from "../src/lib/sizes.ts";
 import { find } from "../src/lib/find.ts";
+import { fromPost } from "../src/lib/post.ts";
+import { toFilm } from "../src/lib/video.ts";
 
 const errors = (md) => check(md, LAYOUTS).filter((n) => n.level === "error");
 const guide = readFileSync(new URL("../docs/guide.md", import.meta.url), "utf8");
@@ -25,7 +27,7 @@ test("every example has no mistake, and the examples use the layout that they sh
 test("the guide names all that there is, and its examples have no mistake", () => {
   for (const x of [...LAYOUTS.map((l) => l.id), ...SIZES.map((s) => s.id), ...Object.values(CHOICES).flat()]) assert.ok(guide.includes(`\`${x}\``), x);
   for (const w of WORDS) assert.ok(guide.includes(`@${w}`), w);
-  for (const s of SIZES) assert.ok(guide.includes(`${s.w} × ${s.h}`), s.id);
+  for (const s of SIZES) assert.ok(guide.includes(s.long ? `${s.w}, as high` : `${s.w} × ${s.h}`), s.id);
   const all = [...guide.matchAll(/````markdown\n([\s\S]*?)\n````/g)];
   assert.ok(all.length >= 2);
   for (const [, md] of all) assert.deepEqual(errors(md), []);
@@ -85,4 +87,57 @@ test("files are written as the formats say", () => {
   assert.equal(new DataView(z.buffer).getUint32(0, true), 0x04034b50);
   const p = Buffer.from(pdf([{ jpg: new Uint8Array([255, 216]), w: 10, h: 20 }], "T")).toString("latin1");
   assert.equal(p.slice(Number(/startxref\n(\d+)/.exec(p)[1])).slice(0, 4), "xref");
+});
+const ARTICLE = `# Why we moved our build
+
+For two years our build was slow. Nobody knew why.
+
+## What was wrong
+
+Every job copied the same files. We looked at it for a month.
+
+We measured it, and 42% of the time was spent on copying files.
+
+@everyone stopped waiting for it.
+
+## What we changed
+
+1. **One machine**: All jobs share a disk. It is a large one.
+2. **Tests in parallel**: Each has its own database.
+
+## The result
+
+| Step | Minutes |
+| --- | --- |
+| Before | 31 |
+| After | 4 |
+
+## References
+
+- https://example.com
+`;
+test("an article becomes images and a film, with nothing that it doesn't say", () => {
+  for (const [aim, sizes] of [["infographic", 1], ["carousel", 2]]) {
+    const { md } = fromPost(ARTICLE, aim);
+    assert.deepEqual(errors(md), []);
+    const doc = readDoc(md);
+    assert.equal(doc.settings.sizes.length, sizes);
+    assert.deepEqual(doc.sheets.map((s) => layoutFor(s).id), ["title", "points", "number", "steps", "bars"]);
+    assert.equal(doc.sheets[2].number.value, "42%");
+    assert.doesNotMatch(md, /References|example\.com|It is a large one/);
+    // A long image is one, whatever is in it.
+    assert.equal(shotsOf(doc).length, aim === "infographic" ? 1 : 10);
+  }
+  // All that is in a part is shown, one thing in each image.
+  assert.deepEqual(readDoc(fromPost("# A\n\n## B\n\n- one thing\n- another thing\n\n```ts\nconst a = 1;\n```\n", "infographic").md).sheets.map((s) => layoutFor(s).id), ["title", "points", "code"]);
+  const film = toFilm(fromPost(ARTICLE, "infographic").md);
+  assert.match(film, /^---\napp: md2video/);
+  assert.match(film, /@say One machine: All jobs share a disk\./);
+  assert.doesNotMatch(film, /caption|sizes:|@label/);
+  assert.equal(fromPost("", "infographic").md, "");
+  // Text without any marks: short lines are headings.
+  const plain = fromPost("Less is more\n\nWe removed half of our code. It was fine.\n\nWhat we removed\n\nThe old login went first. Nobody asked for it.\n", "infographic").md;
+  assert.match(plain, /^# Less is more$/m);
+  assert.match(plain, /^## What we removed$/m);
+  for (const f of readdirSync(new URL("../examples", import.meta.url))) assert.match(toFilm(readFileSync(new URL(`../examples/${f}`, import.meta.url), "utf8")), /@say /);
 });

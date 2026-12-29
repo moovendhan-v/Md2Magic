@@ -83,6 +83,7 @@ All of them can be left out.
 | `blog` | 1600 × 840 | The picture above an article |
 | `devto` | 1000 × 420 | A cover on dev.to |
 | `banner` | 1584 × 396 | The banner of a LinkedIn profile |
+| `infographic` | 1080, as high as it needs | One long image with all parts of the file |
 | `pinterest` | 1000 × 1500 | A pin |
 | `slide` | 1920 × 1080 | A screen or a talk |
 
@@ -161,6 +162,17 @@ db "Order table" [icon: aws-dynamodb]
 
 A slide is drawn by [md2slides](https://md2slides.cybertechmind.com), in a code block marked `md2slides`. It fills an image with the same shape, such as `slide`, `youtube` or `x`. The rest is on https://md2slides.cybertechmind.com/llms.txt.
 
+## From an article
+
+An infographic is for people who will never read the article. They have to understand it from the picture alone.
+
+- Use `sizes: infographic`: all images of the file stand below each other in one long image. Every heading begins a part of it.
+- Take six to ten parts, in the order of the article. Leave out what is only interesting for a few.
+- Say how something works with a diagram, how much with bars or `**42%** of all requests`, how to do it with `1.` and what changed with two `### Headings`.
+- The first part, large numbers, quotes and a last part with `@button` get your colour by themselves. Put one or two of them between the lists.
+- The same file with `sizes: carousel` has a page for each part. The app also opens it as a video in md2video, with a voice.
+- `npx @cybertechmind/md2magic-image@latest from article.md` makes a first file without an AI. It can only cut out sentences, so write them shorter afterwards.
+
 ## What makes people stop
 
 - **The first image is the hook.** Up to six words. A question, a number or something that people don't expect.
@@ -173,6 +185,6 @@ A slide is drawn by [md2slides](https://md2slides.cybertechmind.com), in a code 
 
 ## Check it
 
-The website shows mistakes below the text. In a terminal, `npx md2image-cli@latest check post.md` names each one with its line.
+The website shows mistakes below the text. In a terminal, `npx @cybertechmind/md2magic-image@latest check post.md` names each one with its line.
 
-If you work on the computer of the person, write the file, check it until it says `ready`, run `npx md2image-cli@latest make post.md`, and look at the images. All commands are in `npx md2image-cli@latest --help`.
+If you work on the computer of the person, write the file, check it until it says `ready`, run `npx @cybertechmind/md2magic-image@latest make post.md`, and look at the images. All commands are in `npx @cybertechmind/md2magic-image@latest --help`.

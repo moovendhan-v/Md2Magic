@@ -1,4 +1,4 @@
-import { ChevronDown, CircleAlert, Download, FileArchive, FileDown, FolderOpen, ImagePlus, Images, Info, Loader2, Minus, Plus, Presentation, Redo2, Shapes, Sparkles, Type, Undo2, X } from "lucide-react";
+import { ChevronDown, CircleAlert, Clapperboard, Download, FileArchive, FileDown, FolderOpen, ImagePlus, Images, Info, Loader2, Minus, Plus, Presentation, Redo2, Shapes, Sparkles, Type, Undo2, X } from "lucide-react";
 import { DropdownMenu } from "radix-ui";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { AppSwitcher } from "@/components/apps";
@@ -24,7 +24,8 @@ import { local } from "@/lib/local";
 import { OWN, SETTINGS } from "@/lib/options";
 import { CantSave, download, fileOf, nameFor, packOf, pdfOf, slug, textOf, type Kind } from "@/lib/save";
 import { quoted, setSetting } from "@/lib/setting";
-import { SIZES } from "@/lib/sizes";
+import { pixels, SIZES } from "@/lib/sizes";
+import { openFilm, toFilm } from "@/lib/video";
 
 /** Every file in the folder `examples`. */
 const EXAMPLES = Object.entries(import.meta.glob<string>("../examples/*.md", { eager: true, query: "?raw", import: "default" })).sort(([a], [b]) => a.localeCompare(b)).map(([, md]) => ({ md, title: readDoc(md).title }));
@@ -93,7 +94,7 @@ export function App() {
   const errors = notes.filter((n) => n.level === "error").length;
 
   const editor = useRef<EditorHandle>(null);
-  const [ai, setAi] = useState(false);
+  const [ai, setAi] = useState(() => !local && location.hash === "#post");
   const [asks, setAsks] = useState<{ now?: string; take: (id: string) => void } | null>(null);
   const [tab, setTab] = useState<"text" | "add">("text");
   const [shelf, setShelf] = useState<"layouts" | "slides" | "files">("layouts");
@@ -222,7 +223,7 @@ export function App() {
             {[...SIZES, ...settings.sizes.filter((s) => !SIZES.includes(s))].map((s) => (
               <DropdownMenu.CheckboxItem key={s.id} checked={settings.sizes.some((x) => x.id === s.id)} onSelect={(e) => e.preventDefault()} onCheckedChange={() => toggle(s.id)} className={ENTRY}>
                 <span aria-hidden className="grid size-8 shrink-0 place-items-center"><i className={`block rounded-[3px] border-2 ${settings.sizes.some((x) => x.id === s.id) ? "border-brand bg-brand" : "border-muted-foreground"}`} style={{ width: `${(s.w / Math.max(s.w, s.h)) * 28}px`, height: `${(s.h / Math.max(s.w, s.h)) * 28}px` }} /></span>
-                <span className="min-w-0 flex-1"><span className="block font-medium">{s.name}</span><span className="block text-xs text-muted-foreground tabular-nums">{s.w} × {s.h}</span></span>
+                <span className="min-w-0 flex-1"><span className="block font-medium">{s.name}</span><span className="block text-xs text-muted-foreground tabular-nums">{pixels(s)}</span></span>
               </DropdownMenu.CheckboxItem>
             ))}
           </Menu>
@@ -232,6 +233,7 @@ export function App() {
           <Choice name="font" value={settings.font} onPick={pick("font")} />
           <Choice name="align" value={settings.align} onPick={pick("align")} />
           <ThemeToggle />
+          <Button variant="outline" disabled={!count} onClick={() => openFilm(toFilm(md))} title="Opens the same text in md2video, with a voice and movement"><Clapperboard /> Video</Button>
           <span className="flex">
             <Button onClick={saveAll} disabled={work !== null || !count} className="rounded-r-none bg-field text-white hover:bg-field/85">{work !== null ? <Loader2 className="animate-spin" /> : count > 1 ? <FileArchive /> : <Download />} {work ? `${Math.round(work * 100)}%` : count > 1 ? `Download all ${count}` : "Download"}</Button>
             <Menu align="end" className="w-60" button={<Button size="icon" aria-label="How to save" title="How to save" className="rounded-l-none border-l border-l-white/25 bg-field text-white hover:bg-field/85"><ChevronDown /></Button>}>
@@ -256,7 +258,7 @@ export function App() {
                 <button key={id} type="button" aria-pressed={tab === id} onClick={() => setTab(id)} className={`flex h-6.5 items-center gap-1.5 rounded-md px-2.5 text-[0.8rem] font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring ${tab === id ? "bg-background shadow-sm" : "text-muted-foreground hover:text-foreground"}`}><Icon className="size-3.5" /> {label}</button>
               ))}
             </span>
-            <Button variant="ghost" size="sm" onClick={() => setAi(true)}><Sparkles /> Ask AI</Button>
+            <Button variant="ghost" size="sm" onClick={() => setAi(true)} title="From a blog post, or from an idea with your AI"><Sparkles /> Create</Button>
             <Menu button={<Button variant="ghost" size="sm"><Images /> Examples</Button>}>{EXAMPLES.map((e) => <DropdownMenu.Item key={e.title} onSelect={() => { put(e.md); setPicked(0); }} className={ENTRY}>{e.title}</DropdownMenu.Item>)}</Menu>
             <span className="ml-auto flex">
               <Button variant="ghost" size="icon-sm" disabled={!undo} onClick={() => undo?.()} aria-label="Undo" title="Undo"><Undo2 /></Button>
@@ -307,7 +309,7 @@ export function App() {
         </section>
       </main>
       {asks && <Window title="A picture of your own" onClose={() => setAsks(null)}><OwnFiles now={asks.now} onPick={(id) => { asks.take(id); setAsks(null); }} /></Window>}
-      {ai && <AskAi onDoc={(m) => { put(m); setPicked(0); setAi(false); }} onClose={() => setAi(false)} />}
+      {ai && <AskAi onDoc={(m, note = "") => { put(m); setProblem(note); setPicked(0); setAi(false); }} onClose={() => setAi(false)} />}
     </div>
   );
 }

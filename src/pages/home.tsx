@@ -105,9 +105,9 @@ const PAINS: Pain[] = [
   { pain: "Your AI writes a post, and you still need a picture", fix: "Let it write the picture too", detail: "Copy one request with your topic and all the rules into ChatGPT, Claude or any other AI, and paste the answer.", picture: <Paper><p className="text-zinc-600">You</p><p className="mt-1 font-medium">Five things we learned from our last outage. A carousel.</p><p className="mt-3 border-t border-zinc-200 pt-3 font-mono text-[13px]"># We were down for 31 minutes</p></Paper> },
 ];
 const WAYS: Way[] = [
-  { name: "MCP", about: "Your AI reads the guide, writes the file, checks it and makes the images. In Claude Code:", code: "claude mcp add md2image -- npx -y md2image-cli@latest mcp" },
-  { name: "Terminal", about: "Open a file and follow every change to it. Always with the newest version:", code: "npx md2image-cli@latest post.md" },
-  { name: "Images", about: "Make all images without a window, also in a script. It needs Chrome or Edge:", code: "npx md2image-cli@latest make post.md" },
+  { name: "MCP", about: "Your AI reads the guide, writes the file, checks it and makes the images. In Claude Code:", code: "claude mcp add md2image -- npx -y @cybertechmind/md2magic-image@latest mcp" },
+  { name: "Terminal", about: "Open a file and follow every change to it. Always with the newest version:", code: "npx @cybertechmind/md2magic-image@latest post.md" },
+  { name: "Images", about: "Make all images without a window, also in a script. It needs Chrome or Edge:", code: "npx @cybertechmind/md2magic-image@latest make post.md" },
 ];
 const FEATURES: [string, string][] = [
   ["Diagrams from md2arch", "Cloud architecture, workflows, sequences and databases. They turn to fit a tall image."],
@@ -137,6 +137,59 @@ function Sizes() {
     </ul>
   );
 }
+const BLOG = [
+  "Why we moved our build to one machine",
+  "For two years our build ran on eleven small machines. Every job had to download the same files again, and a small change took 31 minutes until it was green.",
+  "We measured it for a month, and 42% of the time was spent on copying files. People stopped waiting for it. They merged first and looked later.",
+  "So we moved everything to one large machine. All jobs share a disk now, and each test has its own database …",
+];
+const LONG = readDoc(`---
+sizes: infographic
+theme: light
+accent: "#2563eb"
+handle: example.com/blog
+---
+
+# Why we moved our build to **one** machine
+
+## What was wrong
+
+- :copy: Copies: Every job downloads the same files
+- :clock: Waiting: 31 minutes for one line
+- :eye-off: Nobody looked: Merged first, read later
+
+---
+
+**42%** of the time was spent on copying files
+
+## Minutes for one build
+
+| Step | Minutes |
+| --- | --- |
+| Before | 31 |
+| With a shared disk | 12 |
+| With parallel tests | 4 |
+
+## What we changed
+
+1. One machine: All jobs share a disk
+2. Tests beside each other: Each has its own database
+3. No second try: A test that fails sometimes is a bug
+`);
+function Blog() {
+  const [ref, near] = useNear<HTMLDivElement>();
+  const { ready } = useReady(LONG);
+  return (
+    <div ref={ref} className="grid items-start gap-8 lg:grid-cols-[minmax(0,6fr)_minmax(0,5fr)]">
+      <div className="lg:sticky lg:top-24">
+        <Paper><p className="text-sm text-zinc-500">Your blog post</p><p className="mt-2 text-lg font-semibold">{BLOG[0]}</p>{BLOG.slice(1).map((t) => <p key={t} className="mt-3 text-[15px] leading-7 text-zinc-700">{t}</p>)}</Paper>
+        <ul className="mt-6 grid gap-3">{[["Infographic", "One long image with all of it"], ["Carousel", "A page for each point, for LinkedIn and Instagram"], ["Video", "md2video reads it aloud and moves the pictures"]].map(([a, b]) => <li key={a} className="border-t border-zinc-800 pt-3"><span className="font-semibold">{a}</span><span className="block text-zinc-400">{b}</span></li>)}</ul>
+        <a href="/app#post" className={`${MAIN_BUTTON} mt-8`}>Paste a blog post <ArrowRight className="size-4" /></a>
+      </div>
+      <div className="mx-auto w-full max-w-sm overflow-hidden rounded-xl bg-white shadow-[0_18px_60px_-18px_rgb(0_0_0/.7)] min-h-[40rem]">{near && <Still ready={ready} size={LONG.settings.sizes[0]} />}</div>
+    </div>
+  );
+}
 const SHOWN = ["punch", "cards", "number", "versus", "bars", "terminal", "timeline", "post", "picture", "steps", "compare", "chat"];
 function Layouts() {
   const [ref, near] = useNear<HTMLUListElement>();
@@ -152,12 +205,13 @@ export function Home() {
   useEffect(() => { document.title = "md2image · One Markdown file becomes every image"; }, []);
   return (
     <div className="min-h-dvh bg-zinc-950 text-base text-zinc-50 selection:bg-fuchsia-300 selection:text-zinc-950">
-      <Nav name="md2image" github={REPO} links={[["#why", "Why"], ["#sizes", "Sizes"], ["#ai", "Your AI"], ["#layouts", "Layouts"], [`${REPO}/blob/main/docs/guide.md`, "Guide"]]}><a href="/app" className="flex h-10 items-center rounded-lg bg-zinc-50 px-4 whitespace-nowrap text-sm font-medium text-zinc-950 outline-none hover:bg-zinc-200 focus-visible:ring-3 focus-visible:ring-zinc-50">Open the app</a></Nav>
+      <Nav name="md2image" github={REPO} links={[["#blog", "Blog posts"], ["#why", "Why"], ["#sizes", "Sizes"], ["#ai", "Your AI"], ["#layouts", "Layouts"], [`${REPO}/blob/main/docs/guide.md`, "Guide"]]}><a href="/app" className="flex h-10 items-center rounded-lg bg-zinc-50 px-4 whitespace-nowrap text-sm font-medium text-zinc-950 outline-none hover:bg-zinc-200 focus-visible:ring-3 focus-visible:ring-zinc-50">Open the app</a></Nav>
       <main>
-        <Hero title="One Markdown file becomes every image" text="Posts, carousels, stories and thumbnails. Write what is in it, or let your AI write it. Your browser draws it in every size.">
+        <Hero title="One Markdown file becomes every image" text="Posts, carousels, infographics and thumbnails. Write what is in it, or let your AI write it. Your browser draws it in every size.">
           <div className="flex flex-wrap gap-2"><a href="/app" className={MAIN_BUTTON}><Images className="size-5" /> Make an image</a><a href="#demo" className={SIDE_BUTTON}>Change this one</a></div>
         </Hero>
         <Demo />
+        <Section id="blog" title="Few people read to the end. A picture is understood at once." text="Paste your blog post. Its main points become an infographic, a carousel or a video."><Blog /></Section>
         <Pains title="The post took ten minutes. The picture took the afternoon." items={PAINS} />
         <Field id="sizes" title={`${SIZES.length} sizes, and your own`} text="The same words, set again for each place. Nothing is cut, and nothing is stretched."><Sizes /></Field>
         <Section id="ai" title="Your AI can do the whole post" text="It knows every layout by what it is good for. You say what it is about."><YourAi ask="Make a LinkedIn carousel about how we made our build faster." answer={<><p>It is ready: 6 images and the text of the post. It begins with the time before and after.</p><p className="mt-3">The check found a list that was too long to read on a phone. I made two images of it.</p><p className="mt-5 border-t border-zinc-800 pt-4 text-sm text-zinc-400">Used: image_guide, find_layout, check_images, make_images</p></>} ways={WAYS} /></Section>

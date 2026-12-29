@@ -4,7 +4,8 @@ One Markdown file is the source, and the browser draws every image from it. Ther
 
 ## There now
 
-- 22 layouts, 14 sizes and your own size, five kinds of headings, eight backgrounds and your own picture.
+- A blog post becomes an infographic, a carousel or a video, with your own AI or without one.
+- 22 layouts, 15 sizes and your own size, five kinds of headings, eight backgrounds and your own picture.
 - Diagrams from md2arch, slides from md2slides, code with colours, charts, icons.
 - PNG, JPG and WebP, all images in a ZIP, and a PDF for a carousel. Files stay under the limit of each website.
 - The Markdown is inside of each PNG, so an image can be opened and changed again.

@@ -15,6 +15,8 @@ export interface Size {
   letters?: number;
   /** People swipe through several images there, so they get numbers and a PDF. */
   swipe?: boolean;
+  /** All parts of the file below each other in one image, which becomes as high as they need. `h` is only about right. */
+  long?: boolean;
 }
 const MB = 1_000_000;
 export const SIZES: Size[] = [
@@ -30,9 +32,12 @@ export const SIZES: Size[] = [
   { id: "blog", name: "Blog cover", w: 1600, h: 840, about: "The picture above an article" },
   { id: "devto", name: "dev.to cover", w: 1000, h: 420, about: "The cover of an article on dev.to" },
   { id: "banner", name: "LinkedIn banner", w: 1584, h: 396, about: "The picture behind your profile", most: 8 * MB },
+  { id: "infographic", name: "Infographic", w: 1080, h: 3240, about: "All of it in one long image, for a blog, Pinterest or a chat", most: 20 * MB, long: true },
   { id: "pinterest", name: "Pinterest pin", w: 1000, h: 1500, about: "A tall pin" },
   { id: "slide", name: "Wide 16:9", w: 1920, h: 1080, about: "For a talk or a screen" },
 ];
+/** How large it is, for people. */
+export const pixels = (s: Size) => (s.long ? `${s.w} wide, as long as it needs` : `${s.w} × ${s.h}`);
 /** A size by its name, or your own such as `1200x800`. */
 export function sizeOf(id: string): Size | undefined {
   const known = SIZES.find((s) => s.id === id.toLowerCase());

@@ -1,5 +1,5 @@
-import { type Doc, lookOf, type Sheet } from "./doc.ts";
-import { type Block, colorsOf, type Colors, type Ctx, type Draw, filled, font, mixed, onOf, panel, place, type Rect, sizeIn, stack, text, wide } from "./draw.ts";
+import { type Doc, isPicture, lookOf, type Settings, type Sheet } from "./doc.ts";
+import { type Block, colorsOf, type Colors, type Ctx, type Draw, filled, flow, font, heightOf, mixed, onOf, panel, place, type Rect, sizeIn, stack, text, wide } from "./draw.ts";
 import type { Drawn } from "./ask.ts";
 import type { Icons } from "./icons.ts";
 import type { Media } from "./media.ts";
@@ -13,7 +13,7 @@ function bestOf(drawn: Map<string, Drawn>, sheet: Sheet, size: Size, area: Rect)
   const fit = (d: Drawn) => Math.min(area.w / d.w, (area.h * (sheet.title ? 0.66 : 1)) / d.h);
   return keysOf(sheet, size).map((k) => drawn.get(k)).filter((d) => !!d).sort((a, b) => fit(b) - fit(a))[0];
 }
-export const ratioOf = (r: { w: number; h: number }) => r.w / r.h;
+export const ratioOf = (r: { w: number; h: number; long?: boolean }) => (r.long ? 1 : r.w / r.h);
 
 /** Label, heading, text and button, one below the other. */
 export function head(d: Draw, px: number, { words = true, rows = 5 } = {}): Block | undefined {
@@ -47,6 +47,16 @@ export function head(d: Draw, px: number, { words = true, rows = 5 } = {}): Bloc
 export function compose(d: Draw, o: { body?: Block; /** A body that needs all of the width. */ broad?: boolean; size?: number; words?: boolean }) {
   const { area, u } = d;
   const { body } = o;
+  if (area.long) {
+    const first = !d.sheet.id;
+    const h = head(d, o.size ?? (body && !first ? 72 : first ? 132 : 104), { words: o.words });
+    const hs = h ? sizeIn(h, area.w, area.w * 0.8, 1) : 1;
+    const bs = body ? sizeIn(body, area.w, area.w * 1.15, Math.min(1, body.most ?? 1)) : 1;
+    return flow(area, [
+      ...(h ? [{ b: h, s: hs, h: h.high(area.w, hs), gap: 0 }] : []),
+      ...(body ? [{ b: body, s: bs, h: body.high(area.w, bs) * Math.min(1.08, body.grow ?? 1), gap: h ? 46 * u : 0 }] : []),
+    ]);
+  }
   if (!body) {
     const h = head(d, o.size ?? 150, { words: o.words });
     if (h) place(h, area, 1.25);
@@ -77,7 +87,7 @@ export function compose(d: Draw, o: { body?: Block; /** A body that needs all of
 }
 
 /** What lies behind everything. */
-function ground(c: Ctx, { w, h }: Size, colors: Colors, look: { background: string; accent: string; theme: string }, u: number, picture?: Media) {
+function ground(c: Ctx, { w, h }: { w: number; h: number }, colors: Colors, look: { background: string; accent: string; theme: string }, u: number, picture?: Media) {
   c.fillStyle = colors.ground;
   c.fillRect(0, 0, w, h);
   if (picture) {
@@ -87,7 +97,7 @@ function ground(c: Ctx, { w, h }: Size, colors: Colors, look: { background: stri
     return;
   }
   const { background: kind, accent } = look;
-  const long = Math.hypot(w, h);
+  const long = Math.hypot(w, Math.min(h, w * 1.8));
   if (kind === "gradient") {
     const g = c.createLinearGradient(0, 0, w, h);
     const white = onOf(accent) === "#ffffff";
@@ -181,8 +191,82 @@ function foot(d: Draw, r: Rect, page: string, more: boolean) {
   if (look.handle) put(look.handle, 500, colors.soft);
 }
 
+interface Part { sheet: Sheet; look: Settings; /** It has a ground of its own. */ band: boolean; y: number; h: number }
+const FOOT = 46;
+/** The parts of a long image: which there are, where each begins and how high it is. */
+export function partsOf(c: Ctx, ready: Ready, size: Size): { parts: Part[]; h: number } {
+  const { doc } = ready;
+  const all = doc.sheets.filter((s) => lookOf(doc, s).sizes.some((x) => x.id === size.id));
+  const parts: Part[] = [];
+  let y = 0;
+  for (const sheet of all) {
+    const own = lookOf(doc, sheet);
+    const layout = layoutFor(sheet, own.version);
+    const quiet = !["field", "gradient"].includes(own.background) && !isPicture(own.background);
+    // What people should remember stands on the colour, and two of those never follow each other.
+    const loud = quiet && !sheet.own.background && !parts.at(-1)?.band && (!sheet.id || ["number", "quote", "punch"].includes(layout.id) || (sheet === all.at(-1) && !!sheet.button));
+    const look: Settings = loud || (layout.ground && quiet) ? { ...own, background: "field" } : own;
+    const part: Part = { sheet, look, band: look.background !== doc.settings.background || look.theme !== doc.settings.theme || !!layout.cover, y, h: 0 };
+    const u = size.w / 1000;
+    const got = heightOf(() => drawPart(c, ready, part, { ...size, h: size.w }));
+    part.h = Math.ceil(layout.cover ? size.w * 0.9 : Math.max((got ?? size.w * 0.5) + 2 * ROOM * u, layout.id === "side" ? size.w * 0.56 : 0));
+    parts.push(part);
+    y += part.h;
+  }
+  const { brand, handle, logo } = doc.settings;
+  return { parts, h: Math.ceil(y + (brand || handle || logo ? (FOOT + 88) * (size.w / 1000) : 0)) || size.w };
+}
+/** The space above and below what is in a part. */
+const ROOM = 78;
+function drawPart(c: Ctx, { doc, icons, media, drawn }: Ready, { sheet, look }: Part, size: Size) {
+  const u = size.w / 1000;
+  const layout = layoutFor(sheet, look.version);
+  const picture = isPicture(look.background) || !!layout.cover;
+  const pad = size.w * 0.074;
+  const area: Rect = { x: pad, y: ROOM * u, w: size.w - 2 * pad, h: size.h - 2 * ROOM * u, long: true };
+  layout.draw({ c, size, area, u, colors: colorsOf(look, picture), look, sheet, doc, icons, media, drawn: bestOf(drawn, sheet, size, { ...area, h: area.w * 1.15 }) });
+}
+function paintLong(c: Ctx, ready: Ready, size: Size) {
+  const { doc, media } = ready;
+  const { parts, h } = partsOf(c, ready, size);
+  const u = size.w / 1000;
+  const look = doc.settings;
+  const back = isPicture(look.background) ? media.get(look.background) : undefined;
+  const colors = colorsOf(look, !!back);
+  ground(c, { w: size.w, h }, colors, look, u, back);
+  const pad = size.w * 0.074;
+  parts.forEach((p, i) => {
+    c.save();
+    c.translate(0, p.y);
+    c.beginPath();
+    c.rect(0, 0, size.w, p.h);
+    c.clip();
+    if (p.band) ground(c, { w: size.w, h: p.h }, colorsOf(p.look, isPicture(p.look.background)), p.look, u, isPicture(p.look.background) ? media.get(p.look.background) : undefined);
+    else if (i && !parts[i - 1].band) { c.fillStyle = colors.line; c.fillRect(pad, 0, size.w - 2 * pad, 2 * u); }
+    drawPart(c, ready, p, { ...size, h: p.h });
+    c.restore();
+  });
+  const low = { x: pad, y: h - (FOOT + 44) * u, w: size.w - 2 * pad, h: FOOT * u };
+  foot({ c, size, area: low, u, colors, look, sheet: doc.sheets[0], doc, icons: ready.icons, media }, low, "", false);
+}
+let ruler: Ctx | undefined;
+/** The size with its real height: a long image is only known once it is measured. */
+export const realSize = (ready: Ready, size: Size): Size => (size.long ? { ...size, h: partsOf((ruler ??= document.createElement("canvas").getContext("2d")!), ready, size).h } : size);
+/** The part of a long image at a height from 0 to 1. */
+export function sheetAt(ready: Ready, size: Size, at: number): Sheet {
+  const { parts, h } = partsOf((ruler ??= document.createElement("canvas").getContext("2d")!), ready, size);
+  return (parts.find((p) => at * h < p.y + p.h) ?? parts.at(-1)!).sheet;
+}
+
 /** Draws one image in one size. The canvas has this size, or is scaled to it by whoever calls. */
 export function paint(c: Ctx, { doc, icons, media, drawn }: Ready, sheet: Sheet, size: Size) {
+  if (size.long) {
+    c.save();
+    c.imageSmoothingEnabled = true;
+    c.imageSmoothingQuality = "high";
+    paintLong(c, { doc, icons, media, drawn }, size);
+    return c.restore();
+  }
   const look = lookOf(doc, sheet);
   const layout: Layout = layoutFor(sheet, look.version);
   const { w, h } = size;

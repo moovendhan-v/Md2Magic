@@ -191,7 +191,7 @@ export function readDoc(source: string): Doc {
       if (item) {
         (column ?? s).items.push(itemOf(item[3]));
         s.ordered ||= !!item[2];
-      } else if (number && !s.number && number[1].length < 14) s.number = { value: plain(number[1]), text: plain(number[2]) };
+      } else if (number && !s.number && numberIn(number[1])) s.number = { value: plain(number[1]), text: plain(number[2]) };
       else s.text += (s.text ? " " : "") + plain(text);
     }
   }
@@ -201,9 +201,14 @@ export function readDoc(source: string): Doc {
 }
 /** The settings of one image: those of the file, with its own. */
 export const lookOf = (doc: Doc, sheet: Sheet): Settings => ({ ...doc.settings, ...sheet.own });
+/** Whether it is short enough to be shown as one large number. */
+export const numberIn = (s: string) => /\d/.test(s) && s.length < 14;
 /** The icons that a file needs. */
 export const iconNames = (doc: Doc) => [...new Set(doc.sheets.flatMap((s) => [...s.items, ...(s.columns?.flatMap((c) => c.items) ?? [])].flatMap((i) => i.icon ?? [])))];
-/** All images that are made: each one in each of its sizes. */
-export const shotsOf = (doc: Doc) => doc.sheets.flatMap((sheet) => lookOf(doc, sheet).sizes.map((size) => ({ sheet, size })));
+/** All images that are made: each one in each of its sizes. A long image has all of them inside, so it is only one. */
+export const shotsOf = (doc: Doc) => {
+  const long = new Set<string>();
+  return doc.sheets.flatMap((sheet) => lookOf(doc, sheet).sizes.flatMap((size) => (size.long && long.has(size.id) ? [] : (size.long && long.add(size.id), [{ sheet, size }]))));
+};
 /** What an image is called, for people. */
 export const nameOf = (s: Sheet) => s.title || s.text || s.quote?.text || s.number?.value || s.media?.text || (s.block?.app === "slides" ? /^#{1,3}[ \t]+(.+)$/m.exec(s.block.md)?.[1].replace(/[*`=]/g, "") : "") || `Image ${s.id + 1}`;

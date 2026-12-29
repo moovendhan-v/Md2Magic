@@ -1,7 +1,7 @@
 import ARCH_ICONS from "./arch-icons.json" with { type: "json" };
 import { ACCENT, frontOf, imagesIn, mediaIn, readDoc, sizesOf, WORDS, type Sheet } from "./doc.ts";
 import { setSetting } from "./setting.ts";
-import { SIZES } from "./sizes.ts";
+import { pixels, SIZES } from "./sizes.ts";
 
 /** What else can stand in a place of the text. The text itself says where that is, so a click on it opens a menu. */
 export interface Option { value: string; name?: string; about?: string; group?: string }
@@ -32,7 +32,7 @@ const BACKGROUNDS: Option[] = [
 const FONTS: Option[] = [{ value: "bold", name: "Bold", about: "Wide and loud" }, { value: "narrow", name: "Narrow", about: "High letters, for thumbnails" }, { value: "clean", name: "Clean", about: "Calm and modern" }, { value: "serif", name: "Serif", about: "Like a newspaper" }, { value: "mono", name: "Mono", about: "Like code" }];
 const ALIGN: Option[] = [{ value: "left", name: "Left" }, { value: "center", name: "Centre" }];
 const FRAMES: Option[] = [{ value: "none", name: "No frame" }, { value: "browser", name: "Browser", about: "Around a screenshot of a website" }, { value: "phone", name: "Phone", about: "Around a screenshot of an app" }];
-export const SIZE_OPTIONS: Option[] = SIZES.map((s) => ({ value: s.id, name: s.name, about: `${s.w} × ${s.h}. ${s.about}` }));
+export const SIZE_OPTIONS: Option[] = SIZES.map((s) => ({ value: s.id, name: s.name, about: `${pixels(s)}. ${s.about}` }));
 interface Setting { title: string; about: string; options: Option[]; usual: string; kind?: Menu["kind"]; free?: boolean }
 export const SETTINGS: Record<string, Setting> = {
   sizes: { title: "Where will you post it?", about: "Posts, stories, thumbnails and more", options: SIZE_OPTIONS, usual: "linkedin", kind: "many" },
