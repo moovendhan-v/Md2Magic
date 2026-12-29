@@ -1,7 +1,7 @@
 "use client";
 
 import { Connect } from "./connect";
-import { BuiltInTheOpen, End, Film, Hero, Questions, Rest, VsCode, Workflow } from "./sections";
+import { BuiltInTheOpen, End, Film, Hero, Questions, Rest, Start, VsCode, Workflow } from "./sections";
 import { LandingFooter } from "./footer";
 import { LandingNav } from "./nav";
 import { Pains } from "./pains";
@@ -31,7 +31,7 @@ export function LandingPage() {
         <Questions />
         <End signedIn={signedIn} />
       </main>
-      <Tour here="md2slides" stops={STOPS} />
+      <Tour here="md2slides" stops={STOPS}><Start signedIn={signedIn} /></Tour>
       <LandingFooter />
     </div>
   );
