@@ -60,6 +60,11 @@ export const STOPS: Stop[] = [
     ],
   },
   {
+    id: "together", title: "The apps work together", seconds: 11.24, view: "main > section:last-child > :last-child",
+    says: [[0, "Your document doesn't have to stand alone."], [2.61, "A diagram from md2arch goes right into it."], [5.93, "The same file can hold your slides, too."], [8.37, "And Md2Magic shows all of it on one page."]],
+    apps: ["", "md2arch", "md2slides", "Md2Magic"],
+  },
+  {
     id: "end", title: "That's the tour", seconds: 4.57, view: "main > section:last-child > :last-child",
     says: [[0, "That's the tour."], [1.22, "Press Start writing. It's free, and you don't need an account."]],
   },
