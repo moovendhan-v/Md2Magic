@@ -132,6 +132,10 @@ ask "Remind the customer" [icon: mail]
 
 Slides can have pictures and videos of your own, such as `![Our team](team.jpg)` or `![The new page](demo.mp4)`. In the app, **Add → Slides** has the slides of md2slides to choose from.
 
+## You don't have to know all of this
+
+In the app, type `/` or `@` at the beginning of an empty line. A menu shows what you can add there, with a picture of each: slides, diagrams, effects, pictures of your own, and what the voice says. Go on typing to find something, such as `/cloud` or `/chart`. It also works inside of a diagram, a slide and the settings.
+
 ## Your own pictures, videos and music
 
 ```markdown

@@ -35,6 +35,7 @@ md2video turns one Markdown file into a film, in the browser of the person who w
   - [x] Menus in the text: click a word that has other choices, and see them with pictures. Lists have pages
   - [x] Music of your own, from the computer or from a link
   - [x] Pictures, videos and screen recordings of your own, as scenes and inside of slides
+  - [x] `/` and `@` in an empty line show what can be added, with examples
   - [x] The slides of md2slides to choose from, and slides of your own deck
   - [x] The film plays while the voice is made, and there are fast voices
   - [x] A picture test for every animation, so that a change can't break other people's films

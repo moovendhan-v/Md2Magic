@@ -70,7 +70,8 @@ export function App() {
     }, 350);
     return () => clearTimeout(timer);
   }, [md]);
-  const film = useMemo(() => readFilm(calm), [calm]);
+  const [asking, setAsking] = useState<string>();
+  const film = useMemo(() => readFilm(asking ?? calm), [asking, calm]);
 
   // A file on the computer: what is typed goes into it, and what others write into it comes here.
   const onDisk = useRef<string>(undefined);
@@ -348,7 +349,7 @@ export function App() {
               )}
             </span>
           </div>
-          {tab === "text" ? <Editor handle={editor} md={md} film={film} colors={colors} names={kinds} active={active} onChange={(v, typing) => { setMd(v, typing); if (!typing) setCalm(v); }} onScene={showScene} onOwnMusic={askMusic} onOwn={(menu) => setAsks({ kind: "media", now: menu.value, take: (id) => { const next = menu.pick(id); setMd(next); setCalm(next); } })} onSlides={(s) => { setOther(s); showShelf("slides"); }} />
+          {tab === "text" ? <Editor handle={editor} md={md} film={film} colors={colors} names={kinds} active={active} onChange={(v, typing) => { setMd(v, typing); if (!typing) setCalm(v); }} onScene={showScene} onOwnMusic={askMusic} onOwn={(menu) => setAsks({ kind: "media", now: menu.value, take: (id) => void mediaOf(id).then((m) => { const next = menu.pick(id, m.length); setMd(next); setCalm(next); }, (e: Error) => setProblem(e.message)) })} onSlides={(s) => { setOther(s); showShelf("slides"); }} onMore={(s) => { setPicked(Math.max(0, s)); setOther(null); showShelf("slides"); }} onAdded={(s) => void (jump.current = s)} onAsking={setAsking} settings={settings} />
             : (
               <div role="tablist" aria-label="What to add" className="flex shrink-0 gap-1 border-b px-3 py-1.5">
                 {([["effects", "Effects", Shapes], ["slides", "Slides", Presentation], ["files", "Your pictures and videos", ImagePlus]] as const).map(([id, label, Icon]) => (

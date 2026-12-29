@@ -11,17 +11,16 @@ import { colorOf } from "@/lib/kinds";
 import { meaningModel } from "@/lib/search";
 import { setSetting } from "@/lib/setting";
 
-type One = (typeof ANIMATIONS)[number];
-
-function Preview({ of, settings }: { of: One; settings: Settings }) {
+/** An example as a small picture that moves while someone points at it. */
+export function Preview({ example, use, settings }: { example: string; use?: string; settings: Settings }) {
   const film = useMemo(() => {
-    let md = of.example;
+    let md = example;
     for (const [k, v] of [["credit", "false"], ["theme", settings.theme], ["accent", settings.accent]]) md = setSetting(md, k, v);
     const film = readFilm(md);
     // Alone in its film it is the first scene, for which a title would be chosen.
-    if (film.scenes[0]) film.scenes[0].use ??= of.id;
+    if (film.scenes[0]) film.scenes[0].use ??= use;
     return film;
-  }, [of, settings.theme, settings.accent]);
+  }, [example, use, settings.theme, settings.accent]);
   return <div className="aspect-video"><Still ready={useReady(film)} /></div>;
 }
 
@@ -56,7 +55,7 @@ export function Gallery({ settings, onPick }: { settings: Settings; onPick: (exa
               onDragStart={(e) => { e.dataTransfer.setData(EFFECT, a.id); e.dataTransfer.effectAllowed = "copy"; }}
               className="h-full w-full overflow-hidden rounded-lg border bg-card text-left outline-none transition hover:border-foreground/40 focus-visible:ring-2 focus-visible:ring-ring"
             >
-              <Preview of={a} settings={settings} />
+              <Preview example={a.example} use={a.id} settings={settings} />
               <span className="flex items-center gap-2 px-2.5 py-2 text-sm font-medium"><i className="size-2.5 shrink-0 rounded-full" style={{ background: colorOf(a.id) }} />{a.id}</span>
             </button>
           </li>

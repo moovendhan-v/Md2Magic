@@ -13,7 +13,7 @@ export interface Menu {
   value: string;
   options: Option[];
   /** The text after a choice. */
-  pick(value: string): string;
+  pick(value: string, /** Seconds, of a video. */ length?: number): string;
   /** It adds something, so the menu has done its work after one choice. */
   once?: boolean;
   scene?: number;
