@@ -60,6 +60,11 @@ export const STOPS: Stop[] = [
     says: [[0, "In VS Code, the diagram is right beside your file."], [3.54, "You can present it there, too."]],
   },
   {
+    id: "together", title: "The apps work together", seconds: 10.7, view: "main > section:last-child > :last-child",
+    says: [[0, "You draw it once, and use it in more places."], [2.69, "In a document, with md2docs."], [5.32, "On a slide, with md2slides."], [7.82, "And Md2Magic shows all of it on one page."]],
+    apps: ["", "md2docs", "md2slides", "Md2Magic"],
+  },
+  {
     id: "end", title: "That's the tour", seconds: 4.85, view: "main > section:last-child > :last-child",
     says: [[0, "That's the tour."], [1.22, "Press Draw a diagram. It's free, and you don't need an account."]],
   },

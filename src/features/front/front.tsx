@@ -89,7 +89,7 @@ export function Front() {
           <Link href="/app" className={MAIN_BUTTON}>Draw a diagram</Link>
         </section>
       </main>
-      <Tour stops={STOPS} />
+      <Tour here="md2arch" stops={STOPS} />
     </Frame>
   );
 }
