@@ -1,6 +1,6 @@
 "use client";
 
-import { Braces, Database, FileText, LayoutGrid, Network, Pause, Play, Presentation, RotateCcw, SkipBack, SkipForward, Volume2, VolumeX, X } from "lucide-react";
+import { Braces, Clapperboard, Database, FileText, LayoutGrid, Network, Pause, Play, Presentation, RotateCcw, SkipBack, SkipForward, Volume2, VolumeX, X } from "lucide-react";
 import { type ComponentProps, useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 
@@ -71,6 +71,7 @@ const APPS = [
   { name: "md2arch", about: "Diagrams from a few lines", icon: Network, look: "bg-[#7443e6] text-white" },
   { name: "md2db", about: "Why every table is there", icon: Database, look: "bg-[#047857] text-white" },
   { name: "md2api", about: "API docs that people can try", icon: Braces, look: "bg-[#0e7490] text-white" },
+  { name: "md2video", about: "Text becomes a film", icon: Clapperboard, look: "bg-[#be123c] text-white" },
 ];
 
 /** Always the newest version of a function, under one name that does not change. */
@@ -403,7 +404,7 @@ function Apps({ here, lit, onAgain, onClose }: { here: string; lit?: readonly st
             <button type="button" data-play onClick={onAgain} className="flex h-11 shrink-0 items-center gap-2 rounded-lg border border-white/30 px-4 font-medium outline-none hover:bg-white/15 focus-visible:ring-[3px] focus-visible:ring-white"><RotateCcw className="size-4" /> Watch again</button>
           </div>
         )}
-        <ul className="grid gap-2 sm:gap-3 lg:grid-cols-5">
+        <ul className="grid gap-2 sm:gap-3 lg:grid-cols-6">
           {APPS.filter((a) => a.name !== here).map((a, i) => (
             <li key={a.name} className="tour-rise" style={{ animationDelay: `${i * 70}ms` }}>
               <a href={`https://${a.name.toLowerCase()}.cybertechmind.com/?tour`} className={`group pointer-events-auto flex h-full items-center gap-4 rounded-2xl p-3.5 outline-none transition duration-500 focus-visible:ring-[3px] focus-visible:ring-white motion-reduce:transition-none sm:p-5 lg:min-h-56 lg:flex-col lg:items-start ${a.look} ${!lit ? "hover:-translate-y-1" : lit.at(-1) === a.name ? "scale-[1.04]" : lit.includes(a.name) ? "" : "opacity-25"}`}>
