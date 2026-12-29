@@ -11,6 +11,7 @@ const LOOK: Record<AppId, [icon: string, tile: string]> = {
   arch: ["tree-structure", "bg-violet-600 text-white"],
   db: ["database", "bg-emerald-700 text-white"],
   api: ["plugs-connected", "bg-cyan-700 text-white"],
+  video: ["film-slate", "bg-rose-600 text-white"],
 };
 
 /** The other apps, as entries of a menu. */
