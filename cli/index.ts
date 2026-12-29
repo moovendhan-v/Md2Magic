@@ -94,7 +94,7 @@ async function main() {
     writeFileSync(file, kindOf(file) === "md" ? intoMarkdown(text, toText(is)) : toText(is));
     console.log(inside ? `${name} is written.\n\n${words.changes(d, risks(inside, is))}` : `${name} is written, with ${is.tables.length} tables.`);
     const c = coverage(is);
-    if (c.missing.length) console.log(`\n${c.missing.length} of ${c.tables} tables have no reason yet. See them with: npx md2db check`);
+    if (c.missing.length) console.log(`\n${c.missing.length} of ${c.tables} tables have no reason yet. See them with: npx @cybertechmind/md2magic-db check`);
     return;
   }
   if (command === "check") {

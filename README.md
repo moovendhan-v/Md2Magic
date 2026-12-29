@@ -17,14 +17,14 @@ It reads one text file in your repository: DBML, SQL, or Markdown with a `dbml` 
 - Write the file from your database after each migration, and keep the reasons people wrote:
 
 ```bash
-DATABASE_URL=postgres://… npx md2db sync docs/database.dbml
+DATABASE_URL=postgres://… npx @cybertechmind/md2magic-db sync docs/database.dbml
 ```
 
 - Give it to your AI as an MCP server that runs on your computer:
 
 ```bash
-npx md2db utcp init
-claude mcp add md2db -- npx -y md2db mcp
+npx @cybertechmind/md2magic-db utcp init
+claude mcp add md2db -- npx -y @cybertechmind/md2magic-db mcp
 ```
 
 All of it is explained in [the documentation](docs/guide.md), which is also [on the website](https://md2db.cybertechmind.com/docs).

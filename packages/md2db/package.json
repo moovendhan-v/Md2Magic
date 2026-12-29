@@ -1,10 +1,10 @@
 {
-  "name": "md2db",
-  "version": "0.1.1",
+  "name": "@cybertechmind/md2magic-db",
+  "version": "0.1.2",
   "description": "Know why every table is there. Keeps the docs of your database up to date after each migration, and gives them to your AI as an MCP server.",
   "license": "MIT",
   "type": "module",
-  "bin": { "md2db": "dist/index.js" },
+  "bin": { "md2db": "dist/index.js", "md2magic-db": "dist/index.js" },
   "files": ["dist", "README.md", "LICENSE", "NOTICE"],
   "engines": { "node": ">=22" },
   "repository": { "type": "git", "url": "git+https://github.com/moovendhan-v/md2db.git", "directory": "packages/md2db" },

@@ -4,11 +4,11 @@
 
 ## When you document a database for someone
 
-1. If there is a database or migrations, get the structure: `DATABASE_URL=… npx md2db sync docs/database.dbml` (PostgreSQL, MySQL, MariaDB), or `--from schema.sql`.
+1. If there is a database or migrations, get the structure: `DATABASE_URL=… npx @cybertechmind/md2magic-db sync docs/database.dbml` (PostgreSQL, MySQL, MariaDB), or `--from schema.sql`.
 2. Write a note for each table and each column that is not clear: `Note: '…'` inside the table, `[note: '…']` behind the column. Say why it is there, not what it holds. Look in migrations, code and `git log -S name`. If you can't find the reason, don't make one up: list it as a question.
 3. Mark private columns: `classification: 'personal'` or `'secret'`, or `@personal` / `@secret` in a comment of the database.
 4. Put tables into groups: `TableGroup Name [note: '…'] { table_a table_b }`.
-5. Run `npx md2db check docs/database.dbml`. It names mistakes with their line and tables without a reason.
+5. Run `npx @cybertechmind/md2magic-db check docs/database.dbml`. It names mistakes with their line and tables without a reason.
 6. Give the link: https://md2db.cybertechmind.com/?repo=OWNER/REPO&file=docs/database.dbml (public repositories).
 
 In a Markdown file, two more blocks are read:
@@ -28,7 +28,7 @@ SMTP_HOST= # @optional
 
 ## MCP
 
-`npx -y md2db mcp` is a local MCP server that only reads. Tools: database_overview, table, search_database, join_path, private_data, events, settings, database_changes, unexplained_tables.
+`npx -y @cybertechmind/md2magic-db mcp` is a local MCP server that only reads. Tools: database_overview, table, search_database, join_path, private_data, events, settings, database_changes, unexplained_tables.
 
 ## More
 

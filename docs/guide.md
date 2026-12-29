@@ -119,7 +119,7 @@ Columns that nobody marked are guessed from their name, such as `phone`, and sho
 `md2db sync` reads the structure of the database after a migration and writes the file. It works with every ORM, because it looks at the database and not at your code.
 
 ```bash
-DATABASE_URL=postgres://… npx md2db sync docs/database.dbml
+DATABASE_URL=postgres://… npx @cybertechmind/md2magic-db sync docs/database.dbml
 ```
 
 - It knows PostgreSQL, MySQL and MariaDB. For any other, export the structure and use `--from schema.sql`.
@@ -156,7 +156,7 @@ jobs:
         with: { node-version: 22 }
       - run: npm ci
       - run: npm run migrate # Your own command
-      - run: npx md2db sync docs/database.dbml
+      - run: npx @cybertechmind/md2magic-db sync docs/database.dbml
       - run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -182,7 +182,7 @@ It follows from the two versions. It does not know your code or your rows.
 In a terminal, or for a pull request:
 
 ```bash
-npx md2db changes main
+npx @cybertechmind/md2magic-db changes main
 ```
 
 ## Events
@@ -222,13 +222,13 @@ Write only names. A value is never shown, and if a secret seems to have one, md2
 md2db has an MCP server. It runs on your computer, reads the file in your project, and sends nothing to anybody.
 
 ```bash
-claude mcp add md2db -- npx -y md2db mcp
+claude mcp add md2db -- npx -y @cybertechmind/md2magic-db mcp
 ```
 
 For Cursor, Claude Desktop and others:
 
 ```json
-{ "mcpServers": { "md2db": { "command": "npx", "args": ["-y", "md2db", "mcp"] } } }
+{ "mcpServers": { "md2db": { "command": "npx", "args": ["-y", "@cybertechmind/md2magic-db", "mcp"] } } }
 ```
 
 It finds the only `.dbml` file of the project, or the only Markdown file with a `dbml` block. With several, add the file at the end.
@@ -250,7 +250,7 @@ All of them only read.
 With [UTCP](https://utcp.io), an agent finds and calls the same tools itself. This adds them to `.utcp_config.json` in your project, and keeps everything else in it:
 
 ```bash
-npx -y md2db utcp init
+npx -y @cybertechmind/md2magic-db utcp init
 ```
 
 `md2db utcp serve` gives them over HTTP instead, with the manual at `http://127.0.0.1:4012/utcp`. Only programs on your computer can ask there.
