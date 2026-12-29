@@ -1248,6 +1248,14 @@
     "out": {
      "type": "string",
      "description": "The path of the MP4. Without it, beside the file."
+    },
+    "srt": {
+     "type": "string",
+     "description": "yes: also the subtitles as a file (.srt) beside the video, for YouTube and others"
+    },
+    "subtitles": {
+     "type": "string",
+     "description": "no: none in the picture, for a website that shows the .srt"
     }
    },
    "required": [

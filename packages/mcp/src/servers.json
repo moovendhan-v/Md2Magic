@@ -1,5 +1,5 @@
 {
-  "slides": { "run": ["md2slides-mcp@0.2.35"], "tags": ["md2slides", "slides", "deck", "presentation", "talk"] },
+  "slides": { "run": ["md2slides-mcp@0.2.45"], "tags": ["md2slides", "slides", "deck", "presentation", "talk"] },
   "arch": { "run": ["md2arch-mcp@0.1.2"], "tags": ["md2arch", "diagram", "architecture", "flowchart", "sequence", "erd"] },
   "db": { "run": ["md2db", "mcp"], "tags": ["md2db", "database", "table", "column", "sql", "schema"] },
   "api": { "run": ["md2api", "mcp"], "tags": ["md2api", "api", "endpoint", "openapi", "swagger", "integrate", "update", "new"] },
