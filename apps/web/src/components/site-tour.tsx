@@ -1,7 +1,6 @@
-import { ChevronLeft, ChevronRight, MousePointerClick, Pause, Play, RotateCcw, Volume2, VolumeX, X } from "lucide-react";
-import { useCallback, useEffect, useEffectEvent, useRef, useState } from "react";
+import { Pause, Play, RotateCcw, SkipBack, SkipForward, Volume2, VolumeX, X } from "lucide-react";
+import { type ComponentProps, useCallback, useEffect, useEffectEvent, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { Button } from "@/components/ui/button";
 import { type Act, STOPS, voiceOf } from "@/lib/site-tour";
 
 const QUIET = "md2magic-tour-quiet";
@@ -10,6 +9,11 @@ const GAP = 0.8;
 const AHEAD = 1.3;
 const PATIENCE = 4;
 const LETTER = 0.06;
+/** Milliseconds: until the tour is offered, and until its buttons fade when nobody moves the mouse. */
+const OFFER = 3000;
+const IDLE = 2500;
+/** Black that fades out upwards, without an edge. White text on its lower half can be read on every colour of the page. */
+const SHADE = { backgroundImage: "linear-gradient(to top, rgb(0 0 0 / .94), rgb(0 0 0 / .91) 32%, rgb(0 0 0 / .82) 52%, rgb(0 0 0 / .46) 74%, rgb(0 0 0 / .14) 91%, transparent)" };
 const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 const find = (selector: string) => document.querySelector<HTMLElement>(selector);
 const hasIt = (el: Element, act: Pick<Act, "until">) => !!act.until && el.getAttribute(act.until[0]) === act.until[1];
@@ -27,14 +31,16 @@ function write(el: HTMLElement, text: string) {
 }
 
 /** Goes through the landing page by itself: it scrolls, a pointer uses the examples, and a voice says what they are. */
-export function SiteTour({ className }: { className?: string }) {
-  // A link with ?tour opens it. It waits for Play, as a page that nobody has clicked in may not make a sound.
-  const [at, setAt] = useState<number | null>(() => (new URLSearchParams(location.search).has("tour") ? 0 : null));
+export function SiteTour() {
+  const [at, setAt] = useState<number | null>(null);
+  const [said, setSaid] = useState(0);
   const [plays, setPlays] = useState(false);
   const [over, setOver] = useState(false);
   const [quiet, setQuiet] = useState(() => { try { return !!localStorage.getItem(QUIET); } catch { return false; } });
-  const opener = useRef<HTMLButtonElement>(null);
-  const bar = useRef<HTMLElement>(null);
+  const offered = useOffer();
+  /** The buttons are there while someone moves the mouse or presses a key, and always when it is paused. */
+  const [near, setNear] = useState(false);
+  const bar = useRef<HTMLDivElement>(null);
   const line = useRef<HTMLDivElement>(null);
   const pointer = useRef<HTMLDivElement>(null);
   const voice = useRef<HTMLAudioElement>(null);
@@ -70,6 +76,7 @@ export function SiteTour({ className }: { className?: string }) {
     clock.current = { now: 0, silent: false };
     acts.current = { begun: 0, done: 0, before: "" };
     setOver(false);
+    setSaid(0);
     setAt(i);
     setPlays(sound);
     load(i, sound);
@@ -94,7 +101,6 @@ export function SiteTour({ className }: { className?: string }) {
     voice.current?.pause();
     setPlays(false);
     setAt(null);
-    opener.current?.focus({ preventScroll: true });
   };
   const finish = useEffectEvent(() => {
     if (!last) return to(at! + 1);
@@ -172,6 +178,7 @@ export function SiteTour({ className }: { className?: string }) {
         a.done++;
       }
     }
+    setSaid(stop.says.findLastIndex(([from]) => c.now >= from));
     if (line.current) line.current.style.transform = `scaleX(${Math.min(1, c.now / stop.seconds)})`;
     if (c.now >= stop.seconds + GAP) finish();
     return c.now > before ? 0 : waited + dt;
@@ -233,51 +240,95 @@ export function SiteTour({ className }: { className?: string }) {
     document.body.setAttribute("data-touring", "");
     const ended = new AbortController();
     const by = { signal: ended.signal, passive: true, capture: true };
-    const own = (e: Event) => { if (e.isTrusted && !bar.current?.contains(e.target as Node)) pause(); };
+    const own = (e: Event) => { if (e.isTrusted && (e.type === "wheel" || !bar.current?.contains(e.target as Node))) pause(); };
+    let timer = 0;
+    const show = () => { setNear(true); clearTimeout(timer); timer = window.setTimeout(() => setNear(false), IDLE); };
+    addEventListener("pointermove", (e) => { if (e.isTrusted && e.pointerType === "mouse") show(); }, by);
+    show();
     for (const type of ["wheel", "touchmove", "pointerdown"]) addEventListener(type, own, by);
-    addEventListener("keydown", (e) => key(e), { signal: ended.signal });
+    addEventListener("keydown", (e) => { show(); key(e); }, { signal: ended.signal });
+    addEventListener("pointerdown", show, by);
     bar.current?.querySelector<HTMLElement>("[data-play]")?.focus({ preventScroll: true });
-    return () => { ended.abort(); document.body.removeAttribute("data-touring"); };
+    return () => { clearTimeout(timer); ended.abort(); document.body.removeAttribute("data-touring"); };
   }, [open]);
   useEffect(() => () => { voice.current?.pause(); cancelAnimationFrame(glide.current); }, []);
 
-  return (
+  const shown = near || !plays;
+  return createPortal(
     <>
-      <Button ref={opener} size="lg" variant="outline" className={className} onClick={() => to(0, true)}><MousePointerClick /> Take the tour</Button>
-      {stop && createPortal(
+      {!open && (
+        <div inert={!offered} className={`pointer-events-none fixed inset-x-0 bottom-0 z-40 flex h-72 items-end justify-center pb-[max(2rem,env(safe-area-inset-bottom))] transition-[translate,opacity] duration-1000 ease-[cubic-bezier(.16,1,.3,1)] motion-reduce:transition-opacity ${offered ? "" : "translate-y-full opacity-0"}`} style={SHADE}>
+          <button type="button" onClick={() => to(0, true)} className={`group flex items-center gap-4 rounded-full p-2 pr-6 text-left text-white outline-none transition-[translate,opacity] duration-1000 ease-[cubic-bezier(.16,1,.3,1)] focus-visible:ring-3 focus-visible:ring-white motion-reduce:transition-none ${offered ? "pointer-events-auto delay-300" : "translate-y-10 opacity-0"}`}>
+            <span className="relative grid size-16 shrink-0 place-items-center rounded-full bg-white text-zinc-950 transition-transform duration-300 group-hover:scale-108 motion-reduce:transition-none">
+              <span aria-hidden className="absolute inset-0 animate-[ping_2.4s_cubic-bezier(0,0,.2,1)_infinite] rounded-full bg-white/50 motion-reduce:hidden" />
+              <Play className="relative ml-1 size-6 fill-current" aria-hidden />
+            </span>
+            <span>
+              <span className="block font-display text-2xl font-extrabold tracking-tight">Take the tour</span>
+              <span className="block text-white/80">See it all in under 2 minutes</span>
+            </span>
+          </button>
+        </div>
+      )}
+      {stop && (
         <>
           <div ref={pointer} aria-hidden className="pointer-events-none fixed top-0 left-0 z-[60] opacity-0 transition-opacity duration-300">
             <svg viewBox="0 0 24 24" className="size-9 drop-shadow-lg"><path d="M4 2.5 20 11l-6.8 2.1L9.6 20z" className="fill-zinc-950 stroke-white" strokeWidth={1.6} strokeLinejoin="round" /></svg>
             <span className="absolute -top-5 -left-4 size-12 rounded-full border-4 border-white bg-zinc-950/30 opacity-0" />
           </div>
-          <section ref={bar} aria-label="Tour" className="fixed inset-x-3 bottom-3 z-[60] mx-auto max-w-2xl animate-in overflow-hidden rounded-2xl border bg-popover text-popover-foreground shadow-2xl duration-300 fade-in-0 slide-in-from-bottom-6 motion-reduce:animate-none">
-            <div aria-hidden className="flex gap-1 px-4 pt-3 sm:px-5">
-              {STOPS.map((s, i) => (
-                <span key={s.id} className="h-1 flex-1 overflow-hidden rounded-full bg-foreground/15">
-                  {i < at! || over ? <span className="block h-full bg-foreground" /> : i === at && <span ref={line} className="block h-full origin-left bg-foreground" style={{ transform: "scaleX(0)" }} />}
-                </span>
-              ))}
-            </div>
-            <div className="min-h-29 px-4 pt-3 sm:min-h-20 sm:px-5" aria-live={plays && !quiet ? "off" : "polite"}>
-              <h2 className="font-display text-lg font-bold">{stop.title}</h2>
-              <p className="mt-0.5 text-pretty text-muted-foreground">{stop.text}</p>
-            </div>
-            <div className="flex items-center gap-1 p-2 sm:px-3">
-              <Button size="icon-lg" variant="ghost" className="size-10" aria-label="Back" disabled={!at} onClick={() => to(at! - 1)}><ChevronLeft /></Button>
-              <Button data-play size="lg" onClick={toggle} className="h-10 min-w-26">{over ? <><RotateCcw /> Again</> : plays ? <><Pause /> Pause</> : <><Play /> Play</>}</Button>
-              <Button size="icon-lg" variant="ghost" className="size-10" aria-label="Next" disabled={last} onClick={() => to(at! + 1)}><ChevronRight /></Button>
-              <span className="ml-2 text-sm text-muted-foreground tabular-nums">{at! + 1} of {STOPS.length}</span>
-              <Button size="icon-lg" variant="ghost" className="ml-auto size-10" aria-label="Voice" aria-pressed={!quiet} title={quiet ? "Turn the voice on" : "Turn the voice off"} onClick={() => {
-                if (voice.current) voice.current.muted = !quiet;
-                setQuiet(!quiet);
-                try { if (quiet) localStorage.removeItem(QUIET); else localStorage.setItem(QUIET, "1"); } catch { /* It holds until the page is left. */ }
-              }}>{quiet ? <VolumeX /> : <Volume2 />}</Button>
-              <Button size="icon-lg" variant="ghost" className="size-10" aria-label="End the tour" title="End the tour" onClick={close}><X /></Button>
+          <section aria-label="Tour" className="pointer-events-none fixed inset-x-0 bottom-0 z-[60] animate-in pt-24 text-white duration-700 fade-in-0 slide-in-from-bottom-24 motion-reduce:animate-none" style={SHADE}>
+            <div ref={bar} className="mx-auto max-w-7xl px-4 pb-[max(.5rem,env(safe-area-inset-bottom))] sm:px-8">
+              <div className={`flex min-h-18 items-end justify-center transition-transform duration-500 ease-[cubic-bezier(.16,1,.3,1)] motion-reduce:transition-none sm:min-h-20 ${shown ? "" : "translate-y-9"}`}>
+                <p key={`${at} ${said}`} aria-live={plays && !quiet ? "off" : "polite"} className="max-w-3xl animate-in text-center text-xl leading-snug font-medium text-balance duration-300 fade-in-0 slide-in-from-bottom-2 motion-reduce:animate-none sm:text-2xl">{stop.says[said][1]}</p>
+              </div>
+              <div className={`mt-4 transition-opacity duration-500 ${shown ? "pointer-events-auto" : "opacity-0"}`}>
+                <div aria-hidden className="flex gap-1">
+                  {STOPS.map((s, i) => (
+                    <span key={s.id} className="h-1 flex-1 overflow-hidden rounded-full bg-white/30">
+                      {i < at! || over ? <span className="block h-full bg-white" /> : i === at && <span ref={line} className="block h-full origin-left bg-white" style={{ transform: "scaleX(0)" }} />}
+                    </span>
+                  ))}
+                </div>
+                <div className="-mx-2.5 mt-1 flex items-center">
+                  <Control label={over ? "Again" : plays ? "Pause" : "Play"} data-play onClick={toggle}>{over ? <RotateCcw /> : plays ? <Pause className="fill-current" /> : <Play className="fill-current" />}</Control>
+                  <Control label="Back" disabled={!at} onClick={() => to(at! - 1)}><SkipBack className="fill-current" /></Control>
+                  <Control label="Next" disabled={last} onClick={() => to(at! + 1)}><SkipForward className="fill-current" /></Control>
+                  <span className="ml-2 min-w-0 truncate text-sm text-white/80 tabular-nums">{at! + 1} of {STOPS.length}<span className="max-sm:hidden"> · {stop.title}</span></span>
+                  <Control label={quiet ? "Turn the voice on" : "Turn the voice off"} className="ml-auto" onClick={() => {
+                    if (voice.current) voice.current.muted = !quiet;
+                    setQuiet(!quiet);
+                    try { if (quiet) localStorage.removeItem(QUIET); else localStorage.setItem(QUIET, "1"); } catch { /* It holds until the page is left. */ }
+                  }}>{quiet ? <VolumeX /> : <Volume2 />}</Control>
+                  <Control label="End the tour" onClick={close}><X /></Control>
+                </div>
+              </div>
             </div>
           </section>
-        </>,
-        document.body,
+        </>
       )}
-    </>
+    </>,
+    document.body,
   );
+}
+
+function Control({ label, className = "", ...rest }: { label: string } & ComponentProps<"button">) {
+  return <button type="button" aria-label={label} title={label} className={`grid size-11 shrink-0 place-items-center rounded-full outline-none transition-colors hover:bg-white/15 focus-visible:ring-3 focus-visible:ring-white disabled:opacity-40 [&>svg]:size-5 ${className}`} {...rest} />;
+}
+
+/** The tour is offered after a moment, at the top of the page, and not to someone who is writing. A link with ?tour offers it at once. */
+function useOffer() {
+  const [due, setDue] = useState(() => new URLSearchParams(location.search).has("tour"));
+  const [top, setTop] = useState(true);
+  const [writes, setWrites] = useState(false);
+  useEffect(() => {
+    const timer = setTimeout(() => setDue(true), OFFER);
+    const ended = new AbortController();
+    const look = () => setTop(scrollY < innerHeight * 0.5);
+    const focus = () => setWrites(!!document.activeElement?.matches("textarea, input"));
+    look();
+    addEventListener("scroll", look, { signal: ended.signal, passive: true });
+    for (const type of ["focusin", "focusout"]) addEventListener(type, () => setTimeout(focus), { signal: ended.signal });
+    return () => { clearTimeout(timer); ended.abort(); };
+  }, []);
+  return due && top && !writes;
 }
