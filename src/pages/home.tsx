@@ -226,7 +226,7 @@ export function Home() {
         <Questions items={FAQ} />
         <Closing title="What do you want to post?"><a href="/app" className={MAIN_BUTTON}>Make an image <ArrowRight className="size-4" /></a></Closing>
       </main>
-      <Tour here="md2image" stops={STOPS} />
+      <Tour here="md2image" stops={STOPS}><a href="/app" className={MAIN_BUTTON}>Make an image <ArrowRight className="size-4" /></a></Tour>
       <Footer name="md2image" links={[["/app", "App"], [`${REPO}/blob/main/docs/guide.md`, "Guide"], ["/llms.txt", "For AI"], [`${REPO}/blob/main/CONTRIBUTING.md`, "Add a layout"], [REPO, "GitHub"]]} />
     </div>
   );
