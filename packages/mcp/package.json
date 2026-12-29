@@ -1,6 +1,6 @@
 {
   "name": "md2magic-mcp",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "license": "MIT",
   "description": "One MCP server for documents, slides, diagrams, databases, APIs, videos and images. Your AI sees two small tools, and finds the others when it needs them.",
   "keywords": ["mcp", "utcp", "markdown", "slides", "diagram", "architecture", "documentation", "database", "openapi"],
