@@ -10,6 +10,7 @@ import { addMedia, isMediaFile, OwnFiles, type Kind } from "@/components/own-fil
 import { Shelf } from "@/components/shelf";
 import { Window } from "@/components/window";
 import { Resizer, useSize } from "@/components/resizer";
+import { SaveTo } from "@/components/save-to";
 import { ThemeToggle } from "@/components/theme";
 import { Timeline } from "@/components/timeline";
 import { Button } from "@/components/ui/button";
@@ -30,7 +31,7 @@ import { Elements, Panel, Sound, Texts, Transitions } from "@/components/panels"
 import { Stage } from "@/components/stage";
 import { local } from "@/lib/local";
 import { filled, useFilled } from "@/lib/filled";
-import { setOpenPath } from "@/lib/repo";
+import { ask, HUB, opened, setOpened, wanted } from "@/lib/repo";
 import { keepMade } from "@/lib/made";
 import { animationOf, colorOf, nameOf } from "@/lib/kinds";
 import { FORMATS, isFast, THEMES, type Named } from "@/lib/names";
@@ -82,6 +83,7 @@ export function App() {
   useEffect(() => {
     if (!given) return;
     setMd(given);
+    setOpened();
     given = "";
   }, [setMd]);
   /** A moment after the last letter, so that not every letter asks for a picture. */
@@ -97,6 +99,18 @@ export function App() {
   const plain = useMemo(() => readFilm(asking ?? calm), [asking, calm]);
   const { film, problems: broken, waits } = useFilled(plain);
   const repo = useRepo();
+  // A link from Md2Magic to a film of the repository.
+  useEffect(() => {
+    if (!wanted) return;
+    void ask(wanted).then((text) => {
+      if (text === md) return setOpened(wanted, text);
+      const mine = md !== SAMPLE && md !== opened()?.base && !EXAMPLES.some((e) => e.md === md);
+      if (mine && !window.confirm(`Open ${wanted} in the place of what is here now? Ctrl Z brings it back.`)) return;
+      setOpened(wanted, text);
+      setMd(text);
+      setCalm(text);
+    }, (e: Error) => setProblem(e.message));
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   // A file on the computer: what is typed goes into it, and what others write into it comes here.
   const onDisk = useRef<string>(undefined);
@@ -119,7 +133,7 @@ export function App() {
 
   const [isIcon, setIsIcon] = useState<(name: string) => boolean>();
   const notes = useMemo(() => (calm ? check(calm, ANIMATIONS, isIcon) : []), [calm, isIcon]);
-  const [open, setOpen] = useState<"ai" | "versions" | "">("");
+  const [open, setOpen] = useState<"ai" | "versions" | "save" | "">("");
   /** A file of your own is asked for, and what is to be done with it. */
   const [asks, setAsks] = useState<{ kind: Kind; now?: string; take: (id: string) => void } | null>(null);
   const editor = useRef<EditorHandle>(null);
@@ -409,6 +423,7 @@ export function App() {
               <DropdownMenu.Portal>
                 <DropdownMenu.Content align="end" sideOffset={6} className="z-50 w-72 rounded-xl border bg-popover p-1 text-sm text-popover-foreground shadow-lg">
                   <DropdownMenu.Item disabled={!film.scenes.some((s) => s.beats.some((b) => b.text))} onSelect={() => void saveSrt()} className="cursor-pointer rounded-lg px-3 py-2 outline-none data-disabled:cursor-default data-disabled:opacity-50 data-highlighted:bg-muted"><b className="font-medium">Subtitles (.srt)</b><span className="mt-0.5 block text-xs text-muted-foreground">For YouTube, LinkedIn and others. To leave them out of the picture, turn them off below the film</span></DropdownMenu.Item>
+                  {HUB && <DropdownMenu.Item onSelect={() => setOpen("save")} className="cursor-pointer rounded-lg px-3 py-2 outline-none data-highlighted:bg-muted"><b className="font-medium">Save to GitHub</b><span className="mt-0.5 block text-xs text-muted-foreground">The text of the film, in the repository of all your apps.</span></DropdownMenu.Item>}
                   <DropdownMenu.Item onSelect={saveText} className="cursor-pointer rounded-lg px-3 py-2 outline-none data-highlighted:bg-muted"><b className="font-medium">Text of the film (.md)</b></DropdownMenu.Item>
                 </DropdownMenu.Content>
               </DropdownMenu.Portal>
@@ -432,7 +447,7 @@ export function App() {
               <DropdownMenu.Trigger asChild><Button variant="ghost" size="sm"><FilmIcon /> Examples</Button></DropdownMenu.Trigger>
               <DropdownMenu.Portal>
                 <DropdownMenu.Content align="start" sideOffset={6} className="z-50 min-w-56 rounded-xl border bg-popover p-1 text-sm text-popover-foreground shadow-lg">
-                  {EXAMPLES.map((e) => <DropdownMenu.Item key={e.title} onSelect={() => setMd(e.md)} className="cursor-pointer rounded-lg px-3 py-2 outline-none data-highlighted:bg-muted">{e.title}</DropdownMenu.Item>)}
+                  {EXAMPLES.map((e) => <DropdownMenu.Item key={e.title} onSelect={() => { setOpened(); setMd(e.md); }} className="cursor-pointer rounded-lg px-3 py-2 outline-none data-highlighted:bg-muted">{e.title}</DropdownMenu.Item>)}
                 </DropdownMenu.Content>
               </DropdownMenu.Portal>
             </DropdownMenu.Root>
@@ -441,7 +456,7 @@ export function App() {
               {local ? <span className="self-center px-2 text-xs text-muted-foreground" title="What you type is written into this file">{local.file}</span> : (
                 <>
                   <Button asChild variant="ghost" size="icon" title="Open a Markdown file, or the film inside of an MP4">
-                    <label className="cursor-pointer focus-within:ring-2 focus-within:ring-ring"><FolderOpen /><input type="file" accept=".md,.markdown,.txt,.mp4" aria-label="Open a file or a video" className="sr-only" onChange={(e) => { const f = e.target.files?.[0]; if (f) void textOf(f).then((t) => { setMd(t); setProblem(""); }, (why: Error) => setProblem(why.message)); e.target.value = ""; }} /></label>
+                    <label className="cursor-pointer focus-within:ring-2 focus-within:ring-ring"><FolderOpen /><input type="file" accept=".md,.markdown,.txt,.mp4" aria-label="Open a file or a video" className="sr-only" onChange={(e) => { const f = e.target.files?.[0]; if (f) void textOf(f).then((t) => { setOpened(); setMd(t); setProblem(""); }, (why: Error) => setProblem(why.message)); e.target.value = ""; }} /></label>
                   </Button>
                   <Button variant="ghost" size="icon" onClick={saveText} aria-label="Save the text as a file" title="Save the text as a file"><FileDown /></Button>
                 </>
@@ -450,7 +465,7 @@ export function App() {
           </div>}
           {tab === "text" && <Editor handle={editor} md={md} film={film} colors={colors} names={kinds} active={active} onChange={(v, typing) => { setMd(v, typing); if (!typing) setCalm(v); }} onScene={showScene} onOwnMusic={askMusic} onOwn={(menu) => setAsks({ kind: "media", now: menu.value, take: (id) => void mediaOf(id).then((m) => { const next = menu.pick(id, m.length); setMd(next); setCalm(next); }, (e: Error) => setProblem(e.message)) })} onFile={(s) => { setPicked(Math.max(0, s)); showShelf("file"); }} onDropped={(kind, value, s) => dropped(kind, value, goesOn(kind) ? Math.max(0, s) : s + 1)} onSlides={(s) => { setOther(s); showShelf("slides"); }} onMore={(s) => { setPicked(Math.max(0, s)); setOther(null); showShelf("slides"); }} onAdded={(s) => void (jump.current = s)} onAsking={setAsking} settings={settings} />}
           {tab === "media" && <Panel title="Media" about="Your pictures, videos and recordings. Click one to add it behind the chosen scene, or drag it to the timeline."><OwnFiles kind="media" onPick={(id) => addOwn(id)} onTop={(id) => addTop(newExtra("picture", id))} /></Panel>}
-          {tab === "repo" && <Repository md={md} settings={settings} onOpen={(text, path) => { setOpenPath(path); setMd(text); setCalm(text); }} onPick={(t) => addScenes(t)} />}
+          {tab === "repo" && <Repository md={md} settings={settings} onOpen={(text, path) => { setOpened(path, text); setMd(text); setCalm(text); }} onSave={() => setOpen("save")} onPick={(t) => addScenes(t)} />}
           {tab === "words" && <Texts onAdd={(e) => addTop(e)} />}
           {tab === "elements" && <Elements onAdd={(e) => addTop(e)} />}
           {tab === "enter" && (film.scenes[into] ? <Transitions now={film.scenes[into].enter} scene={nameOf(film.scenes[into])} usual={settings.transition} onPick={(e) => { apply(setEnter(md, into, e), true); const t = timed.scenes[into]; if (t && !plays) seek(t.from + (e?.seconds ?? ENTERS) / 3); }} onUsual={(t) => apply(setSetting(setEnter(md, into), "transition", t))} /> : <Panel title="Transitions" about="They are between two scenes. Add another scene first.">{null}</Panel>)}
@@ -504,7 +519,8 @@ export function App() {
       </main>
       {open === "versions" && <Versions md={md} onTake={(m) => { setMd(m); setOpen(""); }} onClose={() => setOpen("")} />}
       {asks && <Window title={asks.kind === "music" ? "Music of your own" : "A picture or a video"} onClose={() => setAsks(null)}><OwnFiles kind={asks.kind} now={asks.now} onPick={(id) => { asks.take(id); setAsks(null); }} /></Window>}
-      {open === "ai" && <AskAi onFilm={(m) => { setMd(m); setOpen(""); }} onClose={() => setOpen("")} />}
+      {open === "save" && <SaveTo name={`videos/${fileName(film.title)}.md`} text={md} onClose={() => setOpen("")} />}
+      {open === "ai" && <AskAi onFilm={(m) => { setOpened(); setMd(m); setOpen(""); }} onClose={() => setOpen("")} />}
     </div>
   );
 }
