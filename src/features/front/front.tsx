@@ -14,6 +14,8 @@ import { Shelves } from "./shelves";
 import { Smooth } from "./smooth";
 import { Styles } from "./styles";
 import { Drawn, IconWall, Question, YourAi } from "./small";
+import { Tour } from "./tour";
+import { STOPS } from "./tour-stops";
 
 /** What every page outside of the app has. */
 export function Frame({ children }: { children: ReactNode }) {
@@ -87,6 +89,7 @@ export function Front() {
           <Link href="/app" className={MAIN_BUTTON}>Draw a diagram</Link>
         </section>
       </main>
+      <Tour stops={STOPS} />
     </Frame>
   );
 }
