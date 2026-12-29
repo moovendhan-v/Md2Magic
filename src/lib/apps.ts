@@ -1,7 +1,7 @@
 /** The apps that belong together. */
 const HUB = "md2magic.cybertechmind.com";
 
-export type AppId = "hub" | "docs" | "slides" | "arch" | "db" | "api";
+export type AppId = "hub" | "docs" | "slides" | "arch" | "db" | "api" | "video";
 export interface AppLink {
   id: AppId;
   name: string;
@@ -20,5 +20,6 @@ export function appLinks(host: string): AppLink[] {
     { id: "arch", name: "md2arch", makes: "Diagrams", url: at("arch", "/app") },
     { id: "db", name: "md2db", makes: "Databases", url: at("db") },
     { id: "api", name: "md2api", makes: "APIs", url: at("api") },
+    { id: "video", name: "md2video", makes: "Videos", url: at("video", "/app") },
   ];
 }
