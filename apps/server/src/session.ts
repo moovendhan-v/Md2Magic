@@ -106,6 +106,10 @@ export function sessionCookie(config: Config, value: string, maxAge = SESSION_SE
 
 export const clearedSession = (config: Config) => sessionCookie(config, "", 0);
 
+/** The repository that all apps work in: only its name, which their pages read (apps/web/src/lib/chosen.ts). It goes with the login. */
+const clearedRepo = (config: Config) => `md2magic_repo=; Domain=${config.host.replace(/:\d+$/, "")}; Path=/; SameSite=Lax; Max-Age=0${config.secure ? "; Secure" : ""}`;
+export const cleared = (config: Config) => [clearedSession(config), clearedRepo(config)];
+
 /** Only the hub needs this one, so it stays on the hub's own host. */
 export function stateCookie(config: Config, value: string, maxAge = 600) {
   return `${STATE_COOKIE}=${value}; Path=/api/auth; HttpOnly; SameSite=Lax; Max-Age=${maxAge}${config.secure ? "; Secure" : ""}`;

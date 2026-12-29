@@ -471,6 +471,7 @@ test("other apps can show files in /view, and no other page of the hub", async (
   const csp = async (path) => (await ask("hub.localhost", path)).headers["content-security-policy"];
   assert.match(await csp("/view"), /frame-ancestors \*$/);
   assert.doesNotMatch(await csp("/view"), /youtube/);
+  assert.match(await csp("/shelf"), /frame-src 'none';.*frame-ancestors http:\/\/\*\.hub\.localhost$/, "only for the apps");
   // It gets public files from GitHub, and the pages with a login do not.
   assert.match(await csp("/view"), /connect-src 'self' https:\/\/raw\.githubusercontent\.com;/);
   assert.match(await csp("/dashboard"), /connect-src 'self';/);
@@ -558,6 +559,7 @@ test("login and logout inside a product are the hub's", async () => {
   const out = await ask("arch.hub.localhost", "/api/auth/logout", { method: "POST", headers: { origin } });
   assert.deepEqual(out.json(), { ok: true });
   assert.match(out.headers["set-cookie"][0], /^md2magic_session=; Domain=hub\.localhost;.*Max-Age=0/);
+  assert.match(out.headers["set-cookie"][1], /^md2magic_repo=; Domain=hub\.localhost; .*Max-Age=0/, "the repository goes with the login");
   for (const host of ["arch.hub.localhost", "hub.localhost"]) {
     assert.equal((await ask(host, "/api/auth/logout", { method: "POST", headers: { origin: "http://evil.example" } })).status, 403);
   }

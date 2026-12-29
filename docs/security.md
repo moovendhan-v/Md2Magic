@@ -4,6 +4,8 @@
 
 - You sign in at GitHub. Your password is never seen here.
 - The GitHub token stays on the server, encrypted. The browser only gets a cookie that scripts cannot read (`HttpOnly`).
+- The name of the repository that you work in is in a second cookie, `md2magic_repo`, which all apps read. It is only a name and opens nothing. Signing out removes it.
+- md2video and md2image get no login. A frame of Md2Magic shows them the files, and gives them the text of a Markdown file of the chosen repository. They cannot change anything, and no other website can use that frame.
 - Signing out in one app signs you out of all of them, ends the session, and revokes the token on GitHub.
 
 This is how it works on `md2magic.cybertechmind.com` and the apps below it. An app that is opened at an address of its own, such as `md2slides.cybertechmind.com`, has a login of its own. It keeps the token in an encrypted `HttpOnly` cookie.

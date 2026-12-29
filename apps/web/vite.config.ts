@@ -32,6 +32,6 @@ function plainDocs(): Plugin {
 export default defineConfig({
   plugins: [react(), tailwindcss(), plainDocs()],
   // A folder that no product has: it is served without the Worker, at every address.
-  build: { assetsDir: "_md2magic/assets", rolldownOptions: { input: ["index.html", "view.html"].map((f) => path.resolve(import.meta.dirname, f)) } },
+  build: { assetsDir: "_md2magic/assets", rolldownOptions: { input: ["index.html", "view.html", "shelf.html"].map((f) => path.resolve(import.meta.dirname, f)) } },
   resolve: { alias: { "@": path.resolve(import.meta.dirname, "src") } },
 });

@@ -1,6 +1,6 @@
 import type { Config, Product } from "./config.js";
 import type { SessionsService } from "./sessions.service.js";
-import { SESSION_COOKIE, clearedSession, cookiesFor, readCookie } from "./session.js";
+import { SESSION_COOKIE, cleared, cookiesFor, readCookie } from "./session.js";
 
 /** Scripts only from the hub itself, so text that sneaks into a page can't run as one. */
 const hubCsp = (frames: string[], within: string, connect = "'self'") => [
@@ -54,6 +54,11 @@ export class Gateway {
     res.headers.set("content-security-policy", hubCsp([...this.config.products.map((p) => `${p.frames}/embed`), ...[this.config.databases, this.config.apis].flatMap((site) => (site ? [`${site}/embed`] : [])), ...(view ? [] : [FILM])], view ? "*" : "'none'", view ? "'self' https://raw.githubusercontent.com" : undefined));
     res.headers.set("x-content-type-options", "nosniff");
     res.headers.set("referrer-policy", "strict-origin-when-cross-origin");
+    // The repository of all apps, for the apps to have in a frame. Nobody else can.
+    if (/^\/shelf(\.html)?$/.test(url.pathname)) {
+      const { protocol, host } = new URL(this.config.origin);
+      res.headers.set("content-security-policy", hubCsp(["'none'"], `${protocol}//*.${host}`));
+    }
     if (view || url.pathname.startsWith("/s/")) {
       // A shared file is for those who got the link: not for search engines, nor for the sites it links to.
       res.headers.set("x-robots-tag", "noindex, nofollow");
@@ -73,7 +78,7 @@ export class Gateway {
     if (url.pathname === "/api/auth/logout" && request.method === "POST") {
       if (request.headers.get("origin") !== product.origin) return Response.json({ error: "Wrong origin" }, { status: 403 });
       await this.sessions.end(request.headers.get("cookie"));
-      return Response.json({ ok: true }, { headers: { "set-cookie": clearedSession(this.config) } });
+      return Response.json({ ok: true }, { headers: cleared(this.config).map((c): [string, string] => ["set-cookie", c]) });
     }
 
     const headers = new Headers(request.headers);
