@@ -10,6 +10,7 @@ import { pictures, pictureLinks } from "@/lib/pictures";
 import { combineMarkdown, byPath } from "@/lib/combine";
 import { frontMatterEnd } from "@/lib/frontMatter";
 import { freePath, readFileLink, readNewLink } from "@/lib/fileLink";
+import { onSharedRepo, sharedRepo, shareRepo, shownRepos } from "@/lib/sharedRepo";
 import { diagramMarkdown, diagramsIn } from "@/lib/md2arch";
 import { removePictures } from "@/store/usePictures";
 import { useLibrary } from "@/store/useLibrary";
@@ -70,6 +71,7 @@ function applyTemplate(template) {
 
 /* Listener the editor sets so its undo history never crosses two files. */
 let onShow = () => {};
+let stopSharing = () => {};
 export const setOnShow = (fn) => { onShow = fn; };
 
 export const useGitStore = create(persist((set, get) => {
@@ -125,11 +127,22 @@ export const useGitStore = create(persist((set, get) => {
     if (tree.truncated) set({ note: { text: `${id} is very large, so some files aren't listed.` } });
   };
 
+  /* In Md2Magic: only the repository of all apps, and any where work is not committed yet. */
+  const share = (name) => {
+    const repo = get().all.find((r) => r.id === name)?.id;
+    if (!repo) return;
+    const busy = [get().activeKey, ...changedKeys(get().files)].filter(Boolean).map((k) => splitKey(k).repo);
+    get().chooseRepos(shownRepos(repo, busy));
+    set({ expanded: { ...get().expanded, [repo]: true } });
+  };
+
   /* Shows a repository in the sidebar, chosen before or not. Returns its id. */
   const enter = async (name) => {
     const repo = get().all.find((r) => r.id.toLowerCase() === name.toLowerCase())?.id;
     if (!repo) throw new Error(`your GitHub account has no access to ${name}`);
-    if (!get().repos.some((r) => r.id === repo)) get().chooseRepos([...get().repos.map((r) => r.id), repo]);
+    shareRepo(repo);
+    if (sharedRepo() === repo) share(repo);
+    else if (!get().repos.some((r) => r.id === repo)) get().chooseRepos([...get().repos.map((r) => r.id), repo]);
     await loadTree(repo);
     return repo;
   };
@@ -223,6 +236,7 @@ export const useGitStore = create(persist((set, get) => {
       if (!resume) set({ activeKey: "" });
       await run("Loading repositories…", async () => {
         set({ all: await call("/api/gh/repos") });
+        share(sharedRepo());
         await Promise.all(get().repos.filter((r) => get().expanded[r.id]).map((r) => loadTree(r.id)));
         let key = get().activeKey;
         if (link) key = await openLink(link).catch((err) => { fail(new Error(`Could not open ${link.path}: ${err.message}`)); return key; });
@@ -232,6 +246,11 @@ export const useGitStore = create(persist((set, get) => {
           if (!get().paths[repo]) await loadTree(repo);
           await show(key);
         }
+        stopSharing();
+        stopSharing = onSharedRepo((repo) => {
+          share(repo);
+          if (get().repos.some((r) => r.id === repo) && !get().paths[repo]) run("Loading files…", () => loadTree(repo));
+        });
         if (signedIn && !get().repos.length) set({ dialog: "repos" });
       });
     },

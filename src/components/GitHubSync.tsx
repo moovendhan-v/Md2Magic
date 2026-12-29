@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import DiagramPicker from "@/components/DiagramPicker";
 import { useDocStore } from "@/store/useDocStore";
+import { sharedRepo } from "@/lib/sharedRepo";
 import { useGitStore, keyOf, splitKey, isChanged, isNew, changedKeys } from "@/store/useGitStore";
 import { TEMPLATE_FILE } from "@/lib/templateFile";
 import { diffLines } from "@/lib/diff";
@@ -118,13 +119,14 @@ function Repo({ repo }) {
 export function Repositories() {
   const { configured, user, repos, set } = useGitStore();
   if (!configured || !user) return null;
+  const shared = repos.length > 0 && Boolean(sharedRepo());
   return (
     <section aria-label="Repositories" className="flex min-h-0 flex-1 flex-col">
       <div className="flex items-center justify-between pb-1 pl-2.5 pr-1 pt-5 text-xs font-medium text-muted-foreground">
-        <span>Repositories</span>
-        <button type="button" title="Choose repositories" aria-label="Choose repositories" onClick={() => set({ dialog: "repos" })} className="rounded-md p-1.5 hover:bg-muted hover:text-foreground">
+        <span>{shared ? "Files" : "Repositories"}</span>
+        {!shared && <button type="button" title="Choose repositories" aria-label="Choose repositories" onClick={() => set({ dialog: "repos" })} className="rounded-md p-1.5 hover:bg-muted hover:text-foreground">
           <Plus className="h-4 w-4" />
-        </button>
+        </button>}
       </div>
       <div className="min-h-0 flex-1 overflow-y-auto pb-2">
         {repos.length ? repos.map((r) => <Repo key={r.id} repo={r} />) : (
@@ -133,6 +135,8 @@ export function Repositories() {
           </button>
         )}
       </div>
+      {/* Md2Magic puts the repository of all apps here. */}
+      <div data-md2magic-repo="" className="shrink-0 pb-2 empty:hidden" />
     </section>
   );
 }
