@@ -66,7 +66,7 @@ export interface Told {
   applied(p: Proposal): void;
 }
 
-/** Look for md2arch-mcp on this computer and stay connected to it. Returns what stops it. */
+/** Look for @cybertechmind/md2magic-arch on this computer and stay connected to it. Returns what stops it. */
 export function connect(told: Told): () => void {
   let stopped = false;
   let retry: ReturnType<typeof setTimeout> | undefined;

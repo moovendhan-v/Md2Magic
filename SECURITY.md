@@ -7,11 +7,11 @@ you found a security problem, without any details, and you will be told where to
 
 Say what someone could do with it, and the steps to see it happen. Only test with your own account and your own repositories.
 
-The website always runs the latest commit of `main`, so fixes go there. Fixes to the VS Code extension and `md2arch-mcp` come with their next version.
+The website always runs the latest commit of `main`, so fixes go there. Fixes to the VS Code extension and `@cybertechmind/md2magic-arch` come with their next version.
 
 ## What matters most here
 
 - The GitHub token of a user stays on the server side, in an encrypted httpOnly cookie. Page scripts must not be able to read it.
 - Diagrams, custom icons and shared links come from other people. Nothing in them may run as code.
 - What is in a shared link is after the `#`, and must not be sent to a server.
-- `md2arch-mcp` only answers on the user's own computer.
+- `@cybertechmind/md2magic-arch` only answers on the user's own computer.

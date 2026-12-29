@@ -1,6 +1,6 @@
 import { SYNTAX } from "./syntax";
 
-/** What AI tools read on the website. Nothing here reaches a diagram: that is done by md2arch-mcp, on the user's own computer. */
+/** What AI tools read on the website. Nothing here reaches a diagram: that is done by @cybertechmind/md2magic-arch, on the user's own computer. */
 const SITE = "https://md2arch.cybertechmind.com";
 
 export const LLMS = `# md2arch
@@ -21,7 +21,7 @@ export const LLMS = `# md2arch
 ## Tools
 
 - [UTCP manual](${SITE}/utcp.json): the language and the icon names over plain HTTP, without a key
-- [md2arch-mcp](https://www.npmjs.com/package/md2arch-mcp): \`npx -y md2arch-mcp\`, MCP or UTCP on the user's computer, to read and change the diagram that is open in their browser
+- [@cybertechmind/md2magic-arch](https://www.npmjs.com/package/@cybertechmind/md2magic-arch): \`npx -y @cybertechmind/md2magic-arch\`, MCP or UTCP on the user's computer, to read and change the diagram that is open in their browser
 `;
 
 export const LLMS_FULL = `${SYNTAX}

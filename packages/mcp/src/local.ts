@@ -20,7 +20,7 @@ export interface Options {
   patience?: number;
 }
 
-/** Listens on this computer only: md2arch tabs over WebSocket, UTCP clients and other md2arch-mcp processes over HTTP. */
+/** Listens on this computer only: md2arch tabs over WebSocket, UTCP clients and other @cybertechmind/md2magic-arch processes over HTTP. */
 class Hub {
   private tab: WebSocket | null = null;
   private waiting: (() => void)[] = [];

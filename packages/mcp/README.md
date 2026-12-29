@@ -1,4 +1,4 @@
-# md2arch-mcp
+# @cybertechmind/md2magic-arch
 
 Lets Codex, Claude Code and other agents read and edit the diagrams in your open
 [md2arch](https://md2arch.cybertechmind.com) tab. It runs on your computer: diagrams go from the browser
@@ -9,17 +9,17 @@ straight to your agent and never through a server.
 Add it to your agent. Node.js 20 or later is needed.
 
 ```bash
-codex mcp add md2arch -- npx -y md2arch-mcp
+codex mcp add md2arch -- npx -y @cybertechmind/md2magic-arch
 ```
 
 ```bash
-claude mcp add md2arch -- npx -y md2arch-mcp
+claude mcp add md2arch -- npx -y @cybertechmind/md2magic-arch
 ```
 
 Other MCP clients, such as Cursor:
 
 ```json
-{ "mcpServers": { "md2arch": { "command": "npx", "args": ["-y", "md2arch-mcp"] } } }
+{ "mcpServers": { "md2arch": { "command": "npx", "args": ["-y", "@cybertechmind/md2magic-arch"] } } }
 ```
 
 Then open md2arch in a browser **on the same computer** and turn on **Agents**. Your browser may ask whether the
@@ -28,7 +28,7 @@ site may connect to your local network or this device; allow it.
 ## UTCP
 
 ```bash
-npx -y md2arch-mcp serve
+npx -y @cybertechmind/md2magic-arch serve
 ```
 
 The manual is at `http://127.0.0.1:4127/utcp`.

@@ -43,7 +43,7 @@ preview. It is built from the sources of the website. `npm run vscode:test` trie
 
 `/llms.txt` says where everything is, `/llms-full.txt` is the language with examples, `/icons.txt` has every icon name, and `/utcp.json` is a
 [UTCP](https://utcp.io) manual for the last two. They are fixed files made from `src/domain/agent`. Tools that change an open diagram run on
-the user's computer: see [md2arch-mcp](packages/mcp/README.md).
+the user's computer: see [@cybertechmind/md2magic-arch](packages/mcp/README.md).
 
 ## Deploy to Cloudflare Workers
 
@@ -124,15 +124,15 @@ URL to `<worker URL>/api/auth/github/callback`.
 ## Agents: MCP and UTCP
 
 Codex, Claude Code, Cursor and other agents can read and edit your diagrams through the
-[`md2arch-mcp`](packages/mcp/README.md) npm package. It runs on your computer and talks to the open md2arch tab
+[`@cybertechmind/md2magic-arch`](packages/mcp/README.md) npm package. It runs on your computer and talks to the open md2arch tab
 directly; the website itself has no agent endpoints and never sees the diagrams.
 
 ```bash
-codex mcp add md2arch -- npx -y md2arch-mcp
+codex mcp add md2arch -- npx -y @cybertechmind/md2magic-arch
 ```
 
 ```bash
-claude mcp add md2arch -- npx -y md2arch-mcp
+claude mcp add md2arch -- npx -y @cybertechmind/md2magic-arch
 ```
 
 Then open **Agents** in md2arch and turn it on. You choose what agents may do:
@@ -143,13 +143,13 @@ Then open **Agents** in md2arch and turn it on. You choose what agents may do:
 
 Agents need no GitHub sign-in and can never commit. They can ask, which opens the save form in the tab where you
 are signed in. For UTCP, run
-`npx -y md2arch-mcp serve`; the manual is at `http://127.0.0.1:4127/utcp`.
+`npx -y @cybertechmind/md2magic-arch serve`; the manual is at `http://127.0.0.1:4127/utcp`.
 
 The browser and the agent must be on the same computer, so agents that run in the cloud cannot connect.
 
-### Publishing `md2arch-mcp`
+### Publishing `@cybertechmind/md2magic-arch`
 
-Raise `version` in `packages/mcp/package.json` and merge to `main`. The **Publish md2arch-mcp** workflow tests it,
+Raise `version` in `packages/mcp/package.json` and merge to `main`. The **Publish @cybertechmind/md2magic-arch** workflow tests it,
 publishes it to npm, and adds the `mcp-v<version>` tag and a GitHub release. Pushing that tag yourself works too.
 
 It signs in to npm with OpenID Connect, so no token is stored anywhere. Set up once, on your computer:
@@ -157,7 +157,7 @@ It signs in to npm with OpenID Connect, so no token is stored anywhere. Set up o
 1. Publish the first version by hand, because npm can only trust a workflow for a package that exists: `npm ci`,
    `npm login`, then `npm publish` in `packages/mcp`.
 2. Let this repository publish it (needs two-factor authentication on your npm account):
-   `npx npm@^11.15.0 trust github md2arch-mcp --file publish.yml --repo moovendhan-v/md2arcch --allow-publish`
+   `npx npm@^11.15.0 trust github @cybertechmind/md2magic-arch --file publish.yml --repo moovendhan-v/md2arcch --allow-publish`
 3. Release the next version through the workflow within 2 days, or npm drops the authorization and step 2 must be
    repeated.
 

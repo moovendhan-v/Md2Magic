@@ -23,12 +23,12 @@ const CLIENTS = [
 ] as const;
 type ClientId = (typeof CLIENTS)[number][0];
 
-const RUN = "npx -y md2arch-mcp";
+const RUN = "npx -y @cybertechmind/md2magic-arch";
 
 const SETUP: Record<ClientId, { where: string; text: string }[]> = {
   codex: [{ where: "Run in a terminal", text: `codex mcp add md2arch -- ${RUN}` }],
   claude: [{ where: "Run in a terminal", text: `claude mcp add md2arch -- ${RUN}` }],
-  other: [{ where: "MCP settings, such as .cursor/mcp.json", text: JSON.stringify({ mcpServers: { md2arch: { command: "npx", args: ["-y", "md2arch-mcp"] } } }, null, 2) }],
+  other: [{ where: "MCP settings, such as .cursor/mcp.json", text: JSON.stringify({ mcpServers: { md2arch: { command: "npx", args: ["-y", "@cybertechmind/md2magic-arch"] } } }, null, 2) }],
   utcp: [
     { where: "Run in a terminal and leave open", text: `${RUN} serve` },
     { where: "Save as .utcp_config.json", text: JSON.stringify({ manual_call_templates: [{ name: "md2arch", call_template_type: "http", http_method: "GET", url: `http://127.0.0.1:${PORT}/utcp` }] }, null, 2) },

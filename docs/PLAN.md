@@ -55,7 +55,7 @@ src/
   server/             Env, encrypted session, GitHub client, validation
   stores/             Zustand (documents, persisted to localStorage)
   data/               Starter templates
-packages/mcp/         The md2arch-mcp npm package
+packages/mcp/         The @cybertechmind/md2magic-arch npm package
 ```
 
 | Concern | Choice | Why |

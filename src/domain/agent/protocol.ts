@@ -1,6 +1,6 @@
 import type { Edit } from "./edits";
 
-/** What the browser and the md2arch-mcp package on the same computer tell each other. */
+/** What the browser and the @cybertechmind/md2magic-arch package on the same computer tell each other. */
 
 export type Access = "read" | "propose" | "edit";
 export const ACCESS: [Access, string, string][] = [
