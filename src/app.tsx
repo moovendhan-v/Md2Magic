@@ -259,7 +259,7 @@ export function App() {
     download(new Blob([srtOf(timeFilm(film, (l) => all.get(l)?.duration))], { type: "application/x-subrip" }), `${fileName(film.title)}.srt`);
   });
 
-  // `npx md2video make`: no window and nobody who clicks.
+  // `npx @cybertechmind/md2magic-video make`: no window and nobody who clicks.
   const began = useRef(false);
   useEffect(() => {
     if (!local?.makes || began.current || !film.scenes.length) return;

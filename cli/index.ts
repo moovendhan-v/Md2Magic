@@ -45,7 +45,7 @@ async function main() {
     const name = positionals[0] ?? "film.md";
     if (existsSync(name)) throw new Say(`${name} is already there.`);
     writeFileSync(name, SAMPLE);
-    return console.log(`${name} is there. Now: npx md2video@latest ${name}`);
+    return console.log(`${name} is there. Now: npx @cybertechmind/md2magic-video@latest ${name}`);
   }
   if (cmd === "source") {
     if (!positionals[0]) throw new Say("Which video? For example: md2video source film.mp4");

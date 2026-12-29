@@ -114,9 +114,9 @@ const PAINS: Pain[] = [
   { pain: "Your AI only answers with text", fix: "Now that text is a film", detail: "Copy one request with your topic and all the rules into ChatGPT, Claude or any other AI, and paste the answer.", picture: <Paper><p className="text-zinc-600">You</p><p className="mt-1 font-medium">Explain our sign-in to new colleagues, in a minute.</p><p className="mt-3 border-t border-zinc-200 pt-3 font-mono text-[13px]"># How a sign-in works</p></Paper> },
 ];
 const WAYS: Way[] = [
-  { name: "MCP", about: "Your AI reads the guide, writes the file, checks it and makes the MP4. In Claude Code:", code: "claude mcp add md2video -- npx -y md2video@latest mcp" },
-  { name: "Terminal", about: "Open a film and follow every change to the file. Always with the newest version:", code: "npx md2video@latest film.md" },
-  { name: "Video", about: "Make the MP4 without a window, also in a script. It needs Chrome or Edge:", code: "npx md2video@latest make film.md" },
+  { name: "MCP", about: "Your AI reads the guide, writes the file, checks it and makes the MP4. In Claude Code:", code: "claude mcp add md2video -- npx -y @cybertechmind/md2magic-video@latest mcp" },
+  { name: "Terminal", about: "Open a film and follow every change to the file. Always with the newest version:", code: "npx @cybertechmind/md2magic-video@latest film.md" },
+  { name: "Video", about: "Make the MP4 without a window, also in a script. It needs Chrome or Edge:", code: "npx @cybertechmind/md2magic-video@latest make film.md" },
 ];
 const FEATURES: [string, string][] = [
   ["Diagrams from md2arch", "Cloud architecture, workflows, sequences and databases, in ten styles."],

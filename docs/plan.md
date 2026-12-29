@@ -41,7 +41,7 @@ md2video turns one Markdown file into a film, in the browser of the person who w
   - [x] A picture test for every animation, so that a change can't break other people's films
 - [ ] **3. AI and the terminal**
   - [x] A guide for ChatGPT, Claude and others
-  - [x] The npm package `md2video`: open a file, check it, make the MP4 without a window, find an animation by its meaning
+  - [x] The npm package `@cybertechmind/md2magic-video`: open a file, check it, make the MP4 without a window, find an animation by its meaning
   - [x] An MCP server in the same package, for Claude Code and others
   - [x] First publication on npm. After that each new version is published by GitHub, without a password
   - [ ] Finding slides of md2slides and styles of md2arch by meaning from here too

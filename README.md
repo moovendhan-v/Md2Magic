@@ -53,7 +53,7 @@ In [examples](examples) are whole films: a sign-in, a cloud architecture and a w
 ## From the terminal
 
 ```bash
-npx md2video@latest film.md
+npx @cybertechmind/md2magic-video@latest film.md
 ```
 
 opens a film and follows every change to the file. `check` names each mistake with its line, `make` writes the MP4 without a window (with `--srt` also the subtitles as a file, for YouTube and others), and `mcp` gives all of it to Claude Code and other AI tools. [All commands](packages/md2video/README.md).

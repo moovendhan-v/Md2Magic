@@ -147,7 +147,7 @@ In the app, type `/` or `@` at the beginning of an empty line. A menu shows what
 @show top right: The filters are up here.
 ```
 
-- The name is that of a file. On the website, choose the file once under **Add → Your pictures and videos**: it stays in your browser and is not uploaded. With `npx md2video` it is a file beside the film, also in a folder: `images/demo.mp4`.
+- The name is that of a file. On the website, choose the file once under **Add → Your pictures and videos**: it stays in your browser and is not uploaded. With `npx @cybertechmind/md2magic-video` it is a file beside the film, also in a folder: `images/demo.mp4`.
 - Or a link that begins with `https://`. The website of the file has to allow it.
 - `demo.mp4#t=5` begins at the fifth second. A video that is shorter than its scene begins again.
 - The sound of a video is heard in scenes in which nobody speaks. `@wait 8` keeps such a scene for longer.

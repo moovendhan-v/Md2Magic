@@ -3,11 +3,11 @@
 One Markdown file becomes an animated video with a voice, subtitles and music. It is made on your own computer: no server, no account.
 
 ```bash
-npx md2video@latest new film.md
+npx @cybertechmind/md2magic-video@latest new film.md
 ```
 
 ```bash
-npx md2video@latest film.md
+npx @cybertechmind/md2magic-video@latest film.md
 ```
 
 The first writes an example, and the second opens it. Change the file in your editor, or let your AI do it, and the page follows.
@@ -30,7 +30,7 @@ With `@latest`, npx always takes the newest version. A film that says `version: 
 ## For Claude Code
 
 ```bash
-claude mcp add md2video -- npx -y md2video@latest mcp
+claude mcp add md2video -- npx -y @cybertechmind/md2magic-video@latest mcp
 ```
 
 Then ask: "Make a one-minute video about how our deployment works." It reads the guide, writes the file, checks it, and makes the MP4.

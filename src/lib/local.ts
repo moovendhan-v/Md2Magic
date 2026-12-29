@@ -1,4 +1,4 @@
-/** When `npx md2video` opened this page, the film is a file on the computer, and this talks to that command. */
+/** When `npx @cybertechmind/md2magic-video` opened this page, the film is a file on the computer, and this talks to that command. */
 const meta = document.querySelector<HTMLMetaElement>('meta[name="md2video-token"]');
 const headers = { "x-md2video": meta?.content ?? "" };
 const at = (what: string) => `/_film/${what}`;

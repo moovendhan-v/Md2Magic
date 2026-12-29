@@ -2,7 +2,7 @@ import { local } from "./local.ts";
 
 /**
  * Files of your own in a film: music, pictures and videos. A file from the computer stays in this browser and is known by
- * its name, and one from the internet by its address. With `npx md2video` it lies beside the film.
+ * its name, and one from the internet by its address. With `npx @cybertechmind/md2magic-video` it lies beside the film.
  */
 const STORE = "md2video-own";
 const at = (name: string) => `/own/${encodeURIComponent(name)}`;
