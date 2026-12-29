@@ -1,5 +1,6 @@
 import { Moon, Sun } from "lucide-react";
 import { useSyncExternalStore } from "react";
+import { SmoothToggle } from "@/components/page-buttons";
 import { Button } from "@/components/ui/button";
 
 const listeners = new Set<() => void>();
@@ -11,5 +12,5 @@ export function setDark(dark: boolean, keep = true) {
 }
 export function ThemeToggle() {
   const dark = useDark();
-  return <Button variant="ghost" size="icon" aria-label={dark ? "Use the light theme" : "Use the dark theme"} title={dark ? "Light theme" : "Dark theme"} onClick={() => setDark(!dark)}>{dark ? <Sun /> : <Moon />}</Button>;
+  return <><SmoothToggle className="text-foreground/80 hover:text-foreground" /><Button variant="ghost" size="icon" aria-label={dark ? "Use the light theme" : "Use the dark theme"} title={dark ? "Light theme" : "Dark theme"} onClick={() => setDark(!dark)}>{dark ? <Sun /> : <Moon />}</Button></>;
 }
