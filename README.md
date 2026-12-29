@@ -3,6 +3,7 @@
 Write Markdown, and your browser makes the video: animated, with a voice, subtitles and music, and saved as an MP4 on your computer.
 
 - **One file is the source.** A film is a Markdown file. Keep it in Git, compare it, change a line, and make the video again.
+- **An editor.** Drag scenes, stretch them, move the voice and add effects on a timeline. Each change is written into the Markdown.
 - **No server.** The pictures, the voice and the MP4 are all made in your browser. Your text is not sent to a server.
 - **AI writes, md2video draws.** Give [the guide](docs/guide.md) to ChatGPT, Claude or any other AI with your topic, and paste in what comes back.
 - **Part of a family.** Diagrams come from [md2arch](https://md2arch.cybertechmind.com), and slides from [md2slides](https://md2slides.cybertechmind.com).
@@ -94,7 +95,12 @@ Then open <http://localhost:4860>. You have to be online for the voice, the diag
 | Safari | Yes | From version 26 |
 | Firefox on a computer | Yes | From version 130 |
 
-The first voice loads about 90 MB, once. After that it stays in the browser.
+The film begins to play while its voice is still being made. There are two kinds of voices:
+
+- **Fast**: Eleanor, Otis, Edith and Frank, by [Kitten TTS 2 Pico](https://huggingface.co/KittenML/kitten-tts-2-pico). They are made faster than they speak.
+- **Most natural**: Heart, Michael, Emma and George, by [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M). They load about 90 MB, once, and many computers need longer for a sentence than it lasts.
+
+Both stay in the browser after the first time.
 
 ## Add an animation
 

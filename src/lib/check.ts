@@ -33,7 +33,7 @@ const nearest = (word: string, of: readonly string[]) => {
 const list = (of: readonly string[]) => of.map((o) => `\`${o}\``).join(", ");
 
 const SETTINGS = ["app", "version", "title", "format", "theme", "voice", "music", "accent", "credit", "source"];
-const LINES = ["say", "show", "step", "all", "use"];
+const LINES = ["say", "show", "step", "all", "use", "wait"];
 
 /** The boxes and numbered arrows that an md2arch block has. */
 function partsOf(md: string) {
@@ -81,6 +81,7 @@ export function check(source: string, known: Known[], icons?: (name: string) => 
     }
     if (f) { fence = { mark: f[1], line: i + 1 }; continue; }
     const at = /^\s*@([a-z]+)\b/i.exec(lines[i]);
+    if (at && /^wait$/i.test(at[1]) && !/^\s*@wait[ \t]*:?[ \t]*\d+(\.\d+)?[ \t]*s?\s*$/i.test(lines[i])) add(i + 1, "`@wait` takes a number of seconds, such as `@wait 1.5`.");
     if (at && !LINES.includes(at[1].toLowerCase())) add(i + 1, `\`@${at[1]}\` is not known, so it is shown as text.${nearest(at[1], LINES) || ` There are ${list(LINES.map((l) => `@${l}`))}.`}`);
   }
   if (fence) add(fence.line, `This block has no end. Close it with ${fence.mark}.`);

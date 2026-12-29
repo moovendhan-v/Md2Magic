@@ -3,7 +3,10 @@ import type { Film } from "./film.ts";
 import type { Timed } from "./time.ts";
 
 export type Sounds = Map<string, AudioBuffer>;
-export const VOICES = [["af_heart", "Heart, American"], ["am_michael", "Michael, American"], ["bf_emma", "Emma, British"], ["bm_george", "George, British"], ["none", "No voice"]] as const;
+/** The small model makes speech faster than it is said. The large one sounds best, and many computers need longer for a sentence than it lasts. */
+export const FAST = [["eleanor", "Eleanor, calm"], ["otis", "Otis, deep"], ["edith", "Edith, soft"], ["frank", "Frank, rough"]] as const;
+export const BEST = [["af_heart", "Heart, American"], ["am_michael", "Michael, American"], ["bf_emma", "Emma, British"], ["bm_george", "George, British"]] as const;
+export const isFast = (voice: string) => FAST.some(([id]) => id === voice);
 export const MUSIC = [["none", "No music"], ["calm", "Calm"], ["focus", "Focus"], ["bright", "Bright"]] as const;
 export const linesOf = (film: Film) => (film.settings.voice === "none" ? [] : [...new Set(film.scenes.flatMap((s) => s.beats.map((b) => b.text)).filter(Boolean))]);
 
@@ -12,11 +15,21 @@ const reader = () => new OfflineAudioContext(2, 1, 48_000);
 const made = new Map<string, AudioBuffer>();
 export const soundsOf = (film: Film): Sounds => new Map(linesOf(film).flatMap((l) => (made.has(`${film.settings.voice} ${l}`) ? [[l, made.get(`${film.settings.voice} ${l}`)!]] : [])));
 
-export interface VoiceNews { left: number; loading?: number | null; broken?: boolean }
-/** Has the missing lines made in this browser by the voice of md2arch. Ends when all are there. */
-export function makeVoice(film: Film, tell: (n: VoiceNews) => void, signal: AbortSignal): Promise<void> {
+/** Lines that a voice can't say. They stay silent, with the time to read them. */
+const silent = new Set<string>();
+/** The lines that still have to be made. */
+export const missingOf = (film: Film) => new Set(linesOf(film).filter((l) => !made.has(`${film.settings.voice} ${l}`) && !silent.has(`${film.settings.voice} ${l}`)));
+
+export interface VoiceNews { left: number; loading?: number | null; /** Milliseconds for one letter. */ speed?: number }
+/**
+ * Has the missing lines made in this browser by the voice of md2arch, those after the line `from` of the file first.
+ * Ends when all are there. `later`: without hurry, for what may be played soon.
+ */
+export function makeVoice(film: Film, tell: (n: VoiceNews) => void, signal: AbortSignal, { from = 0, later = false } = {}): Promise<void> {
   const { voice } = film.settings;
-  const left = new Set(linesOf(film).filter((l) => !made.has(`${voice} ${l}`)));
+  const missing = missingOf(film);
+  const beats = film.scenes.flatMap((s) => s.beats).filter((b) => missing.has(b.text));
+  const left = new Set([...beats.filter((b) => b.line >= from), ...beats].map((b) => b.text));
   if (!left.size) return Promise.resolve();
   return new Promise((done, fail) => {
     const news: VoiceNews = { left: left.size };
@@ -34,17 +47,18 @@ export function makeVoice(film: Film, tell: (n: VoiceNews) => void, signal: Abor
       if (typeof d.text === "string") {
         if (d.voice !== voice || !left.has(d.text)) return;
         const { text } = d;
-        // A line it can't say stays silent, with the time to read it.
-        if (d.audio instanceof Blob) made.set(`${voice} ${text}`, await reader().decodeAudioData(await d.audio.arrayBuffer()));
+        if (!(d.audio instanceof Blob)) silent.add(`${voice} ${text}`);
+        else made.set(`${voice} ${text}`, await reader().decodeAudioData(await d.audio.arrayBuffer()));
         left.delete(text);
         tell(Object.assign(news, { left: left.size, loading: null }));
         if (!left.size) end(done);
       } else if (d.broken) end(() => fail(new Error("The voice could not be loaded. Are you online?")));
-      else if (typeof d.loading === "number") tell(Object.assign(news, { loading: d.loading }));
+      else if (typeof d.loading === "number" || typeof d.speed === "number") tell(Object.assign(news, { loading: typeof d.loading === "number" ? d.loading : null }, typeof d.speed === "number" && { speed: d.speed }));
     });
+    if (signal.aborted) return quit();
     signal.addEventListener("abort", quit);
     tell(news);
-    arch.send({ type: "md2magic:make", lines: [...left].map((text) => ({ text, voice })) }).catch((e) => end(() => fail(e)));
+    arch.send({ type: "md2magic:make", lines: [...left].map((text) => ({ text, voice })), later }).catch((e) => end(() => fail(e)));
   });
 }
 
@@ -63,22 +77,46 @@ export function musicOf(film: Film): Promise<AudioBuffer> | null {
 /** So that every word stays clear, and what it is when nobody speaks. */
 const [BELOW, ALONE] = [0.1, 0.34];
 
-/** Puts the voice and the music in place, from a moment of the film on. Used for playing and for the file. */
-export function arrange(ctx: BaseAudioContext, out: AudioNode, timed: Timed, sounds: Sounds, music: AudioBuffer | null, from = 0) {
-  const zero = ctx.currentTime - from;
-  const nodes: AudioBufferSourceNode[] = [];
-  const beats = timed.scenes.flatMap((s) => s.beats).filter((b) => b.text);
-  for (const b of beats) {
-    const sound = sounds.get(b.text);
-    if (!sound || b.from + sound.duration <= from) continue;
-    const node = new AudioBufferSourceNode(ctx, { buffer: sound });
-    node.connect(out);
-    node.start(Math.max(ctx.currentTime, zero + b.from), Math.max(0, from - b.from));
-    nodes.push(node);
-  }
-  if (music) {
-    const level = new GainNode(ctx, { gain: 0 });
-    level.connect(out);
+/** How much of the voice is ready before a film with missing lines begins, in seconds. */
+const AHEAD = 10;
+/** Whether it can play from a moment on, although some lines are not made yet. `speed`: milliseconds for one letter. */
+export function canPlay(timed: Timed, missing: Set<string>, at: number, speed?: number) {
+  const open = timed.scenes.flatMap((s) => s.beats).filter((b) => missing.has(b.text) && b.to > at);
+  if (!open.length || open[0].from - at >= AHEAD) return true;
+  if (!speed || open[0].from - at < 0.4) return false;
+  // Each line has to be there before its turn, with some time to spare.
+  let ready = 0;
+  return open.every((b) => (ready += b.text.length * speed * 1.3) <= (b.from - at) * 1000);
+}
+
+/**
+ * Puts the voice and the music in place, from a moment of the film on. Used for playing and for the file. `put` takes a
+ * film in which more lines are made, and what sounds goes on meanwhile.
+ */
+export function arrange(ctx: BaseAudioContext, out: AudioNode, first: Timed, firstSounds: Sounds, firstMusic: AudioBuffer | null, start = 0) {
+  const zero = ctx.currentTime - start;
+  const voices = new Map<string, AudioBufferSourceNode>();
+  const level = new GainNode(ctx, { gain: 0 });
+  level.connect(out);
+  let track: AudioBufferSourceNode | undefined;
+  const end = (n?: AudioBufferSourceNode) => { try { n?.stop(); } catch { /* It has ended by itself. */ } };
+  const put = (timed: Timed, sounds: Sounds, music: AudioBuffer | null) => {
+    const from = ctx.currentTime - zero;
+    const beats = timed.scenes.flatMap((s) => s.beats).filter((b) => b.text);
+    const keyOf = (b: { from: number; text: string }) => `${b.from.toFixed(3)} ${b.text}`;
+    const keys = new Set(beats.map(keyOf));
+    for (const [key, node] of voices) if (!keys.has(key)) { end(node); voices.delete(key); }
+    for (const b of beats) {
+      const sound = sounds.get(b.text);
+      if (!sound || voices.has(keyOf(b)) || b.from + sound.duration <= from) continue;
+      const node = new AudioBufferSourceNode(ctx, { buffer: sound });
+      node.connect(out);
+      node.start(Math.max(ctx.currentTime, zero + b.from), Math.max(0, from - b.from));
+      voices.set(keyOf(b), node);
+    }
+    if (track && track.buffer !== music) { end(track); track = undefined; }
+    if (!music) return;
+    level.gain.cancelScheduledValues(ctx.currentTime);
     const at = (t: number, v: number, slow = 0.25) => level.gain.setTargetAtTime(v, Math.max(ctx.currentTime, zero + t), slow);
     const talks = (t: number) => beats.some((b) => sounds.has(b.text) && t >= b.from - 0.3 && t < b.to);
     at(from, talks(from) ? BELOW : ALONE, 0.12);
@@ -88,10 +126,11 @@ export function arrange(ctx: BaseAudioContext, out: AudioNode, timed: Timed, sou
       if (b.to > from) at(b.to, ALONE, 0.5);
     }
     at(Math.max(from, timed.length - 1.6), 0, 0.45);
-    const node = new AudioBufferSourceNode(ctx, { buffer: music, loop: true });
-    node.connect(level);
-    node.start(ctx.currentTime, from % music.duration);
-    nodes.push(node);
-  }
-  return () => nodes.forEach((n) => { try { n.stop(); } catch { /* It has ended by itself. */ } });
+    if (track) return;
+    track = new AudioBufferSourceNode(ctx, { buffer: music, loop: true });
+    track.connect(level);
+    track.start(ctx.currentTime, from % music.duration);
+  };
+  put(first, firstSounds, firstMusic);
+  return { put, at: () => ctx.currentTime - zero, stop: () => { voices.forEach(end); end(track); } };
 }

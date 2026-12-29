@@ -31,12 +31,14 @@ md2video turns one Markdown file into a film, in the browser of the person who w
   - [x] Long films are written to the disk while they are made, where the browser can do that
   - [x] Versions: what changed in each scene, before and now, since a video, a commit in Git or another file
   - [x] The Markdown inside of every MP4, and a message when a video is older than its file
+  - [x] An editor: a timeline with scenes, voice and music, dragging, undo, and the text in colours. All of it writes into the Markdown
+  - [x] The film plays while the voice is made, and there are fast voices
   - [x] A picture test for every animation, so that a change can't break other people's films
 - [ ] **3. AI and the terminal**
   - [x] A guide for ChatGPT, Claude and others
   - [x] The npm package `md2video`: open a file, check it, make the MP4 without a window, find an animation by its meaning
   - [x] An MCP server in the same package, for Claude Code and others
-  - [ ] First publication on npm. After that each new version is published by GitHub, without a password
+  - [x] First publication on npm. After that each new version is published by GitHub, without a password
   - [ ] Finding slides of md2slides and styles of md2arch by meaning from here too
 - [ ] **4. People contribute**
   - [x] One folder for each animation, found by itself

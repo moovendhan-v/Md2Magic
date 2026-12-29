@@ -5,7 +5,7 @@ export interface Change { kind: "new" | "gone" | "changed"; was?: Scene; is?: Sc
 export interface Changes { settings: string[]; scenes: Change[]; same: number }
 
 /** Numbers of lines move with every line above them, and say nothing about the scene. */
-const bare = (v: unknown) => JSON.stringify(v, (k, x) => (k === "line" || k === "useLine" || k === "id" ? undefined : x));
+const bare = (v: unknown) => JSON.stringify(v, (k, x) => (/^(line|useLine|waitLines|holdLines|id)$/.test(k) ? undefined : x));
 const kindOf = (s: Scene) => s.use ?? s.block?.app ?? (s.code ? "code" : s.table ? "table" : s.columns ? "columns" : s.quote ? "quote" : s.items.length ? "list" : s.number ? "number" : "words");
 
 /** The longest row of pairs that are the same and in the same order. */
@@ -34,8 +34,11 @@ function whatOf(a: Scene, b: Scene): string[] {
   const [less, more] = [said.length - kept, says.length - kept];
   const other = Math.min(less, more);
   if (less || more) out.push(`The voice: ${[other && `${many(other, "sentence")} changed`, more > other && `${more - other} new`, less > other && `${less - other} gone`].filter(Boolean).join(", ")}`);
-  else if (bare(a.beats) !== bare(b.beats)) out.push("The camera goes another way");
-  const shown = ({ title: _t, beats: _b, use: _u, ...rest }: Scene) => bare(rest);
+  const calm = (s: Scene) => bare([s.beats.flatMap((x) => x.wait ?? []), s.hold ?? 0]);
+  if (calm(a) !== calm(b)) out.push("The pauses changed");
+  const camera = (s: Scene) => bare(s.beats.map(({ wait: _w, ...x }) => x));
+  if (!less && !more && camera(a) !== camera(b)) out.push("The camera goes another way");
+  const shown = ({ title: _t, beats: _b, use: _u, hold: _h, ...rest }: Scene) => bare(rest);
   const [had, has] = [boxes(a), boxes(b)];
   const [come, left] = [has.filter((n) => !had.includes(n)), had.filter((n) => !has.includes(n))];
   if (come.length || left.length) out.push(...[come.length && `New in the diagram: ${come.join(", ")}`, left.length && `Gone from the diagram: ${left.join(", ")}`].filter((w) => !!w).map(String));

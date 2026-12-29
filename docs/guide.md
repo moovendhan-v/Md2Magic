@@ -18,7 +18,7 @@ This page is for people and for AI. To have an AI write a film, give it this pag
 | `title` | The name of the film and of its file | The first heading |
 | `format` | `wide`, `square`, `tall` | `wide` |
 | `theme` | `light`, `dark` | `light` |
-| `voice` | `af_heart`, `am_michael`, `bf_emma`, `bm_george`, `none` | `af_heart` |
+| `voice` | `af_heart`, `am_michael`, `bf_emma`, `bm_george`: the most natural. `eleanor`, `otis`, `edith`, `frank`: made much faster. Or `none` | `af_heart` |
 | `music` | `none`, `calm`, `focus`, `bright` | `calm` |
 | `accent` | A colour such as `"#2563eb"` | `"#e11d48"` |
 | `credit` | `false` leaves out the last picture | `true` |
@@ -66,6 +66,7 @@ An item of a list can have an icon and a text: `- :database: Database: Remembers
 | `@show 2: Text` | The camera goes to the second block of a slide |
 | `@step 2: Text` | The camera follows the arrow with this number |
 | `@all: Text` | The camera shows all of it again |
+| `@wait 1.5` | Nobody speaks for so many seconds before the next line. After the last line, the scene stays longer |
 
 - Parts of a list or a table appear when the voice names them. With one line of the voice for each part, or one more at the beginning, they follow the lines.
 - If a sentence names a box of the diagram, the camera goes there by itself.

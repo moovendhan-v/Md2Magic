@@ -2,10 +2,11 @@ import { Search } from "lucide-react";
 import { useDeferredValue, useEffect, useMemo, useState } from "react";
 import { ANIMATIONS } from "@/animations";
 import { Still, useReady } from "@/components/still";
-import { Window } from "@/components/window";
+import { EFFECT } from "@/components/timeline";
 import { readFilm, type Settings } from "@/lib/film";
 import { find } from "@/lib/find";
 import type { Meaning } from "@/lib/meaning";
+import { colorOf } from "@/lib/kinds";
 import { meaningModel } from "@/lib/search";
 import { setSetting } from "@/lib/setting";
 
@@ -23,7 +24,8 @@ function Preview({ of, settings }: { of: One; settings: Settings }) {
   return <div className="aspect-video"><Still ready={useReady(film)} /></div>;
 }
 
-export function Gallery({ settings, onPick, onClose }: { settings: Settings; onPick: (example: string) => void; onClose: () => void }) {
+/** All animations. A click adds one behind the scene that is chosen, and one can be dragged to the timeline. */
+export function Gallery({ settings, onPick }: { settings: Settings; onPick: (example: string) => void }) {
   const [words, setWords] = useState("");
   const asked = useDeferredValue(words.trim());
   const [meaning, setMeaning] = useState<Meaning>();
@@ -38,25 +40,27 @@ export function Gallery({ settings, onPick, onClose }: { settings: Settings; onP
     return found.filter((f) => f.score > 0 && f.score >= found[0].score * 0.55).slice(0, 9).map((f) => f.item);
   }, [asked, meaning]);
   return (
-    <Window title="Animations" wide onClose={onClose}>
-      <label className="mb-5 flex h-11 items-center gap-2 rounded-xl border bg-muted/40 px-3 focus-within:ring-2 focus-within:ring-ring">
-        <Search className="size-4 text-muted-foreground" />
-        <input autoFocus type="search" value={words} onChange={(e) => setWords(e.target.value)} placeholder="What do you want to show? Such as: how our system changed" aria-label="Find an animation" className="min-w-0 flex-1 bg-transparent text-sm outline-none" />
+    <div className="h-[45dvh] overflow-y-auto p-3 lg:h-auto lg:min-h-0 lg:flex-1" style={{ containerType: "inline-size" }}>
+      <label className="flex h-10 items-center gap-2 rounded-lg border bg-muted/40 px-3 focus-within:ring-2 focus-within:ring-ring">
+        <Search className="size-4 shrink-0 text-muted-foreground" />
+        <input type="search" value={words} onChange={(e) => setWords(e.target.value)} placeholder="What do you want to show?" aria-label="Find an animation" className="min-w-0 flex-1 bg-transparent text-sm outline-none" />
       </label>
-      <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <p className="my-2.5 text-xs text-muted-foreground">Click to add it behind the chosen scene, or drag it to the timeline: between two scenes, or onto one.</p>
+      <ul className="grid grid-cols-2 gap-2.5 @2xl:grid-cols-3">
         {shown.map((a) => (
           <li key={a.id}>
-            <button type="button" onClick={() => onPick(a.example)} className="group h-full w-full overflow-hidden rounded-xl border bg-card text-left outline-none transition hover:border-video focus-visible:ring-2 focus-visible:ring-ring">
+            <button
+              type="button" draggable onClick={() => onPick(a.example)} title={a.about.replaceAll("`", "")}
+              onDragStart={(e) => { e.dataTransfer.setData(EFFECT, a.id); e.dataTransfer.effectAllowed = "copy"; }}
+              className="h-full w-full overflow-hidden rounded-lg border bg-card text-left outline-none transition hover:border-foreground/40 focus-visible:ring-2 focus-visible:ring-ring"
+            >
               <Preview of={a} settings={settings} />
-              <span className="block p-3">
-                <span className="flex items-center justify-between gap-2 font-semibold">{a.id}<span className="text-xs font-normal text-muted-foreground group-hover:text-foreground">Add to the film</span></span>
-                <span className="mt-1 block text-sm text-muted-foreground">{a.about.replaceAll("`", "")}</span>
-              </span>
+              <span className="flex items-center gap-2 px-2.5 py-2 text-sm font-medium"><i className="size-2.5 shrink-0 rounded-full" style={{ background: colorOf(a.id) }} />{a.id}</span>
             </button>
           </li>
         ))}
       </ul>
       {!shown.length && <p className="text-sm text-muted-foreground">Nothing fits that. Try other words.</p>}
-    </Window>
+    </div>
   );
 }

@@ -10,6 +10,9 @@ export interface Beat {
   show?: string[];
   /** The arrows of a diagram with these numbers. */
   step?: string;
+  /** Seconds of silence before it, from `@wait`, and the lines that say so. */
+  wait?: number;
+  waitLines?: number[];
 }
 export interface Item {
   title: string;
@@ -26,6 +29,9 @@ export interface Scene {
   use?: string;
   useLine?: number;
   beats: Beat[];
+  /** Seconds that the scene stays longer: an `@wait` after its last line. */
+  hold?: number;
+  holdLines?: number[];
   text: string;
   items: Item[];
   /** Whether the items have numbers. */
@@ -75,7 +81,7 @@ export function frontOf(md: string): [Record<string, string>, string] {
 }
 
 const one = <T extends string>(v: string | undefined, of: readonly T[], or: T) => (of.includes(v as T) ? (v as T) : or);
-export const CHOICES = { music: ["none", "calm", "focus", "bright"], theme: ["light", "dark"], format: ["wide", "square", "tall"], voice: ["af_heart", "am_michael", "bf_emma", "bm_george", "none"] } as const;
+export const CHOICES = { music: ["none", "calm", "focus", "bright"], theme: ["light", "dark"], format: ["wide", "square", "tall"], voice: ["af_heart", "am_michael", "bf_emma", "bm_george", "eleanor", "otis", "edith", "frank", "none"] } as const;
 const settingsOf = (f: Record<string, string>): Settings => ({
   version: Math.max(1, Math.trunc(Number(f.version)) || 1),
   voice: one(f.voice, CHOICES.voice, "af_heart"),
@@ -157,8 +163,17 @@ export function readFilm(source: string): Film {
     const said = beatOf(text);
     const quote = /^>[ \t]?(.*)$/.exec(text);
     const use = /^@use[ \t]+:?[ \t]*([\w-]+)$/i.exec(text);
-    if (use) Object.assign(s, { use: use[1].toLowerCase(), useLine: at });
-    else if (said) s.beats.push({ ...said, line: at });
+    const wait = /^@wait[ \t]*:?[ \t]*(\d+(?:\.\d+)?)[ \t]*s?$/i.exec(text);
+    if (wait) {
+      s.hold = Math.min(60, (s.hold ?? 0) + Number(wait[1]));
+      (s.holdLines ??= []).push(at);
+    } else if (use) Object.assign(s, { use: use[1].toLowerCase(), useLine: at });
+    else if (said) {
+      // What waited at the end of the scene until now waits before this line.
+      s.beats.push({ ...said, line: at, ...(s.hold !== undefined && { wait: s.hold, waitLines: s.holdLines }) });
+      delete s.hold;
+      delete s.holdLines;
+    }
     else if (quote) {
       const by = /^(?:—|--|-)[ \t]*(.+)$/.exec(quote[1]);
       s.quote ??= { text: "", by: "" };

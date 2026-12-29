@@ -32,14 +32,14 @@ export function timeFilm(film: Film, lengthOf: (text: string) => number | undefi
     const from = at;
     let t = from + LEAD;
     const beats = s.beats.map((b) => {
-      const start = t;
+      const start = t + (b.wait ?? 0);
       const to = start + (b.text ? (lengthOf(b.text) ?? guess(b.text)) : 1.6);
       t = to + PAUSE;
       return { ...b, from: start, to };
     });
     // Without a voice there still has to be time to read it.
     const read = LEAD + 1.4 + Math.min(12, partsOf(s) * 0.8) + (s.text.length + (s.number?.text.length ?? 0) + (s.quote?.text.length ?? 0)) * 0.045;
-    at = Math.max(beats.length ? t - PAUSE + TAIL : 0, from + (beats.length ? 2.6 : read));
+    at = Math.max(beats.length ? t - PAUSE + TAIL : 0, from + (beats.length ? 2.6 : read)) + (s.hold ?? 0);
     return { ...s, from, to: at, beats };
   });
   if (film.settings.credit && scenes.length) {
