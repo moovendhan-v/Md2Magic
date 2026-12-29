@@ -182,7 +182,7 @@ export function Home() {
         <Questions items={FAQ} />
         <Closing title="What should people understand?"><a href="/app" className={MAIN_BUTTON}>Make a film <ArrowRight className="size-4" /></a></Closing>
       </main>
-      <Tour here="md2video" stops={STOPS} />
+      <Tour here="md2video" stops={STOPS}><a href="/app" className={MAIN_BUTTON}>Make a film <ArrowRight className="size-4" /></a></Tour>
       <Footer name="md2video" links={[["/app", "App"], [`${REPO}/blob/main/docs/guide.md`, "Guide"], ["/llms.txt", "For AI"], [`${REPO}/blob/main/CONTRIBUTING.md`, "Add an animation"], [REPO, "GitHub"]]} />
     </div>
   );
