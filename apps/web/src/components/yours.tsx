@@ -9,7 +9,7 @@ const FILES = [
   { path: "db/shop.dbml", icon: Database, field: "bg-db-field text-white", saves: ["Say why refunds exist", "Add a column"], text: ["Table refunds {", "  id bigint [pk]", "  Note: 'Money that went back.'", "}"] },
   { path: "api/openapi.yaml", icon: Braces, field: "bg-api-field text-white", saves: ["Add an endpoint", "Explain the errors"], text: ["paths:", "  /orders:", "    get:", "      summary: List your orders"] },
 ];
-const SOURCES = [["md2docs", "md2Docs"], ["md2slides", "md2-slides"], ["md2arch", "md2arcch"], ["md2db", "md2db"], ["md2api", "md2api"]];
+const SOURCES = [["md2docs", "md2Docs"], ["md2slides", "md2-slides"], ["md2arch", "md2arcch"], ["md2db", "md2db"], ["md2api", "md2api"], ["md2video", "md2video"]];
 const EVERY = 1800;
 
 /** Work goes into the repository, one save after the other. Switched off, everything is still there. */

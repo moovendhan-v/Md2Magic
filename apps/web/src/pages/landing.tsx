@@ -50,7 +50,7 @@ export function Landing() {
   const products = useQuery(productsQuery).data;
   const linkTo = (id: SuiteId) => {
     const site = SITES.find((s) => s.info.id === id);
-    if (site) return `${site.href}/?example`;
+    if (site) return site.see;
     const p = products?.find((s) => s.id === id);
     return signedIn ? p?.startUrl : p?.url;
   };
@@ -196,8 +196,8 @@ export function Landing() {
               </article>
             ))}
           </div>
-          <div className="grid lg:grid-cols-2">
-            {SITES.map(({ info, href, open }) => (
+          <div className="grid lg:grid-cols-3">
+            {SITES.map(({ info, see, open }) => (
               <article key={info.id} className={`flex flex-col px-4 py-10 sm:px-8 sm:py-14 xl:px-12 ${info.field}`}>
                 <info.icon className="size-12" strokeWidth={1.5} aria-hidden />
                 <h3 className="mt-8 font-display text-3xl font-extrabold tracking-tight">{info.name}</h3>
@@ -205,7 +205,7 @@ export function Landing() {
                 <ul className="mt-7 mb-9 max-w-md divide-y divide-current/25 border-y border-current/25">
                   {info.points.map((t) => <li key={t} className="py-3">{t}</li>)}
                 </ul>
-                <a href={`${href}/?example`} className="mt-auto flex h-12 items-center gap-2 self-start rounded-lg bg-zinc-950 px-5 font-medium text-white outline-none transition-colors hover:bg-zinc-800 focus-visible:ring-3 focus-visible:ring-current">
+                <a href={see} className="mt-auto flex h-12 items-center gap-2 self-start rounded-lg bg-zinc-950 px-5 font-medium text-white outline-none transition-colors hover:bg-zinc-800 focus-visible:ring-3 focus-visible:ring-current">
                   {open} <ArrowRight className="size-4" aria-hidden />
                 </a>
               </article>

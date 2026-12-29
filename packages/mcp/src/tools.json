@@ -1169,5 +1169,90 @@
    "required": []
   },
   "reads": true
+ },
+ {
+  "name": "video.film_guide",
+  "description": "How to write a film as a Markdown file: settings, scenes, the voice and the camera, diagrams, and what makes it good. Read this before you write one.",
+  "inputs": {
+   "type": "object",
+   "properties": {},
+   "required": []
+  },
+  "reads": true
+ },
+ {
+  "name": "video.find_animation",
+  "description": "Find the animations that fit what a scene should show, by meaning. Each comes with an example that you can change.",
+  "inputs": {
+   "type": "object",
+   "properties": {
+    "words": {
+     "type": "string",
+     "description": "What the scene shows, such as: how our system changed over the years"
+    }
+   },
+   "required": [
+    "words"
+   ]
+  },
+  "reads": true
+ },
+ {
+  "name": "video.check_film",
+  "description": "Check a film. It names each mistake with its line and how to put it right. Do this after every change, until it says ready.",
+  "inputs": {
+   "type": "object",
+   "properties": {
+    "file": {
+     "type": "string",
+     "description": "The path of the Markdown file"
+    }
+   },
+   "required": [
+    "file"
+   ]
+  },
+  "reads": true
+ },
+ {
+  "name": "video.film_changes",
+  "description": "What changed in a film, scene by scene, since a Git commit, an older Markdown file, or a video that md2video made. Use it to say what a new version does differently.",
+  "inputs": {
+   "type": "object",
+   "properties": {
+    "file": {
+     "type": "string",
+     "description": "The path of the Markdown file"
+    },
+    "since": {
+     "type": "string",
+     "description": "A commit, branch or tag, or the path of an older .md or .mp4. Without it, the last commit."
+    }
+   },
+   "required": [
+    "file"
+   ]
+  },
+  "reads": true
+ },
+ {
+  "name": "video.make_video",
+  "description": "Make the animated video, an MP4, from a Markdown film that is ready. It takes a few minutes, and it needs Chrome or Edge on this computer.",
+  "inputs": {
+   "type": "object",
+   "properties": {
+    "file": {
+     "type": "string",
+     "description": "The path of the Markdown file"
+    },
+    "out": {
+     "type": "string",
+     "description": "The path of the MP4. Without it, beside the file."
+    }
+   },
+   "required": [
+    "file"
+   ]
+  }
  }
 ]

@@ -53,6 +53,7 @@ test("two tools reach all the others", { timeout: 20_000 }, async () => {
   assert.match((await use("find_tool", { query: "change a diagram" })).content[0].text, /arch\.patch_diagram/);
   assert.match((await use("find_tool", { query: "what is new in the api, what to integrate" })).content[0].text, /api\.integration_plan/);
   assert.match((await use("find_tool", { query: "join two database tables" })).content[0].text, /db\.join_path/);
+  assert.match((await use("find_tool", { query: "make an animated video from markdown" })).content[0].text, /video\.make_video/);
   assert.match((await use("find_tool", {})).content[0].text, /md2magic\.make_page[\s\S]*docs\.get_syntax[\s\S]*slides\.read_deck/);
 
   const first = JSON.parse((await use("use_tool", { name: "slides.create_deck", arguments: { markdown: "# A" } })).content[0].text);
@@ -81,7 +82,7 @@ test("the UTCP config keeps what is in the file", () => {
   writeFileSync(file, JSON.stringify({ variables: { A: "1" }, manual_call_templates: [{ name: "mine" }, { name: "md2magic" }] }));
   execFileSync(process.execPath, [cli, "utcp", "init"], { cwd: dir });
   const now = JSON.parse(readFileSync(file, "utf8"));
-  assert.deepEqual([now.variables.A, now.manual_call_templates.map((t) => t.name)], ["1", ["mine", "md2magic", "md2magic_slides", "md2magic_arch", "md2magic_db", "md2magic_api"]]);
+  assert.deepEqual([now.variables.A, now.manual_call_templates.map((t) => t.name)], ["1", ["mine", "md2magic", "md2magic_slides", "md2magic_arch", "md2magic_db", "md2magic_api", "md2magic_video"]]);
   writeFileSync(file, "{");
   assert.throws(() => execFileSync(process.execPath, [cli, "utcp", "init"], { cwd: dir, stdio: "pipe" }), /is not JSON/);
   assert.equal(readFileSync(file, "utf8"), "{");

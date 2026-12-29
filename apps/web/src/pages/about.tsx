@@ -26,7 +26,8 @@ const BUILT = [
   ["md2arch", "Architecture diagrams from text.", "https://md2arch.cybertechmind.com", "bg-[#7443e6] text-white"],
   ["md2db", "Why every table is there.", "https://md2db.cybertechmind.com", "bg-[#047857] text-white"],
   ["md2api", "API docs that people can try.", "https://md2api.cybertechmind.com", "bg-[#0e7490] text-white"],
-  ["TaskFlow", "Projects, sprints, chat and docs.", "https://taskflow.cybertechmind.com", "bg-[#c2410c] text-white"],
+  ["md2video", "One Markdown file becomes a film.", "https://md2video.cybertechmind.com", "bg-[#be123c] text-white"],
+  ["TaskFlow", "Projects, sprints, chat and docs.", "https://taskflow.cybertechmind.com", "bg-[#c2410c] text-white sm:max-lg:col-span-2"],
 ];
 const ELSEWHERE = [["GitHub", "https://github.com/moovendhan-v"], ["LinkedIn", "https://www.linkedin.com/in/moovendhanv"], ["YouTube", "https://www.youtube.com/@CyberTechMind/videos"]];
 
@@ -97,7 +98,7 @@ function Content() {
 
       <section className={`${WIDE} pt-20 sm:pt-28`}>
         <h2 className={`${DISPLAY} text-3xl sm:text-5xl`}>What I have built</h2>
-        <ul className="mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <ul className="mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {BUILT.map(([name, text, href, look]) => (
             <li key={name} className={`rounded-2xl ${look}`}>
               <a href={href} className={`flex h-full min-h-44 flex-col justify-between gap-6 rounded-2xl p-6 ${FOCUS}`}>

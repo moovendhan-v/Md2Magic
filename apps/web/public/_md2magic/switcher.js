@@ -10,9 +10,10 @@
     arch: ["md2arch", "Diagrams", "#7443e6", '<rect x="16" y="16" width="6" height="6" rx="1"/><rect x="2" y="16" width="6" height="6" rx="1"/><rect x="9" y="2" width="6" height="6" rx="1"/><path d="M5 16v-3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3M12 12V8"/>'],
     db: ["md2db", "Databases", "#047857", '<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5M3 12a9 3 0 0 0 18 0"/>'],
     api: ["md2api", "APIs", "#0e7490", '<path d="M8 3H7a2 2 0 0 0-2 2v5a2 2 0 0 1-2 2 2 2 0 0 1 2 2v5a2 2 0 0 0 2 2h1M16 21h1a2 2 0 0 0 2-2v-5a2 2 0 0 1 2-2 2 2 0 0 1-2-2V5a2 2 0 0 0-2-2h-1"/>'],
+    video: ["md2video", "Videos", "#e11d48", '<path d="M20.2 6 3 11l-.9-2.4c-.3-1.1.3-2.2 1.3-2.5l13.5-4c1.1-.3 2.2.3 2.5 1.3zM6.2 5.3l3.1 3.9M12.4 3.4l3.1 4M3 11h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>'],
   };
   // These need no login, so the gateway does not know them.
-  const SITES = { db: "https://db.md2magic.cybertechmind.com", api: "https://api.md2magic.cybertechmind.com" };
+  const SITES = { db: "https://db.md2magic.cybertechmind.com", api: "https://api.md2magic.cybertechmind.com", video: "https://video.md2magic.cybertechmind.com/app" };
   const icon = (paths) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
   const inkOn = (id) => (id === "docs" ? "#09090b" : "#fff");
   const CSS = `
