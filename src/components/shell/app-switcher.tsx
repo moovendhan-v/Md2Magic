@@ -1,6 +1,6 @@
 "use client";
 
-import { Clapperboard, Database, FileText, LayoutGrid, Network, Presentation, Webhook, type LucideIcon } from "lucide-react";
+import { Clapperboard, Database, FileText, Image, LayoutGrid, Network, Presentation, Webhook, type LucideIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { appLinks, type AppId } from "@/lib/apps";
@@ -13,6 +13,7 @@ const LOOK: Record<AppId, [icon: LucideIcon, tile: string]> = {
   db: [Database, "bg-emerald-700 text-white"],
   api: [Webhook, "bg-cyan-700 text-white"],
   video: [Clapperboard, "bg-rose-600 text-white"],
+  image: [Image, "bg-fuchsia-600 text-white"],
 };
 
 /** The other apps, as entries of a menu. */
