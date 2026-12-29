@@ -1,11 +1,15 @@
 import { ArrowRight, Images, Megaphone, Play, Quote, SquareCode } from "lucide-react";
 import { useDeferredValue, useEffect, useMemo, useState } from "react";
 import { Closing, Editor, Field, Footer, Hero, MAIN_BUTTON, Nav, type Pain, Pains, Paper, Points, Questions, Section, SIDE_BUTTON, Stage, type Tab, useDarkPage, useNear, type Way, YourAi } from "@/components/front";
+import { DemoFilm } from "@/components/demo-film";
+import { Tour } from "@/components/page-tour";
 import { Preview, Still, useReady } from "@/components/still";
 import { LAYOUTS } from "@/layouts";
 import { check } from "@/lib/check";
 import { lookOf, readDoc } from "@/lib/doc";
 import type { Ready } from "@/lib/compose";
+import { useSmooth } from "@/lib/smooth";
+import { STOPS } from "@/lib/tour-stops";
 import { type Size, SIZES, sizeOf } from "@/lib/sizes";
 
 const REPO = "https://github.com/moovendhan-v/md2image";
@@ -186,7 +190,7 @@ function Blog() {
         <ul className="mt-6 grid gap-3">{[["Infographic", "One long image with all of it"], ["Carousel", "A page for each point, for LinkedIn and Instagram"], ["Video", "md2video reads it aloud and moves the pictures"]].map(([a, b]) => <li key={a} className="border-t border-zinc-800 pt-3"><span className="font-semibold">{a}</span><span className="block text-zinc-400">{b}</span></li>)}</ul>
         <a href="/app#post" className={`${MAIN_BUTTON} mt-8`}>Paste a blog post <ArrowRight className="size-4" /></a>
       </div>
-      <div className="mx-auto w-full max-w-sm overflow-hidden rounded-xl bg-white shadow-[0_18px_60px_-18px_rgb(0_0_0/.7)] min-h-[40rem]">{near && <Still ready={ready} size={LONG.settings.sizes[0]} />}</div>
+      <div className="mx-auto w-full max-w-sm overflow-hidden rounded-xl bg-white shadow-[0_18px_60px_-18px_rgb(0_0_0/.7)] aspect-[384/1459]">{near && <Still ready={ready} size={LONG.settings.sizes[0]} />}</div>
     </div>
   );
 }
@@ -202,6 +206,7 @@ function Layouts() {
 
 export function Home() {
   useDarkPage();
+  useSmooth();
   useEffect(() => { document.title = "md2image · One Markdown file becomes every image"; }, []);
   return (
     <div className="min-h-dvh bg-zinc-950 text-base text-zinc-50 selection:bg-fuchsia-300 selection:text-zinc-950">
@@ -211,6 +216,7 @@ export function Home() {
           <div className="flex flex-wrap gap-2"><a href="/app" className={MAIN_BUTTON}><Images className="size-5" /> Make an image</a><a href="#demo" className={SIDE_BUTTON}>Change this one</a></div>
         </Hero>
         <Demo />
+        <Section id="film" title="See it in 30 seconds" text="A real blog post, and the app as it is. With sound, if you like."><DemoFilm /></Section>
         <Section id="blog" title="Few people read to the end. A picture is understood at once." text="Paste your blog post. Its main points become an infographic, a carousel or a video."><Blog /></Section>
         <Pains title="The post took ten minutes. The picture took the afternoon." items={PAINS} />
         <Field id="sizes" title={`${SIZES.length} sizes, and your own`} text="The same words, set again for each place. Nothing is cut, and nothing is stretched."><Sizes /></Field>
@@ -220,6 +226,7 @@ export function Home() {
         <Questions items={FAQ} />
         <Closing title="What do you want to post?"><a href="/app" className={MAIN_BUTTON}>Make an image <ArrowRight className="size-4" /></a></Closing>
       </main>
+      <Tour here="md2image" stops={STOPS} />
       <Footer name="md2image" links={[["/app", "App"], [`${REPO}/blob/main/docs/guide.md`, "Guide"], ["/llms.txt", "For AI"], [`${REPO}/blob/main/CONTRIBUTING.md`, "Add a layout"], [REPO, "GitHub"]]} />
     </div>
   );

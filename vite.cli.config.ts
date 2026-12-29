@@ -9,6 +9,6 @@ export default defineConfig({
   publicDir: false,
   resolve: { alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) } },
   ssr: { noExternal: true },
-  plugins: [{ name: "website", closeBundle: () => cpSync("dist", "packages/md2magic-image/dist/web", { recursive: true }) }],
+  plugins: [{ name: "website", closeBundle: () => cpSync("dist", "packages/md2magic-image/dist/web", { recursive: true, filter: (from) => !/dist\/(tour|film)$/.test(from.replaceAll("\\", "/")) }) }],
   build: { ssr: "cli/index.ts", outDir: "packages/md2magic-image/dist", emptyOutDir: true, target: "node22", minify: false, rolldownOptions: { output: { banner: "#!/usr/bin/env node", codeSplitting: false } } },
 });
