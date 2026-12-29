@@ -1,4 +1,4 @@
-import { ArrowLeft, ExternalLink, FolderGit2, Loader2 } from "lucide-react";
+import { ArrowLeft, ExternalLink, FolderGit2, Loader2, Save } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { useDark } from "@/components/theme";
@@ -31,7 +31,7 @@ export function useRepo() {
 interface Picked { path: string; title: string; text: string; parts: Part[] }
 
 /** The files of the repository. Md2Magic shows them itself, in a frame, because it has the login. */
-export function Repository({ md, settings, onOpen, onPick }: { md: string; settings: Settings; onOpen: (text: string, path: string) => void; onPick: (texts: string[]) => void }) {
+export function Repository({ md, settings, onOpen, onSave, onPick }: { md: string; onSave: () => void; settings: Settings; onOpen: (text: string, path: string) => void; onPick: (texts: string[]) => void }) {
   const frame = useRef<HTMLIFrameElement>(null);
   const [ready, setReady] = useState(false);
   const [late, setLate] = useState(false);
@@ -68,6 +68,12 @@ export function Repository({ md, settings, onOpen, onPick }: { md: string; setti
     <div className="relative flex h-[70dvh] min-h-0 flex-col lg:h-auto lg:flex-1">
       <iframe ref={frame} src={`${HUB}/shelf`} title="Files of your repository" className={`min-h-0 flex-1 border-0 ${ready ? "" : "opacity-0"} ${file ? "hidden" : ""}`} />
       {!ready && <p role="status" className="absolute inset-0 grid place-items-center text-sm text-muted-foreground"><span className="flex items-center gap-2">{late ? "Md2Magic doesn't answer. Are you online?" : <><Loader2 className="size-4 animate-spin motion-reduce:animate-none" /> Opening your repository</>}</span></p>}
+      {!file && ready && (
+        <div className="flex shrink-0 items-center gap-2 border-t p-2">
+          <p className="min-w-0 flex-1 truncate px-1 text-xs text-muted-foreground" title={openPath() || undefined}>{openPath() || "What is open here is not in this repository yet."}</p>
+          <Button size="sm" variant="outline" onClick={onSave}><Save /> Save</Button>
+        </div>
+      )}
       {file && (
         <div className="min-h-0 flex-1 overflow-y-auto p-3" style={{ containerType: "inline-size" }}>
           <div className="mb-3 flex items-center gap-1.5">

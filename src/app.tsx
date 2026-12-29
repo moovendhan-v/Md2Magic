@@ -17,6 +17,7 @@ import { Resizer, useSize } from "@/components/resizer";
 import { Shelf } from "@/components/shelf";
 import { type Field, linesOf } from "@/components/stage";
 import { useReady } from "@/components/still";
+import { SaveTo } from "@/components/save-to";
 import { ThemeToggle } from "@/components/theme";
 import { Button } from "@/components/ui/button";
 import { Window } from "@/components/window";
@@ -28,7 +29,7 @@ import type { Carries } from "@/lib/drag";
 import { addExtra, addSheet, copySheet, mediaSheet, moveSheet, removeSheet, setExtra, setSlide, setWord, setWords, slideSheet, wordsOf } from "@/lib/edit";
 import { type Extra, newExtra } from "@/lib/extras";
 import { useFilled } from "@/lib/filled";
-import { setOpenPath } from "@/lib/repo";
+import { ask, HUB, opened, setOpened, wanted } from "@/lib/repo";
 import { useHistory } from "@/lib/history";
 import { iconTest } from "@/lib/icons";
 import { local } from "@/lib/local";
@@ -275,8 +276,31 @@ export function App() {
   const { settings } = doc;
   const kinds = useMemo(() => doc.sheets.map((s) => layoutFor(s, settings.version).id), [doc, settings.version]);
   const drop = (f: File) => void addPicture(f).then((id) => addSheets([mediaSheet(id)]), fail);
-  const begin = (text: string) => { put(text); setPicked(0); setTop(null); setField(null); setAll(false); setAsked(""); };
+  const begin = (text: string) => { setOpened(); put(text); setPicked(0); setTop(null); setField(null); setAll(false); setAsked(""); };
   const openFile = (f: File) => void textOf(f).then((t) => { begin(t); setProblem(""); }, fail);
+  // A link from Md2Magic to a file of the repository.
+  useEffect(() => {
+    if (!wanted) return;
+    void ask(wanted).then((text) => {
+      if (text === md) return setOpened(wanted, text);
+      const mine = md !== opened()?.base && !EXAMPLES.some((e) => e.md === md);
+      if (mine && !window.confirm(`Open ${wanted} in the place of what is here now? Ctrl Z brings it back.`)) return;
+      begin(text);
+      setOpened(wanted, text);
+    }, fail);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const [saving, setSaving] = useState(false);
+  /** All images, to be saved beside the text. */
+  const makeAll = async () => {
+    const files: { name: string; data: Blob }[] = [];
+    await run(async (now) => {
+      for (const { sheet, size } of shotsOf(now.doc)) {
+        const { blob, kind: got } = await fileOf(now, sheet, size, { kind, scale, md });
+        files.push({ name: nameFor(now.doc, sheet, size, got), data: blob });
+      }
+    });
+    return files;
+  };
   const pdf = size && doc.sheets.length > 1 ? (settings.sizes.find((s) => s.swipe) ?? (size.long ? undefined : size)) : undefined;
   const inspector = <Inspector md={md} ready={ready} sheet={sheet} top={top} onTop={takeTop} onChange={put} onText={(n) => toLine(n)} onSlides={() => { setOther(active); showShelf("slides"); setOther(active); }} onPicture={(now, take) => setAsks({ now, take })} />;
   const sizeMenu = (
@@ -304,7 +328,7 @@ export function App() {
         {!local && <Button asChild variant="ghost" size="icon" title="Open a Markdown file, or a PNG from md2image"><label className="cursor-pointer focus-within:ring-2 focus-within:ring-ring"><FolderOpen /><input type="file" accept=".md,.markdown,.txt,.png" aria-label="Open a Markdown file, or a PNG from md2image" className="sr-only" onChange={(e) => { const f = e.target.files?.[0]; if (f) openFile(f); e.target.value = ""; }} /></label></Button>}
         <ThemeToggle />
         <span className="w-1.5" />
-        {size && <Export count={count} size={size} kind={kind} onKind={setKind} scale={scale} onScale={setScale} work={work} caption={doc.caption} onOne={() => does.save(sheet, size)} onAll={saveAll} onCopy={() => does.copy(sheet, size)} onPdf={pdf && (() => does.pdf(pdf))} onVideo={() => openFilm(toFilm(md))} onText={() => download(new Blob([md], { type: "text/markdown" }), `${slug(doc.title)}.md`)} />}
+        {size && <Export count={count} size={size} kind={kind} onKind={setKind} scale={scale} onScale={setScale} work={work} caption={doc.caption} onOne={() => does.save(sheet, size)} onAll={saveAll} onCopy={() => does.copy(sheet, size)} onPdf={pdf && (() => does.pdf(pdf))} onGitHub={HUB ? () => setSaving(true) : undefined} onVideo={() => openFilm(toFilm(md))} onText={() => download(new Blob([md], { type: "text/markdown" }), `${slug(doc.title)}.md`)} />}
       </header>
       <main className="flex min-h-0 flex-1 flex-col lg:flex-row">
         <nav aria-label="Tools" className="order-2 flex shrink-0 overflow-x-auto border-t bg-muted/30 p-1 [scrollbar-width:none] lg:order-none lg:w-[4.75rem] lg:flex-col lg:gap-1 lg:border-t-0 lg:border-r">
@@ -322,7 +346,7 @@ export function App() {
             put(setSlide(md, other, slides[0] ?? ""));
             setOther(null);
           }} /></div>}
-          {tool === "repo" && <Repository md={md} settings={settings} onOpen={(text, path) => { setOpenPath(path); begin(text); }} onPick={addSheets} />}
+          {tool === "repo" && <Repository md={md} settings={settings} onOpen={(text, path) => { begin(text); setOpened(path, text); }} onSave={() => setSaving(true)} onPick={addSheets} />}
           {tool === "text" && <Texts onAdd={addTop} />}
           {tool === "elements" && <Elements onAdd={addTop} />}
           {tool === "pictures" && <Pictures where={where} onWhere={setWhere} onPick={(id) => (where === "top" ? addTop(newExtra("picture", id)) : where === "page" ? addSheets([mediaSheet(id)]) : put(setWord(md, active, "background", id)))} />}
@@ -357,6 +381,7 @@ export function App() {
         <aside aria-label="Edit" className="hidden w-76 shrink-0 overflow-y-auto border-l xl:block">{inspector}</aside>
       </main>
       {asks && <Window title="A picture of your own" onClose={() => setAsks(null)}><OwnFiles now={asks.now} onPick={(id) => { asks.take(id); setAsks(null); }} /></Window>}
+      {saving && <SaveTo name={`images/${slug(doc.title)}.md`} text={md} extras={count ? (count === 1 ? "Save the image, too" : `Save the ${count} images, too`) : undefined} make={makeAll} onClose={() => setSaving(false)} />}
       {ai && <AskAi onDoc={(m, note = "") => { begin(m); setProblem(note); setAi(false); }} onClose={() => setAi(false)} />}
     </div>
   );

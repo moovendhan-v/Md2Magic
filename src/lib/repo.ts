@@ -12,9 +12,31 @@ export const HUB = suite && !local ? `${location.protocol}//${suite}${location.p
 export const chosenRepo = () => (HUB && /(?:^|;\s*)md2magic_repo=([\w.-]+\/[\w.-]+)(?:;|$)/.exec(document.cookie)?.[1]) || "";
 
 const FROM = "md2image-from";
-/** The file of the repository that is open here, if it came from there. */
-export const openPath = () => { try { return localStorage.getItem(FROM) ?? ""; } catch { return ""; } };
-export const setOpenPath = (path: string) => { try { if (path) localStorage.setItem(FROM, path); else localStorage.removeItem(FROM); } catch { /* Then links are read from the top of the repository. */ } };
+/** The file of the repository that is open here: where it is, and its text when it was opened or saved. */
+export interface Opened { repo: string; path: string; base: string }
+export function opened(): Opened | undefined {
+  try {
+    const from = JSON.parse(localStorage.getItem(FROM) ?? "null") as Opened | null;
+    return from?.repo && from.repo === chosenRepo() ? from : undefined;
+  } catch { return undefined; }
+}
+export const openPath = () => opened()?.path ?? "";
+/** Without a path, what is here did not come from the repository. */
+export const setOpened = (path?: string, base = "") => { try { if (path) localStorage.setItem(FROM, JSON.stringify({ repo: chosenRepo(), path, base })); else localStorage.removeItem(FROM); } catch { /* Then links are read from the top of the repository, and it is saved as a new file. */ } };
+/** Another repository for all apps. Every address below Md2Magic reads this cookie, which is only a name. */
+function choose(repo: string) {
+  document.cookie = `md2magic_repo=${repo}; Domain=${suite}; Path=/; Max-Age=31536000; SameSite=Lax${location.protocol === "https:" ? "; Secure" : ""}`;
+}
+/** The file that a link of Md2Magic opens here: `?repo=ada/shop&file=talks/launch.md`. */
+export const wanted = (() => {
+  if (!HUB) return undefined;
+  const q = new URLSearchParams(location.search);
+  const [repo, path] = [q.get("repo") ?? "", q.get("file") ?? ""];
+  if (!/^[\w.-]+\/[\w.-]+$/.test(repo) || !/\.(md|markdown)$/i.test(path)) return undefined;
+  history.replaceState(null, "", location.pathname + location.hash);
+  if (repo !== chosenRepo()) choose(repo);
+  return path;
+})();
 
 let frame: Promise<Window> | undefined;
 const open = () => (frame ??= new Promise((done, fail) => {
@@ -29,7 +51,8 @@ const open = () => (frame ??= new Promise((done, fail) => {
   window.addEventListener("message", hear);
   document.body.append(el);
 }));
-async function ask(path: string): Promise<string> {
+/** The text of a file of the repository. */
+export async function ask(path: string): Promise<string> {
   const to = await open();
   const id = crypto.randomUUID();
   return new Promise((done, fail) => {

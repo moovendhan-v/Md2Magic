@@ -1,4 +1,4 @@
-import { Check, ChevronDown, Clapperboard, Copy, Download, FileDown, FileText, Loader2, MessageSquareText } from "lucide-react";
+import { Check, ChevronDown, Clapperboard, Copy, Download, FileDown, FileText, FolderGit2, Loader2, MessageSquareText } from "lucide-react";
 import { Popover } from "radix-ui";
 import { useState } from "react";
 import { Few } from "@/components/controls";
@@ -7,7 +7,8 @@ import type { Kind } from "@/lib/save";
 import { pixels, type Size } from "@/lib/sizes";
 
 /** Everything that leaves the app: which images, as what, and where to. */
-export function Export({ count, size, kind, onKind, scale, onScale, work, onOne, onAll, onCopy, onPdf, onVideo, onText, caption }: {
+export function Export({ count, size, kind, onKind, scale, onScale, work, onOne, onAll, onCopy, onPdf, onVideo, onText, onGitHub, caption }: {
+  onGitHub?: () => void;
   count: number; size: Size; kind: Kind; onKind: (k: Kind) => void; scale: number; onScale: (n: number) => void; /** How much is done, from 0 to 1. */ work: number | null;
   onOne: () => void; onAll: () => void; onCopy: () => Promise<void>; /** Only where several pages are one post. */ onPdf?: () => void; onVideo: () => void; onText: () => void; caption: string;
 }) {
@@ -33,6 +34,7 @@ export function Export({ count, size, kind, onKind, scale, onScale, work, onOne,
             {onPdf && <button type="button" className={row} disabled={work !== null} onClick={onPdf}><FileText /> PDF for a LinkedIn carousel</button>}
             {caption && <button type="button" className={row} onClick={() => said("text", navigator.clipboard.writeText(caption))}>{done === "text" ? <Check /> : <MessageSquareText />} {done === "text" ? "Copied" : "Copy the text of the post"}</button>}
             <button type="button" className={row} onClick={onVideo}><Clapperboard /> Make a video of it</button>
+            {onGitHub && <Popover.Close asChild><button type="button" className={row} onClick={onGitHub}><FolderGit2 /> Save to GitHub</button></Popover.Close>}
             <button type="button" className={row} onClick={onText}><FileDown /> Save the Markdown</button>
           </div>
         </Popover.Content>
