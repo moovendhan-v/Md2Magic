@@ -19,6 +19,14 @@ export function pathOf(path: unknown) {
   return path;
 }
 
+const PICTURES: Record<string, string> = { png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", gif: "image/gif", webp: "image/webp", avif: "image/avif", svg: "image/svg+xml" };
+/** A picture in a repository, and what kind it is. */
+export function imagePathOf(path: unknown): [path: string, type: string] {
+  const type = typeof path === "string" && PICTURES[/[^/]\.(\w+)$/.exec(path)?.[1].toLowerCase() ?? ""];
+  if (typeof path !== "string" || !type || path.length > 1000 || /[\\\x00-\x1f]/.test(path) || path.split("/").some((p) => !p || p === "." || p === "..")) throw new BadRequestException("That is not a picture");
+  return [path, type];
+}
+
 /** Where an app may save: what the apps write, and nothing that GitHub or another tool would run by itself. */
 export function savePathOf(path: unknown) {
   if (typeof path !== "string" || path.length > 500 || /[\\\x00-\x1f]/.test(path) || !/[^/]\.(md|markdown|dbml|sql|ya?ml|json|png|jpe?g|webp|pdf)$/i.test(path) || path.split("/").some((p) => !p || p.startsWith("."))) throw new BadRequestException("That is not a place to save a file");
@@ -165,6 +173,18 @@ export class HubController {
     // The sha names this very content, so it never changes.
     res.setHeader("cache-control", "private, max-age=3600");
     res.type("image/svg+xml").send(svg);
+  }
+
+  /** A picture that a file of the repository shows. */
+  @Get("api/repos/:owner/:name/image")
+  async image(@Param("owner") owner: string, @Param("name") name: string, @Query("path") path: unknown, @Req() req: Request, @Res() res: Response) {
+    const [at, type] = imagePathOf(path);
+    const image = await this.asUser(req, res, (token) => this.github.image(token, repoOf(owner, name), at));
+    // As above: never a page of this site, and not for others to put on theirs.
+    res.setHeader("content-disposition", "attachment");
+    res.setHeader("x-content-type-options", "nosniff");
+    res.setHeader("cross-origin-resource-policy", "same-origin");
+    res.type(type).send(image);
   }
 
   private async asUser<T>(req: Request, res: Response, work: (token: string) => Promise<T>): Promise<T> {

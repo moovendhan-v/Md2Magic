@@ -83,6 +83,13 @@ const fileUrl = (repo: string, what: string, query: Record<string, string>) => `
 /** The text of a file. A version never changes, so it is only asked for once. */
 export const fileQuery = (repo: string, path: string, version?: string) =>
   queryOptions({ queryKey: ["file", repo, path, version ?? ""], queryFn: () => call<{ text: string }>(fileUrl(repo, "file", { path, ...(version && { version }) })), staleTime: version ? Infinity : 15_000 });
+/** A picture that a file shows. */
+export const imageQuery = (repo: string, path: string) =>
+  queryOptions({ queryKey: ["image", repo, path], queryFn: async () => {
+    const res = await ask(fileUrl(repo, "image", { path }));
+    if (!res.ok) throw new ApiError(res.status, (await res.json().catch(() => ({}))).message || res.statusText);
+    return res.blob();
+  }, staleTime: 15_000, gcTime: 60_000 });
 export const versionsQuery = (repo: string, path: string) =>
   infiniteQueryOptions({
     queryKey: ["versions", repo, path],
