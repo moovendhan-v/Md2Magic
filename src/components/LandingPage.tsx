@@ -9,6 +9,8 @@ import { Demo } from "./front/demo";
 import { DiagramStyles } from "./front/diagram-styles";
 import { DocPage } from "./front/doc-page";
 import { FIELD, FOCUS, Heading, MAIN_BUTTON, Section, SIDE_BUTTON, WIDE } from "./front/parts";
+import { Tour } from "./front/tour";
+import { STOPS } from "./front/tour-stops";
 
 /** What every page outside of the app has. */
 export function Frame({ onStart, children }: { onStart: () => void; children: ReactNode }) {
@@ -65,6 +67,7 @@ export default function LandingPage({ onLaunchEditor }: { onLaunchEditor: (text?
           <button type="button" onClick={start} className={MAIN_BUTTON}>Start writing</button>
         </section>
       </main>
+      <Tour stops={STOPS} />
     </Frame>
   );
 }
