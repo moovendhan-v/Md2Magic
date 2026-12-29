@@ -3,5 +3,6 @@
   "arch": { "run": ["md2arch-mcp@0.1.2"], "tags": ["md2arch", "diagram", "architecture", "flowchart", "sequence", "erd"] },
   "db": { "run": ["md2db", "mcp"], "tags": ["md2db", "database", "table", "column", "sql", "schema"] },
   "api": { "run": ["md2api", "mcp"], "tags": ["md2api", "api", "endpoint", "openapi", "swagger", "integrate", "update", "new"] },
-  "video": { "run": ["md2video", "mcp"], "tags": ["md2video", "video", "film", "animation", "mp4", "scene"] }
+  "video": { "run": ["md2video", "mcp"], "tags": ["md2video", "video", "film", "animation", "mp4", "scene"] },
+  "image": { "run": ["@cybertechmind/md2magic-image", "mcp"], "tags": ["md2image", "image", "picture", "infographic", "carousel", "thumbnail", "post", "blog", "linkedin", "instagram"] }
 }

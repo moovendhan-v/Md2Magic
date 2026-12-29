@@ -1254,5 +1254,69 @@
     "file"
    ]
   }
+ },
+ {
+  "name": "image.image_guide",
+  "description": "How to write images as a Markdown file: sizes, settings, layouts, diagrams, the text of the post, and what makes people stop. Read this before you write one.",
+  "inputs": {
+   "type": "object",
+   "properties": {},
+   "required": []
+  },
+  "reads": true
+ },
+ {
+  "name": "image.find_layout",
+  "description": "Find the layouts that fit what an image should show. Each comes with an example that you can change.",
+  "inputs": {
+   "type": "object",
+   "properties": {
+    "words": {
+     "type": "string",
+     "description": "What the image shows, such as: before and after"
+    }
+   },
+   "required": [
+    "words"
+   ]
+  },
+  "reads": true
+ },
+ {
+  "name": "image.check_images",
+  "description": "Check a file. It names each mistake with its line and how to put it right. Do this after every change, until it says ready.",
+  "inputs": {
+   "type": "object",
+   "properties": {
+    "file": {
+     "type": "string",
+     "description": "The path of the Markdown file"
+    }
+   },
+   "required": [
+    "file"
+   ]
+  },
+  "reads": true
+ },
+ {
+  "name": "image.make_images",
+  "description": "Make all images from a Markdown file that is ready, each in each of its sizes, as PNG, and a PDF for a carousel. It needs Chrome or Edge on this computer. Look at the images afterwards.",
+  "inputs": {
+   "type": "object",
+   "properties": {
+    "file": {
+     "type": "string",
+     "description": "The path of the Markdown file"
+    },
+    "out": {
+     "type": "string",
+     "description": "The path of a folder for them. Without it, beside the file."
+    }
+   },
+   "required": [
+    "file"
+   ]
+  }
  }
 ]

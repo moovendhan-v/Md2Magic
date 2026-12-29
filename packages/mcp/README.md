@@ -32,6 +32,7 @@ It needs Node.js 20 or later.
 | `db.…` | [md2db](https://md2db.cybertechmind.com) | On your computer. It reads the database file of your project |
 | `api.…` | [md2api](https://md2api.cybertechmind.com) | On your computer. It reads the OpenAPI file of your project. `api.integration_plan` says what to update and to add when the API has a new version |
 | `video.…` | [md2video](https://md2video.cybertechmind.com) | On your computer. It writes a film as Markdown, checks it, and makes the MP4 with your Chrome or Edge |
+| `image.…` | [md2image](https://md2image.cybertechmind.com) | On your computer. It writes a post, a carousel or an infographic as Markdown, checks it, and makes the images with your Chrome or Edge |
 | `docs.get_syntax`, `arch.get_syntax`, `md2magic.…` | The website | Over the web, without a key |
 
 `npx md2magic-mcp tools` lists all of them. A product's server starts when one of its tools is used for the first time. Each can still be added alone.

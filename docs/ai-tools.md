@@ -136,6 +136,12 @@ claude mcp add md2api -- npx -y md2api mcp
 claude mcp add md2video -- npx -y md2video@latest mcp
 ```
 
+**Images.** Writes posts, carousels, thumbnails and infographics as one Markdown file, also from a blog post, checks them, and makes the pictures on your computer. [About md2image](https://md2image.cybertechmind.com)
+
+```bash
+claude mcp add md2image -- npx -y @cybertechmind/md2magic-image@latest mcp
+```
+
 **All of them in one.** Your assistant only sees `find_tool` and `use_tool`, and a server starts when it is needed:
 
 ```bash
@@ -155,7 +161,7 @@ With [UTCP](https://utcp.io), an agent calls the tools directly over HTTP. The m
 | `search_slides`, `get_slides_example` | Finds ready-made slides, and gets their Markdown |
 | `validate_slides` | Checks slides, and names problems with their line |
 
-The tools that run on your computer, those of md2db, md2api and md2video among them, come with one command. It adds them to `.utcp_config.json` in your project, and keeps everything else in it:
+The tools that run on your computer, those of md2db, md2api, md2video and md2image among them, come with one command. It adds them to `.utcp_config.json` in your project, and keeps everything else in it:
 
 ```bash
 npx -y md2magic-mcp utcp init
