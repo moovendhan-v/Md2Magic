@@ -1,4 +1,4 @@
-import { Braces, Clapperboard, Database, FileText, Network, Pause, Play, Presentation, RotateCcw, SkipBack, SkipForward, Volume2, VolumeX, X } from "lucide-react";
+import { Braces, Clapperboard, Database, FileText, Image, Network, Pause, Play, Presentation, RotateCcw, SkipBack, SkipForward, Volume2, VolumeX, X } from "lucide-react";
 import { type ComponentProps, useCallback, useEffect, useEffectEvent, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { type Act, STOPS, voiceOf } from "@/lib/site-tour";
@@ -41,6 +41,7 @@ const APPS = [
   { name: "md2db", about: "Why every table is there", icon: Database, look: "bg-[#047857] text-white" },
   { name: "md2api", about: "API docs that people can try", icon: Braces, look: "bg-[#0e7490] text-white" },
   { name: "md2video", about: "Text becomes a film", icon: Clapperboard, look: "bg-[#be123c] text-white" },
+  { name: "md2image", about: "Text becomes every image", icon: Image, look: "bg-[#a21caf] text-white" },
 ];
 
 /** Goes through the landing page by itself: it scrolls, a pointer uses the examples, and a voice says what they are. */
@@ -347,13 +348,13 @@ function Apps({ onAgain, onClose }: { onAgain: () => void; onClose: () => void }
           <h2 className="display font-display text-lg font-extrabold tracking-tight whitespace-nowrap sm:text-4xl">Take the next tour</h2>
           <button type="button" data-play onClick={onAgain} className="flex h-11 shrink-0 items-center gap-2 rounded-lg border border-white/30 px-4 font-medium outline-none hover:bg-white/15 focus-visible:ring-[3px] focus-visible:ring-white"><RotateCcw className="size-4" /> Watch again</button>
         </div>
-        <ul className="grid gap-2 sm:gap-3 lg:grid-cols-6">
+        <ul className="grid gap-2 sm:gap-3 lg:grid-cols-7">
           {APPS.map((a, i) => (
             <li key={a.name} className="animate-in fill-mode-both duration-700 fade-in-0 slide-in-from-bottom-16 motion-reduce:animate-none" style={{ animationDelay: `${i * 70}ms` }}>
-              <a href={`https://${a.name.toLowerCase()}.cybertechmind.com/?tour`} className={`group flex h-full items-center gap-4 rounded-2xl p-3.5 outline-none transition duration-500 focus-visible:ring-[3px] focus-visible:ring-white motion-reduce:transition-none sm:p-5 lg:min-h-56 lg:flex-col lg:items-start hover:-translate-y-1 ${a.look}`}>
+              <a href={`https://${a.name.toLowerCase()}.cybertechmind.com/?tour`} className={`group flex h-full items-center gap-4 rounded-2xl p-3.5 outline-none transition duration-500 focus-visible:ring-[3px] focus-visible:ring-white motion-reduce:transition-none sm:p-5 lg:min-h-56 lg:max-xl:p-4 lg:flex-col lg:items-start hover:-translate-y-1 ${a.look}`}>
                 <a.icon className="size-7 shrink-0 lg:size-9" strokeWidth={1.75} aria-hidden />
                 <span className="min-w-0 flex-1 lg:mt-auto lg:flex-none">
-                  <span className="display block font-display text-lg font-extrabold tracking-tight lg:text-xl">{a.name}</span>
+                  <span className="display block font-display text-lg font-extrabold tracking-tight lg:text-base xl:text-xl">{a.name}</span>
                   <span className="block text-sm leading-snug lg:text-base">{a.about}</span>
                 </span>
                 <span className="flex shrink-0 items-center gap-1.5 text-sm font-semibold"><Play className="size-3.5 fill-current" aria-hidden /> Tour</span>

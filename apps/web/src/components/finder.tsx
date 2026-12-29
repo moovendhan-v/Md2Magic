@@ -25,9 +25,9 @@ export function Finder({ user, repo }: { user: string; repo?: string }) {
   }, []);
   return (
     <Dialog.Root open={open} onOpenChange={setOpen}>
-      <Dialog.Trigger className="flex h-9 items-center gap-2 rounded-lg border bg-card px-2.5 text-sm text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 md:w-64" aria-label="Find a file or repository">
-        <Search className="size-4 shrink-0" aria-hidden /> <span className="flex-1 truncate text-left max-md:hidden">Find a file or repository</span>
-        <kbd className="font-sans text-xs max-md:hidden">{isMac ? "⌘K" : "Ctrl K"}</kbd>
+      <Dialog.Trigger className="flex h-9 items-center gap-2 rounded-lg border bg-card px-2.5 text-sm text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 md:max-lg:w-64 min-[1700px]:w-64" aria-label="Find a file or repository">
+        <Search className="size-4 shrink-0" aria-hidden /> <span className="flex-1 truncate text-left max-md:hidden lg:max-[1700px]:hidden">Find a file or repository</span>
+        <kbd className="font-sans text-xs whitespace-nowrap max-md:hidden lg:max-[1700px]:hidden">{isMac ? "⌘K" : "Ctrl K"}</kbd>
       </Dialog.Trigger>
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-50 bg-black/60 data-[state=open]:animate-in data-[state=open]:fade-in-0 motion-reduce:animate-none" />

@@ -196,7 +196,7 @@ export function Landing() {
               </article>
             ))}
           </div>
-          <div className="grid lg:grid-cols-3">
+          <div className="grid md:grid-cols-2 xl:grid-cols-4">
             {SITES.map(({ info, see, open }) => (
               <article key={info.id} className={`flex flex-col px-4 py-10 sm:px-8 sm:py-14 xl:px-12 ${info.field}`}>
                 <info.icon className="size-12" strokeWidth={1.5} aria-hidden />

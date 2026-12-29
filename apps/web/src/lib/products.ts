@@ -1,4 +1,4 @@
-import { Braces, Clapperboard, Database, FileText, type LucideIcon, Network, Presentation } from "lucide-react";
+import { Braces, Clapperboard, Database, FileText, Image, type LucideIcon, Network, Presentation } from "lucide-react";
 
 export type ProductId = "docs" | "slides" | "arch" | "db" | "api";
 /** The products that have a page here and take the login. */
@@ -101,6 +101,20 @@ export const VIDEO: ProductInfo<"video"> = {
   accent: "text-rose-400",
 };
 
+/** It makes images in the browser, and has nothing to edit in a repository here. */
+export const IMAGE: ProductInfo<"image"> = {
+  id: "image",
+  name: "md2image",
+  makes: "Image",
+  make: "image",
+  icon: Image,
+  text: "One Markdown file becomes every image: posts, carousels, infographics and thumbnails.",
+  points: ["Infographics from blog posts", "Every size from the same words", "Sharp code and diagrams"],
+  color: "text-image",
+  field: "bg-image-field text-white",
+  accent: "text-fuchsia-400",
+};
+
 /** What the first screen shows with an example, in this order. */
 export const SUITE = [...PRODUCTS, DB, API];
 export type SuiteId = (typeof SUITE)[number]["id"];
@@ -110,6 +124,7 @@ export const SITES = [
   { info: DB, href: "https://db.md2magic.cybertechmind.com", see: "https://db.md2magic.cybertechmind.com/?example", open: "See a database", start: "Database docs", from: "from DBML or SQL" },
   { info: API, href: "https://api.md2magic.cybertechmind.com", see: "https://api.md2magic.cybertechmind.com/?example", open: "See an API", start: "API docs", from: "from Swagger or OpenAPI" },
   { info: VIDEO, href: "https://video.md2magic.cybertechmind.com/app", see: "https://video.md2magic.cybertechmind.com", open: "See a film", start: "Video", from: "from Markdown" },
+  { info: IMAGE, href: "https://image.md2magic.cybertechmind.com/app", see: "https://image.md2magic.cybertechmind.com", open: "See an image", start: "Images", from: "from a blog post" },
 ];
 
 /** The task app beside the suite. It opens no files, so it is no product here. */
