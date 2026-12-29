@@ -45,6 +45,11 @@ export const STOPS: Stop[] = [
     says: [[0, "In VS Code, it follows while you type, and nothing is uploaded."]],
   },
   {
+    id: "together", title: "The apps work together", seconds: 11.54, view: "main > section:last-child > :last-child",
+    says: [[0, "An API is one part of the story."], [2.34, "md2db explains the database behind it."], [5.94, "md2arch draws the system around it."], [8.66, "And Md2Magic shows all of it on one page."]],
+    apps: ["", "md2db", "md2arch", "Md2Magic"],
+  },
+  {
     id: "end", title: "That's the tour", seconds: 4.55, view: "main > section:last-child > :last-child",
     says: [[0, "That's the tour."], [1.22, "It's free. Look at the example, or open a file of your own."]],
   },
