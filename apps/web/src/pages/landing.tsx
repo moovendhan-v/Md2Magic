@@ -65,32 +65,33 @@ export function Landing() {
       <header className="flex h-14 items-center gap-1.5 px-3">
         <AppSwitcher />
         <Logo />
-        <nav aria-label="Page" className="ml-6 flex gap-6 text-sm text-muted-foreground max-md:hidden">
+        <nav aria-label="Page" className="ml-6 flex gap-6 text-sm text-muted-foreground max-lg:hidden">
           <a href="#why" className="hover:text-foreground">Why</a>
           <a href="#learn" className="hover:text-foreground">Learn with AI</a>
-          <a href="#databases" className="hover:text-foreground max-lg:hidden">Databases</a>
-          <a href="#new" className="hover:text-foreground max-lg:hidden">APIs</a>
+          <a href="#databases" className="hover:text-foreground max-xl:hidden">Databases</a>
+          <a href="#new" className="hover:text-foreground max-xl:hidden">APIs</a>
           <a href="#how" className="hover:text-foreground">How it works</a>
           <a href="#yours" className="hover:text-foreground">No lock-in</a>
           <a href="#apps" className="hover:text-foreground">Apps</a>
-          <a href="#tasks" className="hover:text-foreground max-lg:hidden">Tasks</a>
+          <a href="#tasks" className="hover:text-foreground max-xl:hidden">Tasks</a>
           <Link to="/docs" className="hover:text-foreground">Documentation</Link>
-          <Link to="/about" className="hover:text-foreground max-lg:hidden">About</Link>
+          <Link to="/about" className="hover:text-foreground max-xl:hidden">About</Link>
         </nav>
         <span className="flex-1" />
         <ThemeToggle />
+        <Button variant="ghost" size="icon" className="max-sm:hidden md:size-10 md:[&_svg]:size-5" asChild><a href="https://github.com/moovendhan-v/Md2Magic" aria-label="Md2Magic on GitHub" title="Md2Magic on GitHub"><GitHubIcon className="size-5" /></a></Button>
         <Button variant="outline" className="h-10 px-4" asChild>{signedIn ? <Link to="/dashboard">Dashboard</Link> : <Link to="/login">Sign in</Link>}</Button>
       </header>
 
       <main>
         <section>
-          <div className="mx-auto grid max-w-7xl gap-6 px-4 pt-8 pb-9 sm:px-8 sm:pt-12 sm:pb-12 lg:grid-cols-[minmax(0,7fr)_minmax(0,4fr)] lg:items-end lg:gap-12">
-            <h1 className="font-display text-[clamp(2.25rem,5.2vw,4rem)] leading-[1.03] font-extrabold tracking-[-0.02em] text-balance">
-              Write plain text. Show documents, decks, diagrams, databases and APIs.
+          <div className="mx-auto grid max-w-7xl gap-6 px-4 pt-10 pb-10 sm:px-8 sm:pt-18 lg:grid-cols-[minmax(0,7fr)_minmax(0,4fr)] lg:items-end lg:gap-12 lg:pb-14">
+            <h1 className="font-display text-[clamp(2.4rem,5.6vw,4.6rem)] leading-[1.03] font-extrabold tracking-[-0.022em] text-balance">
+              Write plain text. Show everything.
             </h1>
             <div>
-              <p className="text-lg leading-relaxed text-muted-foreground">Five free apps that explain a system straight from the files in your GitHub repository, for people and for their AI.</p>
-              <div className="mt-5 flex flex-wrap gap-3">
+              <p className="text-lg leading-relaxed text-muted-foreground">Seven free apps turn files in your GitHub repository into documents, decks, diagrams, database and API docs, films and images.</p>
+              <div className="mt-6 flex flex-wrap gap-3">
                 {start("h-12 px-6 text-base")}
                 <Button size="lg" variant="outline" className="h-12 px-6 text-base" asChild><a href="#film"><Play className="fill-current" /> Watch the film</a></Button>
               </div>

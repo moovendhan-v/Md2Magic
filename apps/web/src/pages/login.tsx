@@ -3,7 +3,7 @@ import { getRouteApi } from "@tanstack/react-router";
 import { GitHubIcon, Logo } from "@/components/brand";
 import { Button } from "@/components/ui/button";
 import { loginUrl, meQuery } from "@/lib/api";
-import { SUITE, productInfo, IMAGE, VIDEO } from "@/lib/products";
+import { SUITE, productInfo } from "@/lib/products";
 
 const route = getRouteApi("/login");
 
@@ -14,7 +14,7 @@ export function Login() {
   return (
     <div className="grid min-h-dvh max-lg:grid-rows-[auto_1fr] lg:grid-cols-2">
       <aside aria-label="Apps" className="grid grid-cols-7 lg:grid-cols-1">
-        {[...SUITE, VIDEO, IMAGE].map((p) => (
+        {SUITE.map((p) => (
           <div key={p.id} className={`flex flex-col justify-end min-w-0 gap-1 p-3 sm:p-4 lg:px-12 lg:py-3 ${p.field}`}>
             <p.icon className="mb-2 size-7 lg:mb-1 lg:size-6" strokeWidth={1.5} aria-hidden />
             <span className="font-display font-extrabold tracking-tight max-sm:text-xs max-[430px]:sr-only lg:text-xl">{p.name}</span>
