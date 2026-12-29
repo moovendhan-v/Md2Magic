@@ -1,6 +1,6 @@
 import { CircleAlert, Download, FileDown, Film as FilmIcon, FolderOpen, Info, Loader2, Shapes, Sparkles, X } from "lucide-react";
 import { DropdownMenu } from "radix-ui";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { ANIMATIONS } from "@/animations";
 import { AskAi } from "@/components/ask-ai";
 import { Gallery } from "@/components/gallery";
@@ -8,7 +8,7 @@ import { Player } from "@/components/player";
 import { Button } from "@/components/ui/button";
 import { picturesOf, type Drawn } from "@/lib/ask";
 import { check, type Note } from "@/lib/check";
-import { readFilm } from "@/lib/film";
+import { readFilm, type Film } from "@/lib/film";
 import { iconsFor, iconTest, type Icons } from "@/lib/icons";
 import { local } from "@/lib/local";
 import { fontsReady } from "@/lib/paint";
@@ -41,6 +41,8 @@ function Choice({ name, value, of, onPick }: { name: string; value: string; of: 
 }
 
 type Work = { what: "voice"; news: VoiceNews; of: number } | { what: "file"; part: number };
+
+const iconNames = (film: Film) => [...new Set(film.scenes.flatMap((s) => [...s.items, ...(s.columns?.flatMap((c) => c.items) ?? [])].flatMap((i) => i.icon ?? [])))];
 
 export function App() {
   const [md, setMd] = useState(kept);
@@ -116,9 +118,9 @@ export function App() {
   useEffect(() => {
     let gone = false;
     setDrawing(true);
-    const named = film.scenes.flatMap((s) => [...s.items, ...(s.columns?.flatMap((c) => c.items) ?? [])].flatMap((i) => i.icon ?? []));
-    const drawnIcons = iconsFor([...new Set(named)]).then((v) => { if (!gone) setIcons(v); }, () => {});
-    if (named.length) void iconTest().then((is) => gone || setIsIcon(() => is), () => {});
+    const names = iconNames(film);
+    const drawnIcons = iconsFor(names).then((v) => { if (!gone) setIcons(v); }, () => {});
+    if (names.length) void iconTest().then((is) => gone || setIsIcon(() => is), () => {});
     void Promise.all([picturesOf(film), drawnIcons]).then(([v]) => {
       if (gone) return;
       setPictures(v);
@@ -133,8 +135,6 @@ export function App() {
   const [work, setWork] = useState<Work | null>(null);
   const [problem, setProblem] = useState("");
   const stop = useRef<AbortController>(undefined);
-  const newest = useRef({ film, ready, music });
-  useEffect(() => void (newest.current = { film, ready, music }));
 
   /** Has the voice made, if it isn't. False if that was stopped or did not work. */
   const voice = async (signal: AbortSignal) => {
@@ -162,31 +162,36 @@ export function App() {
     run(async (signal) => {
       const name = `${fileName(film.title)}.mp4`;
       const disk = local?.makes ? undefined : await placeFor(name, timed.length).catch((e) => { throw e?.name === "AbortError" ? new CantSave("The video was not made, because no place was chosen for it.") : e; });
-      await voice(signal);
-      setWork({ what: "file", part: 0 });
-      const all = soundsOf(film);
-      const now = { ...newest.current.ready, timed: timeFilm(film, (l) => all.get(l)?.duration) };
-      const video = await saveFilm(now, all, newest.current.music, (part) => setWork({ what: "file", part }), signal, subtitles, disk);
-      if (video && local?.makes) await local.give(video);
-      else if (video) download(video, name);
+      try {
+        await voice(signal);
+        // All of it is asked for again, although most is known: what the page shows can be of another moment than this film.
+        const [parts, icons, sound] = await Promise.all([picturesOf(film), iconsFor(iconNames(film)), musicOf(film)?.catch(() => { throw new CantSave("The music could not be loaded."); }) ?? null, fontsReady()]);
+        for (const [id, why] of parts.problems) throw new CantSave(`“${film.scenes[id].title || `Scene ${id + 1}`}”: ${why}`);
+        setWork({ what: "file", part: 0 });
+        const all = soundsOf(film);
+        const now = { timed: timeFilm(film, (l) => all.get(l)?.duration), icons, drawn: parts.drawn, fonts: true };
+        const video = await saveFilm(now, all, sound, (part) => setWork({ what: "file", part }), signal, subtitles, disk);
+        if (video && local?.makes) await local.give(video);
+        else if (video) download(video, name);
+      } catch (e) {
+        // What is half there is thrown away. If it is closed already, there is nothing to do.
+        await disk?.abort().catch(() => {});
+        throw e;
+      }
     });
 
   // `npx md2video make`: no window and nobody who clicks.
   const began = useRef(false);
-  const start = useCallback(async () => {
-    if (!(await save())) return;
-    void local?.tell({ done: true });
-  }, [film, ready, music]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
-    if (!local?.makes || began.current || !calm || drawing || !fonts || (film.settings.music !== "none" && !music)) return;
+    if (!local?.makes || began.current || !film.scenes.length) return;
     began.current = true;
-    void start();
-  }, [calm, drawing, fonts, music, film, start]);
+    void save().then((is) => { if (is) void local?.tell({ done: true }); });
+  }, [film]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (!local?.makes) return;
-    if (problem || pictures.problems.size) void local.tell({ error: problem || [...pictures.problems.values()].join(" ") });
+    if (problem) void local.tell({ error: problem });
     else if (work) void local.tell(work.what === "file" ? { video: work.part } : { voice: work.of - work.news.left, of: work.of, loading: work.news.loading });
-  }, [work, problem, pictures]);
+  }, [work, problem]);
 
   const pick = (name: string) => (value: string) => setMd((m) => setSetting(m, name, value));
   const { settings } = film;

@@ -21,7 +21,7 @@ md2video turns one Markdown file into a film, in the browser of the person who w
 ## Steps
 
 - [x] **1. Proof.** One file becomes an MP4 with a voice.
-- [ ] **2. The app and the format**
+- [x] **2. The app and the format**
   - [x] `version` in the file
   - [x] Messages with the number of the line, for people and for AI
   - [x] More than 20 animations, with a gallery
@@ -32,7 +32,7 @@ md2video turns one Markdown file into a film, in the browser of the person who w
   - [x] The npm package `md2video`: open a file, check it, make the MP4 without a window, find an animation by its meaning
   - [x] An MCP server in the same package, for Claude Code and others
   - [ ] First publication on npm. After that each new version is published by GitHub, without a password
-  - [ ] Finding slides of md2slides by meaning from here too
+  - [ ] Finding slides of md2slides and styles of md2arch by meaning from here too
 - [ ] **4. People contribute**
   - [x] One folder for each animation, found by itself
   - [ ] A page for each contributor, as in md2slides

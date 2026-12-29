@@ -58,3 +58,12 @@ test("the MCP server", { skip }, () => {
   assert.equal(got[3].result.isError, true);
   assert.equal(got[4].error.code, -32601);
 });
+test("a video from the terminal", { skip }, () => {
+  const file = join(dir, "short.md");
+  writeFileSync(file, "---\nvoice: none\nmusic: none\nformat: square\ncredit: false\n---\n# Short\n");
+  const out = join(dir, "short.mp4");
+  assert.equal(run("make", file, "--out", out).trim(), out);
+  const video = readFileSync(out);
+  assert.equal(video.toString("latin1", 4, 8), "ftyp");
+  assert.ok(video.length > 10_000);
+});
