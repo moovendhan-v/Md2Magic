@@ -7,13 +7,13 @@
 1. Find the file: openapi.yaml, openapi.json or swagger.json in the repository, or an address of the server such as /openapi.json or /v3/api-docs. Swagger 2.0 and OpenAPI 3.0, 3.1 and 3.2 are read, in one file or in many, and Markdown with an ```openapi block.
 2. Give each endpoint a `summary` (at most eight words) and a `description` that says when somebody needs it. Look in the code, the tests and `git log`. If you can't find the reason, don't make one up: list it as a question.
 3. Give fields a `description` and `examples` when their name is not enough, and write limits as `minimum`, `maxLength`, `enum` and `pattern`.
-4. Run `npx -y md2api check`. It names mistakes and endpoints without an explanation.
-5. Before a change is merged, run `npx -y md2api changes main --fail`. It names what can break programs that use the API.
+4. Run `npx -y @cybertechmind/md2magic-api check`. It names mistakes and endpoints without an explanation.
+5. Before a change is merged, run `npx -y @cybertechmind/md2magic-api changes main --fail`. It names what can break programs that use the API.
 6. Give the link: https://md2api.cybertechmind.com/?repo=OWNER/REPO&file=openapi.yaml (public repositories). Add `&op=POST /parcels` for one endpoint.
 
 ## MCP
 
-`npx -y md2api mcp` is a local MCP server that only reads. Tools: api_overview, endpoint, search_api, model, request_example, check_json, integration_plan, api_changes, unexplained_endpoints.
+`npx -y @cybertechmind/md2magic-api mcp` is a local MCP server that only reads. Tools: api_overview, endpoint, search_api, model, request_example, check_json, integration_plan, api_changes, unexplained_endpoints.
 
 ## More
 

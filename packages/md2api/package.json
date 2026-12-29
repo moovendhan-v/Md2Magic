@@ -1,10 +1,10 @@
 {
-  "name": "md2api",
-  "version": "0.1.1",
+  "name": "@cybertechmind/md2magic-api",
+  "version": "0.1.2",
   "description": "Your OpenAPI or Swagger file as docs, a mock server, a check for breaking changes, and an MCP server for your AI.",
   "license": "MIT",
   "type": "module",
-  "bin": { "md2api": "dist/index.js" },
+  "bin": { "md2api": "dist/index.js", "md2magic-api": "dist/index.js" },
   "files": ["dist", "README.md", "LICENSE"],
   "engines": { "node": ">=22" },
   "repository": { "type": "git", "url": "git+https://github.com/moovendhan-v/md2api.git", "directory": "packages/md2api" },
