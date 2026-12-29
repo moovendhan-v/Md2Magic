@@ -1,6 +1,7 @@
 // The app switcher. The gateway adds it to every page of the products for people who are signed in,
 // and they only say where it goes: into the [data-md2magic-slot] in their top left corner. A page without one
-// gets none. It lives in a shadow root: styles don't mix either way.
+// gets none. In [data-md2magic-repo], in the bottom left corner, it shows the repository that all apps work in.
+// The app hears of another one with the event "md2magic:repo". Both live in a shadow root: styles don't mix either way.
 (() => {
   const { apps, current } = JSON.parse(document.currentScript.dataset.md2magic);
   const INFO = {
@@ -72,7 +73,96 @@
     place();
     new MutationObserver(place).observe(document.body, { childList: true, subtree: true });
   }
+  /** The repository of all apps, and a frame of Md2Magic to choose another one. The frame has the login, and this page does not. */
+  function addRepo() {
+    const hub = new URL(apps.hub).origin;
+    const chosen = () => /(?:^|;\s*)md2magic_repo=([\w.-]+\/[\w.-]+)/.exec(document.cookie)?.[1] ?? "";
+    const host = document.createElement("md2magic-repo");
+    const root = host.attachShadow({ mode: "open" });
+    root.innerHTML = `<style>
+      :host { all: initial; position: relative; z-index: 60; display: block; min-width: 0; color: inherit; font: 13px/1.35 ui-sans-serif, system-ui, sans-serif; }
+      @media print { :host { display: none; } }
+      button { font: inherit; color: inherit; display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 6px 10px; border: 1px solid #8884; border-radius: 10px; background: none; text-align: left; cursor: pointer; outline: none; }
+      button:hover, button[aria-expanded=true] { background: #8882; }
+      button:focus-visible { box-shadow: 0 0 0 2px #3b82f6; }
+      svg { width: 16px; height: 16px; flex: none; opacity: .75; }
+      span { min-width: 0; flex: 1; }
+      small { display: block; font-size: 11px; opacity: .65; }
+      b { display: block; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      :host([data-rail]) button { width: 40px; min-height: 40px; padding: 0; justify-content: center; border: 0; }
+      :host([data-rail]) :is(span, .more) { display: none; }
+      iframe { position: fixed; width: min(320px, calc(100vw - 16px)); height: min(460px, calc(100vh - 80px)); border: 1px solid #8886; border-radius: 12px; background: Canvas; outline: none; box-shadow: 0 12px 32px #0006; }
+    </style><button type="button" aria-expanded="false">${icon('<path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.7-.9L9.6 3.9A2 2 0 0 0 7.9 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2z"/>')}<span><small>Repository for all apps</small><b></b></span><svg class="more" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 15 5 5 5-5M7 9l5-5 5 5"/></svg></button>`;
+    const button = root.querySelector("button");
+    const name = () => {
+      const repo = chosen();
+      root.querySelector("b").textContent = repo.split("/")[1] || "Choose one";
+      button.title = `${repo ? `${repo}. ` : ""}Choose the repository for all apps`;
+      button.setAttribute("aria-label", button.title);
+    };
+    let frame = null;
+    const dark = () => {
+      const [r, g, b] = (getComputedStyle(host).color.match(/[\d.]+/g) ?? [0, 0, 0]).map(Number);
+      // The text of the page is light when its ground is dark. Newer browsers write it as oklch(0.98 0 0).
+      return getComputedStyle(host).color.startsWith("rgb") ? r + g + b > 382 : r > (r > 1 ? 50 : 0.5);
+    };
+    const close = () => {
+      frame?.remove();
+      frame = null;
+      button.setAttribute("aria-expanded", "false");
+    };
+    button.addEventListener("click", () => {
+      if (frame) return close();
+      const at = button.getBoundingClientRect();
+      frame = document.createElement("iframe");
+      frame.title = "Choose the repository for all apps";
+      frame.src = `${hub}/shelf`;
+      frame.style.left = `${Math.max(8, Math.min(at.left, innerWidth - 328))}px`;
+      if (at.top > innerHeight / 2) frame.style.bottom = `${innerHeight - at.top + 6}px`;
+      else frame.style.top = `${at.bottom + 6}px`;
+      root.append(frame);
+      button.setAttribute("aria-expanded", "true");
+    });
+    addEventListener("message", ({ source, origin, data }) => {
+      if (!frame || source !== frame.contentWindow || origin !== hub) return;
+      if (data?.type === "md2magic:ready") {
+        source.postMessage({ type: "md2magic:shelf", mode: "repos", dark: dark() }, hub);
+        frame.focus();
+      } else if (data?.type === "md2magic:repo") {
+        close();
+        button.focus();
+        changed();
+      }
+    });
+    let last = chosen();
+    // Also when another tab chose another one, or a link opened a file of it.
+    const changed = () => {
+      name();
+      if (chosen() === last) return;
+      last = chosen();
+      if (last) dispatchEvent(new CustomEvent("md2magic:repo", { detail: last }));
+    };
+    addEventListener("focus", changed);
+    addEventListener("md2magic:chosen", () => { last = chosen(); name(); });
+    root.addEventListener("keydown", (e) => {
+      e.stopPropagation();
+      if (e.key === "Escape") close();
+    });
+    document.addEventListener("pointerdown", (e) => e.target !== host && close(), true);
+    name();
+    const place = () => {
+      const slot = document.querySelector("[data-md2magic-repo]");
+      host.toggleAttribute("data-rail", slot?.dataset.md2magicRepo === "rail");
+      if (host.parentNode === slot) return;
+      close();
+      if (slot) slot.append(host);
+      else host.remove();
+    };
+    place();
+    new MutationObserver(place).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["data-md2magic-repo"] });
+  }
+  const start = () => { add(); addRepo(); };
   // After the app has taken over its page, so it finds the page as it was sent.
-  if (document.readyState === "complete") add();
-  else addEventListener("load", add, { once: true });
+  if (document.readyState === "complete") start();
+  else addEventListener("load", start, { once: true });
 })();

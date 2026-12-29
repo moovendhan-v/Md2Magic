@@ -4,7 +4,7 @@ import type { Request, Response } from "express";
 import { Config } from "./config.js";
 import { GitHubService } from "./github.service.js";
 import { check } from "./products.js";
-import { SESSION_COOKIE, STATE_COOKIE, clearedSession, readCookie, sessionCookie, stateCookie } from "./session.js";
+import { SESSION_COOKIE, STATE_COOKIE, cleared, readCookie, sessionCookie, stateCookie } from "./session.js";
 import { SessionsService } from "./sessions.service.js";
 
 const same = (a: string, b: string) => a.length === b.length && crypto.timingSafeEqual(Buffer.from(a), Buffer.from(b));
@@ -67,7 +67,7 @@ export class AuthController {
   async logout(@Req() req: Request, @Res({ passthrough: true }) res: Response) {
     if (req.headers.origin !== this.config.origin) throw new ForbiddenException("Wrong origin");
     await this.sessions.end(req.headers.cookie);
-    res.setHeader("set-cookie", clearedSession(this.config));
+    res.setHeader("set-cookie", cleared(this.config));
     return { ok: true };
   }
 

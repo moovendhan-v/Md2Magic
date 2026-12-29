@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { Lock, Search } from "lucide-react";
+import { FolderGit2, Lock, Search } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -54,6 +54,12 @@ export function RepoList({ current }: { current?: string }) {
             );
           })}
         </ul>
+      )}
+      {current && repos.data && (
+        <div className="mt-2 flex items-center gap-2.5 rounded-xl border bg-card px-3 py-2.5 max-lg:order-first max-lg:mt-0 max-lg:mb-3">
+          <FolderGit2 className="size-4 shrink-0 text-blue-600 dark:text-blue-400" aria-hidden />
+          <p className="min-w-0 flex-1 text-xs text-muted-foreground">Open in every app<span className="block truncate text-sm font-medium text-foreground" title={current}>{current.split("/")[1]}</span></p>
+        </div>
       )}
     </section>
   );

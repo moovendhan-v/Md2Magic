@@ -1,4 +1,5 @@
 import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
+import { useEffect } from "react";
 import { useSearch } from "@tanstack/react-router";
 import { AppNav } from "@/components/app-nav";
 import { AppSwitcher } from "@/components/app-switcher";
@@ -10,15 +11,19 @@ import { RecentFiles } from "@/components/recent-files";
 import { RepoList } from "@/components/repo-list";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { UserMenu } from "@/components/user-menu";
+import { chooseRepo, useChosenRepo } from "@/lib/chosen";
 import { meQuery, reposQuery } from "@/lib/api";
 
 export function Dashboard() {
   const { user } = useSuspenseQuery(meQuery).data;
   const { repo, show } = useSearch({ from: "/dashboard" });
   const repos = useQuery(reposQuery);
+  const chosen = useChosenRepo();
+  // What is open here is what the other apps open with.
+  useEffect(() => { if (repo) chooseRepo(repo); }, [repo]);
   if (!user) return null;
-  // Wide windows show both sides, so the last pushed repository is open from the start.
-  const current = repo ?? repos.data?.[0]?.id;
+  // Wide windows show both sides, so the chosen repository is open from the start, or the last pushed one.
+  const current = repo ?? (chosen && repos.data?.some((r) => r.id === chosen) ? chosen : repos.data?.[0]?.id);
   return (
     <div className="flex min-h-dvh flex-col lg:h-dvh">
       <header className="flex h-14 shrink-0 items-center gap-1.5 border-b px-3">

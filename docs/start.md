@@ -61,6 +61,29 @@ From an event to a phone
 ```
 `````
 
+## One repository for all apps
+<!-- covers: apps/web/src/lib/chosen.ts, apps/web/src/shelf/main.tsx -->
+
+You work in one repository at a time, and choose it once: on the dashboard, or at the bottom left of each app. Every app then opens with the files of that repository. When you choose another one, all of them follow. The list only keeps an old repository if something in it is open or not saved yet.
+
+A file can also use a part of another file of the repository:
+
+```md
+## Our prices
+
+![](talks/launch.md#3)
+```
+
+| Link | What it takes |
+| --- | --- |
+| `deck.md#3` | The third slide |
+| `notes.md#checkout` | What is below the heading “Checkout” |
+| `notes.md#diagram-2` | The second diagram. Also `list-1`, `table-1` and `code-1` |
+
+md2video and md2image show the part itself, as it is in the other file now. You don't have to write the link: press **Repository** at the bottom left, open the file, and click the slide or the diagram. A picture inside such a slide has to be a link, or a picture that you also choose under **Media** or **Pictures**.
+
+This works on the addresses below `md2magic.cybertechmind.com`, with one login. An app at an address of its own, such as `md2video.cybertechmind.com`, doesn't know your repositories.
+
 ## Use only one of them
 
 Nothing has to be combined. A plain Markdown file is a document, a file with `app: md2slides` at the top is a deck, and a file with `md2arch` blocks is a set of diagrams. Each app also works on its own.
