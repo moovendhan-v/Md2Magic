@@ -2,7 +2,7 @@
 
 ## Next
 
-- Show a part of another file on a slide: `![](../docs/notes.md#checkout)` takes the list, table, diagram or code below that heading, and `![](other.md#3)` a whole slide. It follows the file while you edit it.
+- Show a part of another file on a slide: `![](../docs/notes.md#checkout)` takes the list, table, diagram or code below that heading, and `![](other.md#3)` a whole slide. It follows the file while you edit it. Only Markdown files that the deck links to are read.
 
 ## 0.3.14 — 2026-12-25
 
