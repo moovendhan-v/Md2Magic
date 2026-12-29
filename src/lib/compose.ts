@@ -295,4 +295,4 @@ export function paint(c: Ctx, { doc, icons, media, drawn }: Ready, sheet: Sheet,
 }
 
 /** The fonts of the images, which a browser only loads once something is written with them. */
-export const fontsReady = () => Promise.all(["800 60px 'Archivo Variable'", "500 30px 'Geist Variable'", "650 30px 'Geist Variable'", "500 30px 'Geist Mono Variable'", "600 30px 'Source Serif 4 Variable'"].map((f) => document.fonts.load(f)));
+export const fontsReady = () => Promise.all(["800 60px 'Archivo Variable'", "500 30px 'Geist Variable'", "650 30px 'Geist Variable'", "500 30px 'Geist Mono Variable'", "600 30px 'Source Serif 4 Variable'"].map((f) => document.fonts.load(f))).catch(() => { throw new Error("The letters of the images could not be loaded. Are you online? Then load this page again: your text stays."); });
