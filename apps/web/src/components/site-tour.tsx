@@ -14,6 +14,9 @@ const OFFER = 3000;
 const IDLE = 2500;
 /** Black that fades out upwards, without an edge. White text on its lower half can be read on every colour of the page. */
 const SHADE = { backgroundImage: "linear-gradient(to top, rgb(0 0 0 / .94), rgb(0 0 0 / .91) 32%, rgb(0 0 0 / .82) 52%, rgb(0 0 0 / .46) 74%, rgb(0 0 0 / .14) 91%, transparent)" };
+/** The buttons in the middle can be over anything, so they bring their own black. */
+const MIDDLE = "border border-white/20 bg-black/65 backdrop-blur-sm hover:bg-black/85 active:scale-95";
+const SMALL = "size-11 hover:bg-white/15 [&>svg]:size-5";
 const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 const find = (selector: string) => document.querySelector<HTMLElement>(selector);
 const hasIt = (el: Element, act: Pick<Act, "until">) => !!act.until && el.getAttribute(act.until[0]) === act.until[1];
@@ -38,7 +41,7 @@ export function SiteTour() {
   const [over, setOver] = useState(false);
   const [quiet, setQuiet] = useState(() => { try { return !!localStorage.getItem(QUIET); } catch { return false; } });
   const offered = useOffer();
-  /** The buttons are there while someone moves the mouse or presses a key, and always when it is paused. */
+  /** The buttons in the middle and at the bottom are there while someone moves the mouse or presses a key, and always when it is paused. */
   const [near, setNear] = useState(false);
   const bar = useRef<HTMLDivElement>(null);
   const line = useRef<HTMLDivElement>(null);
@@ -102,6 +105,7 @@ export function SiteTour() {
     setPlays(false);
     setAt(null);
   };
+  const hidden = useEffectEvent(() => plays && !near);
   const finish = useEffectEvent(() => {
     if (!last) return to(at! + 1);
     setPlays(false);
@@ -240,7 +244,13 @@ export function SiteTour() {
     document.body.setAttribute("data-touring", "");
     const ended = new AbortController();
     const by = { signal: ended.signal, passive: true, capture: true };
-    const own = (e: Event) => { if (e.isTrusted && (e.type === "wheel" || !bar.current?.contains(e.target as Node))) pause(); };
+    const own = (e: Event) => {
+      const tap = e.type === "pointerdown";
+      if (!e.isTrusted || (e.type !== "wheel" && (e.target as Element).closest?.("[data-guide]"))) return;
+      // As in a video: the first tap only brings the buttons.
+      if (tap && (e as PointerEvent).pointerType === "touch" && hidden()) return;
+      pause();
+    };
     let timer = 0;
     const show = () => { setNear(true); clearTimeout(timer); timer = window.setTimeout(() => setNear(false), IDLE); };
     // Not for what the tour presses itself.
@@ -249,7 +259,7 @@ export function SiteTour() {
     for (const type of ["wheel", "touchmove", "pointerdown"]) addEventListener(type, own, by);
     addEventListener("keydown", (e) => { show(); key(e); }, { signal: ended.signal });
     addEventListener("pointerdown", (e) => { if (e.isTrusted) show(); }, by);
-    bar.current?.querySelector<HTMLElement>("[data-play]")?.focus({ preventScroll: true });
+    find("[data-play]")?.focus({ preventScroll: true });
     return () => { clearTimeout(timer); ended.abort(); document.body.removeAttribute("data-touring"); };
   }, [open]);
   useEffect(() => () => { voice.current?.pause(); cancelAnimationFrame(glide.current); }, []);
@@ -277,7 +287,12 @@ export function SiteTour() {
             <svg viewBox="0 0 24 24" className="size-9 drop-shadow-lg"><path d="M4 2.5 20 11l-6.8 2.1L9.6 20z" className="fill-zinc-950 stroke-white" strokeWidth={1.6} strokeLinejoin="round" /></svg>
             <span className="absolute -top-5 -left-4 size-12 rounded-full border-4 border-white bg-zinc-950/30 opacity-0" />
           </div>
-          <section aria-label="Tour" className="pointer-events-none fixed inset-x-0 bottom-0 z-[60] animate-in pt-24 text-white duration-700 fade-in-0 slide-in-from-bottom-24 motion-reduce:animate-none" style={SHADE}>
+          <div data-guide role="group" aria-label="Tour buttons" className={`pointer-events-none fixed inset-0 z-[60] flex items-center justify-center gap-5 bg-black/25 text-white transition-opacity duration-300 sm:gap-10 ${shown ? "" : "opacity-0"}`}>
+            <Control label="Back" disabled={!at} className={`size-14 [&>svg]:size-6 ${MIDDLE} ${shown ? "pointer-events-auto" : ""}`} onClick={() => to(at! - 1)}><SkipBack className="fill-current" /></Control>
+            <Control label={over ? "Again" : plays ? "Pause" : "Play"} data-play className={`size-20 [&>svg]:size-9 ${MIDDLE} ${shown ? "pointer-events-auto" : ""}`} onClick={toggle}>{over ? <RotateCcw /> : plays ? <Pause className="fill-current" /> : <Play className="ml-1 fill-current" />}</Control>
+            <Control label="Next" disabled={last} className={`size-14 [&>svg]:size-6 ${MIDDLE} ${shown ? "pointer-events-auto" : ""}`} onClick={() => to(at! + 1)}><SkipForward className="fill-current" /></Control>
+          </div>
+          <section data-guide aria-label="Tour" className="pointer-events-none fixed inset-x-0 bottom-0 z-[60] animate-in pt-24 text-white duration-700 fade-in-0 slide-in-from-bottom-24 motion-reduce:animate-none" style={SHADE}>
             <div ref={bar} className="mx-auto max-w-7xl px-4 pb-[max(.5rem,env(safe-area-inset-bottom))] sm:px-8">
               <div className={`flex min-h-18 items-end justify-center transition-transform duration-500 ease-[cubic-bezier(.16,1,.3,1)] motion-reduce:transition-none sm:min-h-20 ${shown ? "" : "translate-y-9"}`}>
                 <p key={`${at} ${said}`} aria-live={plays && !quiet ? "off" : "polite"} className="max-w-3xl animate-in text-center text-xl leading-snug font-medium text-balance duration-300 fade-in-0 slide-in-from-bottom-2 motion-reduce:animate-none sm:text-2xl">{stop.says[said][1]}</p>
@@ -291,16 +306,13 @@ export function SiteTour() {
                   ))}
                 </div>
                 <div className="-mx-2.5 mt-1 flex items-center">
-                  <Control label={over ? "Again" : plays ? "Pause" : "Play"} data-play onClick={toggle}>{over ? <RotateCcw /> : plays ? <Pause className="fill-current" /> : <Play className="fill-current" />}</Control>
-                  <Control label="Back" disabled={!at} onClick={() => to(at! - 1)}><SkipBack className="fill-current" /></Control>
-                  <Control label="Next" disabled={last} onClick={() => to(at! + 1)}><SkipForward className="fill-current" /></Control>
-                  <span className="ml-2 min-w-0 truncate text-sm text-white/80 tabular-nums">{at! + 1} of {STOPS.length}<span className="max-sm:hidden"> · {stop.title}</span></span>
-                  <Control label={quiet ? "Turn the voice on" : "Turn the voice off"} className="ml-auto" onClick={() => {
+                  <span className="min-w-0 truncate pl-2.5 text-sm text-white/80 tabular-nums">{at! + 1} of {STOPS.length}<span className="max-sm:hidden"> · {stop.title}</span></span>
+                  <Control label={quiet ? "Turn the voice on" : "Turn the voice off"} className={`ml-auto ${SMALL}`} onClick={() => {
                     if (voice.current) voice.current.muted = !quiet;
                     setQuiet(!quiet);
                     try { if (quiet) localStorage.removeItem(QUIET); else localStorage.setItem(QUIET, "1"); } catch { /* It holds until the page is left. */ }
                   }}>{quiet ? <VolumeX /> : <Volume2 />}</Control>
-                  <Control label="End the tour" onClick={close}><X /></Control>
+                  <Control label="End the tour" className={SMALL} onClick={close}><X /></Control>
                 </div>
               </div>
             </div>
@@ -313,7 +325,7 @@ export function SiteTour() {
 }
 
 function Control({ label, className = "", ...rest }: { label: string } & ComponentProps<"button">) {
-  return <button type="button" aria-label={label} title={label} className={`grid size-11 shrink-0 place-items-center rounded-full outline-none transition-colors hover:bg-white/15 focus-visible:ring-3 focus-visible:ring-white disabled:opacity-40 [&>svg]:size-5 ${className}`} {...rest} />;
+  return <button type="button" aria-label={label} title={label} className={`grid shrink-0 place-items-center rounded-full outline-none transition focus-visible:ring-3 focus-visible:ring-white disabled:opacity-40 ${className}`} {...rest} />;
 }
 
 /** The tour is offered after a moment, at the top of the page, and not to someone who is writing. A link with ?tour offers it at once. */
