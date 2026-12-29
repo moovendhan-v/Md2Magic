@@ -1,6 +1,6 @@
 {
   "name": "md2video",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "One Markdown file becomes an animated video with a voice, on your own computer. With diagrams, slides, subtitles and music, and an MCP server for your AI.",
   "license": "MIT",
   "type": "module",
