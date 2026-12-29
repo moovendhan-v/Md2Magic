@@ -31,7 +31,7 @@ export function LandingPage() {
         <Questions />
         <End signedIn={signedIn} />
       </main>
-      <Tour stops={STOPS} />
+      <Tour here="md2slides" stops={STOPS} />
       <LandingFooter />
     </div>
   );
