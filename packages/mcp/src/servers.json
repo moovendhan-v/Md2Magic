@@ -1,8 +1,8 @@
 {
-  "slides": { "run": ["md2slides-mcp@0.2.45"], "tags": ["md2slides", "slides", "deck", "presentation", "talk"] },
-  "arch": { "run": ["md2arch-mcp@0.1.2"], "tags": ["md2arch", "diagram", "architecture", "flowchart", "sequence", "erd"] },
-  "db": { "run": ["md2db", "mcp"], "tags": ["md2db", "database", "table", "column", "sql", "schema"] },
-  "api": { "run": ["md2api", "mcp"], "tags": ["md2api", "api", "endpoint", "openapi", "swagger", "integrate", "update", "new"] },
-  "video": { "run": ["md2video", "mcp"], "tags": ["md2video", "video", "film", "animation", "mp4", "scene"] },
+  "slides": { "run": ["@cybertechmind/md2magic-slides@0.2.46"], "tags": ["md2slides", "slides", "deck", "presentation", "talk"] },
+  "arch": { "run": ["@cybertechmind/md2magic-arch@0.1.3"], "tags": ["md2arch", "diagram", "architecture", "flowchart", "sequence", "erd"] },
+  "db": { "run": ["@cybertechmind/md2magic-db", "mcp"], "tags": ["md2db", "database", "table", "column", "sql", "schema"] },
+  "api": { "run": ["@cybertechmind/md2magic-api", "mcp"], "tags": ["md2api", "api", "endpoint", "openapi", "swagger", "integrate", "update", "new"] },
+  "video": { "run": ["@cybertechmind/md2magic-video", "mcp"], "tags": ["md2video", "video", "film", "animation", "mp4", "scene"] },
   "image": { "run": ["@cybertechmind/md2magic-image", "mcp"], "tags": ["md2image", "image", "picture", "infographic", "carousel", "thumbnail", "post", "blog", "linkedin", "instagram"] }
 }
