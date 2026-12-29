@@ -1,6 +1,7 @@
 import { Check, Copy, type LucideIcon, Pause, Play, Plus, RotateCcw } from "lucide-react";
 import { type ReactNode, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { AppSwitcher } from "@/components/apps";
+import { GitHubLink, SmoothToggle } from "@/components/page-buttons";
 import { setDark } from "@/components/theme";
 
 /* The parts of a front page in the look of Md2Magic. The other apps have the same. */
@@ -49,14 +50,15 @@ export function Nav({ name, links, github, children }: { name: string; links: [s
         <a href="/" aria-label={`${name} home`} className={`rounded-md ${FOCUS}`}><Name name={name} /></a>
         <div className="ml-6 flex gap-6 text-sm text-zinc-400 max-lg:hidden">{links.map(([href, text]) => <a key={href} href={href} className={`rounded hover:text-zinc-50 ${FOCUS}`}>{text}</a>)}</div>
         <div className="flex-1" />
-        <a href={github} className={`flex h-10 items-center rounded-lg px-3 text-sm text-zinc-400 hover:text-zinc-50 ${FOCUS}`}>GitHub</a>
+        <SmoothToggle />
+        <GitHubLink href={github} name={name} />
         {children}
       </div>
     </nav>
   );
 }
 export const Hero = ({ title, text, children }: { title: string; text: string; children: ReactNode }) => (
-  <section className={`${WIDE} grid gap-6 pt-24 pb-10 sm:pt-32 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-end lg:gap-12 lg:pb-14`}>
+  <section className={`${WIDE} grid gap-6 pt-24 pb-10 sm:pt-32 lg:grid-cols-[minmax(0,7fr)_minmax(0,4fr)] lg:items-end lg:gap-12 lg:pb-14`}>
     <h1 className="font-display text-[clamp(2.4rem,5.6vw,4.6rem)] leading-[1.03] font-extrabold tracking-[-0.022em] text-balance">{title}</h1>
     <div><p className="text-lg leading-relaxed text-zinc-400">{text}</p><div className="mt-6">{children}</div></div>
   </section>
