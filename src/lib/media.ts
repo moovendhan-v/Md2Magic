@@ -1,4 +1,5 @@
 import { isLink, ownFile } from "./own.ts";
+import { isOfRepo, nameOfPicture, onForget, openPath } from "./repo.ts";
 
 /** A picture of your own, ready to be drawn. */
 export interface Media { src: string; w: number; h: number; image: HTMLCanvasElement }
@@ -10,7 +11,7 @@ async function pictureOf(src: string, file: Blob): Promise<Media> {
   const url = URL.createObjectURL(file);
   try {
     const img = Object.assign(new Image(), { src: url });
-    await img.decode().catch(() => { throw new Error(`“${src}” is not a picture that your browser can read.`); });
+    await img.decode().catch(() => { throw new Error(`“${nameOfPicture(src)}” is not a picture that your browser can read.`); });
     // A drawing may not say how large it is.
     const [w, h] = [img.naturalWidth || 1600, img.naturalHeight || 900];
     const scale = Math.min(MOST / Math.max(w, h), /svg/.test(file.type) ? 4 : 1);
@@ -22,8 +23,17 @@ async function pictureOf(src: string, file: Blob): Promise<Media> {
   } finally { URL.revokeObjectURL(url); }
 }
 const known = new Map<string, Promise<Media>>();
+/** Pictures beside the open file have another meaning in another one, and all of a repository can change. */
+let last = openPath();
+const fromRepo = new Set<string>();
+onForget(() => { for (const src of fromRepo) known.delete(src); fromRepo.clear(); });
 export function mediaOf(src: string): Promise<Media> {
+  if (openPath() !== last) {
+    last = openPath();
+    for (const id of known.keys()) if (!/^(\/|https:)/i.test(id)) known.delete(id);
+  }
   if (!known.has(src)) {
+    if (isOfRepo(src)) fromRepo.add(src);
     // What begins with a slash is of md2image itself, such as in the examples.
     const file = src.startsWith("/") ? fetch(src).then((r) => r.blob()) : ownFile(src);
     const made = file.then((f) => pictureOf(src, /\.svg$/i.test(src) && !/svg/.test(f.type) ? new Blob([f], { type: "image/svg+xml" }) : f));

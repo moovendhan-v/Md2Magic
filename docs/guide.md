@@ -203,6 +203,7 @@ An infographic is for people who will never read the article. They have to under
 
 - `deck.md#3` is the third slide of a deck. `notes.md#checkout` is what is below the heading “Checkout”: a diagram, a slide, a list, a table or code. `notes.md#diagram-2` is the second diagram.
 - The image shows the part as it is in the other file. Change it there, and it changes here.
+- Pictures in a linked slide come along. They are looked for beside the deck. In Md2Magic they are then looked for from the top of the repository, and a picture that this file names is read from the repository, too.
 - The path is as seen from this file. A slide has its own heading, so put `---` above it in the place of `## Heading`.
 - With `npx @cybertechmind/md2magic-image` the file lies in the folder of this one or below it. In Md2Magic, press **Repository** at the bottom left, choose your repository, and click what you need.
 

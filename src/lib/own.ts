@@ -1,4 +1,5 @@
 import { local } from "./local.ts";
+import { isOfRepo, nameOfPicture, repoPicture } from "./repo.ts";
 
 /**
  * Files of your own in a file: pictures. A file from the computer stays in this browser and is known by
@@ -49,8 +50,17 @@ export async function ownFile(id: string): Promise<Blob> {
     if (file) return file;
     throw new NotHere(`There is no file “${id}” beside the file.`);
   }
-  const kept = await (await store().catch(() => null))?.match(at(id));
+  // A picture of the repository is as it is there now. One with this name that was chosen here is better than none.
+  const ofRepo = isOfRepo(id);
+  if (ofRepo) {
+    const file = await repoPicture(id);
+    if (file) return file;
+  }
+  const kept = await (await store().catch(() => null))?.match(at(ofRepo ? nameOfPicture(id).split("/").pop()! : id));
   if (kept) return kept.blob();
+  if (ofRepo) throw new NotHere(`There is no picture “${nameOfPicture(id)}” in the repository.`);
+  const beside = isLink(id) ? null : await repoPicture(id);
+  if (beside) return beside;
   if (!isLink(id)) throw new NotHere(`“${id}” is not in this browser. Choose the file again.`);
   const answer = await fetch(direct(id), { credentials: "omit", referrerPolicy: "no-referrer" }).catch(() => null);
   if (!answer) throw new NotHere(`${new URL(id).hostname} doesn't let other pages load this. Download the file and choose it from your computer.`);

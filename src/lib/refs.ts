@@ -54,7 +54,7 @@ export async function fillRefs(sheets: Sheet[], read: (path: string) => Promise<
       const { items, ordered, columns, quote, table, code, block, media } = turn(part.text);
       const ref: Ref = { ...s.ref, got: true };
       return {
-        ...s, ref, items, ordered, ...(columns && { columns }), ...(quote && { quote }), ...(table && { table }), ...(code && { code: { ...code, line } }), ...(media && { media: { ...media, line } }),
+        ...s, ref, items, ordered, ...(columns && { columns }), ...(quote && { quote }), ...(table && { table }), ...(code && { code: { ...code, line } }), ...(media && { media: { ...media, line, src: ELSEWHERE.test(media.src) ? media.src : picture(path, media.src) } }),
         ...(block && { block: { ...block, line, md: block.app === "slides" ? picturesTo(block.md, (src) => picture(path, src)) : block.md } }),
       };
     } catch (e) {
@@ -64,8 +64,9 @@ export async function fillRefs(sheets: Sheet[], read: (path: string) => Promise<
   }));
   return { sheets: all, problems };
 }
+const ELSEWHERE = /^(https?:|data:|repo:|\/\/)/i;
 /** Pictures in a slide are named from the place of their own file. */
-function picturesTo(md: string, to: (src: string) => string): string {
-  for (const i of imagesIn(md).reverse()) if (i.src && !/^(https?:|data:|\/)/i.test(i.src)) md = md.slice(0, i.from) + to(i.src) + md.slice(i.to);
+export function picturesTo(md: string, to: (src: string) => string): string {
+  for (const i of imagesIn(md).reverse()) if (i.src && !ELSEWHERE.test(i.src)) md = md.slice(0, i.from) + to(i.src) + md.slice(i.to);
   return md;
 }

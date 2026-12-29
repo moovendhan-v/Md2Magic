@@ -25,10 +25,12 @@ function slidesIn(lines: string[]): string[] {
   return all.map((s) => s.join("\n").trim()).filter(Boolean);
 }
 
-export async function partsIn(source: string, file = ""): Promise<Part[]> {
+/** `beside`: the pictures beside the file can be read, too. They come last, so that links to the other parts stay right. */
+export async function partsIn(source: string, file = "", beside = false): Promise<Part[]> {
   const text = source.replace(/\r\n?/g, "\n");
   if (/\.dbml$/i.test(file)) return [{ kind: "database", name: file.replace(/\.dbml$/i, ""), text: `## ${file.replace(/\.dbml$/i, "")}\n\n${fence("md2arch", fromDbml(text))}` }];
   const out: Part[] = [];
+  const near: Part[] = [];
   const lines = text.replace(/^---\n[\s\S]*?\n---(?:\n|$)/, "").split("\n");
   // A deck of md2slides: slides with a line between them, and blocks with `:::`.
   const deck = /^---\n[\s\S]*?^app:[ \t]*["']?(?:md2)?slides\b[\s\S]*?\n---(?:\n|$)/m.test(text) && text.startsWith("---\n") && !lines.some((l) => /^\s*```(?:md2)?slides/.test(l)) || lines.some((l) => /^:::\s*\w/.test(l)) && !lines.some((l) => /^\s*```(?:md2)?slides/.test(l));
@@ -59,7 +61,7 @@ export async function partsIn(source: string, file = ""): Promise<Part[]> {
     const head = /^#{1,6}[ \t]+(.+?)[ \t]*#*$/.exec(l);
     if (head) { title = plain(head[1]) || title; continue; }
     const media = mediaIn(l.trim());
-    if (media) { if (/^https:/i.test(media.src) && !/badge|shields\.io/i.test(media.src)) add("picture", l.trim(), media.text || title); continue; }
+    if (media) { if (/^https:/i.test(media.src) && !/badge|shields\.io/i.test(media.src)) add("picture", l.trim(), media.text || title); else if (beside && /\.(png|jpe?g|gif|webp|avif|svg)$/i.test(media.src) && !/^\w+:/.test(media.src)) near.push({ kind: "picture", name: media.text || title, text: `## ${media.text || title}\n\n${l.trim()}` }); continue; }
     const block = (is: RegExp) => { const from = i; while (i + 1 < lines.length && (is.test(lines[i + 1]) || (/^\s{2,}\S/.test(lines[i + 1])))) i++; return lines.slice(from, i + 1); };
     if (/^\s*\|.*\|\s*$/.test(l)) {
       const rows = block(/^\s*\|.*\|\s*$/);
@@ -77,5 +79,5 @@ export async function partsIn(source: string, file = ""): Promise<Part[]> {
       continue;
     }
   }
-  return out;
+  return [...out, ...near];
 }

@@ -8,7 +8,7 @@ import { addressOf, fillRefs, linked, linkTo, partAt, pathFrom } from "../src/li
 
 const DECK = "---\napp: md2slides\ntheme: x\n---\n\n# Launch\n\nHello\n\n---\n\n# Prices\n\n![](images/price.png)\n\n---\n\n# Prices\n\n- One\n";
 const NOTES = "# Notes\n\n## Check out\n\nIt goes to the bank.\n\n```md2arch\na \"A\"\nb \"B\"\n1. a -> b : pay\n```\n\n## Talk\n\n```md2slides\n# One\n\n---\n\n# Two\n```\n\n## Plan\n\n- [x] Build\n- [ ] Ship\n";
-const read = (files) => async (path) => { if (!files[path]) throw new Error(`no ${path}`); return partsIn(files[path], path); };
+const read = (files) => async (path) => { if (!files[path]) throw new Error(`no ${path}`); return partsIn(files[path], path, true); };
 const fill = (md, files) => fillRefs(readDoc(md).sheets, read(files), (t) => readDoc(t).sheets[0], (p, s) => pathFrom(p, s));
 
 test("the parts of a file have addresses, and each leads back to it", async () => {
@@ -70,4 +70,13 @@ test("the way between two files", () => {
   assert.equal(linkTo("", "docs/b.md"), "docs/b.md");
   for (const [a, b] of [["films/a.md", "decks/x/b.md"], ["a.md", "b.md"], ["x/y/a.md", "x/b.md"]]) assert.equal(pathFrom(a, linkTo(a, b)), b);
   assert.equal(pathFrom("a.md", "../b.md"), null);
+});
+
+test("a picture is named from the place of its own file, wherever it stands", async () => {
+  const deck = "---\napp: md2slides\n---\n\n# One\n\n![](../img/a.png)\n\n![](/top/b.png)\n\n![](https://example.com/c.png)\n";
+  const md = "# Film\n\n---\n\n![](talks/deck.md#1)\n\n## Photo\n\n![](talks/photos.md#picture-2)\n";
+  const { sheets, problems } = await fill(md, { "talks/deck.md": deck, "talks/photos.md": "# Photos\n\n![](sea/boat.jpg)\n\n![](https://example.com/d.png)\n" });
+  assert.deepEqual([...problems], []);
+  assert.match(sheets[1].block.md, /\]\(img\/a\.png\)[^]*\]\(top\/b\.png\)[^]*\]\(https:\/\/example\.com\/c\.png\)/);
+  assert.equal(sheets[2].media.src, "talks/sea/boat.jpg");
 });
