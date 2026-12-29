@@ -1,4 +1,4 @@
-import { Database, FileText, LayoutGrid, type LucideIcon, Network, Presentation, Webhook } from "lucide-react";
+import { Clapperboard, Database, FileText, LayoutGrid, type LucideIcon, Network, Presentation, Webhook } from "lucide-react";
 import { DropdownMenu } from "radix-ui";
 import { Button } from "@/components/ui/button";
 
@@ -14,6 +14,7 @@ const APPS: [name: string, makes: string, url: string, icon: LucideIcon, tile: s
   ["md2arch", "Diagrams", `${at("arch")}/app`, Network, "bg-violet-600 text-white"],
   ["md2db", "Databases", at("db"), Database, "bg-emerald-700 text-white"],
   ["md2api", "APIs", at("api"), Webhook, "bg-cyan-700 text-white"],
+  ["md2video", "Videos", `${at("video")}/app`, Clapperboard, "bg-rose-600 text-white"],
 ];
 
 export function AppSwitcher({ here }: { here: "md2db" | "md2api" }) {
