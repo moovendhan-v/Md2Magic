@@ -22,12 +22,12 @@ export const Start = ({ signedIn }: { signedIn: boolean }) => (
 
 export function Hero({ signedIn }: { signedIn: boolean }) {
   return (
-    <section className="pt-14 sm:pt-16">
-      <div className={`${WIDE} grid gap-6 pt-8 pb-9 sm:pt-12 sm:pb-12 lg:grid-cols-[minmax(0,7fr)_minmax(0,4fr)] lg:items-end lg:gap-12`}>
-        <h1 className="font-display text-[clamp(2.25rem,5.2vw,4rem)] leading-[1.03] font-extrabold tracking-[-0.02em] text-balance">{HERO.title}</h1>
+    <section>
+      <div className={`${WIDE} grid gap-6 pt-24 pb-10 sm:pt-32 lg:grid-cols-[minmax(0,7fr)_minmax(0,4fr)] lg:items-end lg:gap-12 lg:pb-14`}>
+        <h1 className="font-display text-[clamp(2.4rem,5.6vw,4.6rem)] leading-[1.03] font-extrabold tracking-[-0.022em] text-balance">{HERO.title}</h1>
         <div>
           <p className="text-lg leading-relaxed text-zinc-400">{HERO.sub}</p>
-          <div className="mt-5 flex flex-wrap gap-3">
+          <div className="mt-6 flex flex-wrap gap-3">
             <Start signedIn={signedIn} />
             <a href={`/v#${DEMO_DECK_HASH}`} className={SIDE_BUTTON}><Icon name="play" /> See a deck</a>
           </div>
