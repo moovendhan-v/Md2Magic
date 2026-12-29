@@ -14,6 +14,7 @@ import { useUi } from "@/stores/ui";
 import { Edit } from "./edit";
 import { foreign, hearHost, tell, useHost } from "./host";
 import { Marks } from "./marks";
+import { pictureFor } from "./picture";
 import { makeFor } from "./voices";
 
 /**
@@ -27,6 +28,7 @@ import { makeFor } from "./voices";
  * it plays by itself, and says `md2magic:played` at the end. `film`, "plain" or "captioned", leaves the buttons out for a video. An empty frame makes voices for the page (voices.ts).
  * `lang` is the language of the text, if it is not English: a voice of the device reads it, whatever `voice` says.
  * `{ type: "md2magic:lines", id, md, brief, lang? }` asks what a tour would say, and is answered with `{ type: "md2magic:lines", id, lines }`.
+ * With `{ type: "md2magic:picture", id, md, dark }` it gives the first diagram as a picture, with the place of each part (picture.ts).
  * With the mode `edit` its first diagram can be changed, and each change is told with `{ type: "md2magic:edited", source, svg }`.
  * With `{ type: "md2magic:marks", names }` the boxes with these names, or ids, can be clicked in the mode `view`, and it hears
  * `{ type: "md2magic:picked", names }` with those that mean the box. Such a mark is only on this page, never in a picture or a video.
@@ -50,7 +52,7 @@ export function Embed() {
   useEffect(() => {
     void useUi.persist.rehydrate();
     const hear = (e: MessageEvent) => {
-      if (e.source !== window.parent || hearHost(e.data) || makeFor(e.data)) return;
+      if (e.source !== window.parent || hearHost(e.data) || makeFor(e.data) || pictureFor(e.data)) return;
       if (e.data?.type === "md2magic:lines" && typeof e.data.md === "string") {
         const { id, md, brief, lang } = e.data;
         return tell("lines", { id, lines: parseBook(md).pages.flatMap((p) => tourLinesOf(p.name, p.source, `${p.before}\n${p.after}`, brief === true, foreign(lang))).filter(Boolean) });
