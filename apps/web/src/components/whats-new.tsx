@@ -34,11 +34,11 @@ export function WhatsNew() {
   const box = useRef<HTMLDivElement>(null);
   const [only, setOnly] = useState(false);
   const [touched, setTouched] = useState(false);
-  // It switches itself on once, so that people see what it does.
+  // It switches itself on once, so that people see what it does. The tour of the page does it itself.
   useEffect(() => {
     if (touched || !box.current) return;
     let timer: ReturnType<typeof setTimeout>;
-    const watch = new IntersectionObserver((seen) => { if (seen.at(-1)!.isIntersecting) { watch.disconnect(); timer = setTimeout(() => setOnly(true), 1200); } }, { threshold: 0.5 });
+    const watch = new IntersectionObserver((seen) => { if (seen.at(-1)!.isIntersecting) { watch.disconnect(); timer = setTimeout(() => document.body.hasAttribute("data-touring") || setOnly(true), 1200); } }, { threshold: 0.5 });
     watch.observe(box.current);
     return () => { watch.disconnect(); clearTimeout(timer); };
   }, [touched]);
