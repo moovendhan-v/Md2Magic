@@ -33,6 +33,7 @@ const FILES = {
   "docs/architecture/shop.md": "",
   "old.arch": "a -> b",
   "odd.md": "---\napp: constructor\n---\n",
+  "film.md": "---\napp: md2video\ntitle: Launch\n---\n\n# Hello\n",
   "node_modules/x/README.md": "# X",
 };
 
@@ -224,7 +225,9 @@ test("a repository lists what each app can open", async () => {
     ["docs/architecture/shop.md", "arch", false, "Shop"],
     ["old.arch", "arch", false, "Old"],
     ["odd.md", "docs", false, "Odd"],
+    ["film.md", "docs", true, "Launch"],
   ]);
+  assert.deepEqual(files.filter((f) => f.site).map((f) => [f.path, f.site]), [["film.md", "video"]]);
   assert.deepEqual(files.filter((f) => f.pictures).map((f) => [f.path, f.pictures.map((p) => [p.path, p.name])]), [["system.md", [["system.all.svg", "All"]]]]);
   const excerpt = Object.fromEntries(files.map((f) => [f.path, f.excerpt]));
   assert.equal(excerpt["README.md"], "# **Notes** of [Ada](x)");
@@ -330,6 +333,48 @@ test("a shared file opens with its password only, for as long as its owner wants
   const page = await ask("hub.localhost", `/s/${free.id}`);
   assert.match(page.headers["x-robots-tag"], /noindex/);
   assert.equal(page.headers["referrer-policy"], "no-referrer");
+});
+
+test("an app saves files with one commit, and takes nobody's place unasked", async () => {
+  const { cookie } = await signIn();
+  const origin = "http://hub.localhost";
+  const blob = (body, headers = { cookie, origin }) => ask("hub.localhost", "/api/repos/ada/notes/blob", { method: "POST", headers, body });
+  const save = (what, headers = { cookie, origin }) => ask("hub.localhost", "/api/repos/ada/notes/save", { method: "POST", headers, body: JSON.stringify(what) });
+  const before = { ...saved, objects: new Map(saved.objects) };
+  const kept = saved.objects.size;
+  for (const send of [blob, save]) {
+    assert.equal((await send({ x: 1 }.toString(), { origin })).status, 401);
+    assert.equal((await send("x", { cookie, origin: "http://evil.example" })).status, 403);
+    assert.equal((await send("x", { cookie })).status, 403);
+  }
+  assert.equal((await blob(Buffer.alloc(12_000_001))).status, 413);
+  const sha = "f".repeat(40);
+  for (const path of ["../x.md", "/x.md", "a//x.md", ".github/workflows/x.yml", "a/.env", ".gitlab-ci.yml", "x.sh", "x", ".md", "a\\b.md", 3]) assert.equal((await save({ message: "x", files: [{ path, sha }] })).status, 400, String(path));
+  for (const what of [{ files: [{ path: "a.md", sha }] }, { message: "x", files: [] }, { message: "x", files: [{ path: "a.md", sha: "1" }] }, { message: "x", files: [{ path: "a.md", sha }, { path: "a.md", sha }] }, null]) assert.equal((await save(what)).status, 400);
+  assert.equal(saved.objects.size, kept, "nothing reached GitHub");
+  saved.refuses = true;
+  assert.equal((await blob("x")).status, 403, "someone who may only read");
+  saved.refuses = false;
+
+  const one = (await blob("# Film")).json().sha;
+  const two = (await blob("png")).json().sha;
+  assert.equal(Buffer.from(saved.objects.get(one).content, "base64").toString(), "# Film");
+  const taken = await save({ message: "Again", files: [{ path: "talks/a b.md", sha: one }] });
+  assert.equal(taken.status, 409);
+  assert.match(taken.json().message, /talks\/a b\.md is already there/);
+  saved.guarded = true;
+  assert.equal((await save({ message: "x", files: [{ path: "new/film.md", sha: one }] })).status, 422, "only pull requests");
+  saved.guarded = false;
+  saved.raced = false;
+  const done = await save({ message: "Add the film", files: [{ path: "new/film.md", sha: one }, { path: "new/film-images/1.png", sha: two }] });
+  assert.equal(done.status, 201);
+  assert.deepEqual(done.json(), { branch: "main", sha: saved.main }, "also when someone else pushed in between");
+  const commit = saved.objects.get(saved.main);
+  assert.equal(commit.message, "Add the film");
+  assert.equal(commit.parents.length, 1, "the history goes on");
+  assert.deepEqual(saved.objects.get(commit.tree).tree.map((f) => f.path), ["new/film.md", "new/film-images/1.png"]);
+  assert.equal((await save({ message: "Again", replace: true, files: [{ path: "talks/a b.md", sha: one }] })).status, 201);
+  Object.assign(saved, before);
 });
 
 test("a voice is saved on a branch of its own, and goes with a shared link", async () => {

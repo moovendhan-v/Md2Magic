@@ -8,13 +8,14 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel,
 import { Input } from "@/components/ui/input";
 import { type FileEntry, filesQuery, productsQuery } from "@/lib/api";
 import { Thumbnail, pictureUrl } from "@/components/thumbnail";
-import { API, appsFor, DB, newUrl, openUrl, PRODUCTS, type ProductId, productInfo } from "@/lib/products";
+import { API, appsFor, DB, IMAGE, infoOf, newUrl, openUrl, PRODUCTS, type ProductId, productInfo, siteUrl, suiteInfo, type SuiteId, VIDEO } from "@/lib/products";
 import { remember } from "@/lib/recent";
 
 const PAGE = 48;
 const GRID = "grid grid-cols-[repeat(auto-fill,minmax(min(100%,15rem),1fr))] gap-4";
 
 type Starts = Partial<Record<ProductId, string>>;
+const kindOf = (f: FileEntry): SuiteId => f.site ?? f.app;
 type Look = "grid" | "list";
 const LOOK = "md2magic-files";
 const savedLook = (): Look => {
@@ -29,8 +30,9 @@ interface FileProps { user: string; repo: string; file: FileEntry; starts: Start
 
 /** Everything else that can be done with a file. */
 function FileMenu({ repo, file, starts, page, className }: Omit<FileProps, "user"> & { page?: NonNullable<FileEntry["pictures"]>[number]; className?: string }) {
-  const app = productInfo(file.app)!;
-  const others = appsFor(file.path).filter((p) => p.id !== file.app);
+  const app = infoOf(file);
+  const others = appsFor(file.path).filter((p) => file.site ? p.id === "docs" : p.id !== file.app);
+  const site = siteUrl(file, repo);
   const picture = file.pictures?.[0];
   return (
     <DropdownMenu>
@@ -41,7 +43,9 @@ function FileMenu({ repo, file, starts, page, className }: Omit<FileProps, "user
         {picture && starts.slides && <DropdownMenuItem asChild><a href={newUrl(starts.slides, repo, picture.path)}><Presentation /> Use in a new deck</a></DropdownMenuItem>}
         {picture && starts.docs && <DropdownMenuItem asChild><a href={newUrl(starts.docs, repo, picture.path)}><FileText /> Use in a new document</a></DropdownMenuItem>}
         {picture && <DropdownMenuSeparator />}
-        {[app, ...others].map((p) => starts[p.id] && (
+        {site && <DropdownMenuItem asChild><a href={site}><app.icon /> Open in {app.name}</a></DropdownMenuItem>}
+        {site && <DropdownMenuItem asChild><Link to="/file" search={{ repo, file: file.path }}><FileText /> Read the text</Link></DropdownMenuItem>}
+        {[...(site ? [] : [productInfo(file.app)!]), ...others].map((p) => starts[p.id] && (
           <DropdownMenuItem key={p.id} asChild>
             <a href={openUrl(starts[p.id]!, repo, file.path) + (p.id === "arch" && page ? `&picture=${encodeURIComponent(page.path.split("/").pop()!)}` : "")}><p.icon /> Open in {p.name}</a>
           </DropdownMenuItem>
@@ -53,7 +57,7 @@ function FileMenu({ repo, file, starts, page, className }: Omit<FileProps, "user
           <>
             <DropdownMenuSeparator />
             <DropdownMenuLabel className="text-xs leading-relaxed font-normal text-muted-foreground">
-              {file.tagged ? <>The file says <Tag app={file.app} /> itself.</> : <>{app.name} is a guess. Start the file with <Tag app={file.app} /> between two <code className="font-mono">---</code> lines to settle it.</>}
+              {file.tagged ? <>The file says <Tag name={app.name} /> itself.</> : <>{app.name} is a guess. Start the file with <Tag name={app.name} /> between two <code className="font-mono">---</code> lines to settle it.</>}
             </DropdownMenuLabel>
           </>
         )}
@@ -62,9 +66,16 @@ function FileMenu({ repo, file, starts, page, className }: Omit<FileProps, "user
   );
 }
 
+/** Opens a file: on a page here, or in the app that shows it. The link covers the whole card. */
+export function FileLink({ user, repo, file, className, children }: { user: string; repo: string; file: Pick<FileEntry, "path" | "title" | "app" | "site">; className: string; children: ReactNode }) {
+  const site = siteUrl(file, repo);
+  const open = () => remember(user, { ...file, repo });
+  return site ? <a href={site} onClick={open} className={className} title={`${repo}/${file.path}`}>{children}</a> : <Link to="/file" search={{ repo, file: file.path }} onClick={open} className={className} title={`${repo}/${file.path}`}>{children}</Link>;
+}
+
 /** A file as it looks. Of a diagram file with several pages, `picture` is the one to show. */
 function FileCard({ user, repo, file, starts, picture }: FileProps & { picture?: NonNullable<FileEntry["pictures"]>[number] }) {
-  const app = productInfo(file.app)!;
+  const app = infoOf(file);
   const name = picture && file.pictures!.length > 1 ? `${file.title}: ${picture.name}` : file.title;
   return (
     <li className="group relative flex flex-col overflow-hidden rounded-xl border bg-card transition-colors focus-within:border-foreground/40 hover:border-foreground/40">
@@ -72,8 +83,7 @@ function FileCard({ user, repo, file, starts, picture }: FileProps & { picture?:
       <div className="flex flex-1 items-center gap-2.5 py-2.5 pr-1.5 pl-3">
         <app.icon className={`size-4.5 shrink-0 ${app.color}`} aria-hidden />
         <div className="min-w-0 flex-1">
-          {/* The link covers the whole card. */}
-          <Link to="/file" search={{ repo, file: file.path }} onClick={() => remember(user, { ...file, repo })} className="block truncate text-sm font-medium outline-none after:absolute after:inset-0 after:rounded-xl focus-visible:after:ring-3 focus-visible:after:ring-ring/60 focus-visible:after:ring-inset">{name}</Link>
+          <FileLink user={user} repo={repo} file={file} className="block truncate text-sm font-medium outline-none after:absolute after:inset-0 after:rounded-xl focus-visible:after:ring-3 focus-visible:after:ring-ring/60 focus-visible:after:ring-inset">{name}</FileLink>
           <p className="truncate text-xs text-muted-foreground" title={file.path}>{file.path}</p>
         </div>
         <FileMenu repo={repo} file={file} starts={starts} page={picture} className="relative" />
@@ -89,7 +99,7 @@ function FileCard({ user, repo, file, starts, picture }: FileProps & { picture?:
 }
 
 function FileRow({ user, repo, file, starts }: FileProps) {
-  const app = productInfo(file.app)!;
+  const app = infoOf(file);
   const picture = file.pictures?.[0];
   const body = (
     <>
@@ -106,16 +116,16 @@ function FileRow({ user, repo, file, starts }: FileProps) {
   const row = "flex min-w-0 flex-1 items-center gap-3 rounded-lg py-2 pr-2 pl-1.5 sm:gap-4";
   return (
     <li className="group flex items-center rounded-lg hover:bg-accent/60">
-      <Link to="/file" search={{ repo, file: file.path }} onClick={() => remember(user, { ...file, repo })} className={`${row} outline-none focus-visible:ring-3 focus-visible:ring-ring/50`}>{body}</Link>
+      <FileLink user={user} repo={repo} file={file} className={`${row} outline-none focus-visible:ring-3 focus-visible:ring-ring/50`}>{body}</FileLink>
       <FileMenu repo={repo} file={file} starts={starts} className="mr-1" />
     </li>
   );
 }
 
-const Tag = ({ app }: { app: ProductId }) => <code className="rounded bg-muted px-1 py-0.5 font-mono whitespace-nowrap text-foreground">app: {productInfo(app)!.name}</code>;
+const Tag = ({ name }: { name: string }) => <code className="rounded bg-muted px-1 py-0.5 font-mono whitespace-nowrap text-foreground">app: {name}</code>;
 
 /** What the apps can open in one repository. */
-export function FileList({ user, repo, show, children }: { user: string; repo: string; show?: ProductId; children?: ReactNode }) {
+export function FileList({ user, repo, show, children }: { user: string; repo: string; show?: SuiteId; children?: ReactNode }) {
   const list = useQuery(filesQuery(repo));
   const products = useQuery(productsQuery);
   const [query, setQuery] = useState("");
@@ -129,8 +139,8 @@ export function FileList({ user, repo, show, children }: { user: string; repo: s
   };
   const starts = Object.fromEntries((products.data ?? []).filter((p) => p.online).map((p) => [p.id, p.startUrl]));
   const all = list.data?.files ?? [];
-  const found = all.filter((f) => (!show || f.app === show) && `${f.title} ${f.path}`.toLowerCase().includes(query.trim().toLowerCase()));
-  const tabs = [{ id: undefined, name: "All", count: all.length }, ...PRODUCTS.map((p) => ({ id: p.id, name: `${p.makes}s`, count: all.filter((f) => f.app === p.id).length })), ...[DB, API].map((p) => ({ id: p.id, name: `${p.makes}s`, count: all.filter((f) => f.app === p.id).length })).filter((t) => t.count)];
+  const found = all.filter((f) => (!show || kindOf(f) === show) && `${f.title} ${f.path}`.toLowerCase().includes(query.trim().toLowerCase()));
+  const tabs = [{ id: undefined, name: "All", count: all.length }, ...PRODUCTS.map((p) => ({ id: p.id, name: `${p.makes}s`, count: all.filter((f) => kindOf(f) === p.id).length })), ...[DB, API, VIDEO, IMAGE].map((p) => ({ id: p.id, name: `${p.makes}s`, count: all.filter((f) => kindOf(f) === p.id).length })).filter((t) => t.count)];
   const shown = found.slice(0, limit);
   const [owner, name] = repo.split("/");
 
@@ -181,7 +191,7 @@ export function FileList({ user, repo, show, children }: { user: string; repo: s
       )}
       {list.data && !found.length && (
         <div className="rounded-xl border border-dashed px-4 py-14 text-center text-sm text-muted-foreground">
-          {all.length && query ? "No file matches." : show ? <><p className="text-base font-medium text-foreground">No {productInfo(show)!.make}s here yet</p><p className="mt-1">Make one in {productInfo(show)!.name} and save it to {name}.</p></>
+          {all.length && query ? "No file matches." : show ? <><p className="text-base font-medium text-foreground">No {suiteInfo(show)!.make}s here yet</p><p className="mt-1">Make one in {suiteInfo(show)!.name} and save it to {name}.</p></>
             : <><p className="text-base font-medium text-foreground">Nothing to open here yet</p><p className="mt-1">Start something new above and save it to {name}. It shows up here.</p></>}
         </div>
       )}

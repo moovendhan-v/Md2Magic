@@ -1,7 +1,7 @@
 import { DocumentPreview } from "@/components/preview-document";
 import { SlidePreview, slidesOf } from "@/components/preview-slide";
 import type { FileEntry } from "@/lib/api";
-import { productInfo } from "@/lib/products";
+import { infoOf } from "@/lib/products";
 
 export const pictureUrl = (repo: string, sha: string) => `/api/repos/${repo}/pictures/${sha}`;
 
@@ -11,11 +11,11 @@ const clean = (text: string) =>
 
 /** How a file looks, on its app's colour: the first page, the first slide, or the diagram. */
 export function Thumbnail({ repo, file, picture = file.pictures?.[0] }: { repo: string; file: FileEntry; picture?: { sha: string } }) {
-  const app = productInfo(file.app)!;
+  const app = infoOf(file);
   const text = clean(file.excerpt ?? "");
   const look = picture ? (
     <img src={pictureUrl(repo, picture.sha)} alt="" loading="lazy" className="absolute inset-3 h-[calc(100%-1.5rem)] w-[calc(100%-1.5rem)] rounded-md bg-white object-contain p-2" />
-  ) : text && file.app === "docs" ? (
+  ) : text && !file.site && file.app === "docs" ? (
     // Twice as wide at half the size, so a real page fits.
     <div className="absolute top-4 left-[12%] w-[152%] origin-top-left scale-50"><DocumentPreview text={text} /></div>
   ) : text && file.app === "slides" ? (

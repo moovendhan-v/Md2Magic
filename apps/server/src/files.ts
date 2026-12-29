@@ -7,6 +7,8 @@ export interface FileEntry {
   app: FileApp;
   /** The file says itself which app it is for, with `app: md2slides` in its front matter. */
   tagged: boolean;
+  /** It is a film or a set of images: `app: md2video` or `app: md2image`. Elsewhere it is shown as the text that it is. */
+  site?: "video" | "image";
   /** What md2arch drew of each page, saved beside the file. */
   pictures?: Picture[];
   /** How a document or deck begins, for its thumbnail. */
@@ -26,6 +28,7 @@ export interface Entry {
 }
 
 const APPS: Record<string, ProductId> = { md2docs: "docs", md2slides: "slides", md2arch: "arch" };
+const SITES: Record<string, FileEntry["site"]> = { md2video: "video", md2image: "image" };
 const OTHERS = /(^|\/)(\.[^/]+|node_modules|vendor|dist|build)\//;
 
 export const isOurs = (path: string) => /\.(md|markdown|arch|dbml)$/i.test(path) && !OTHERS.test(path);
@@ -103,8 +106,9 @@ export function describe(path: string, text: string): FileEntry {
   if (/\.dbml$/i.test(path)) return { path, title: nameOf(path), app: "db", tagged: false };
   const meta = frontMatter(text);
   const tag = Object.hasOwn(APPS, meta.get("app")?.toLowerCase() ?? "") ? APPS[meta.get("app")!.toLowerCase()] : undefined;
+  const site = Object.hasOwn(SITES, meta.get("app")?.toLowerCase() ?? "") ? SITES[meta.get("app")!.toLowerCase()] : undefined;
   const heading = /^ {0,3}#[ \t]+(.+?)(?:[ \t]+#+)?[ \t]*\r?$/m.exec(text)?.[1];
-  const app = tag ?? guess(path, text);
+  const app = tag ?? (site ? "docs" : guess(path, text));
   const excerpt = app === "arch" ? "" : excerptOf(text);
-  return { path, title: (meta.get("title") || plain(heading ?? "") || nameOf(path)).slice(0, 200), app, tagged: Boolean(tag), ...(excerpt ? { excerpt } : {}) };
+  return { path, title: (meta.get("title") || plain(heading ?? "") || nameOf(path)).slice(0, 200), app, tagged: Boolean(tag ?? site), ...(site && { site }), ...(excerpt ? { excerpt } : {}) };
 }

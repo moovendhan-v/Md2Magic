@@ -87,7 +87,7 @@ export const API: ProductInfo<"api"> = {
   accent: "text-cyan-400",
 };
 
-/** It makes films in the browser, and has nothing to edit in a repository here. */
+/** It makes films in the browser. Here a film is shown as its text. */
 export const VIDEO: ProductInfo<"video"> = {
   id: "video",
   name: "md2video",
@@ -101,7 +101,7 @@ export const VIDEO: ProductInfo<"video"> = {
   accent: "text-rose-400",
 };
 
-/** It makes images in the browser, and has nothing to edit in a repository here. */
+/** It makes images in the browser. Here they are shown as their text. */
 export const IMAGE: ProductInfo<"image"> = {
   id: "image",
   name: "md2image",
@@ -141,7 +141,15 @@ const link = (startUrl: string, query: Record<string, string>) => {
 };
 /** The address that opens a file in an app. */
 export const openUrl = (startUrl: string, repo: string, file: string) => link(startUrl, { repo, file });
+/** Of a film or images: where they open. They need the app that made them to be seen. */
+export const siteUrl = (file: { path: string; site?: "video" | "image" }, repo: string) => {
+  const site = file.site && SITES.find((s) => s.info.id === file.site);
+  return site && openUrl(site.href, repo, file.path);
+};
 /** The address that starts something new in a repository, with a diagram in it if there is one. */
 export const newUrl = (startUrl: string, repo: string, diagram?: string) => link(startUrl, { repo, ...(diagram ? { diagram } : {}) });
 
+/** What a file is, for its name and colour. */
+export const infoOf = (file: { app: ProductId; site?: "video" | "image" }) => (file.site === "video" ? VIDEO : file.site === "image" ? IMAGE : productInfo(file.app)!);
+export const suiteInfo = (id: unknown) => SUITE.find((p) => p.id === id);
 export const productInfo = (id: unknown) => [...PRODUCTS, DB, API].find((p) => p.id === id);

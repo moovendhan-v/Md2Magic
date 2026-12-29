@@ -31,6 +31,8 @@ export interface FileEntry {
   app: ProductId;
   /** The file itself says which app it is for. */
   tagged: boolean;
+  /** A film or images. They are text here, and open in an app of their own. */
+  site?: "video" | "image";
   /** Of a diagram: a picture of each page. */
   pictures?: { path: string; name: string; sha: string }[];
   /** How a document or deck begins. */
@@ -96,6 +98,10 @@ export const voiceHomeQuery = (repo: string, path: string) =>
   queryOptions({ queryKey: ["voice-home", repo, path], queryFn: () => call<{ /** The main branch. */ branch: string; push: boolean; public: boolean; /** There is one beside the file. */ beside: boolean }>(fileUrl(repo, "voice-home", { path })), staleTime: 60_000 });
 export const saveVoice = (repo: string, path: string, voice: Uint8Array<ArrayBuffer>, to: VoicePlace) =>
   call(fileUrl(repo, "voice", { path, to }), { method: "POST", headers: { "content-type": "application/octet-stream" }, body: voice });
+/** Leaves the content of a file at GitHub, for `saveFiles`. */
+export const saveBlob = (repo: string, content: Blob) => call<{ sha: string }>(`/api/repos/${repo}/blob`, { method: "POST", headers: { "content-type": "application/octet-stream" }, body: content });
+/** One commit on the main branch. */
+export const saveFiles = (repo: string, what: { message: string; replace: boolean; files: { path: string; sha: string }[] }) => call<{ branch: string; sha: string }>(`/api/repos/${repo}/save`, send(what));
 /** A link to a file that its owner made. */
 export interface Share {
   id: string;

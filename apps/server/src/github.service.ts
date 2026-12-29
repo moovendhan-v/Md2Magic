@@ -19,6 +19,9 @@ const orNull = <T>(asked: Promise<T>): Promise<T | null> =>
     throw err;
   });
 
+/** A branch that only takes pull requests. */
+const isGuarded = (err: unknown) => err instanceof HttpException && [403, 409, 422].includes(err.getStatus());
+
 /** A commit that changed a file. */
 export interface Version {
   id: string;
@@ -32,6 +35,8 @@ const VERSIONS = 50;
 const MAX_FILE = 2_000_000;
 /** Where voices are kept that are not beside their files. It has one commit, so what was replaced takes no room. */
 const VOICES = "md2magic-voice";
+/** For one file that an app saves. */
+export const MAX_SAVED = 12_000_000;
 /** More than an hour of speech. */
 export const MAX_VOICE = 12_000_000;
 
@@ -182,27 +187,56 @@ export class GitHubService {
 
   /** Saves the voice of a file: beside it, or on the branch for voices. */
   async saveVoice(token: string, repo: string, path: string, voice: Buffer, beside: boolean) {
-    const git = `/repos/${repo}/git`;
-    const blob = await this.get<{ sha: string }>(token, `${git}/blobs`, { content: voice.toString("base64"), encoding: "base64" });
+    const blob = await this.saveBlob(token, repo, voice);
     const branch = beside ? (await this.get<{ default_branch: string }>(token, `/repos/${repo}`)).default_branch : VOICES;
+    const message = beside ? `Voice of ${path}` : "Voices of the Markdown files, made by Md2Magic";
+    try {
+      // Beside the file it is a commit like any other. The branch for voices has no history.
+      await this.commit(token, repo, branch, `${message}\n\n[skip ci]`, [{ path: `${path}.voice`, sha: blob.sha }], beside);
+    } catch (err) {
+      if (beside && isGuarded(err)) throw new HttpException(`GitHub does not allow a direct push to ${branch}. Save it to the branch ${VOICES} instead.`, 409);
+      throw err;
+    }
+  }
+
+  /** Leaves the content of a file at GitHub. It is in no branch until it is part of a commit. */
+  saveBlob(token: string, repo: string, content: Buffer) {
+    return this.get<{ sha: string }>(token, `/repos/${repo}/git/blobs`, { content: content.toString("base64"), encoding: "base64" });
+  }
+
+  /** Saves files with one commit on the main branch. Without `replace`, none of them may be there already. */
+  async saveFiles(token: string, repo: string, message: string, files: { path: string; sha: string }[], replace: boolean) {
+    const branch = (await this.get<{ default_branch: string }>(token, `/repos/${repo}`)).default_branch;
+    if (!replace) {
+      const folders = [...new Set(files.map((f) => f.path.split("/").slice(0, -1).map(encodeURIComponent).join("/")))];
+      const there = (await Promise.all(folders.map((f) => orNull(this.get<{ path: string }[]>(token, `/repos/${repo}/contents/${f}`))))).flatMap((l) => (Array.isArray(l) ? l.map((f) => f.path) : []));
+      const taken = files.filter((f) => there.includes(f.path));
+      if (taken.length) throw new HttpException(`${taken[0].path}${taken.length > 1 ? ` and ${taken.length - 1} more are` : " is"} already there`, 409);
+    }
+    try {
+      const sha = await this.commit(token, repo, branch, message, files, true);
+      return { branch, sha };
+    } catch (err) {
+      if (isGuarded(err)) throw new HttpException(`GitHub does not allow a direct push to ${branch}. Download the file and open a pull request with it.`, 422);
+      throw err;
+    }
+  }
+
+  /** `history`: it comes after the last commit. Without it, the branch has only this one. */
+  private async commit(token: string, repo: string, branch: string, message: string, files: { path: string; sha: string }[], history: boolean): Promise<string> {
+    const git = `/repos/${repo}/git`;
     const name = branch.split("/").map(encodeURIComponent).join("/");
     const put = async () => {
       const last = await orNull(this.get<{ object: { sha: string } }>(token, `${git}/ref/heads/${name}`));
       const base = last && (await this.get<{ tree: { sha: string } }>(token, `${git}/commits/${last.object.sha}`)).tree.sha;
-      const tree = await this.get<{ sha: string }>(token, `${git}/trees`, { ...(base && { base_tree: base }), tree: [{ path: `${path}.voice`, mode: "100644", type: "blob", sha: blob.sha }] });
-      const message = beside ? `Voice of ${path}` : "Voices of the Markdown files, made by Md2Magic";
-      // Beside the file it is a commit like any other. The branch for voices has no history.
-      const commit = await this.get<{ sha: string }>(token, `${git}/commits`, { message: `${message}\n\n[skip ci]`, tree: tree.sha, parents: beside && last ? [last.object.sha] : [] });
-      if (last) await this.ask(token, `${git}/refs/heads/${name}`, { sha: commit.sha, force: !beside }, undefined, "PATCH");
+      const tree = await this.get<{ sha: string }>(token, `${git}/trees`, { ...(base && { base_tree: base }), tree: files.map(({ path, sha }) => ({ path, mode: "100644", type: "blob", sha })) });
+      const commit = await this.get<{ sha: string }>(token, `${git}/commits`, { message, tree: tree.sha, parents: history && last ? [last.object.sha] : [] });
+      if (last) await this.ask(token, `${git}/refs/heads/${name}`, { sha: commit.sha, force: !history }, undefined, "PATCH");
       else await this.ask(token, `${git}/refs`, { ref: `refs/heads/${branch}`, sha: commit.sha });
+      return commit.sha;
     };
-    try {
-      // Someone else may have pushed in between.
-      await put().catch((err: unknown) => (err instanceof HttpException && /fast.?forward/i.test(err.message) ? put() : Promise.reject(err)));
-    } catch (err) {
-      if (beside && err instanceof HttpException && [403, 409, 422].includes(err.getStatus())) throw new HttpException(`GitHub does not allow a direct push to ${branch}. Save it to the branch ${VOICES} instead.`, 409);
-      throw err;
-    }
+    // Someone else may have pushed in between.
+    return put().catch((err: unknown) => (err instanceof HttpException && /fast.?forward/i.test(err.message) ? put() : Promise.reject(err)));
   }
 
   async picture(token: string, repo: string, sha: string): Promise<Buffer> {

@@ -1,7 +1,7 @@
-import { BadRequestException, Controller, ForbiddenException, Get, HttpException, Param, PayloadTooLargeException, Post, Query, Req, Res, UnauthorizedException } from "@nestjs/common";
+import { BadRequestException, ConflictException, Controller, ForbiddenException, Get, HttpException, Param, PayloadTooLargeException, Post, Query, Req, Res, UnauthorizedException } from "@nestjs/common";
 import type { Request, Response } from "express";
 import { Config } from "./config.js";
-import { GitHubService, MAX_VOICE } from "./github.service.js";
+import { GitHubService, MAX_SAVED, MAX_VOICE } from "./github.service.js";
 import { check } from "./products.js";
 import { clearedSession } from "./session.js";
 import { headOf } from "./voice-head.js";
@@ -19,6 +19,23 @@ export function pathOf(path: unknown) {
   return path;
 }
 
+/** Where an app may save: what the apps write, and nothing that GitHub or another tool would run by itself. */
+export function savePathOf(path: unknown) {
+  if (typeof path !== "string" || path.length > 500 || /[\\\x00-\x1f]/.test(path) || !/[^/]\.(md|markdown|dbml|sql|ya?ml|json|png|jpe?g|webp|pdf)$/i.test(path) || path.split("/").some((p) => !p || p.startsWith("."))) throw new BadRequestException("That is not a place to save a file");
+  return path;
+}
+
+async function readAll(req: Request, most: number, tooMuch: string) {
+  const chunks: Buffer[] = [];
+  let size = 0;
+  for await (const chunk of req) {
+    // Read to the end, or the browser would only see that the connection broke.
+    if ((size += chunk.length) <= most) chunks.push(chunk);
+  }
+  if (size > most) throw new PayloadTooLargeException(tooMuch);
+  return Buffer.concat(chunks);
+}
+
 /** Nothing is said with 204: most files have no voice. */
 export function sendVoice(res: Response, voice: Uint8Array | null) {
   res.setHeader("cache-control", "private, no-cache");
@@ -26,6 +43,12 @@ export function sendVoice(res: Response, voice: Uint8Array | null) {
   res.setHeader("content-disposition", "attachment");
   res.setHeader("x-content-type-options", "nosniff");
   res.type("application/octet-stream").send(Buffer.from(voice));
+}
+
+/** What GitHub says to someone who may read but not write. */
+function noPush(err: unknown): never {
+  if (err instanceof HttpException && [403, 404].includes(err.getStatus())) throw new ForbiddenException("You can't save to this repository");
+  throw err;
 }
 
 @Controller()
@@ -90,21 +113,45 @@ export class HubController {
     if (to !== "main" && to !== "branch") throw new BadRequestException("Say where to save it");
     const [repo, at] = [repoOf(owner, name), pathOf(path)];
     return this.asUser(req, res, async (token) => {
-      const chunks: Buffer[] = [];
-      let size = 0;
-      for await (const chunk of req) {
-        // Read to the end, or the browser would only see that the connection broke.
-        if ((size += chunk.length) <= MAX_VOICE) chunks.push(chunk);
-      }
-      if (size > MAX_VOICE) throw new PayloadTooLargeException("This voice is too long to save");
-      const voice = Buffer.concat(chunks);
+      const voice = await readAll(req, MAX_VOICE, "This voice is too long to save");
       if (!headOf(voice)) throw new BadRequestException("That is not a voice");
-      await this.github.saveVoice(token, repo, at, voice, to === "main").catch((err: unknown) => {
-        // What GitHub says to someone who may read but not write.
-        if (err instanceof HttpException && [403, 404].includes(err.getStatus())) throw new ForbiddenException("You can't save to this repository");
-        throw err;
-      });
+      await this.github.saveVoice(token, repo, at, voice, to === "main").catch(noPush);
       return { ok: true };
+    });
+  }
+
+  /** The content of a file that is to be saved. It is only seen after `save`. */
+  @Post("api/repos/:owner/:name/blob")
+  async blob(@Param("owner") owner: string, @Param("name") name: string, @Req() req: Request, @Res({ passthrough: true }) res: Response) {
+    if (req.headers.origin !== this.config.origin) throw new ForbiddenException("Wrong origin");
+    const repo = repoOf(owner, name);
+    return this.asUser(req, res, async (token) => {
+      const content = await readAll(req, MAX_SAVED, "This file is too large to save on GitHub");
+      const { sha } = await this.github.saveBlob(token, repo, content).catch((err: unknown) => {
+        if (err instanceof HttpException && err.getStatus() === 409) throw new ConflictException("This repository is empty. Add a first file on GitHub, such as a README, and save again.");
+        return noPush(err);
+      });
+      return { sha };
+    });
+  }
+
+  /** Saves files on the main branch, with one commit and the person's own access. */
+  @Post("api/repos/:owner/:name/save")
+  async save(@Param("owner") owner: string, @Param("name") name: string, @Req() req: Request, @Res({ passthrough: true }) res: Response) {
+    if (req.headers.origin !== this.config.origin) throw new ForbiddenException("Wrong origin");
+    const repo = repoOf(owner, name);
+    return this.asUser(req, res, async (token) => {
+      let what: { message?: unknown; replace?: unknown; files?: { path?: unknown; sha?: unknown }[] };
+      try { what = JSON.parse((await readAll(req, 100_000, "That is too much at once")).toString("utf8")); } catch (err) { throw err instanceof HttpException ? err : new BadRequestException("That is not JSON"); }
+      const message = typeof what?.message === "string" ? what.message.trim() : "";
+      if (!message || message.length > 2000) throw new BadRequestException("Say what this commit is");
+      if (!Array.isArray(what.files) || !what.files.length || what.files.length > 100) throw new BadRequestException("Say which files to save");
+      const files = what.files.map((f) => {
+        if (typeof f?.sha !== "string" || !/^[0-9a-f]{40,64}$/.test(f.sha)) throw new BadRequestException("That is not a file");
+        return { path: savePathOf(f.path), sha: f.sha };
+      });
+      if (new Set(files.map((f) => f.path)).size !== files.length) throw new BadRequestException("Two files have the same name");
+      return this.github.saveFiles(token, repo, message, files, what.replace === true).catch(noPush);
     });
   }
 
