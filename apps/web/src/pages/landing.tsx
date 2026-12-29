@@ -12,6 +12,7 @@ import { Film } from "@/components/film";
 import { Intro } from "@/components/intro";
 import { Learn } from "@/components/learn";
 import { Pains } from "@/components/pains";
+import { SiteTour } from "@/components/site-tour";
 import { TaskFlow } from "@/components/taskflow";
 import { Playground } from "@/components/playground";
 import { Together } from "@/components/together";
@@ -89,13 +90,14 @@ export function Landing() {
             </h1>
             <div>
               <p className="text-lg leading-relaxed text-muted-foreground">Five free apps that explain a system straight from the files in your GitHub repository, for people and for their AI.</p>
-              <div className="mt-5 flex flex-wrap gap-3">
-                {start("h-12 px-6 text-base")}
-                <Button size="lg" variant="outline" className="h-12 px-6 text-base" asChild><a href="#film"><Play className="fill-current" /> Watch the film</a></Button>
+              <div className="mt-5 grid max-w-md grid-cols-2 gap-3">
+                {start("col-span-2 h-12 text-base")}
+                <SiteTour className="h-12 text-base" />
+                <Button size="lg" variant="outline" className="h-12 text-base" asChild><a href="#film"><Play className="fill-current" /> Watch the film</a></Button>
               </div>
             </div>
           </div>
-          <Playground linkTo={linkTo} />
+          <div id="playground"><Playground linkTo={linkTo} /></div>
         </section>
 
         <section className="mx-auto max-w-7xl px-4 pt-20 sm:px-8 sm:pt-28">
