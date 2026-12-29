@@ -96,22 +96,22 @@ These MCP servers run on your computer. The one that makes pages is at the top o
 **Slides.** Finds templates, checks decks, and writes them into your project.
 
 ```bash
-claude mcp add md2slides -- npx -y md2slides-mcp
+claude mcp add md2slides -- npx -y @cybertechmind/md2magic-slides
 ```
 
 **Diagrams.** Reads and changes the diagram that is open in your browser. Open md2arch on the same computer and turn on **Agents**. There you choose whether an agent may only read, propose changes for you to accept, or edit at once. It can never commit.
 
 ```bash
-claude mcp add md2arch -- npx -y md2arch-mcp
+claude mcp add md2arch -- npx -y @cybertechmind/md2magic-arch
 ```
 
-Codex takes the same with `codex mcp add md2arch -- npx -y md2arch-mcp`. Other clients, such as Cursor and Claude Desktop, take this:
+Codex takes the same with `codex mcp add md2arch -- npx -y @cybertechmind/md2magic-arch`. Other clients, such as Cursor and Claude Desktop, take this:
 
 ```json
 {
   "mcpServers": {
-    "md2slides": { "command": "npx", "args": ["-y", "md2slides-mcp"] },
-    "md2arch": { "command": "npx", "args": ["-y", "md2arch-mcp"] }
+    "md2slides": { "command": "npx", "args": ["-y", "@cybertechmind/md2magic-slides"] },
+    "md2arch": { "command": "npx", "args": ["-y", "@cybertechmind/md2magic-arch"] }
   }
 }
 ```
@@ -121,19 +121,19 @@ Documents need no server. The assistant writes the file.
 **Databases.** Says why each table is there, how to join two of them, and what is private. [About md2db](databases.md)
 
 ```bash
-claude mcp add md2db -- npx -y md2db mcp
+claude mcp add md2db -- npx -y @cybertechmind/md2magic-db mcp
 ```
 
 **APIs.** Says all about an endpoint, and what to update and to add in your app when the API has a new version. [About md2api](apis.md)
 
 ```bash
-claude mcp add md2api -- npx -y md2api mcp
+claude mcp add md2api -- npx -y @cybertechmind/md2magic-api mcp
 ```
 
 **Videos.** Writes a film as a Markdown file, checks it, and makes the MP4 on your computer. [About md2video](https://md2video.cybertechmind.com)
 
 ```bash
-claude mcp add md2video -- npx -y md2video@latest mcp
+claude mcp add md2video -- npx -y @cybertechmind/md2magic-video@latest mcp
 ```
 
 **Images.** Writes posts, carousels, thumbnails and infographics as one Markdown file, also from a blog post, checks them, and makes the pictures on your computer. [About md2image](https://md2image.cybertechmind.com)
@@ -145,7 +145,7 @@ claude mcp add md2image -- npx -y @cybertechmind/md2magic-image@latest mcp
 **All of them in one.** Your assistant only sees `find_tool` and `use_tool`, and a server starts when it is needed:
 
 ```bash
-claude mcp add md2magic-all -- npx -y md2magic-mcp
+claude mcp add md2magic-all -- npx -y @cybertechmind/md2magic
 ```
 
 ## UTCP
@@ -164,7 +164,7 @@ With [UTCP](https://utcp.io), an agent calls the tools directly over HTTP. The m
 The tools that run on your computer, those of md2db, md2api, md2video and md2image among them, come with one command. It adds them to `.utcp_config.json` in your project, and keeps everything else in it:
 
 ```bash
-npx -y md2magic-mcp utcp init
+npx -y @cybertechmind/md2magic utcp init
 ```
 
 To check slides without any client:

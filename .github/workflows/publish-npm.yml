@@ -22,5 +22,5 @@ jobs:
       id-token: write
     with:
       folder: packages/mcp
-      check: npm run build -w md2magic-mcp && npm test -w md2magic-mcp
+      check: npm run build -w @cybertechmind/md2magic && npm test -w @cybertechmind/md2magic
       tag: mcp-v
