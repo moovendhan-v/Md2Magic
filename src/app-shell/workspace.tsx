@@ -38,6 +38,7 @@ import { CommitDialog } from "@/features/github/commit-dialog";
 import { DiffView } from "@/features/github/diff-view";
 import { OpenDialog } from "@/features/github/open-dialog";
 import { SyncBar } from "@/features/github/sync-bar";
+import { sharedRepo, shareRepo } from "@/lib/shared-repo";
 import { readNewLink, withoutFileLink } from "@/features/github/file-link";
 import { useFileLink } from "@/features/github/use-file-link";
 import { useRepoIcons } from "@/features/github/use-repo-icons";
@@ -136,11 +137,11 @@ function Studio() {
   const [message, setMessage] = useState<string>();
   const [dialog, setDialog] = useState<DialogName | null>((welcomed && !meantFor) || linked ? null : "new");
   useEffect(() => setUi({ welcomed: true }), [setUi]);
-  useEffect(() => { if (meantFor) history.replaceState(null, "", withoutFileLink(location.href)); }, [meantFor]);
+  useEffect(() => { if (meantFor) { shareRepo(meantFor); history.replaceState(null, "", withoutFileLink(location.href)); } }, [meantFor]);
   const [target, setTarget] = useState<Target>({ page: false, repo: meantFor });
   const create = (next: Partial<Target> = {}) => {
     setDrawer(false);
-    setTarget({ page: false, repo: repoOf(space), ...next });
+    setTarget({ page: false, repo: repoOf(space) ?? (sharedRepo() || undefined), ...next });
     setDialog("new");
   };
   /** Ctrl+S and every Save button. */

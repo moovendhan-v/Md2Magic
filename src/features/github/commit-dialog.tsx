@@ -14,6 +14,7 @@ import { useIcons } from "@/stores/icons";
 import { FOLDER, isLegacy, picturePaths, slugOf, withPictures, writeBook } from "@/domain/workspace/markdown";
 import { api, ApiError, type PullState } from "@/services/api";
 import { pagesIn, repoOf, useDocuments, type Space } from "@/stores/documents";
+import { sharedRepo } from "@/lib/shared-repo";
 import { placesFor } from "./file-link";
 import { DiffView } from "./diff-view";
 
@@ -31,7 +32,7 @@ export function CommitDialog({ space, pull, suggested, onClose }: { space: Space
   const slug = slugOf(space.name);
 
   const [mode, setMode] = useState<"commit" | "pull">(reuse ? "pull" : "commit");
-  const [repo, setRepo] = useState(repoOf(space) ?? "");
+  const [repo, setRepo] = useState(repoOf(space) ?? sharedRepo());
   const [into, setInto] = useState(link?.base ?? link?.branch ?? "");
   const [head, setHead] = useState(() => (reuse ? link!.branch : `md2arch/${slug}-${Date.now().toString(36).slice(-4)}`));
   const [path, setPath] = useState(link?.path ?? `${FOLDER}${slug}.md`);
