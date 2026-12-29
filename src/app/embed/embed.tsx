@@ -13,6 +13,7 @@ import { usePrepared } from "@/features/present/voice/use-prepared";
 import { usePresenterKeys } from "@/hooks/use-presenter-keys";
 import { useViewportWidth } from "@/hooks/use-viewport-width";
 import { seedDeck } from "@/player/seed";
+import { Picture, type PictureAsk } from "./picture";
 import { useVoice } from "@/stores/voice";
 import { usePresent } from "@/stores/present";
 
@@ -25,6 +26,7 @@ import { usePresent } from "@/stores/present";
  * `{ id, text, voice }`, and answers `{ type: "md2magic:said", id, audio }`. With `play`, the deck is part of a tour:
  * it reads itself aloud, and says `md2magic:played` at the end. An empty frame answers
  * `{ type: "md2magic:lines", id, md, brief, lang? }`, what a tour would say, with `{ type: "md2magic:lines", id, lines }`.
+ * An empty frame also gives a slide as a picture, with the place of each block (picture.tsx).
  * `lang` is the language of the text, if it is not English: a voice of the device reads it, whatever `voice` says.
  */
 interface Show {
@@ -48,7 +50,7 @@ const open = (md: string, name: string) => seedDeck({ v: 1, md, path: "deck.md",
 export function Embed() {
   const [show, setShow] = useState<Show | null>(null);
   /** One after the other: there is one open deck in a page. */
-  const [asks, setAsks] = useState<Ask[]>([]);
+  const [asks, setAsks] = useState<(Ask | PictureAsk)[]>([]);
   const ask = show ? undefined : asks[0];
   useEffect(() => {
     if (ask) open(ask.md, "Slides");
@@ -57,6 +59,7 @@ export function Embed() {
     const hear = (e: MessageEvent) => {
       if (e.source !== window.parent || hearHost(e.data)) return;
       if (e.data?.type === "md2magic:lines" && typeof e.data.md === "string") return setAsks((all) => [...all, { id: e.data.id, md: e.data.md, brief: e.data.brief === true, lang: foreign(e.data.lang), n: ++asked }]);
+      if (e.data?.type === "md2magic:picture" && typeof e.data.md === "string") return setAsks((all) => [...all, { id: e.data.id, md: e.data.md, n: ++asked }]);
       if (e.data?.type !== "md2magic:show" || typeof e.data.md !== "string") return;
       const { md, name, mode, index, dark } = e.data;
       const title = typeof name === "string" && name ? name : "Slides";
@@ -68,9 +71,10 @@ export function Embed() {
     return () => window.removeEventListener("message", hear);
   }, []);
   if (ask) {
+    const next = () => setAsks((all) => all.filter((a) => a !== ask));
     return (
       <EngineProvider fallback={null}>
-        <DeckProvider key={ask.n}><Script ask={ask} onDone={() => setAsks((all) => all.filter((a) => a !== ask))} /></DeckProvider>
+        <DeckProvider key={ask.n}>{ask.brief !== undefined ? <Script ask={ask} onDone={next} /> : <Picture ask={ask} onDone={next} />}</DeckProvider>
       </EngineProvider>
     );
   }
