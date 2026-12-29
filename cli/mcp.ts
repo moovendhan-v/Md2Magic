@@ -3,7 +3,7 @@ import { resolve } from "node:path";
 import { createInterface } from "node:readline";
 import GUIDE from "../docs/guide.md?raw";
 import { animations, changed, checked, Say, shown } from "./files.ts";
-import { make } from "./open.ts";
+import { make, srtFor } from "./open.ts";
 
 /* An MCP server on standard input and output, so that an AI can write a film, check it and make the video. */
 
@@ -17,13 +17,13 @@ export const TOOLS: Tool[] = [
   { name: "find_animation", description: "Find the animations that fit what a scene should show, by meaning. Each comes with an example that you can change.", args: { words: "What the scene shows, such as: how our system changed over the years" }, needs: ["words"], run: (a) => shown(animations(a.words).slice(0, 4)) },
   { name: "check_film", description: "Check a film. It names each mistake with its line and how to put it right. Do this after every change, until it says ready.", args: { file: "The path of the Markdown file" }, needs: ["file"], run: (a) => checked(a.file!, read(a.file!)).text },
   { name: "film_changes", description: "What changed in a film, scene by scene, since a Git commit, an older Markdown file, or a video that md2video made. Use it to say what a new version does differently.", args: { file: "The path of the Markdown file", since: "A commit, branch or tag, or the path of an older .md or .mp4. Without it, the last commit." }, needs: ["file"], run: (a) => { read(a.file!); return changed(a.file!, a.since || undefined); } },
-  { name: "make_video", description: "Make the animated video, an MP4, from a Markdown film that is ready. It takes a few minutes, and it needs Chrome or Edge on this computer.", args: { file: "The path of the Markdown file", out: "The path of the MP4. Without it, beside the file." }, needs: ["file"], writes: true, run: async (a) => {
+  { name: "make_video", description: "Make the animated video, an MP4, from a Markdown film that is ready. It takes a few minutes, and it needs Chrome or Edge on this computer.", args: { file: "The path of the Markdown file", out: "The path of the MP4. Without it, beside the file.", srt: "yes: also the subtitles as a file (.srt) beside the video, for YouTube and others", subtitles: "no: none in the picture, for a website that shows the .srt" }, needs: ["file"], writes: true, run: async (a) => {
     const { bad, text } = checked(a.file!, read(a.file!));
     if (bad) throw new Say(text);
     const out = resolve(a.out ?? a.file!.replace(/\.[^./\\]+$/, "") + ".mp4");
     if (!/\.mp4$/i.test(out)) throw new Say("The name of the video has to end in .mp4");
-    await make(resolve(a.file!), out, () => {});
-    return `The video is at ${out}`;
+    await make(resolve(a.file!), out, () => {}, undefined, { srt: a.srt === "yes", plain: a.subtitles === "no" });
+    return `The video is at ${out}${a.srt === "yes" ? `, and its subtitles at ${srtFor(out)}` : ""}`;
   } },
 ];
 export async function call(name: string | undefined, args: Args): Promise<{ text: string; bad?: boolean }> {

@@ -1,4 +1,4 @@
-import { CircleAlert, Download, FileDown, ImagePlus, Plus, Presentation, Film as FilmIcon, FolderOpen, GitCompare, Info, Loader2, Shapes, Sparkles, Type, X, Zap } from "lucide-react";
+import { ChevronDown, CircleAlert, Download, FileDown, ImagePlus, Plus, Presentation, Film as FilmIcon, FolderOpen, GitCompare, Info, Loader2, Shapes, Sparkles, Type, X, Zap } from "lucide-react";
 import { DropdownMenu } from "radix-ui";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ANIMATIONS } from "@/animations";
@@ -31,7 +31,7 @@ import { usePlayback } from "@/lib/playback";
 import { CantSave, download, fileName, placeFor, saveFilm } from "@/lib/save";
 import { linesOf, addMusic, makeVoice, missingOf, musicOf, soundsOf, type VoiceNews } from "@/lib/sound";
 import { setSetting } from "@/lib/setting";
-import { sceneAt, timeFilm } from "@/lib/time";
+import { sceneAt, srtOf, timeFilm } from "@/lib/time";
 import SAMPLE from "../examples/sign-in.md?raw";
 
 /** Every file in the folder `examples`. */
@@ -164,7 +164,7 @@ export function App() {
   }, [film]);
   const ready = useMemo(() => ({ timed, icons, drawn: pictures.drawn, media: pictures.media, fonts }), [timed, icons, pictures, fonts]);
 
-  const [subtitles, setSubtitles] = useState(true);
+  const [subtitles, setSubtitles] = useState(!local?.plain);
   const [work, setWork] = useState<Work | null>(null);
   const [problem, setProblem] = useState("");
   const stop = useRef<AbortController>(undefined);
@@ -239,6 +239,7 @@ export function App() {
         setWork({ what: "file", part: 0 });
         const all = soundsOf(film);
         const now = { timed: timeFilm(film, (l) => all.get(l)?.duration), icons, drawn: parts.drawn, media: parts.media, fonts: true };
+        if (local?.srt) await local.tell({ srt: srtOf(now.timed) });
         const video = await saveFilm(now, all, sound, (part) => setWork({ what: "file", part }), signal, subtitles, calm, disk);
         if (!local) keepMade(film.title, calm);
         if (video && local?.makes) await local.give(video);
@@ -250,6 +251,13 @@ export function App() {
       }
     });
   };
+
+  /** The voice says when each word is, so it is made first. */
+  const saveSrt = () => run(async (signal) => {
+    await voice(signal);
+    const all = soundsOf(film);
+    download(new Blob([srtOf(timeFilm(film, (l) => all.get(l)?.duration))], { type: "application/x-subrip" }), `${fileName(film.title)}.srt`);
+  });
 
   // `npx md2video make`: no window and nobody who clicks.
   const began = useRef(false);
@@ -329,7 +337,18 @@ export function App() {
           <Choice name="Voice" value={settings.voice} of={VOICES} onPick={pick("voice")} />
           <Choice name="Music" value={settings.music} of={{ "": MUSIC, "Your own": [...(isOwnMusic(settings.music) ? [[settings.music, settings.music.split("/").pop()!.slice(0, 40)] as const] : []), ["+", "From your computer or a link…"]] }} onPick={(v) => (v === "+" ? askMusic() : pick("music")(v))} />
           <ThemeToggle />
-          <Button onClick={() => void save()} disabled={busy || drawing || !timed.length} className="bg-field text-white hover:bg-field/85"><Download /> Download MP4</Button>
+          <span className="flex">
+            <Button onClick={() => void save()} disabled={busy || drawing || !timed.length} className="rounded-r-none bg-field text-white hover:bg-field/85"><Download /> Download MP4</Button>
+            <DropdownMenu.Root>
+              <DropdownMenu.Trigger asChild><Button size="icon" disabled={busy || drawing || !timed.length} aria-label="Other files" title="Other files" className="ml-px rounded-l-none bg-field text-white hover:bg-field/85"><ChevronDown /></Button></DropdownMenu.Trigger>
+              <DropdownMenu.Portal>
+                <DropdownMenu.Content align="end" sideOffset={6} className="z-50 w-72 rounded-xl border bg-popover p-1 text-sm text-popover-foreground shadow-lg">
+                  <DropdownMenu.Item disabled={!film.scenes.some((s) => s.beats.some((b) => b.text))} onSelect={() => void saveSrt()} className="cursor-pointer rounded-lg px-3 py-2 outline-none data-disabled:cursor-default data-disabled:opacity-50 data-highlighted:bg-muted"><b className="font-medium">Subtitles (.srt)</b><span className="mt-0.5 block text-xs text-muted-foreground">For YouTube, LinkedIn and others. To leave them out of the picture, turn them off below the film</span></DropdownMenu.Item>
+                  <DropdownMenu.Item onSelect={saveText} className="cursor-pointer rounded-lg px-3 py-2 outline-none data-highlighted:bg-muted"><b className="font-medium">Text of the film (.md)</b></DropdownMenu.Item>
+                </DropdownMenu.Content>
+              </DropdownMenu.Portal>
+            </DropdownMenu.Root>
+          </span>
         </div>
       </header>
       <main className="flex min-h-0 flex-1 flex-col lg:grid lg:grid-cols-[minmax(18rem,min(var(--side),60vw))_minmax(0,1fr)] lg:grid-rows-[minmax(0,1fr)_min(var(--low),55dvh)]">

@@ -18,6 +18,7 @@ The first writes an example, and the second opens it. Change the file in your ed
 | `md2video new <film.md>` | Begins with an example |
 | `md2video check [film.md]` | Names each mistake with its line |
 | `md2video make [film.md]` | Makes the MP4 without a window. Needs Chrome or Edge |
+| `md2video make film.md --srt` | Also the subtitles as a file, for YouTube and others. `--no-subtitles` leaves them out of the picture |
 | `md2video changes [film.md] [since]` | What changed since a commit, an older file or a video |
 | `md2video source <film.mp4>` | The Markdown file that is inside of a video |
 | `md2video find "<words>"` | Finds an animation by what you want to show |

@@ -10,11 +10,14 @@ import { at as versionAt, commits, Say, WEB } from "./files.ts";
 
 const TYPES: Record<string, string> = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".woff2": "font/woff2", ".ogg": "audio/ogg", ".wasm": "application/wasm" };
 const OWN = /\.(mp3|m4a|aac|ogg|oga|opus|wav|flac|png|jpe?g|webp|gif|avif|svg|mp4|webm|mov|m4v)$/i;
-export interface News { done?: boolean; error?: string; video?: number; voice?: number; of?: number; loading?: number | null }
+export interface News { done?: boolean; error?: string; video?: number; voice?: number; of?: number; loading?: number | null; srt?: string }
+/** `srt`: also the subtitles as a file beside the video. `plain`: none in the picture. */
+export interface Extra { srt?: boolean; plain?: boolean }
+export const srtFor = (out: string) => out.replace(/\.mp4$/i, ".srt");
 const html = (s: string) => s.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
 
 /** Serves the app and one file, only to this computer. `out` is where a video goes. */
-export async function serve(file: string, { port = 0, out, news }: { port?: number; out?: string; news?: (n: News) => void } = {}) {
+export async function serve(file: string, { port = 0, out, news, extra = {} }: { port?: number; out?: string; news?: (n: News) => void; extra?: Extra } = {}) {
   const token = randomBytes(24).toString("base64url");
   // The headers of the website, which also say what the page may do.
   const headers = Object.fromEntries(readFileSync(`${WEB}_headers`, "utf8").split("\n").slice(1).filter((l) => l.startsWith("  ") && !/cache/i.test(l)).map((l) => { const [k, ...v] = l.trim().split(": "); return [k, v.join(": ")]; }));
@@ -72,7 +75,7 @@ export async function serve(file: string, { port = 0, out, news }: { port?: numb
     if (!path.startsWith(normalize(WEB).replace(/[/\\]$/, "") + sep) || !(await stat(path).catch(() => null))?.isFile()) return res.writeHead(404).end();
     res.writeHead(200, { ...headers, "Content-Type": TYPES[extname(path)] ?? "application/octet-stream", "Cache-Control": "no-store" });
     if (!path.endsWith("index.html")) return createReadStream(path).pipe(res);
-    res.end(readFileSync(path, "utf8").replace("<head>", `<head><meta name="md2video-token" content="${token}" data-file="${html(basename(file))}"${out ? ' data-make="true"' : ""}>`));
+    res.end(readFileSync(path, "utf8").replace("<head>", `<head><meta name="md2video-token" content="${token}" data-file="${html(basename(file))}"${out ? ' data-make="true"' : ""}${extra.srt ? ' data-srt="true"' : ""}${extra.plain ? ' data-plain="true"' : ""}>`));
   })().catch(() => { if (!res.headersSent) res.writeHead(500); res.end(); }));
   await new Promise<void>((done, fail) => server.once("error", (e: NodeJS.ErrnoException) => fail(e.code === "EADDRINUSE" ? new Say(`Port ${port} is taken. Try --port 0`) : e)).listen(port, "127.0.0.1", done));
   return { url: `http://localhost:${(server.address() as { port: number }).port}/`, close: () => { server.closeAllConnections(); server.close(); } };
@@ -97,7 +100,7 @@ function chrome(): string {
 }
 
 /** Makes the MP4 with a browser that has no window. It is the same page that people use, so it is the same film. */
-export async function make(file: string, out: string, say: (n: News) => void, signal?: AbortSignal): Promise<void> {
+export async function make(file: string, out: string, say: (n: News) => void, signal?: AbortSignal, extra: Extra = {}): Promise<void> {
   const cmd = chrome();
   // The voice stays here, so that its 90 MB are loaded only once.
   const home = join(platform() === "win32" ? process.env.LOCALAPPDATA ?? homedir() : platform() === "darwin" ? join(homedir(), "Library/Caches") : process.env.XDG_CACHE_HOME ?? join(homedir(), ".cache"), "md2video", "browser");
@@ -110,7 +113,7 @@ export async function make(file: string, out: string, say: (n: News) => void, si
       const alive = () => { clearTimeout(quiet); quiet = setTimeout(() => fail(new Say("Nothing has happened for four minutes, so it was stopped. Are you online? The voice, diagrams and slides need it.")), 240_000); };
       alive();
       signal?.addEventListener("abort", () => fail(new Say("Stopped.")), { once: true });
-      serve(file, { out, news: (n) => { alive(); if (n.error) fail(new Say(n.error)); else if (n.done) done(); else say(n); } }).then((s) => {
+      serve(file, { out, extra, news: (n) => { alive(); if (n.error) fail(new Say(n.error)); else if (n.srt !== undefined) writeFile(srtFor(out), n.srt).catch(fail); else if (n.done) done(); else say(n); } }).then((s) => {
         site = s;
         browser = spawn(cmd, ["--headless=new", `--user-data-dir=${home}`, "--no-first-run", "--no-default-browser-check", "--disable-extensions", "--disable-background-timer-throttling", "--disable-renderer-backgrounding", "--window-size=1280,900", s.url], { stdio: "ignore" });
         browser.on("error", () => fail(new Say(`The browser did not start: ${cmd}`)));

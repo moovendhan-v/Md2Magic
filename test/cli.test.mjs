@@ -85,6 +85,10 @@ test("a video from the terminal", { skip }, () => {
   writeFileSync(file, `${readFileSync(file, "utf8")}\n## More\n\nText\n`);
   assert.match(run("changes", file, out), /\+ “More” is new/);
   assert.match(run("check", file), /short\.mp4 is of an older version/);
+  // The subtitles as a file, and none of them in the picture.
+  writeFileSync(file, "---\nvoice: none\nmusic: none\nformat: square\ncredit: false\n---\n# Short\n\n@say Hello there.\n");
+  assert.deepEqual(run("make", file, "--srt", "--no-subtitles").trim().split("\n"), [out, join(dir, "short.srt")]);
+  assert.match(readFileSync(join(dir, "short.srt"), "utf8"), /^1\n00:00:00,750 --> 00:00:0\d,\d{3}\nHello there\.\n$/);
 });
 test("versions in Git", { skip }, () => {
   const repo = mkdtempSync(join(tmpdir(), "md2video-"));

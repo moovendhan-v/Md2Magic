@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 import { readFilm } from "../src/lib/film.ts";
 import { setSetting } from "../src/lib/setting.ts";
-import { guess, reveals, sceneAt, subtitleAt, timeFilm } from "../src/lib/time.ts";
+import { guess, reveals, sceneAt, srtOf, subtitleAt, timeFilm } from "../src/lib/time.ts";
 
 const SAMPLE = readFileSync(new URL("../examples/sign-in.md", import.meta.url), "utf8");
 
@@ -78,6 +78,17 @@ test("subtitles hold every word once, in short pieces", () => {
     if (seen.at(-1) !== line) seen.push(line);
   }
   assert.equal(seen.join(" "), s.beats[0].text);
+});
+test("the subtitle file has all that is said, in order and without gaps in a sentence", () => {
+  const film = timeFilm(readFilm("# A\n@say One two three four five six seven eight nine ten eleven twelve.\n\n## B\n@say And the end."), () => 4);
+  const cues = srtOf(film, 24).trim().split("\n\n").map((c) => c.split("\n"));
+  assert.deepEqual(cues.map((c) => c[0]), cues.map((_, i) => String(i + 1)));
+  assert.equal(cues.map((c) => c[2]).join(" "), "One two three four five six seven eight nine ten eleven twelve. And the end.");
+  assert.equal(cues[0][1].split(" --> ")[0], "00:00:00,750");
+  assert.equal(cues.at(-2)[1].split(" --> ")[1], "00:00:04,750");
+  assert.equal(cues[0][1].split(" --> ")[1], cues[1][1].split(" --> ")[0]);
+  assert.ok(cues.every((c) => c[2].length <= 24 && /^\d\d:\d\d:\d\d,\d{3} --> \d\d:\d\d:\d\d,\d{3}$/.test(c[1])));
+  assert.equal(srtOf(timeFilm(readFilm("# A"))), "");
 });
 test("a setting changes one line, and nothing else", () => {
   assert.equal(setSetting("---\napp: md2video\ntheme: light\n---\n# A", "theme", "dark"), "---\napp: md2video\ntheme: dark\n---\n# A");

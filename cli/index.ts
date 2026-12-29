@@ -5,7 +5,7 @@ import SAMPLE from "../examples/workflow.md?raw";
 import GUIDE from "../docs/guide.md?raw";
 import { animations, changed, checked, film, outdated, Say, shown, sourceOfVideo, textIn } from "./files.ts";
 import { mcp } from "./mcp.ts";
-import { make, serve, show } from "./open.ts";
+import { make, serve, show, srtFor } from "./open.ts";
 
 const HELP = `md2video ${__VERSION__}: one Markdown file becomes an animated video with a voice
 
@@ -20,6 +20,8 @@ const HELP = `md2video ${__VERSION__}: one Markdown file becomes an animated vid
   md2video mcp                 The same for Claude Code and other AI tools
 
   -o, --out <file.mp4>   Where the video goes
+      --srt              Also the subtitles as a file, for YouTube and others
+      --no-subtitles     None in the picture
       --force            Make the video again, even if nothing changed
   -p, --port <number>    The port of the page (4870)
       --no-open          Only say the address
@@ -29,7 +31,7 @@ The film stays on this computer. The voice, diagrams and slides are made by md2a
 
 const COMMANDS = ["new", "check", "make", "changes", "source", "find", "guide", "mcp"];
 async function main() {
-  const { values: o, positionals } = parseArgs({ allowPositionals: true, options: { out: { type: "string", short: "o" }, port: { type: "string", short: "p", default: "4870" }, force: { type: "boolean" }, "no-open": { type: "boolean" }, version: { type: "boolean", short: "v" }, help: { type: "boolean", short: "h" } } });
+  const { values: o, positionals } = parseArgs({ allowPositionals: true, options: { out: { type: "string", short: "o" }, port: { type: "string", short: "p", default: "4870" }, force: { type: "boolean" }, srt: { type: "boolean" }, "no-subtitles": { type: "boolean" }, "no-open": { type: "boolean" }, version: { type: "boolean", short: "v" }, help: { type: "boolean", short: "h" } } });
   if (o.version) return console.log(__VERSION__);
   if (o.help) return console.log(HELP);
   const cmd = COMMANDS.includes(positionals[0]) ? positionals.shift()! : "open";
@@ -71,7 +73,7 @@ async function main() {
     if (bad) throw new Say(text);
     const out = resolve(o.out ?? file.replace(/\.[^./\\]+$/, "") + ".mp4");
     if (!/\.mp4$/i.test(out)) throw new Say("The name of the video has to end in .mp4");
-    if (!o.force && existsSync(out) && (await sourceOfVideo(out)) === readFileSync(file, "utf8")) {
+    if (!o.force && !o["no-subtitles"] && existsSync(out) && (!o.srt || existsSync(srtFor(out))) && (await sourceOfVideo(out)) === readFileSync(file, "utf8")) {
       process.stderr.write("Nothing changed since this video was made. To make it again: --force\n");
       return console.log(out);
     }
@@ -81,8 +83,8 @@ async function main() {
     let loaded = 0;
     const say = (s: string) => { if (s !== last) process.stderr.write(process.stderr.isTTY ? `\r\x1b[K${s}` : `${s}\n`); last = s; };
     say("Drawing");
-    await make(file, out, (n) => say(n.video !== undefined ? `Making the video: ${Math.floor(n.video * 10) * 10}%` : typeof n.loading === "number" ? `Loading the voice, only this once: ${(loaded = Math.max(loaded, Math.floor(n.loading / 10) * 10))}%` : `Making the voice: ${n.voice} of ${n.of} lines`), stop.signal).finally(() => process.stderr.isTTY && process.stderr.write("\r\x1b[K"));
-    return console.log(out);
+    await make(file, out, (n) => say(n.video !== undefined ? `Making the video: ${Math.floor(n.video * 10) * 10}%` : typeof n.loading === "number" ? `Loading the voice, only this once: ${(loaded = Math.max(loaded, Math.floor(n.loading / 10) * 10))}%` : `Making the voice: ${n.voice} of ${n.of} lines`), stop.signal, { srt: o.srt, plain: o["no-subtitles"] }).finally(() => process.stderr.isTTY && process.stderr.write("\r\x1b[K"));
+    return console.log(o.srt ? `${out}\n${srtFor(out)}` : out);
   }
   const port = Number(o.port);
   if (!Number.isInteger(port) || port < 0 || port > 65535) throw new Say("--port is a number, such as 4870.");

@@ -54,10 +54,10 @@ md2video turns one Markdown file into a film, in the browser of the person who w
   - [x] A spoken tour on the landing page
   - [x] md2video in the app switcher and in Md2Magic
   - [ ] md2video in VS Code
-  - [ ] Pictures and screen recordings of your own in a film
   - [ ] More languages for the voice
   - [ ] Only the changed scenes are made again, for long films
-  - [ ] Subtitles that know the exact moment of each word, and an `.srt` file
+  - [x] The subtitles as an `.srt` file, from the app, the terminal and an AI tool
+  - [ ] Subtitles that know the exact moment of each word
 
 ## How a contributed animation gets in
 

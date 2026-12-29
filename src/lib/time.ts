@@ -107,16 +107,13 @@ export interface Words {
   words: string[];
   said: number;
 }
-/** The subtitle at a moment: a few words of the sentence, no more than `most` letters. */
-export function subtitleAt(scene: TimedScene, t: number, most: number): Words | null {
-  const b = scene.beats.find((x) => x.text && t >= x.from - 0.05 && t < x.to + 0.25);
-  if (!b) return null;
-  const all = b.text.split(" ");
-  const count = Math.max(1, Math.ceil(b.text.length / most));
-  const goal = b.text.length / count;
+/** A sentence in short pieces, each of no more than `most` letters. */
+function piecesOf(text: string, most: number): string[][] {
+  const count = Math.max(1, Math.ceil(text.length / most));
+  const goal = text.length / count;
   const pieces: string[][] = [[]];
   let size = 0;
-  for (const w of all) {
+  for (const w of text.split(" ")) {
     if (pieces.at(-1)!.length && (size + w.length > most || (size > goal * 0.9 && pieces.length < count))) {
       pieces.push([]);
       size = 0;
@@ -124,6 +121,13 @@ export function subtitleAt(scene: TimedScene, t: number, most: number): Words | 
     pieces.at(-1)!.push(w);
     size += w.length + 1;
   }
+  return pieces;
+}
+/** The subtitle at a moment: a few words of the sentence, no more than `most` letters. */
+export function subtitleAt(scene: TimedScene, t: number, most: number): Words | null {
+  const b = scene.beats.find((x) => x.text && t >= x.from - 0.05 && t < x.to + 0.25);
+  if (!b) return null;
+  const pieces = piecesOf(b.text, most);
   const letters = Math.min(1, Math.max(0, (t - b.from) / Math.max(0.1, b.to - b.from))) * b.text.length;
   let passed = 0;
   for (const [i, p] of pieces.entries()) {
@@ -136,4 +140,24 @@ export function subtitleAt(scene: TimedScene, t: number, most: number): Words | 
     passed += long;
   }
   return null;
+}
+
+const clock = (t: number) => {
+  const ms = Math.round(Math.max(0, t) * 1000);
+  const two = (n: number) => String(Math.floor(n)).padStart(2, "0");
+  return `${two(ms / 3_600_000)}:${two((ms / 60_000) % 60)}:${two((ms / 1000) % 60)},${String(ms % 1000).padStart(3, "0")}`;
+};
+/** All that is said, as a subtitle file (.srt) for YouTube, LinkedIn and players. 42 letters is what they show in one line. */
+export function srtOf(timed: Timed, most = 42): string {
+  const cues = timed.scenes.flatMap((s) => s.beats.filter((b) => b.text).flatMap((b) => {
+    let passed = 0;
+    return piecesOf(b.text, most).map((p) => {
+      const text = p.join(" ");
+      const at = (letters: number) => b.from + (b.to - b.from) * Math.min(1, letters / b.text.length);
+      const from = at(passed);
+      passed += text.length + 1;
+      return { from, to: at(passed), text };
+    });
+  }));
+  return cues.map((c, i) => `${i + 1}\n${clock(c.from)} --> ${clock(c.to)}\n${c.text}\n`).join("\n");
 }

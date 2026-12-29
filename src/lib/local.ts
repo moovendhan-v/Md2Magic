@@ -6,6 +6,9 @@ const at = (what: string) => `/_film/${what}`;
 export const local = meta && {
   /** Make the video at once, and give it to the command. */
   makes: meta.dataset.make === "true",
+  /** Also the subtitles as a file, and none in the picture. */
+  srt: meta.dataset.srt === "true",
+  plain: meta.dataset.plain === "true",
   file: meta.dataset.file ?? "film.md",
   read: () => fetch(at("text"), { headers }).then((r) => r.text()),
   write: (md: string) => fetch(at("text"), { method: "PUT", headers, body: md }).then((r) => { if (!r.ok) throw new Error("The file could not be written."); }),
