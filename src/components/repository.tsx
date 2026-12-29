@@ -2,8 +2,8 @@ import { ArrowLeft, ExternalLink, FolderGit2, Loader2, Save } from "lucide-react
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { useDark } from "@/components/theme";
-import { chosenRepo, HUB, openPath } from "@/lib/repo";
-import { addressOf, linked, linkTo, shownAs } from "@/lib/refs";
+import { chosenRepo, HUB, openPath, pictureIn } from "@/lib/repo";
+import { addressOf, linked, linkTo, picturesTo, shownAs } from "@/lib/refs";
 import { PART_NAMES, partsIn, type Part } from "@/lib/parts";
 import type { Settings } from "@/lib/film";
 import { Card, Grid } from "@/components/library";
@@ -45,7 +45,7 @@ export function Repository({ md, settings, onOpen, onSave, onPick }: { md: strin
       if (e.data?.type === "md2magic:ready") setReady(true);
       if (e.data?.type !== "md2magic:picked" || typeof e.data.text !== "string") return;
       const { path, title, text } = e.data as Picked;
-      void partsIn(text, path.split("/").pop()).catch(() => []).then((parts) => setFile({ path, title, text, parts }));
+      void partsIn(text, path.split("/").pop(), true).catch(() => []).then((parts) => setFile({ path, title, text, parts }));
     };
     window.addEventListener("message", hear);
     return () => { clearTimeout(timer); window.removeEventListener("message", hear); };
@@ -86,7 +86,7 @@ export function Repository({ md, settings, onOpen, onSave, onPick }: { md: strin
           {[...new Set(file.parts.map((p) => p.kind))].map((k) => (
             <section key={k} aria-label={PART_NAMES[k]} className="mb-4">
               <h3 className="mb-2 text-xs font-semibold text-muted-foreground">{PART_NAMES[k]}</h3>
-              <Grid>{file.parts.map((p, i) => p.kind === k && <Card key={i} name={p.name} text={texts[i]} shows={shownAs(p)} settings={settings} onPick={(t) => onPick([t])} />)}</Grid>
+              <Grid>{file.parts.map((p, i) => p.kind === k && <Card key={i} name={p.name} text={texts[i]} shows={picturesTo(shownAs(p), (src) => pictureIn(file.path, src))} settings={settings} onPick={(t) => onPick([t])} />)}</Grid>
             </section>
           ))}
         </div>
