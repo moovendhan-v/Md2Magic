@@ -1,0 +1,13 @@
+{
+  "name": "md2image-cli",
+  "version": "0.1.0",
+  "description": "One Markdown file becomes images for LinkedIn, Instagram, YouTube and more, on your own computer. With diagrams, slides and code, and an MCP server for your AI.",
+  "license": "MIT",
+  "type": "module",
+  "bin": { "md2image": "dist/index.js", "md2image-cli": "dist/index.js" },
+  "files": ["dist", "README.md", "LICENSE"],
+  "engines": { "node": ">=22" },
+  "repository": { "type": "git", "url": "git+https://github.com/moovendhan-v/md2image.git", "directory": "packages/md2image-cli" },
+  "homepage": "https://md2image.cybertechmind.com",
+  "keywords": ["markdown", "image", "png", "social-media", "carousel", "thumbnail", "open-graph", "instagram", "linkedin", "mcp"]
+}
