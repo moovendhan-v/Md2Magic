@@ -1,0 +1,27 @@
+# `md2magic run` runs commands on people's computers, so it is tried on each kind of them.
+name: md2magic run
+
+on:
+  pull_request:
+    paths: [packages/mcp/**, apps/web/src/run/**, .github/workflows/run-each-system.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  try:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm run build -w @cybertechmind/md2magic
+      - run: node --test --test-timeout=60000 packages/mcp/test/run.test.mjs

@@ -3,6 +3,7 @@ import path from "node:path";
 import { FIND, findTools, type HttpTool, noTool, requestOf, type Tool, USE } from "../../../apps/server/src/find-tool.ts";
 import manual from "../../../apps/web/public/utcp.json";
 import { Child, lines, type Message } from "./child.ts";
+import { runFile } from "./run.ts";
 import servers from "./servers.json";
 import own from "./tools.json";
 
@@ -98,11 +99,14 @@ function addTo(file: string) {
 const [command, what] = process.argv.slice(2);
 if (!command) serve();
 else if (command === "--version") console.log(__VERSION__);
-else if (command === "tools") console.log(findTools(TOOLS, process.argv.slice(3).join(" ")));
+else if (command === "run") {
+  const rest = process.argv.slice(3);
+  runFile(rest.find((a) => !a.startsWith("-")), { open: !rest.includes("--no-open") }).catch((e: Error) => { console.error(e.message); process.exit(1); });
+} else if (command === "tools") console.log(findTools(TOOLS, process.argv.slice(3).join(" ")));
 else if (command === "utcp" && !what) console.log(JSON.stringify({ manual_call_templates: TEMPLATES }, null, 2));
 else if (command === "utcp" && what === "init") {
   try { console.log(addTo(path.resolve(".utcp_config.json"))); } catch (e) { console.error((e as Error).message); process.exit(1); }
 } else {
-  console.error("md2magic-mcp              The MCP server. AI tools start it\nmd2magic-mcp tools [what] Finds a tool\nmd2magic-mcp utcp         Prints the config for UTCP\nmd2magic-mcp utcp init    Adds it to .utcp_config.json in this folder");
+  console.error("md2magic-mcp              The MCP server. AI tools start it\nmd2magic-mcp run <file>   Opens a runbook or a README, with buttons that run its commands here\nmd2magic-mcp tools [what] Finds a tool\nmd2magic-mcp utcp         Prints the config for UTCP\nmd2magic-mcp utcp init    Adds it to .utcp_config.json in this folder");
   process.exit(command === "--help" || command === "help" ? 0 : 1);
 }

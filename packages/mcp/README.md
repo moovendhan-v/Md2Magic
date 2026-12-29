@@ -9,6 +9,14 @@ You add one server and get the tools of all products. Your AI sees only two of t
 | `find_tool` | Finds the tools that fit what you want, and says what they need |
 | `use_tool` | Uses one of them |
 
+## Run a README
+
+```sh
+npx -y @cybertechmind/md2magic run README.md
+```
+
+It opens the steps of any Markdown file in your browser, one at a time, with a button that runs each command on your computer and a tick or a cross for how it went. A file can have other commands for a Mac with Apple Silicon, one with Intel, Windows and Linux, and you only see yours. [How to write one](https://md2magic.cybertechmind.com/docs/runbooks)
+
 ## Add it
 
 ```bash

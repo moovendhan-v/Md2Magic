@@ -12,7 +12,7 @@ A Md2Magic file is ordinary Markdown. GitHub shows it, `git diff` compares it, a
 | A code block marked `dbml` | A [database](databases.md) |
 | A code block marked `openapi` or `swagger` | An [API](apis.md) |
 | A code block marked `quiz` | Questions for the reader |
-| `runbook: true` between the `---` lines at the top | The file is a [runbook](runbooks.md), which can be run step by step |
+| `runbook: true` between the `---` lines at the top | The file is a [runbook](runbooks.md), which can be run step by step, and can have [other steps for a Mac, Windows and Linux](runbooks.md) |
 | A code block marked `decision` | Why something is as it is |
 | Everything else | The document |
 

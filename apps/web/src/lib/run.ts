@@ -1,4 +1,5 @@
 import { isSecret } from "./command.ts";
+import { isMachine, type Machine, nameOfMachine } from "./machine.ts";
 import type { Runbook } from "./runbook.ts";
 
 /** A runbook while someone goes through it. It is kept in this browser only, and is plain data. */
@@ -14,11 +15,13 @@ export interface Run {
   log: Entry[];
   notes: Record<string, { title: string; number: number; at: number; text: string }>;
   values: Record<string, string>;
+  /** What it is run on, where the runbook tells machines apart. */
+  machine?: Machine;
 }
 export const RESULTS: Record<Result, string> = { done: "Done", failed: "Did not work", skipped: "Skipped" };
 export const LONGEST = { note: 4000, value: 500 };
 
-export const begin = (book: Runbook, now: number, values: Run["values"]): Run => ({ v: 1, started: now, step: book.steps[0].id, since: now, log: [], notes: {}, values });
+export const begin = (book: Runbook, now: number, values: Run["values"], machine?: Machine): Run => ({ v: 1, started: now, step: book.steps[0].id, since: now, log: [], notes: {}, values, ...(machine && { machine }) });
 
 /** Where it is. The file may have changed, and the step may be gone. */
 export const placeOf = (run: Run, book: Runbook) => Math.max(0, book.steps.findIndex((s) => s.id === run.step));
@@ -28,6 +31,17 @@ export function mark(run: Run, book: Runbook, result: Result, now: number): Run 
   const at = placeOf(run, book);
   const { id, title } = book.steps[at];
   return { ...run, ended: undefined, log: [...run.log, { id, number: at + 1, title, at: now, took: Math.max(0, now - run.since), result }] };
+}
+/** These steps had nothing left to do. The first of the others is open then. */
+export function alreadyDone(run: Run, book: Runbook, ids: string[], now: number): Run {
+  const there = book.steps.flatMap((s, i) => (ids.includes(s.id) ? [{ id: s.id, title: s.title, number: i + 1, at: now }] : []));
+  const next = book.steps.find((s) => !ids.includes(s.id)) ?? book.steps.at(-1)!;
+  return {
+    // Later than the entries, so that nothing offers to undo the last of them.
+    ...run, step: next.id, since: now + 1,
+    log: [...run.log, ...there.map((s) => ({ ...s, took: 0, result: "done" as const }))],
+    notes: { ...run.notes, ...Object.fromEntries(there.map(({ id, ...s }) => [id, { ...s, text: "It was there already." }])) },
+  };
 }
 /** The last answer was a slip: back to its step, with its time still running. */
 export function undo(run: Run): Run {
@@ -59,7 +73,7 @@ export function parseRun(raw: string | null): Run | null {
     const named = (e: unknown) => isObject(e) && typeof e.title === "string" && isTime(e.number) && isTime(e.at);
     if (!(r.log as unknown[]).every((e) => named(e) && isObject(e) && typeof e.id === "string" && isTime(e.took) && String(e.result) in RESULTS)) return null;
     if (!Object.values(r.notes).every((n) => named(n) && typeof (n as { text: unknown }).text === "string") || !Object.values(r.values).every((v) => typeof v === "string")) return null;
-    return { ...(r as unknown as Run), ended: isTime(r.ended) ? r.ended : undefined };
+    return { ...(r as unknown as Run), ended: isTime(r.ended) ? r.ended : undefined, machine: isMachine(r.machine) ? r.machine : undefined };
   } catch {
     return null;
   }
@@ -117,7 +131,7 @@ export function reportOf(full: Run, book: Runbook, { source, now, ahead }: { sou
 - **Started:** ${day(run.started)} ${time(run.started)} (${zone})
 - **Ended:** ${run.ended ? when(run.ended) : `not yet, as of ${when(now)}`}
 - **Total time:** ${lasted((run.ended ?? now) - run.started)}
-${source ? `- **Runbook:** ${source}\n` : ""}${typed.length ? `- **Values:** ${typed.join(", ")}\n` : ""}${secret.length ? `- **Left out, because they may be secret:** ${secret.join(", ")}\n` : ""}
+${source ? `- **Runbook:** ${source}\n` : ""}${run.machine && book.machines.length ? `- **Machine:** ${nameOfMachine(run.machine, book.machines)}\n` : ""}${typed.length ? `- **Values:** ${typed.join(", ")}\n` : ""}${secret.length ? `- **Left out, because they may be secret:** ${secret.join(", ")}\n` : ""}
 ## What happened
 
 ${todo("To fill in: what people noticed, and who was affected.")}

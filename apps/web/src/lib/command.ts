@@ -7,6 +7,8 @@
 const TYPED = /^(|sh|bash|zsh|fish|ksh|shell|console|terminal|shell-session|shellsession|powershell|pwsh|ps1?|cmd|bat|batch|sql|psql|pgsql|postgres|postgresql|mysql|plsql|tsql|redis|mongo|mongosh|cql|promql)$/;
 /** Of these, the ones in which `$HOST` is a variable, as in sh. */
 const SHELL = /^(|sh|bash|zsh|ksh|shell|console|terminal|shell-session|shellsession)$/;
+/** What `md2magic run` can run on a computer: no SQL, and nothing that is only shown. */
+export const isRunnable = (language: string) => /^(|sh|bash|zsh|shell|console|terminal|shell-session|shellsession|powershell|pwsh|ps1?|cmd|bat|batch)$/.test(language.toLowerCase());
 /** What a command answered, or a log. It is shown as it is. */
 const OUTPUT = /^(text|txt|plain|plaintext|output|log|logs|diff)$/;
 /** `<NAME>` is a tag or a type here. */

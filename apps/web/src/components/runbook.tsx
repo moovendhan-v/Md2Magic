@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowRight, BookOpenText, Check, CircleCheck, Copy, Download, Eye, EyeOff, List, NotebookPen, Play, RotateCcw, SkipForward, TriangleAlert, Undo2, WifiOff, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, BookOpenText, Check, CircleCheck, Copy, Download, Eye, EyeOff, Laptop, List, LoaderCircle, NotebookPen, Play, RotateCcw, SkipForward, Square, TriangleAlert, Undo2, WifiOff, X } from "lucide-react";
 import { Dialog } from "radix-ui";
 import { createContext, isValidElement, type KeyboardEvent, type ReactNode, useCallback, useContext, useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import type { Components } from "react-markdown";
@@ -6,10 +6,11 @@ import { DocumentText, FileAt } from "@/components/document-text";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { type Canvas, linkIn, type Topic } from "@/lib/canvas";
-import { type Bit, dangersOf, fill, isCommand, isSecret, isTyped, oddIn, textOf, typedIn, type Value, valuesIn } from "@/lib/command";
+import { type Bit, dangersOf, fill, isCommand, isRunnable, isSecret, isTyped, oddIn, textOf, typedIn, type Value, valuesIn } from "@/lib/command";
+import { isMachine, type Machine, MACHINE_NAMES, machinesFor, nameOfMachine, splitsMac, thisMachine } from "@/lib/machine";
 import { download, fileName } from "@/lib/record";
-import { begin, clock, goTo, lasted, LONGEST, mark, parseRun, placeOf, reportOf, type Result, RESULTS, resultsOf, type Run, shortHash, undo, withoutSecrets } from "@/lib/run";
-import { codeIn, commandsIn, readable, type Runbook, runbookIn, runbookOf, topicAt } from "@/lib/runbook";
+import { alreadyDone, begin, clock, goTo, lasted, LONGEST, mark, parseRun, placeOf, reportOf, type Result, RESULTS, resultsOf, type Run, shortHash, undo, withoutSecrets } from "@/lib/run";
+import { codeIn, commandsIn, readable, type Runbook, runbookFor, runbookIn, runbookOf, topicAt } from "@/lib/runbook";
 
 /** As long as this page is open, a run is kept here with its secrets. In the browser it is kept without them. */
 const held = new Map<string, Run>();
@@ -33,6 +34,29 @@ function save(key: string, run: Run | null): boolean {
   }
 }
 
+/** Only on the page of `md2magic run`, on someone's own computer: it runs a command after a press. */
+export interface Ran { state: "running" | "ended"; /** Null when it was stopped. */ code: number | null; output: string }
+export interface Runner {
+  machine: Machine;
+  /** The command, exactly as it was run, and how it went the last time. */
+  ran(text: string): Ran | undefined;
+  run(text: string, language: string): Promise<Ran>;
+  stop(text: string): void;
+}
+export const LocalRunner = createContext<Runner | null>(null);
+
+const MACHINE_KEY = "md2magic-machine";
+const lastMachine = () => {
+  try {
+    const m = localStorage.getItem(MACHINE_KEY);
+    return isMachine(m) ? m : undefined;
+  } catch {
+    return undefined;
+  }
+};
+/** The runbook as it is for this machine. */
+const bookOn = (book: Runbook, canvas: Canvas, machine?: Machine) => (machine && book.machines.length ? (runbookFor(canvas, book.id, machine) ?? book) : book);
+
 export const useRunbook = (canvas: Canvas | null) => useMemo(() => canvas && runbookOf(canvas), [canvas]);
 
 export function RunFile({ book, canvas }: { book: Runbook; canvas: Canvas }) {
@@ -53,7 +77,7 @@ function RunIt({ book, canvas, large }: { book: Runbook; canvas: Canvas; large?:
   const going = kept && !kept.ended;
   return (
     <>
-      <Button size={large ? "lg" : "sm"} className={large ? "px-4" : ""} title="One step at a time, over the whole window" onClick={() => setOpen(true)}><Play /> {going ? `Go on at step ${placeOf(kept, book) + 1}` : "Run it"}</Button>
+      <Button size={large ? "lg" : "sm"} className={large ? "px-4" : ""} title="One step at a time, over the whole window" onClick={() => setOpen(true)}><Play /> {going ? `Go on at step ${placeOf(kept, bookOn(book, canvas, kept.machine)) + 1}` : "Run it"}</Button>
       {open && <RunScreen key={key} at={key} book={book} canvas={canvas} source={at ? `${at.repo}/${at.file}` : undefined} onClose={() => setOpen(false)} />}
     </>
   );
@@ -109,11 +133,24 @@ function Command({ source, language }: { source: string; language: string }) {
   const secret = bits.some((b) => b.filled && isSecret(b.value!.key, b.text));
   const text = textOf(bits);
   const dangers = dangersOf(text, language);
+  const local = useContext(LocalRunner);
+  const runs = local && isRunnable(language) ? local : null;
+  const ran = runs?.ran(text);
+  /** A command that could break something runs after a second press. */
+  const [sure, setSure] = useState(false);
+  const press = () => {
+    if (dangers.length && !sure) return setSure(true);
+    setSure(false);
+    void runs!.run(text, language);
+  };
   return (
     <div className="my-4 overflow-hidden rounded-xl border bg-card">
       {dangers.length > 0 && <Careful>{dangers.join(" ")}</Careful>}
       <pre className="m-0! rounded-none! bg-transparent! px-4! py-4! text-[1rem]! leading-relaxed! break-words whitespace-pre-wrap"><code className="text-[1em]!"><Bits bits={bits} shown={shown} /></code></pre>
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t bg-muted/40 p-2.5">
+        {runs && (ran?.state === "running"
+          ? <Button variant="outline" size="lg" className="h-11 min-w-28 px-4 text-base" onClick={() => runs.stop(text)}><Square /> Stop</Button>
+          : <Button data-run size="lg" variant={sure ? "destructive" : "default"} disabled={empty.length > 0} className="h-11 min-w-28 px-4 text-base" onBlur={() => setSure(false)} onClick={press}><Play /> {sure ? "Run it anyway" : ran ? "Run again" : "Run"}</Button>)}
         <Button data-copy variant="outline" size="lg" className="h-11 min-w-32 px-4 text-base" onClick={() => void copy(text)}>{state === "copied" ? <Check /> : <Copy />} {state === "copied" ? "Copied" : "Copy"}</Button>
         <p role="status" className="m-0! min-w-0 flex-1 basis-48 text-sm text-muted-foreground empty:hidden">
           {state === "failed" ? "It could not be copied. Select the text instead."
@@ -122,10 +159,26 @@ function Command({ source, language }: { source: string; language: string }) {
         </p>
         {secret && <Button variant="ghost" size="lg" className="h-11 px-3" aria-pressed={shown} onClick={() => show(!shown)}>{shown ? <EyeOff /> : <Eye />} {shown ? "Hide secrets" : "Show secrets"}</Button>}
       </div>
+      {ran && (
+        <div className="border-t">
+          <p role="status" className={`m-0! flex items-center gap-2 px-4 py-2.5 text-base font-medium ${ran.state === "running" ? "" : ran.code === 0 ? "text-emerald-700 dark:text-emerald-400" : "text-destructive"}`}>
+            {ran.state === "running" ? <LoaderCircle className="size-5 animate-spin motion-reduce:animate-none" aria-hidden /> : ran.code === 0 ? <CircleCheck className="size-5" aria-hidden /> : <X className="size-5" aria-hidden />}
+            {ran.state === "running" ? "It is running. If it asks something, answer in the terminal." : ran.code === 0 ? "It worked" : ran.code === null ? "Stopped" : `It did not work. It ended with code ${ran.code}.`}
+          </p>
+          {ran.output.trim() && <Output text={ran.output} />}
+        </div>
+      )}
       {odd.length > 0 && <p className="m-0! border-t px-4 py-2.5 text-sm"><TriangleAlert className="mr-1.5 inline size-4 text-docs" aria-hidden />{odd.join(" ")} It is copied as it stands here.</p>}
       {output && <div className="border-t px-4 py-3 text-sm text-muted-foreground"><p className="m-0!">It may answer:</p><pre className="mt-1! mb-0! bg-transparent! p-0! text-sm! break-words whitespace-pre-wrap">{output}</pre></div>}
     </div>
   );
+}
+
+/** The last lines stay in view, as in a terminal. */
+function Output({ text }: { text: string }) {
+  const box = useRef<HTMLPreElement>(null);
+  useEffect(() => { box.current?.scrollTo(0, box.current.scrollHeight); }, [text]);
+  return <pre ref={box} aria-label="What it answered" tabIndex={0} className="m-0! max-h-72 overflow-y-auto rounded-none! border-t bg-zinc-950! px-4! py-3! font-mono text-sm! leading-relaxed! break-words whitespace-pre-wrap text-zinc-200! outline-none focus-visible:ring-3 focus-visible:ring-ring/50">{text}</pre>;
 }
 
 /** Code in a sentence. If it is a command, it can be copied too. */
@@ -203,11 +256,25 @@ const EXAMPLE = "- [ ] Look at the queue\n- [ ] Restart the workers";
 type View = "start" | "step" | "end";
 
 /** The runbook over the whole window, one step at a time. It needs no network once it is open. */
-function RunScreen({ at: key, book: found, canvas: whole, source, onClose }: { at: string; book: Runbook; canvas: Canvas; source?: string; onClose(): void }) {
+export function RunScreen({ at: key, book: found, canvas: whole, source, onClose }: { at: string; book: Runbook; canvas: Canvas; source?: string; onClose(): void }) {
   const file = useContext(FileAt);
   // Someone may change the file meanwhile. The steps stay as they were when it was opened.
-  const [{ book, canvas }] = useState({ book: found, canvas: whole });
+  const [{ full, canvas }] = useState({ full: found, canvas: whole });
   const [run, setRun] = useState<Run | null>(() => load(key));
+  const local = useContext(LocalRunner);
+  const [chosen, setChosen] = useState<Machine | undefined>(() => local?.machine ?? lastMachine());
+  const [guess, setGuess] = useState<Awaited<ReturnType<typeof thisMachine>>>({});
+  useEffect(() => { if (full.machines.length && !local) void thisMachine().then(setGuess); }, [full, local]);
+  const own = splitsMac(full.machines) ? guess.machine : guess.mac ? "mac-arm" : guess.machine;
+  const machine = full.machines.length ? (run?.machine ?? chosen ?? own) : undefined;
+  const book = useMemo(() => bookOn(full, canvas, machine), [full, canvas, machine]);
+  const choose = (m: Machine) => {
+    setChosen(m);
+    try { localStorage.setItem(MACHINE_KEY, m); } catch { /* It is asked again. */ }
+    if (run) change({ ...run, machine: m });
+  };
+  /** The command that says whether a step is done already. */
+  const [checking, setChecking] = useState("");
   const [view, setView] = useState<View>("start");
   /** Typed before it starts. */
   const [typed, setTyped] = useState<Run["values"]>({});
@@ -272,8 +339,23 @@ function RunScreen({ at: key, book: found, canvas: whole, source, onClose }: { a
     setReading("");
   };
   const type = (k: string, text: string) => (run ? change({ ...run, values: { ...run.values, [k]: text } }) : setTyped({ ...typed, [k]: text }));
-  const start = () => {
-    change(begin(book, Date.now(), typed));
+  const start = async () => {
+    const first = begin(book, Date.now(), typed, machine);
+    const there: string[] = [];
+    if (local) {
+      for (const s of book.steps) {
+        const checks = s.check.map((c) => fill(c, "sh", book.values, typed));
+        if (!checks.length || checks.some((bits) => bits.some((b) => b.value && !b.filled && !b.value.optional))) continue;
+        let good = true;
+        for (const c of checks) {
+          setChecking(textOf(c));
+          good &&= (await local.run(textOf(c), "sh")).code === 0;
+        }
+        if (good) there.push(s.id);
+      }
+      setChecking("");
+    }
+    change(there.length ? alreadyDone(first, book, there, Date.now()) : first);
     setView("step");
   };
   const forget = () => {
@@ -299,6 +381,7 @@ function RunScreen({ at: key, book: found, canvas: whole, source, onClose }: { a
       ...(run && { t: () => { setReading(""); setListed(false); setView(view === "end" ? "step" : "end"); }, u: back }),
       ...(view === "step" && !reading && {
         d: () => answer("done"), x: () => answer("failed"), s: () => answer("skipped"),
+        r: () => scroller.current?.querySelector<HTMLButtonElement>("[data-run]")?.click(),
         n: () => scroller.current?.querySelector("textarea")?.focus(),
         ArrowRight: at + 1 < book.steps.length ? () => go(at + 1) : undefined, ArrowLeft: at > 0 ? () => go(at - 1) : undefined,
         c: () => {
@@ -374,6 +457,7 @@ function RunScreen({ at: key, book: found, canvas: whole, source, onClose }: { a
                       {book.others.map((o) => <button key={o.id} type="button" onClick={() => read(o.id)} className="flex min-h-11 w-full items-center gap-3 rounded-lg px-2.5 text-left text-sm text-muted-foreground outline-none hover:bg-accent/60 hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50"><BookOpenText className="mx-1 size-4 shrink-0" aria-hidden /> {o.title}</button>)}
                     </div>
                   )}
+                  {machine && <div className="mt-4 border-t px-2.5 pt-3 pb-1"><p className="pb-2 text-sm font-medium text-muted-foreground">Shown for</p><Machines sets={full.machines} machine={machine} onChoose={choose} small /></div>}
                   {book.values.length > 0 && <div className="mt-4 border-t px-2.5 pt-3 pb-4 [&>div]:grid-cols-1!"><p className="pb-3 text-sm font-medium text-muted-foreground">Values in the commands</p><Values values={book.values} typed={values} onChange={type} /></div>}
                 </aside>
               )}
@@ -385,14 +469,14 @@ function RunScreen({ at: key, book: found, canvas: whole, source, onClose }: { a
                       <h2 ref={title} tabIndex={-1} className={heading}>{topic?.title ?? "Before the first step"}</h2>
                       <div className="mt-5"><Text md={reading === ":intro" ? book.intro : readable(topic?.raw ?? "")} /></div>
                     </main>
-                  ) : !book.steps.length ? (
+                  ) : !full.steps.length ? (
                     <main className={`${wide} py-6 sm:py-10`}>
                       <h2 ref={title} tabIndex={-1} className={heading}>This runbook has no steps yet</h2>
                       <p className="mt-4 text-lg text-muted-foreground">It says that it is a runbook. Write its steps as a list with numbers, as tasks, or as headings:</p>
                       <pre className="mt-4 rounded-xl bg-muted p-4 font-mono">{EXAMPLE}</pre>
                     </main>
                   ) : view === "start" ? (
-                    <Start title={title} heading={heading} className={`${wide} py-6 sm:py-10`} book={book} run={run} at={at} typed={typed} onType={type} onGo={() => setView(run?.ended ? "end" : "step")} onStart={start} onForget={forget} />
+                    <Start title={title} heading={heading} className={`${wide} py-6 sm:py-10`} book={book} sets={full.machines} machine={machine} guessed={!run && !chosen && !!own} onChoose={choose} checking={checking} run={run} at={at} typed={typed} onType={type} onGo={() => setView(run?.ended ? "end" : "step")} onStart={() => void start()} onForget={forget} />
                   ) : view === "end" ? (
                     <End title={title} heading={heading} className={`${wide} py-6 sm:py-10`} book={book} run={run!} source={source} go={go} onEnd={() => change({ ...run!, ended: Date.now() })} onBack={() => go(at)} onForget={forget} />
                   ) : (
@@ -406,6 +490,7 @@ function RunScreen({ at: key, book: found, canvas: whole, source, onClose }: { a
                         {results.has(step.id) && !stuck && <span className="inline-flex items-center gap-1"><Mark result={results.get(step.id)!.result} /> {RESULTS[results.get(step.id)!.result as Result]} at {new Date(results.get(step.id)!.at).toLocaleTimeString(undefined, { timeStyle: "short" })}</span>}
                       </p>
                       <Missing step={step} book={book} typed={values} onType={type} />
+                      {step.check.length > 0 && <section className="mt-5 [&>div]:mt-2! [&>div]:mb-0!"><p className="text-muted-foreground">Is it there already? If this works, there is nothing to do here.</p>{step.check.map((c) => <Command key={c} source={c} language="sh" />)}</section>}
                       {step.body && <div className="mt-5"><Text md={step.body} /></div>}
                       {codeIn(`${step.lead}\n${step.body}`).filter((c) => c.inline && /\s/.test(c.source) && dangersOf(c.source).length).map((c, i) => <div key={i} className="mt-4 overflow-hidden rounded-xl border border-b-0"><Careful><code className="font-mono text-[.92em]">{c.source}</code>: {dangersOf(c.source).join(" ")}</Careful></div>)}
                       {(step.expect.length > 0 || step.ifNot.length > 0) && (
@@ -468,7 +553,27 @@ function Forget({ children, onForget }: { children: string; onForget(): void }) 
   return <Button size="lg" variant={sure ? "destructive" : "outline"} className="h-13 px-5 text-base" onBlur={() => setSure(false)} onClick={() => (sure ? onForget() : setSure(true))}><RotateCcw /> <span aria-live="polite">{sure ? "Delete this run and its notes?" : children}</span></Button>;
 }
 
-function Start({ title, heading, className, book, run, at, typed, onType, onGo, onStart, onForget }: { title: TitleRef; heading: string; className: string; book: Runbook; run: Run | null; at: number; typed: Run["values"]; onType(key: string, text: string): void; onGo(): void; onStart(): void; onForget(): void }) {
+/** One button for each machine. The runbook then shows only what is for it. */
+function Machines({ sets, machine, onChoose, small }: { sets: Machine[][]; machine?: Machine; onChoose(m: Machine): void; small?: boolean }) {
+  const all = machinesFor(sets);
+  const on = machine === "mac-intel" && !splitsMac(sets) ? "mac-arm" : machine;
+  return (
+    <div role="group" aria-label="Your computer" className={small ? "grid gap-1" : `grid gap-2 sm:grid-cols-2 ${all.length === 3 ? "lg:grid-cols-3" : ""}`}>
+      {all.map((m) => (
+        <button key={m} type="button" aria-pressed={m === on} onClick={() => onChoose(m)} className={`flex w-full items-center gap-3 rounded-xl border text-left outline-none focus-visible:ring-3 focus-visible:ring-ring/50 ${small ? "min-h-10 px-3 text-sm" : "min-h-16 px-4 py-2.5"} ${m === on ? "border-blue-500 bg-blue-500/10" : "hover:bg-accent/60"}`}>
+          {!small && <Laptop className="size-5 shrink-0 text-muted-foreground" aria-hidden />}
+          <span className="min-w-0 flex-1"><span className={small ? "" : "block font-medium"}>{nameOfMachine(m, sets)}</span>{!small && <span className="block text-sm text-muted-foreground">{m === "mac-arm" && !splitsMac(sets) ? "Any Mac" : MACHINE_NAMES[m].note}</span>}</span>
+          {m === on && <Check className="size-4 shrink-0 text-blue-600 dark:text-blue-400" aria-hidden />}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function Start({ title, heading, className, book, sets, machine, guessed, onChoose, checking, run, at, typed, onType, onGo, onStart, onForget }: { title: TitleRef; heading: string; className: string; book: Runbook; sets: Machine[][]; machine?: Machine; guessed: boolean; onChoose(m: Machine): void; checking: string; run: Run | null; at: number; typed: Run["values"]; onType(key: string, text: string): void; onGo(): void; onStart(): void; onForget(): void }) {
+  const local = useContext(LocalRunner);
+  const checks = local ? book.steps.reduce((n, s) => n + s.check.length, 0) : 0;
+  const ready = book.steps.length > 0 && (!sets.length || !!machine);
   return (
     <main className={className}>
       <h2 ref={title} tabIndex={-1} className={heading}>{book.title}</h2>
@@ -482,8 +587,18 @@ function Start({ title, heading, className, book, run, at, typed, onType, onGo, 
         </>
       ) : (
         <>
-          <p className="mt-2 text-muted-foreground">{book.steps.length} {book.steps.length === 1 ? "step" : "steps"}. The time starts when you press Start. What you do and write stays in this browser.</p>
-          <Button size="lg" className="mt-5 h-14 px-8 text-lg max-sm:w-full" onClick={onStart}><Play className="size-5" /> Start</Button>
+          {sets.length > 0 && (
+            <section className="mt-6">
+              <h3 className="text-lg font-semibold">Which computer is it?</h3>
+              <p className="mt-0.5 mb-3 text-muted-foreground">{guessed ? "This looks like yours. You only see the steps and commands for the one you choose." : "You only see the steps and commands for the one you choose."}</p>
+              <Machines sets={sets} machine={machine} onChoose={onChoose} />
+            </section>
+          )}
+          <p className={`${sets.length ? "mt-6" : "mt-2"} text-muted-foreground`}>{!book.steps.length ? "This runbook has no steps for this computer." : `${ready ? `${book.steps.length} ${book.steps.length === 1 ? "step" : "steps"}. ` : ""}${checks ? "Start first looks at what is there already, and ticks those steps." : "The time starts when you press Start."} What you do and write stays in this browser.`}</p>
+          <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2">
+            <Button size="lg" disabled={!ready || !!checking} className="h-14 px-8 text-lg max-sm:w-full" onClick={onStart}>{checking ? <LoaderCircle className="size-5 animate-spin motion-reduce:animate-none" /> : <Play className="size-5" />} Start</Button>
+            <p role="status" className="min-w-0 truncate text-muted-foreground">{checking && <>Looking: <code className="font-mono text-sm">{checking}</code></>}</p>
+          </div>
           {book.values.length > 0 && (
             <section className="mt-8 rounded-xl border p-4 sm:p-5">
               <h3 className="text-lg font-semibold">Fill in what you know</h3>
