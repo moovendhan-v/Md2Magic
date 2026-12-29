@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, startTransition } from "react";
+import { useEffect, useRef, useState, startTransition, type ReactNode } from "react";
 import type { TemplateRecord } from "@/engine/types";
 import { AuthorCredit } from "@/components/common/author-credit";
 import { Icon } from "@/components/common/icon";
@@ -23,8 +23,8 @@ export function TemplateSkeleton() {
 /** How far outside the view a card is already drawn. */
 const AHEAD = 900;
 
-/** One place in the list. Its slide is drawn shortly before it scrolls into view, and let go again after. */
-export function TemplateSlot({ template, pageStart, onOpen, onAuthorClick }: { template?: TemplateRecord; pageStart?: number; onOpen: (t: TemplateRecord) => void; onAuthorClick: (github?: string) => void }) {
+/** One place in a list. What is in it is drawn shortly before it scrolls into view, and let go again after. */
+export function Near({ children, fallback, pageStart }: { children: ReactNode; fallback: ReactNode; pageStart?: number }) {
   const slot = useRef<HTMLDivElement>(null);
   const [near, setNear] = useState(false);
   useEffect(() => {
@@ -35,8 +35,16 @@ export function TemplateSlot({ template, pageStart, onOpen, onAuthorClick }: { t
   }, []);
   return (
     <div ref={slot} data-page-start={pageStart} className="ui-enter min-w-0">
-      {near && template ? <TemplateCard template={template} onOpen={() => onOpen(template)} onAuthorClick={onAuthorClick} /> : <TemplateSkeleton />}
+      {near ? children : fallback}
     </div>
+  );
+}
+
+export function TemplateSlot({ template, pageStart, onOpen, onAuthorClick }: { template?: TemplateRecord; pageStart?: number; onOpen: (t: TemplateRecord) => void; onAuthorClick: (github?: string) => void }) {
+  return (
+    <Near pageStart={pageStart} fallback={<TemplateSkeleton />}>
+      {template ? <TemplateCard template={template} onOpen={() => onOpen(template)} onAuthorClick={onAuthorClick} /> : <TemplateSkeleton />}
+    </Near>
   );
 }
 
