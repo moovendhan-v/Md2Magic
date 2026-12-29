@@ -11,6 +11,7 @@ import { Demo } from "./demo";
 import { DISPLAY, FOCUS, Heading, MAIN_BUTTON, Section, SIDE_BUTTON, WIDE } from "./parts";
 import { Player } from "./player";
 import { Shelves } from "./shelves";
+import { GitHubLink, SmoothToggle } from "./page-buttons";
 import { Smooth } from "./smooth";
 import { Styles } from "./styles";
 import { Drawn, IconWall, Question, YourAi } from "./small";
@@ -105,7 +106,8 @@ function Nav() {
         <Link href="/" aria-label="md2arch home" className={`rounded-md ${FOCUS}`}><Name /></Link>
         <div className="ml-6 flex gap-6 text-sm text-zinc-400 max-lg:hidden">{links.map(([href, name]) => <a key={href} href={href} className={`rounded hover:text-zinc-50 ${FOCUS}`}>{name}</a>)}</div>
         <div className="flex-1" />
-        <a href={REPO} className={`flex h-10 items-center rounded-lg px-3 text-sm text-zinc-400 hover:text-zinc-50 ${FOCUS}`}>GitHub</a>
+        <SmoothToggle />
+        <GitHubLink href={REPO} name="md2arch" />
         <Link href="/app" className={`flex h-10 items-center rounded-lg border border-zinc-800 px-4 text-sm font-medium hover:bg-zinc-900 ${FOCUS}`}>Open app</Link>
       </div>
     </nav>
