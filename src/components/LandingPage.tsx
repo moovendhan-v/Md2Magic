@@ -1,7 +1,8 @@
 import { useId, useState, type ReactNode } from "react";
-import { ArrowRight, ArrowUpRight, Check, Copy, FileText, Github, Plus } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Check, Copy, FileText, Plus } from "lucide-react";
 import { STARTERS, starterText } from "@/lib/starters";
 import { TEMPLATES } from "@/lib/templates";
+import { GitHubLink, SmoothToggle } from "@/components/front/page-buttons";
 import { useSmooth } from "@/lib/smooth";
 import { AppSwitcher } from "./AppSwitcher";
 import { AI, AI_PROMPT, AI_RESULT, DEMOS, DOCS, FAQ, FEATURES, LOOKS, LOOK_TEXT, PAINS, REPO, STEPS, VSCODE } from "./front/content";
@@ -31,7 +32,7 @@ export default function LandingPage({ onLaunchEditor }: { onLaunchEditor: (text?
     <Frame onStart={start}>
       <main>
         <section className={`${WIDE} grid gap-6 pb-10 pt-24 sm:pt-32 lg:grid-cols-[minmax(0,7fr)_minmax(0,4fr)] lg:items-end lg:gap-12 lg:pb-14`}>
-          <h1 className="display text-balance text-[clamp(2.4rem,5.6vw,4.6rem)] !leading-[1.03]">Write Markdown. Send documents.</h1>
+          <h1 className="display text-balance text-[9vw] sm:text-[clamp(2.4rem,5.6vw,4.6rem)] !leading-[1.03]">Write Markdown. Send documents.</h1>
           <div>
             <p className="text-lg leading-relaxed text-zinc-400">Plain text in your repository becomes a designed Word or PDF file, with diagrams, tables and your own look.</p>
             <div className="mt-6 flex flex-wrap gap-3">
@@ -91,7 +92,8 @@ function Nav({ onStart }: { onStart: () => void }) {
           {links.map(([href, name]) => <a key={href} href={href} className={`rounded hover:text-zinc-50 ${FOCUS}`}>{name}</a>)}
         </div>
         <div className="flex-1" />
-        <a href={REPO} aria-label="md2docs on GitHub" title="md2docs on GitHub" className={`grid h-10 w-10 place-items-center rounded-lg text-zinc-400 hover:text-zinc-50 ${FOCUS}`}><Github className="h-5 w-5" strokeWidth={1.75} /></a>
+        <SmoothToggle />
+        <GitHubLink href={REPO} name="md2docs" />
         <button type="button" onClick={onStart} className={`flex h-10 items-center rounded-lg border border-zinc-800 px-4 text-sm font-medium hover:bg-zinc-900 ${FOCUS}`}>Open app</button>
       </div>
     </nav>
