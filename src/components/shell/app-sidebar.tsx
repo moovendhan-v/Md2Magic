@@ -10,6 +10,7 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { useFileActions } from "@/hooks/use-file-actions";
 import { useSync } from "@/hooks/use-sync";
 import { BRAND } from "@/lib/brand";
+import { sharedRepo } from "@/lib/shared-repo";
 import { cn } from "@/lib/utils";
 import { useUi, type View } from "@/stores/ui";
 import { AppSwitcher } from "./app-switcher";
@@ -62,6 +63,9 @@ function Tool({ label, icon, onClick, disabled, spin }: { label: string; icon: s
   );
 }
 
+/** Md2Magic puts the repository of all apps here. */
+const SharedRepo = ({ rail }: { rail?: boolean }) => <div data-md2magic-repo={rail ? "rail" : ""} className="empty:hidden" />;
+
 /**
  * The side column: logo, search, pages, repositories and account, as in md2docs.
  * Beside an open deck, which has a header of its own, it folds to icons; on phones it is a drawer.
@@ -74,6 +78,7 @@ export function AppSidebar() {
   const overlay = width <= 760;
   if (!sidebarOpen && overlay) return null;
   const rail = !sidebarOpen;
+  const shared = !!sharedRepo();
   const inDeck = view === "editor" && !!key;
   // Without a header above it, the column begins with the logo.
   const top = !inDeck && !overlay;
@@ -113,10 +118,10 @@ export function AppSidebar() {
         ) : (
           <>
             <div className="flex items-center justify-between pt-5 pr-3.5 pb-1.5 pl-5.5 text-xs font-medium text-muted-foreground">
-              <span>Repositories</span>
-              <button type="button" title="Choose repositories" aria-label="Choose repositories" onClick={() => set({ modal: "repos" })} className="grid size-7 place-items-center rounded-md hover:bg-accent hover:text-foreground">
+              <span>{shared ? "Files" : "Repositories"}</span>
+              {!shared && <button type="button" title="Choose repositories" aria-label="Choose repositories" onClick={() => set({ modal: "repos" })} className="grid size-7 place-items-center rounded-md hover:bg-accent hover:text-foreground">
                 <Icon name="plus" className="text-base" />
-              </button>
+              </button>}
             </div>
             <ScrollArea className="min-h-0 flex-1 px-3">
               <FileTree />
@@ -125,6 +130,7 @@ export function AppSidebar() {
         )}
         {top && !rail ? (
           <div className="flex shrink-0 flex-col gap-2 p-3">
+            <SharedRepo />
             <CommitButton wide />
             <div className="flex items-center gap-0.5">
               <UserMenu named />
@@ -134,6 +140,7 @@ export function AppSidebar() {
           </div>
         ) : (
           <div className={cn("flex flex-col", rail ? "items-center gap-1.5 py-3" : "gap-0.5 border-t border-border p-2.5")}>
+            <SharedRepo rail={rail} />
             {!inDeck && <NavItem label={syncing ? "Syncing…" : "Sync with GitHub"} icon="arrows-clockwise" rail={rail} disabled={syncing} spin={syncing} onClick={() => void sync()} />}
             {inDeck && <NavItem label="Profile and settings" icon="gear-six" rail={rail} onClick={() => setView("profile")} />}
             {!overlay && <NavItem label={rail ? "Show files" : "Fold to icons"} icon="sidebar-simple" rail={rail} onClick={toggleSidebar} />}

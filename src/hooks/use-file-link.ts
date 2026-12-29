@@ -3,9 +3,10 @@
 import { useEffect, useRef } from "react";
 import { toast } from "sonner";
 import { readFileLink, readNewLink, withoutFileLink } from "@/domain/file-link";
+import { shareRepo, sharedRepo, shownRepos } from "@/lib/shared-repo";
 import { useSession } from "@/stores/session";
 import { useUi } from "@/stores/ui";
-import { fileKey, useWorkspace } from "@/stores/workspace";
+import { fileKey, selectChanged, splitKey, useWorkspace } from "@/stores/workspace";
 import { useFileActions } from "./use-file-actions";
 import { useSelectedRepos } from "./use-selected-repos";
 
@@ -29,7 +30,11 @@ export function useFileLink() {
       if (!ids.length) useUi.getState().openModal("repos");
       return;
     }
-    if (!ids.includes(repo.id)) useSession.getState().selectRepos(login, [...ids, repo.id]);
+    shareRepo(repo.id);
+    if (sharedRepo() === repo.id) {
+      const s = useWorkspace.getState();
+      useSession.getState().selectRepos(login, shownRepos(repo.id, selectChanged(s).map((k) => splitKey(k).repo)));
+    } else if (!ids.includes(repo.id)) useSession.getState().selectRepos(login, [...ids, repo.id]);
     useUi.getState().set({ repoView: repo.id, view: "repo", modal: null });
     if (!file) {
       const wait = toast.loading("Starting a new deck…");
