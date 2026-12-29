@@ -6,6 +6,8 @@ import { LandingFooter } from "./footer";
 import { LandingNav } from "./nav";
 import { Pains } from "./pains";
 import { Templates } from "./templates";
+import { Tour } from "./tour";
+import { STOPS } from "./tour-stops";
 import { useSmooth } from "@/hooks/use-smooth";
 import { useSignedIn } from "./use-signed-in";
 
@@ -29,6 +31,7 @@ export function LandingPage() {
         <Questions />
         <End signedIn={signedIn} />
       </main>
+      <Tour stops={STOPS} />
       <LandingFooter />
     </div>
   );
