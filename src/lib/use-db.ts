@@ -17,12 +17,14 @@ export class NotRead extends Error {
 }
 
 const DRAFT = "md2db:draft";
-export interface Draft { name: string; kind: Kind; text: string }
+export interface Draft extends File { /** The repository that it came from, and what it was there. The name is then its path. */ from?: { repo: string; base: string } }
 export function draft(): Draft | undefined {
   try { return JSON.parse(localStorage.getItem(DRAFT) ?? "null") ?? undefined; } catch { return undefined; }
 }
+/** What is written in a file does not change where it came from. */
+const withFrom = (d: Draft): Draft => { const old = draft(); return { name: d.name, kind: d.kind, text: d.text, from: d.from ?? (old?.name === d.name ? old.from : undefined) }; };
 export function keepDraft(d: Draft): boolean {
-  try { localStorage.setItem(DRAFT, JSON.stringify(d)); return true; } catch { return false; }
+  try { localStorage.setItem(DRAFT, JSON.stringify(withFrom(d))); return true; } catch { return false; }
 }
 
 export const keyOf = (p: Place) => (p.from === "github" ? `${p.at.repo}/${p.at.ref}/${p.at.file}` : p.from === "link" ? p.packed : p.from === "hub" || p.from === "program" ? `${p.from}/${p.name}` : p.from);
