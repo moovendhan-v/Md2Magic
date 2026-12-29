@@ -1,5 +1,5 @@
 import { Braces, Clapperboard, Database, FileText, Image, Network, Pause, Play, Presentation, RotateCcw, SkipBack, SkipForward, Volume2, VolumeX, X } from "lucide-react";
-import { type ComponentProps, useCallback, useEffect, useEffectEvent, useRef, useState } from "react";
+import { type ComponentProps, type ReactNode, useCallback, useEffect, useEffectEvent, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { type Act, STOPS, voiceOf } from "@/lib/site-tour";
 
@@ -45,7 +45,7 @@ const APPS = [
 ];
 
 /** Goes through the landing page by itself: it scrolls, a pointer uses the examples, and a voice says what they are. */
-export function SiteTour() {
+export function SiteTour({ children }: { children: ReactNode }) {
   const [at, setAt] = useState<number | null>(null);
   const [said, setSaid] = useState(0);
   const [plays, setPlays] = useState(false);
@@ -275,7 +275,7 @@ export function SiteTour() {
     find("[data-play]")?.focus({ preventScroll: true });
     return () => { clearTimeout(timer); ended.abort(); document.body.removeAttribute("data-touring"); };
   }, [open]);
-  useEffect(() => { if (over) find("[data-play]")?.focus({ preventScroll: true }); }, [over]);
+  useEffect(() => { if (over) find("[data-start] :is(a, button)")?.focus({ preventScroll: true }); }, [over]);
   useEffect(() => () => { voice.current?.pause(); cancelAnimationFrame(glide.current); }, []);
 
   const shown = near || !plays;
@@ -301,14 +301,14 @@ export function SiteTour() {
             <svg viewBox="0 0 24 24" className="size-9 drop-shadow-lg"><path d="M4 2.5 20 11l-6.8 2.1L9.6 20z" className="fill-zinc-950 stroke-white" strokeWidth={1.6} strokeLinejoin="round" /></svg>
             <span className="absolute -top-5 -left-4 size-12 rounded-full border-4 border-white bg-zinc-950/30 opacity-0" />
           </div>
-          {over && <Apps onAgain={() => to(0, true)} onClose={close} />}
+          {over && <Apps start={children} onAgain={() => to(0, true)} onClose={close} />}
           {!over && <div data-guide role="group" aria-label="Tour buttons" className={`pointer-events-none fixed inset-0 z-[60] flex items-center justify-center gap-5 bg-black/25 text-white transition-opacity duration-300 sm:gap-10 ${shown ? "" : "opacity-0"}`}>
             <Control label="Back" disabled={!at} className={`size-14 [&>svg]:size-6 ${MIDDLE} ${shown ? "pointer-events-auto" : ""}`} onClick={() => to(at! - 1)}><SkipBack className="fill-current" /></Control>
             <Control label={plays ? "Pause" : "Play"} data-play className={`size-20 [&>svg]:size-9 ${MIDDLE} ${shown ? "pointer-events-auto" : ""}`} onClick={toggle}>{plays ? <Pause className="fill-current" /> : <Play className="ml-1 fill-current" />}</Control>
             <Control label="Next" disabled={last} className={`size-14 [&>svg]:size-6 ${MIDDLE} ${shown ? "pointer-events-auto" : ""}`} onClick={() => to(at! + 1)}><SkipForward className="fill-current" /></Control>
           </div>}
           <Control data-guide label="End the tour" className={`fixed top-[max(.75rem,env(safe-area-inset-top))] right-3 z-[61] size-12 text-white [&>svg]:size-6 sm:right-5 ${MIDDLE} ${shown ? "" : "pointer-events-none opacity-0"}`} onClick={close}><X /></Control>
-          <section data-guide aria-label="Tour" className="pointer-events-none fixed inset-x-0 bottom-0 z-[60] animate-in pt-24 text-white duration-700 fade-in-0 slide-in-from-bottom-24 motion-reduce:animate-none" style={over ? undefined : SHADE}>
+          <section data-guide aria-label="Tour" className={`pointer-events-none fixed inset-x-0 bottom-0 z-[60] animate-in ${over ? "max-lg:hidden" : ""} pt-24 text-white duration-700 fade-in-0 slide-in-from-bottom-24 motion-reduce:animate-none`} style={over ? undefined : SHADE}>
             <div ref={bar} className="mx-auto max-w-7xl px-4 pb-[max(.5rem,env(safe-area-inset-bottom))] sm:px-8">
               <div className={`flex min-h-18 items-end justify-center transition-transform duration-500 ease-[cubic-bezier(.16,1,.3,1)] motion-reduce:transition-none sm:min-h-20 ${shown ? "" : "translate-y-9"}`}>
                 {!over && <p key={`${at} ${said}`} aria-live={plays && !quiet ? "off" : "polite"} className="max-w-3xl animate-in text-center text-xl leading-snug font-medium text-balance duration-300 fade-in-0 slide-in-from-bottom-2 motion-reduce:animate-none sm:text-2xl">{stop.says[said][1]}</p>}
@@ -340,12 +340,16 @@ export function SiteTour() {
 }
 
 /** At the end: the apps, where each one has a tour to go on with. */
-function Apps({ onAgain, onClose }: { onAgain: () => void; onClose: () => void }) {
+function Apps({ start, onAgain, onClose }: { start: ReactNode; onAgain: () => void; onClose: () => void }) {
   return (
     <div data-guide onClick={(e) => { if (!(e.target as Element).closest("a, button")) onClose(); }} className="animate-in fade-in-0 duration-500 motion-reduce:animate-none fixed inset-0 z-[60] flex items-center justify-center overflow-y-auto bg-black/[.97] px-4 pt-16 text-white sm:px-8 pb-20">
       <div className="my-auto w-full max-w-7xl">
-        <div className="mb-5 flex items-center justify-between gap-3 sm:mb-8">
-          <h2 className="display font-display text-lg font-extrabold tracking-tight whitespace-nowrap sm:text-4xl">Take the next tour</h2>
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-x-6 gap-y-4 border-b border-white/20 pb-6 sm:mb-8 sm:pb-10">
+          <h2 className="display font-display text-3xl font-extrabold tracking-tight sm:text-5xl">Now it’s your turn</h2>
+          <span data-start>{start}</span>
+        </div>
+        <div className="mb-4 flex items-center justify-between gap-3 sm:mb-6">
+          <h3 className="display font-display text-lg font-extrabold tracking-tight whitespace-nowrap sm:text-2xl">Or take the next tour</h3>
           <button type="button" data-play onClick={onAgain} className="flex h-11 shrink-0 items-center gap-2 rounded-lg border border-white/30 px-4 font-medium outline-none hover:bg-white/15 focus-visible:ring-[3px] focus-visible:ring-white"><RotateCcw className="size-4" /> Watch again</button>
         </div>
         <ul className="grid gap-2 sm:gap-3 lg:grid-cols-7">
