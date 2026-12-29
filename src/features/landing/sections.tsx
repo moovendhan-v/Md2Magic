@@ -14,7 +14,7 @@ import { LiveDemo } from "./live-demo";
 import { OneSlide } from "./one-slide";
 import { FOCUS, Heading, MAIN_BUTTON, Section, SIDE_BUTTON, WIDE } from "./parts";
 
-const Start = ({ signedIn }: { signedIn: boolean }) => (
+export const Start = ({ signedIn }: { signedIn: boolean }) => (
   <Link href="/app" className={MAIN_BUTTON}>
     <Icon name={signedIn ? "folder-open" : "github-logo"} className="text-xl" /> {signedIn ? "Open your decks" : "Start with GitHub"}
   </Link>
