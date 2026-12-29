@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { api, type Me } from "@/services/api";
 import { pagesIn, selectSpace, useDocuments } from "@/stores/documents";
+import { shareRepo } from "@/lib/shared-repo";
 import { pageOf, readFileLink, withoutFileLink } from "./file-link";
 import { openFile } from "./open-file";
 
@@ -22,6 +23,7 @@ export function useFileLink(me: Me | undefined): boolean {
     const open = async () => {
       const repo = (await client.fetchQuery({ queryKey: ["repos"], queryFn: api.repos })).find((r) => r.name.toLowerCase() === link.repo.toLowerCase());
       if (!repo) throw new Error(`your account has no access to ${link.repo}`);
+      shareRepo(repo.name);
       const branch = link.branch ?? repo.branch;
       const { sha, content } = await api.file(repo.name, link.path, branch);
       openFile({ repo: repo.name, branch, path: link.path, sha, saved: content });

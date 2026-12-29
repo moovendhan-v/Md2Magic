@@ -9,8 +9,9 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { baseName } from "@/domain/workspace/markdown";
 import { isWorkspaceFile } from "@/features/github/files";
 import { openFile } from "@/features/github/open-file";
+import { shownRepos, useSharedRepo } from "@/lib/shared-repo";
 import { api } from "@/services/api";
-import { isDirty, pagesIn, repoOf, selectActive, useDocuments, type Space } from "@/stores/documents";
+import { isDirty, pagesIn, repoOf, selectActive, selectSpace, useDocuments, type Space } from "@/stores/documents";
 import { useUi } from "@/stores/ui";
 import { PageIcon } from "./page-tabs";
 
@@ -121,13 +122,19 @@ function Section({ icon, name, title, actions, children }: { icon: ReactNode; na
 export function WorkspaceList({ signedIn, configured, onNew, onAddRepo, onDone }: { signedIn: boolean; configured: boolean; onNew(repo?: string): void; onAddRepo(): void; onDone(): void }) {
   const spaces = useDocuments((s) => s.spaces);
   const { repos: pinned, set } = useUi();
+  const docs = useDocuments((s) => s.docs);
+  const shared = useSharedRepo();
+  const active = useDocuments((s) => repoOf(selectSpace(s)));
+  /** In Md2Magic: only the repository of all apps, and any where work is open or not saved yet. */
+  const shown = shared && shownRepos(shared, [active ?? [], spaces.flatMap((s) => (s.link && !isDirty(s, docs) ? [] : repoOf(s) ?? []))].flat());
   const repos = [...new Set([...pinned, ...spaces.flatMap((s) => repoOf(s) ?? [])])].sort((a, b) => a.localeCompare(b));
+  const listed = shown || repos;
   const loose = spaces.filter((s) => !repoOf(s));
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <div className="min-h-0 flex-1 overflow-auto px-3 pb-2">
-        {repos.map((repo) => {
+        {listed.map((repo) => {
           const own = spaces.filter((s) => repoOf(s) === repo);
           return (
             <Section
@@ -137,7 +144,7 @@ export function WorkspaceList({ signedIn, configured, onNew, onAddRepo, onDone }
               title={repo}
               actions={
                 <>
-                  {!own.length && (
+                  {!own.length && !shared && (
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild>
                         <Button variant="ghost" size="icon-xs" aria-label={`Options for ${repo}`}><MoreHorizontal /></Button>
@@ -156,14 +163,16 @@ export function WorkspaceList({ signedIn, configured, onNew, onAddRepo, onDone }
             </Section>
           );
         })}
-        {(loose.length > 0 || !repos.length) && (
+        {(loose.length > 0 || !listed.length) && (
           <Section icon={<MonitorDown className="size-3.5 shrink-0" />} name="Only in this browser" actions={<Button variant="ghost" size="icon-xs" aria-label="New workspace in this browser" title="New workspace" onClick={() => onNew()}><Plus /></Button>}>
             {loose.map((s) => <SpaceRow key={s.id} space={s} onDone={onDone} />)}
           </Section>
         )}
       </div>
       <div className="flex flex-col gap-2 border-t p-3">
-        {signedIn ? (
+        {/* Md2Magic puts the repository of all apps here. */}
+        <div data-md2magic-repo="" className="empty:hidden" />
+        {signedIn ? !shared && (
           <Button variant="outline" className="h-9" onClick={onAddRepo}><FolderGit2 /> Add a repository</Button>
         ) : (
           configured && <Button className="h-9" asChild><a href="/api/auth/github/login"><FolderGit2 /> Sign in with GitHub</a></Button>
