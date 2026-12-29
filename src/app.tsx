@@ -1,4 +1,4 @@
-import { AudioLines, ChevronDown, CircleAlert, Download, FileDown, FileText, Film as FilmIcon, FolderOpen, GitCompare, ImagePlus, Info, LayoutGrid, Loader2, Shapes, SlidersHorizontal, Sparkles, Spline, Type, X, Zap } from "lucide-react";
+import { AudioLines, ChevronDown, CircleAlert, Download, FileDown, FileText, Film as FilmIcon, FolderGit2, FolderOpen, GitCompare, ImagePlus, Info, LayoutGrid, Loader2, Shapes, SlidersHorizontal, Sparkles, Spline, Type, X, Zap } from "lucide-react";
 import { DropdownMenu } from "radix-ui";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ANIMATIONS } from "@/animations";
@@ -24,10 +24,13 @@ import { iconsFor, iconTest, type Icons } from "@/lib/icons";
 import { goesOn, type Carries } from "@/lib/drag";
 import { ENTERS, newExtra, type Extra, type Transition } from "@/lib/extras";
 import { Inspector } from "@/components/inspector";
+import { Repository, useRepo } from "@/components/repository";
 import { Library, type Shelves } from "@/components/library";
 import { Elements, Panel, Sound, Texts, Transitions } from "@/components/panels";
 import { Stage } from "@/components/stage";
 import { local } from "@/lib/local";
+import { filled, useFilled } from "@/lib/filled";
+import { setOpenPath } from "@/lib/repo";
 import { keepMade } from "@/lib/made";
 import { animationOf, colorOf, nameOf } from "@/lib/kinds";
 import { FORMATS, isFast, THEMES, type Named } from "@/lib/names";
@@ -67,7 +70,7 @@ function Choice({ name, value, of, onPick }: { name: string; value: string; of: 
   );
 }
 
-type Tab = "text" | "media" | "words" | "elements" | "library" | "enter" | "sound" | "scene";
+type Tab = "text" | "media" | "words" | "elements" | "library" | "enter" | "sound" | "scene" | "repo";
 const TABS: [Tab, string, typeof Type][] = [["text", "Script", FileText], ["media", "Media", ImagePlus], ["library", "Library", LayoutGrid], ["words", "Text", Type], ["elements", "Elements", Shapes], ["enter", "Transition", Spline], ["sound", "Sound", AudioLines], ["scene", "Adjust", SlidersHorizontal]];
 
 const settingsOf = (film: Film) => film.settings.voice;
@@ -91,7 +94,9 @@ export function App() {
     return () => clearTimeout(timer);
   }, [md]);
   const [asking, setAsking] = useState<string>();
-  const film = useMemo(() => readFilm(asking ?? calm), [asking, calm]);
+  const plain = useMemo(() => readFilm(asking ?? calm), [asking, calm]);
+  const { film, problems: broken, waits } = useFilled(plain);
+  const repo = useRepo();
 
   // A file on the computer: what is typed goes into it, and what others write into it comes here.
   const onDisk = useRef<string>(undefined);
@@ -155,7 +160,8 @@ export function App() {
   const [music, setMusic] = useState<AudioBuffer | null>(null);
   const [musicProblem, setMusicProblem] = useState("");
   const [fonts, setFonts] = useState(false);
-  const [drawing, setDrawing] = useState(true);
+  const [draws, setDrawing] = useState(true);
+  const drawing = draws || waits;
   useEffect(() => void fontsReady().finally(() => setFonts(true)), []);
   useEffect(() => {
     let gone = false;
@@ -238,6 +244,8 @@ export function App() {
   const save = () => {
     pause();
     return run(async (signal) => {
+      const { film: now, problems: bad } = await filled(film);
+      for (const [id, why] of bad) throw new CantSave(`“${nameOf(now.scenes[id])}”: ${why}`);
       const name = `${fileName(film.title)}.mp4`;
       const disk = local?.makes ? undefined : await placeFor(name, timed.length).catch((e) => { throw e?.name === "AbortError" ? new CantSave("The video was not made, because no place was chosen for it.") : e; });
       try {
@@ -271,10 +279,10 @@ export function App() {
   // `npx @cybertechmind/md2magic-video make`: no window and nobody who clicks.
   const began = useRef(false);
   useEffect(() => {
-    if (!local?.makes || began.current || !film.scenes.length) return;
+    if (!local?.makes || began.current || !film.scenes.length || waits) return;
     began.current = true;
     void save().then((is) => { if (is) void local?.tell({ done: true }); });
-  }, [film]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [film, waits]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (!local?.makes) return;
     if (problem) void local.tell({ error: problem });
@@ -415,6 +423,7 @@ export function App() {
             {TABS.map(([id, label, Icon]) => (
               <button key={id} type="button" aria-pressed={tab === id} onClick={() => setTab(id)} className={`relative flex min-h-13 min-w-16 shrink-0 flex-col items-center justify-center gap-1 rounded-lg text-[11px] font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset lg:min-w-0 ${id === "scene" ? "xl:hidden" : ""} ${tab === id ? "bg-background text-foreground shadow-sm ring-1 ring-border" : "text-muted-foreground hover:text-foreground"}`}><Icon className={`size-[18px] ${tab === id ? "text-video" : ""}`} />{label}{id === "text" && errors > 0 && <span title={`${errors} to put right`} className="absolute top-1 right-2 grid size-4 place-items-center rounded-full bg-destructive text-[10px] text-white">{errors}</span>}</button>
             ))}
+            {!local && <button type="button" aria-pressed={tab === "repo"} onClick={() => setTab("repo")} title={repo ? `${repo}: the repository for all apps` : "Use the files of your repository"} className={`flex min-h-13 min-w-16 shrink-0 flex-col items-center justify-center gap-1 rounded-lg text-[11px] font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset lg:mt-auto lg:min-w-0 ${tab === "repo" ? "bg-background text-foreground shadow-sm ring-1 ring-border" : "text-muted-foreground hover:text-foreground"}`}><FolderGit2 className={`size-[18px] ${tab === "repo" ? "text-video" : ""}`} /><span className="max-w-full truncate px-1">{repo.split("/")[1] || "Repository"}</span></button>}
           </nav>
           <div className="flex min-h-0 min-w-0 flex-1 flex-col">
           {tab === "text" && <div className="flex flex-wrap items-center border-b px-2 py-1.5 [&_[data-size=sm]]:px-1.5">
@@ -441,6 +450,7 @@ export function App() {
           </div>}
           {tab === "text" && <Editor handle={editor} md={md} film={film} colors={colors} names={kinds} active={active} onChange={(v, typing) => { setMd(v, typing); if (!typing) setCalm(v); }} onScene={showScene} onOwnMusic={askMusic} onOwn={(menu) => setAsks({ kind: "media", now: menu.value, take: (id) => void mediaOf(id).then((m) => { const next = menu.pick(id, m.length); setMd(next); setCalm(next); }, (e: Error) => setProblem(e.message)) })} onFile={(s) => { setPicked(Math.max(0, s)); showShelf("file"); }} onDropped={(kind, value, s) => dropped(kind, value, goesOn(kind) ? Math.max(0, s) : s + 1)} onSlides={(s) => { setOther(s); showShelf("slides"); }} onMore={(s) => { setPicked(Math.max(0, s)); setOther(null); showShelf("slides"); }} onAdded={(s) => void (jump.current = s)} onAsking={setAsking} settings={settings} />}
           {tab === "media" && <Panel title="Media" about="Your pictures, videos and recordings. Click one to add it behind the chosen scene, or drag it to the timeline."><OwnFiles kind="media" onPick={(id) => addOwn(id)} onTop={(id) => addTop(newExtra("picture", id))} /></Panel>}
+          {tab === "repo" && <Repository md={md} settings={settings} onOpen={(text, path) => { setOpenPath(path); setMd(text); setCalm(text); }} onPick={(t) => addScenes(t)} />}
           {tab === "words" && <Texts onAdd={(e) => addTop(e)} />}
           {tab === "elements" && <Elements onAdd={(e) => addTop(e)} />}
           {tab === "enter" && (film.scenes[into] ? <Transitions now={film.scenes[into].enter} scene={nameOf(film.scenes[into])} usual={settings.transition} onPick={(e) => { apply(setEnter(md, into, e), true); const t = timed.scenes[into]; if (t && !plays) seek(t.from + (e?.seconds ?? ENTERS) / 3); }} onUsual={(t) => apply(setSetting(setEnter(md, into), "transition", t))} /> : <Panel title="Transitions" about="They are between two scenes. Add another scene first.">{null}</Panel>)}
@@ -481,7 +491,7 @@ export function App() {
                 <Button variant="ghost" size="sm" onClick={() => stop.current?.abort(new Error("Stopped"))}><X /> Stop</Button>
               </div>
             ) : problem ? <p role="alert" className="text-destructive">{problem}</p>
-              : pictures.problems.size ? <p role="alert" className="text-destructive">{[...pictures.problems].map(([id, why]) => `“${film.scenes[id] ? nameOf(film.scenes[id]) : id + 1}”: ${why}`).join(" ")}</p>
+              : broken.size || pictures.problems.size ? <p role="alert" className="text-destructive">{[...new Map([...pictures.problems, ...broken])].map(([id, why]) => `“${film.scenes[id] ? nameOf(film.scenes[id]) : id + 1}”: ${why}`).join(" ")}</p>
               : musicProblem ? <p role="alert" className="flex flex-wrap items-center gap-2 text-destructive">{musicProblem} <Button variant="outline" size="sm" onClick={askMusic}>Choose music</Button></p>
               : <p className="text-muted-foreground">{drawing ? "Drawing…" : "All of it happens in your browser. Your text is not saved on a server."}</p>}
           </div>

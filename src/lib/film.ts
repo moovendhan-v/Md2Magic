@@ -24,6 +24,8 @@ export interface Item {
   /** From `- [x]` and `- [ ]`. */
   done?: boolean;
 }
+/** `deck.md#3`: a part of another file, and whether it was read. */
+export interface Ref { path: string; part: string; line: number; got?: boolean }
 export interface Scene {
   id: number;
   title: string;
@@ -48,6 +50,8 @@ export interface Scene {
   /** A picture or a video of your own: the name of a file or an address, and the second at which a video begins. */
   media?: { src: string; at: number; text: string; line: number };
   block?: { app: "arch" | "slides"; md: string; line: number };
+  /** What it shows is in another file, and `lib/refs.ts` gets it from there. */
+  ref?: Ref;
   /** How long it is, if someone said so. The voice is never cut off. */
   lasts?: { seconds: number; line: number };
   /** How it comes in, what the camera does, and its light and colours, with the lines that say so. */
@@ -143,6 +147,13 @@ export function mediaIn(line: string): { src: string; at: number; text: string }
   const at = /#t=(\d+(?:\.\d+)?)$/.exec(m[2]);
   return { text: plain(m[1]), src: at ? m[2].slice(0, at.index) : m[2], at: Number(at?.[1] ?? 0) };
 }
+export function refOf(src: string): Pick<Ref, "path" | "part"> | null {
+  const m = /^([^#?]+\.(?:md|markdown|ya?ml|json|dbml))(?:#([^\s#]*))?$/i.exec(src.trim());
+  if (!m) return null;
+  let part = m[2] ?? "";
+  try { part = decodeURIComponent(part); } catch { /* It stays as it is. */ }
+  return { path: m[1], part };
+}
 /** The pictures in a slide of md2slides, where they stand in its text: images, rows of a gallery, and the image of a layout. */
 export function imagesIn(md: string): { src: string; from: number; to: number }[] {
   const out: { src: string; from: number; to: number }[] = [];
@@ -155,7 +166,7 @@ export function imagesIn(md: string): { src: string; from: number; to: number }[
   }
   return out;
 }
-const isEmpty = (s: Scene) => !s.text && !s.items.length && !s.beats.length && !s.block && !s.code && !s.table && !s.quote && !s.number && !s.columns && !s.media && !s.use && !s.hold && !s.extras && !s.enter && !s.camera && !s.adjust && !s.lasts;
+const isEmpty = (s: Scene) => !s.text && !s.items.length && !s.beats.length && !s.block && !s.code && !s.table && !s.quote && !s.number && !s.columns && !s.media && !s.ref && !s.use && !s.hold && !s.extras && !s.enter && !s.camera && !s.adjust && !s.lasts;
 
 const cells = (l: string) => l.trim().replace(/^\||\|$/g, "").split(/(?<!\\)\|/).map((c) => plain(c.replace(/\\\|/g, "|")));
 
@@ -214,7 +225,9 @@ export function readFilm(source: string): Film {
     }
     const media = mediaIn(text);
     if (media) {
-      s.media = { ...media, line: at };
+      const ref = refOf(/^!\[[^\]]*\]\(\s*<?(.+?)>?\s*\)$/.exec(text)?.[1] ?? "");
+      if (ref) s.ref = { ...ref, line: at };
+      else s.media = { ...media, line: at };
       continue;
     }
     const said = beatOf(text);

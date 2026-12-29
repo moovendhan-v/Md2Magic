@@ -1,6 +1,6 @@
 {
   "name": "@cybertechmind/md2magic-video",
-  "version": "0.1.9",
+  "version": "0.1.10",
   "description": "One Markdown file becomes an animated video with a voice, on your own computer. With diagrams, slides, subtitles and music, and an MCP server for your AI.",
   "license": "MIT",
   "type": "module",

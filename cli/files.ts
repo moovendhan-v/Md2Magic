@@ -29,6 +29,7 @@ const camel = (id: string) => id.split("-").map((p) => p.charAt(0).toUpperCase()
 export const isIcon = (id: string) => camel(id) in icons;
 export function checked(file: string, md: string): { text: string; bad: boolean } {
   const notes = check(md, ANIMATIONS, isIcon);
+  for (const { ref } of readFilm(md).scenes) if (ref && !/^https:/i.test(ref.path) && !existsSync(resolve(dirname(file), ref.path))) notes.push({ level: "error", line: ref.line, text: `There is no file \`${ref.path}\` beside ${basename(file)}.` });
   const bad = notes.some((n) => n.level === "error");
   return { bad, text: [written(basename(file), notes), `${basename(file)}: ${bad ? "please put the errors right" : "ready"}, ${summary(md)}`].filter(Boolean).join("\n") };
 }

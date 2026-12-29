@@ -13,17 +13,17 @@ export const SHELVES = [["effects", "Effects", "md2video"], ["diagrams", "Diagra
 export type Shelves = (typeof SHELVES)[number][0];
 
 /** A scene that can be clicked or dragged. */
-function Card({ name, about, text, settings, onPick }: { name: string; about?: string; text: string; settings: Settings; onPick: (text: string) => void }) {
+export function Card({ name, about, text, shows = text, settings, onPick }: { name: string; about?: string; text: string; /** What the picture is of, if `text` is a link to it. */ shows?: string; settings: Settings; onPick: (text: string) => void }) {
   return (
     <li className="min-w-0">
       <button type="button" draggable onDragStart={(e) => carry(e, "scene", text)} onClick={() => onPick(text)} title={`${about ? `${about}. ` : ""}Click to add it, or drag it to the timeline or into the text`} className="h-full w-full cursor-grab overflow-hidden rounded-lg border bg-card text-left outline-none transition hover:border-foreground/40 focus-visible:ring-2 focus-visible:ring-ring">
-        <Near><Preview example={text} settings={settings} /></Near>
+        <Near><Preview example={shows} settings={settings} /></Near>
         <span className="block px-2.5 py-2"><span className="block truncate text-sm font-medium">{name}</span>{about && <span className="block truncate text-xs text-muted-foreground">{about}</span>}</span>
       </button>
     </li>
   );
 }
-const Grid = ({ children }: { children: React.ReactNode }) => <ul className="grid grid-cols-2 gap-2.5 @2xl:grid-cols-3">{children}</ul>;
+export const Grid = ({ children }: { children: React.ReactNode }) => <ul className="grid grid-cols-2 gap-2.5 @2xl:grid-cols-3">{children}</ul>;
 
 function List({ of, settings, onPick, find }: { of: Ready[]; settings: Settings; onPick: (text: string) => void; find: string }) {
   const [words, setWords] = useState("");

@@ -6,7 +6,7 @@ export interface Changes { settings: string[]; scenes: Change[]; same: number }
 
 /** Numbers of lines move with every line above them, and say nothing about the scene. */
 const bare = (v: unknown) => JSON.stringify(v, (k, x) => (/^(line|useLine|waitLines|holdLines|id)$/.test(k) ? undefined : x));
-const kindOf = (s: Scene) => s.use ?? s.block?.app ?? (s.media ? "picture" : undefined) ?? (s.code ? "code" : s.table ? "table" : s.columns ? "columns" : s.quote ? "quote" : s.items.length ? "list" : s.number ? "number" : "words");
+const kindOf = (s: Scene) => s.use ?? s.block?.app ?? (s.media ? "picture" : s.ref ? "another file" : undefined) ?? (s.code ? "code" : s.table ? "table" : s.columns ? "columns" : s.quote ? "quote" : s.items.length ? "list" : s.number ? "number" : "words");
 
 /** The longest row of pairs that are the same and in the same order. */
 function pairs<T>(a: T[], b: T[], same: (x: T, y: T) => boolean): [number, number][] {

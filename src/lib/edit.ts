@@ -143,8 +143,11 @@ export function slideScene(slide: string) {
 }
 export function setSlide(md: string, scene: number, slide: string) {
   const lines = flat(md).split("\n");
-  const b = readFilm(flat(md)).scenes[scene]?.block;
-  if (!b) return md;
+  const now = readFilm(flat(md)).scenes[scene];
+  // A slide of another file: the link goes, and the slide is here.
+  if (now?.ref) lines.splice(now.ref.line - 1, 1, ...slideScene(slide).split("\n").slice(2));
+  const b = now?.block;
+  if (!b) return lines.join("\n");
   const mark = /`{3,}|~{3,}/.exec(lines[b.line - 1])![0];
   let end = b.line;
   while (end < lines.length && !new RegExp(`^ {0,3}${mark[0]}{${mark.length},}[ \\t]*$`).test(lines[end])) end++;

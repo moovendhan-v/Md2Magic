@@ -49,7 +49,7 @@ const DIAGRAMS: [value: string, name: string, about: string, like: string, text:
   ["tables", "Database tables", "Tables, their fields and what connects them", "md2arch erd entity relationship schema sql md2db", "## What we save\n\n```md2arch\ndiagram erd\n\nentity customers \"customers\" {\n  id uuid pk\n  email text\n}\nentity orders \"orders\" {\n  id uuid pk\n  customer_id uuid fk\n  total numeric\n}\ncustomers -> orders : has many\n```\n\n@say One customer can have many orders."],
 ];
 const slide = (name: string, text: string) => `## ${name}\n\n\`\`\`md2slides\n# ${name === "Note" ? "Before you begin" : "The title of the slide"}\n\n${text}\n\`\`\`\n\n@say What the voice says about this slide.`;
-const isBare = (s: Scene) => !s.text && !s.items.length && !s.beats.length && !s.block && !s.code && !s.table && !s.quote && !s.number && !s.columns && !s.media;
+const isBare = (s: Scene) => !s.text && !s.items.length && !s.beats.length && !s.block && !s.code && !s.table && !s.quote && !s.number && !s.columns && !s.media && !s.ref;
 const big = (s: string) => s[0].toUpperCase() + s.slice(1);
 
 /** What a line belongs to: the settings, a block of another app, code, or the film itself. */

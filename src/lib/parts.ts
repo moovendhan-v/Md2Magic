@@ -9,6 +9,22 @@ const plain = (s: string) => s.replace(/!\[[^\]]*\]\([^)]*\)/g, "").replace(/\[(
 const cutAt = (s: string, most: number) => (s.length <= most ? s : `${s.slice(0, most).replace(/\s+\S*$/, "")}…`);
 const fence = (language: string, text: string) => { const f = /^`{3,}/m.test(text) ? "````" : "```"; return `${f}${language}\n${text}\n${f}`; };
 
+const nameOf = (slide: string) => plain(/^#{1,3}\s+(.+)$/m.exec(slide)?.[1] ?? "").replace(/\$\{.*?\}/g, "");
+/** Slides have a line with `---` between them. */
+function slidesIn(lines: string[]): string[] {
+  // What they all say about themselves, such as `mode: dark`, stands above the first one.
+  const own = /^---\n((?:[\w-]+:.*\n)+)---\n/.exec(lines.join("\n"))?.[0];
+  if (own) return slidesIn(lines.slice(own.split("\n").length - 1)).map((s) => own + s);
+  const all: string[][] = [[]];
+  let inside = false;
+  for (const l of lines) {
+    if (/^\s*(?:```|~~~)/.test(l)) inside = !inside;
+    if (!inside && /^---\s*$/.test(l)) all.push([]);
+    else all.at(-1)!.push(l);
+  }
+  return all.map((s) => s.join("\n").trim()).filter(Boolean);
+}
+
 export async function partsIn(source: string, file = ""): Promise<Part[]> {
   const text = source.replace(/\r\n?/g, "\n");
   if (/\.(ya?ml|json)$/i.test(file) || /^\s*(?:openapi|swagger)\s*:/m.test(text.slice(0, 500)) && !/^#/m.test(text)) return apiParts(text);
@@ -16,23 +32,8 @@ export async function partsIn(source: string, file = ""): Promise<Part[]> {
   const out: Part[] = [];
   const lines = text.replace(/^---\n[\s\S]*?\n---(?:\n|$)/, "").split("\n");
   // A deck of md2slides: slides with a line between them, and blocks with `:::`.
-  const deck = lines.some((l) => /^:::\s*\w/.test(l)) && !lines.some((l) => /^\s*```(?:md2)?slides/.test(l));
-  if (deck) {
-    let [slide, inside] = [[] as string[], false];
-    const end = () => {
-      const md = slide.join("\n").trim();
-      const name = plain(/^#{1,3}\s+(.+)$/m.exec(md)?.[1] ?? "").replace(/\$\{.*?\}/g, "") || `Slide ${out.length + 1}`;
-      if (md) out.push({ kind: "slide", name, text: `## ${name}\n\n${fence("md2slides", md)}` });
-      slide = [];
-    };
-    for (const l of lines) {
-      if (/^\s*(?:```|~~~)/.test(l)) inside = !inside;
-      if (!inside && /^---\s*$/.test(l)) end();
-      else slide.push(l);
-    }
-    end();
-    return out;
-  }
+  const deck = /^---\n[\s\S]*?^app:[ \t]*["']?(?:md2)?slides\b[\s\S]*?\n---(?:\n|$)/m.test(text) && text.startsWith("---\n") && !lines.some((l) => /^\s*```(?:md2)?slides/.test(l)) || lines.some((l) => /^:::\s*\w/.test(l)) && !lines.some((l) => /^\s*```(?:md2)?slides/.test(l));
+  if (deck) return slidesIn(lines).map((md, i): Part => { const name = nameOf(md) || `Slide ${i + 1}`; return { kind: "slide", name, text: `## ${name}\n\n${fence("md2slides", md)}` }; });
   let title = file.replace(/\.\w+$/, "") || "From your file";
   let words = "";
   /** What stands above a thing is what the voice says about it. */
@@ -51,7 +52,7 @@ export async function partsIn(source: string, file = ""): Promise<Part[]> {
       const [language, body] = [f[2].toLowerCase(), inside.join("\n")];
       if (!body.trim()) continue;
       if (/^(md2)?arch$/.test(language)) add("diagram", fence("md2arch", body));
-      else if (/^(md2)?slides$/.test(language)) add("slide", fence("md2slides", body));
+      else if (/^(md2)?slides$/.test(language)) { const all = slidesIn(inside); for (const md of all) add("slide", fence("md2slides", md), (all.length > 1 && nameOf(md)) || title); }
       else if (language === "mermaid") { const md = fromMermaid(body); if (md) add("diagram", fence("md2arch", md)); }
       else if (language === "dbml") { if (/\bTable\s/i.test(body)) add("database", fence("md2arch", fromDbml(body))); }
       else if (language === "api") add("api", fence("api", body));

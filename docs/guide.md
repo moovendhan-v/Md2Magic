@@ -195,6 +195,19 @@ In the text, type `/` or `@` at the beginning of an empty line. A menu shows wha
 
 An AI can't see your files. Tell it their names and what is on them.
 
+## A part of another file
+
+```markdown
+## Our prices
+
+![](talks/launch.md#3)
+```
+
+- `deck.md#3` is the third slide of a deck. `notes.md#checkout` is what is below the heading “Checkout”: a diagram, a slide, a list, a table or code. `notes.md#diagram-2` is the second diagram.
+- The scene shows the part as it is in the other file. Change it there, and it changes here.
+- The path is as seen from this file. A slide has its own heading, so put `---` above it in the place of `## Heading`.
+- With `npx @cybertechmind/md2magic-video` the file lies in the folder of this one or below it. In Md2Magic, press **Repository** at the bottom left, choose your repository, and click what you need.
+
 ## What makes a film good
 
 1. **One thought for each scene.** Better one scene more than one that is full.
