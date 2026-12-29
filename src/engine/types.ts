@@ -54,6 +54,8 @@ export interface Block {
   steps?: (number[] | null)[] | null;
   magic?: boolean;
   imported?: string;
+  /** The file it comes from, through a link such as `![](notes.md#checkout)`. It is one line in the deck. */
+  linked?: string;
   bare?: boolean;
   mermaid?: boolean;
   /** An architecture diagram (```arch). */
@@ -82,6 +84,8 @@ export interface Slide {
   dir: Record<string, string>;
   /** Set by the app when the slide was pulled in via `<!-- src: -->`. */
   imported?: string;
+  /** It came through a link to a part of a file. Its pictures and data are named from the deck. */
+  linked?: boolean;
   /** Pagination (set by `domain/deck/paginate`): authored slide index, part k of n. */
   sourceIndex?: number;
   sourceTotal?: number;

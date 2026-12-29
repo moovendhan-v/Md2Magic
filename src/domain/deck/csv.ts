@@ -143,7 +143,7 @@ export function fillData(deck: Deck, deckPath: string, read: ReadData): Deck {
     return { ...b, rows: p.rows.map(csvLine), data: { ref, state: "ready", head: p.head, columns: p.rows[0], total: p.total, chosen: p.chosen } };
   };
   const slides = deck.slides.map((s) => {
-    const own = s.imported ? resolveRelative(deckPath, s.imported) : deckPath;
+    const own = s.imported && !s.linked ? resolveRelative(deckPath, s.imported) : deckPath;
     return { ...s, groups: s.groups.map((g) => g.map((b) => fill(b, own))) };
   });
   return { ...deck, slides, problems };

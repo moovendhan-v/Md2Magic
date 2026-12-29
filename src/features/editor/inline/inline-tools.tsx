@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import type { Block } from "@/engine/types";
 import { ACCENTS, VARIANTS } from "@/domain/deck/constants";
 import { isQuote, quoteCells, rowCells, rowOptions } from "@/domain/deck/rows";
+import { assetCandidates } from "@/domain/deck/assets";
 import { stepPlace } from "@/domain/source/arrange";
 import { hasRows } from "@/domain/source/rows";
 import { headSpot, titleSpot, writeSpot } from "@/domain/source/spots";
@@ -17,13 +18,16 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { useBlockActions } from "@/hooks/use-block-actions";
 import { useDiagramUrl } from "@/hooks/use-diagrams";
 import { useDeckActions } from "@/hooks/use-deck-actions";
+import { useFileActions } from "@/hooks/use-file-actions";
 import { isTyping } from "@/hooks/use-presenter-keys";
 import { portalRoot } from "@/lib/portal";
 import { cn } from "@/lib/utils";
 import { useComments } from "@/stores/comments";
 import { useEditor } from "@/stores/editor";
 import { useInline } from "@/stores/inline";
+import { useRepoHost } from "@/stores/repo-host";
 import { useUi } from "@/stores/ui";
+import { fileKey, useWorkspace } from "@/stores/workspace";
 import { useStudioHost } from "../studio-host";
 import { findChosen, rowCount, type Target } from "./chosen";
 import { CardHandle, ColumnHandles, Grip, ImageHandle } from "./handles";
@@ -260,6 +264,54 @@ function DiagramTool({ src }: { src?: string }) {
 
 const MOVES = [["up", "arrow-up", "Move up"], ["down", "arrow-down", "Move down"], ["left", "arrow-left", "Move to the left"], ["right", "arrow-right", "Move to the right"]] as const;
 
+/** Moving, copying and deleting work the same for every block. */
+function MoveItems({ at }: { at: Target }) {
+  const a = useBlockActions();
+  const b = at.block!;
+  const name = b.type === "para" ? "text" : b.type;
+  return (
+    <>
+      {MOVES.map(([dir, icon, label]) => {
+        const step = stepPlace(at.slide, b, dir);
+        return step && <Item key={dir} icon={icon} onClick={() => a.move(b, step.place, step.target)}>{label}</Item>;
+      })}
+      <DropdownMenuSeparator />
+      <Item icon="copy" onClick={() => a.duplicate(b)}>Duplicate {name}</Item>
+      <Item icon="trash" danger onClick={() => a.remove(b)}>Delete {name}</Item>
+    </>
+  );
+}
+
+function OpenFile({ file }: { file: string }) {
+  const { repo } = useDeck();
+  const { openFile } = useFileActions();
+  return <Tool icon="pencil-simple" text="Open file" label={`Open ${file}, to change it there`} onClick={() => { choose(null); void openFile(fileKey(repo, file)); }} />;
+}
+
+/** For a part of another file: where it comes from, and where it stands. It is changed in its own file. */
+function LinkedTools({ at }: { at: Target }) {
+  const { path, repo } = useDeck();
+  const { editSource } = useStudioHost();
+  const hosted = useRepoHost((s) => !!s.host);
+  const b = at.block!;
+  const file = useWorkspace((s) => assetCandidates(path, b.linked!).find((p) => s.files[fileKey(repo, p)] != null));
+  const name = b.linked!.split("/").pop();
+  return (
+    <>
+      <span className="flex h-8 max-w-56 items-center gap-1.5 px-1.5 text-[13px] text-muted-foreground" title={b.linked}>
+        <Icon name="link" className="shrink-0" /> <span className="truncate">{name}</span>
+      </span>
+      {hosted && file && <OpenFile file={file} />}
+      <CommentTool at={at} />
+      <Menu icon="dots-three" label="More for this block">
+        <Item icon="code" onClick={() => { choose(null); editSource(b.line); }}>Show in Markdown</Item>
+        <DropdownMenuSeparator />
+        <MoveItems at={at} />
+      </Menu>
+    </>
+  );
+}
+
 function BlockTools({ at, source }: { at: Target; source: boolean }) {
   const a = useBlockActions();
   const { editSource } = useStudioHost();
@@ -286,13 +338,7 @@ function BlockTools({ at, source }: { at: Target; source: boolean }) {
         {!direct && <Item icon="pencil-simple" onClick={() => setTimeout(toggle)}>Edit as text here</Item>}
         <Item icon="code" onClick={() => { choose(null); editSource(whole.line); }}>Show in Markdown</Item>
         <DropdownMenuSeparator />
-        {MOVES.map(([dir, icon, label]) => {
-          const step = stepPlace(at.slide, b, dir);
-          return step && <Item key={dir} icon={icon} onClick={() => a.move(b, step.place, step.target)}>{label}</Item>;
-        })}
-        <DropdownMenuSeparator />
-        <Item icon="copy" onClick={() => a.duplicate(b)}>Duplicate {b.type === "para" ? "text" : b.type}</Item>
-        <Item icon="trash" danger onClick={() => a.remove(b)}>Delete {b.type === "para" ? "text" : b.type}</Item>
+        <MoveItems at={at} />
       </Menu>
     </>
   );
@@ -395,8 +441,8 @@ export function InlineTools() {
     <div data-inline-tools className="pointer-events-none fixed inset-0 z-30">
       <div ref={outer} className={cn("absolute top-0 left-0 rounded-md", b && at.row !== undefined ? "outline-1 outline-blue-500/50 outline-dashed" : "outline-2 outline-blue-500/80")}>
         {b && <Grip at={at} />}
-        {b?.type === "table" && <ColumnHandles at={at} edges={edges} />}
-        {b?.type === "image" && <ImageHandle at={at} />}
+        {b?.type === "table" && !b.linked && <ColumnHandles at={at} edges={edges} />}
+        {b?.type === "image" && !b.linked && <ImageHandle at={at} />}
       </div>
       <div ref={inner} className="absolute top-0 left-0 rounded-md outline-2 outline-blue-500">
         {sizable && <CardHandle key={at.row} at={at} />}
@@ -411,9 +457,9 @@ export function InlineTools() {
       >
         <div className="flex flex-wrap items-center gap-0.5 p-1">
           {rich && <Marks />}
-          {b ? <BlockTools at={at} source={source} /> : <TextTools at={at} part={chosen.part!} />}
+          {b?.linked ? <LinkedTools at={at} /> : b ? <BlockTools at={at} source={source} /> : <TextTools at={at} part={chosen.part!} />}
         </div>
-        {source && b && (
+        {source && b && !b.linked && (
           <div className="flex flex-col gap-2 border-t border-border p-2">
             <SourceBox key={chosen.line} block={b.source ?? b} onDone={() => useInline.setState({ source: false })} />
             <div className="flex items-center justify-between text-xs text-muted-foreground">

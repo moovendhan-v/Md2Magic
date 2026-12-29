@@ -1,9 +1,9 @@
 "use client";
 
-import type { HTMLAttributes } from "react";
+import { useMemo, type HTMLAttributes } from "react";
 import type { Slide } from "@/engine/types";
 import { animCss, type SlideFrame } from "@/domain/deck/slide-frame";
-import { useBlockEnv } from "./render-context";
+import { BlockEnvProvider, useBlockEnv } from "./render-context";
 import { blockComponent } from "./blocks/registry";
 
 /** In the editor a block shows where it is under the pointer. */
@@ -20,7 +20,10 @@ const hit = (el: Element) => {
 
 /** Column groups (split by `|||`) with per-block animation, reveal and edit overlay. */
 export function BlockGroups({ slide, index, frame, clicksOn }: { slide: Slide; index: number; frame: SlideFrame; clicksOn: boolean }) {
-  const { look, opts } = useBlockEnv();
+  const env = useBlockEnv();
+  const { look, opts } = env;
+  // What comes from another file is changed there.
+  const elsewhere = useMemo(() => ({ ...env, opts: { ...env.opts, Text: undefined, onCheck: undefined } }), [env]);
   const { anim, stagger, blockGap, columnGap, columns } = frame;
   let order = 0;
   return (
@@ -69,7 +72,7 @@ export function BlockGroups({ slide, index, frame, clicksOn }: { slide: Slide; i
                     cursor: opts.onChoose && "pointer",
                   }}
                 >
-                  {C ? <C block={b} /> : null}
+                  {C && (b.linked ? <BlockEnvProvider value={elsewhere}><C block={b} /></BlockEnvProvider> : <C block={b} />)}
                 </div>
               );
             })}

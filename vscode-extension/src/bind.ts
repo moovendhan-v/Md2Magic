@@ -81,12 +81,12 @@ export function bindWebview(webview: vscode.Webview, document: vscode.TextDocume
   };
   const readData = (path: string) => {
     const uri = uriOf(path);
-    if (!/\.(csv|tsv)$/i.test(path) || !inside(uri)) return send({ type: "data", path, text: null });
+    if (!/\.(csv|tsv|md|markdown)$/i.test(path) || !inside(uri)) return send({ type: "data", path, text: null });
     reading.set(uri.toString(), path);
     void sendData(uri, path);
   };
   const listData = async () => send({ type: "dataFiles", paths: root ? (await vscode.workspace.findFiles("**/*.{csv,tsv}", "**/node_modules/**", 500)).map(nameOf).sort() : [] });
-  const watcher = vscode.workspace.createFileSystemWatcher("**/*.{csv,tsv}");
+  const watcher = vscode.workspace.createFileSystemWatcher("**/*.{csv,tsv,md,markdown}");
   const changed = (uri: vscode.Uri) => {
     const path = reading.get(uri.toString());
     if (path) void sendData(uri, path);

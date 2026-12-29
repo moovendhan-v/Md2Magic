@@ -130,6 +130,7 @@ note: Thanks for checking out my work. Let's connect!
 | Block | Syntax & Example | Supported Styles |
 | :--- | :--- | :--- |
 | **Animation** | `:::anim style=typewriter speed=fast`<br>`Your animated text here`<br>`:::` | `typewriter`, `shimmer`, `glow`, `stagger`, `gradient`, `float`, `pulse`, `wave`, `flip`, `bounce` |
+| **Part of another file** | `![](../docs/notes.md#checkout)`<br>`![](other-deck.md#3)` | What is below a heading, a slide by number, or `#diagram-1`, `#table-1`, `#list-1`, `#code-1` |
 | **CSV & Charts** | `:::csv style=column`<br>`Quarter,Revenue,Costs`<br>`Q1,1.2,0.8`<br>`:::`<br>or `:::csv style=line file=../data/sales.csv last=12` | `table`, `column`, `bar`, `line` |
 | **Feature Cards** | `:::cards style=glass cols=3`<br>`- rocket \| Fast \| 10x performance`<br>`:::` | `grid`, `glass`, `outline`, `numbered`, `iconLeft`, `accent`, `quote`, `quoteLines` |
 | **Flow & Pipeline** | `:::flow style=pipeline`<br>`- rocket \| Step 1 \| Initial setup`<br>`:::` | `pipeline`, `steps`, `stack`, `hub`, `cycle`, `funnel`, `pyramid` |

@@ -8,6 +8,7 @@ import { useEngine } from "@/engine/provider";
 import { buildLook, deckOptions, type DeckOptions, type Look } from "@/domain/deck/look";
 import { paginate } from "@/domain/deck/paginate";
 import { dataUses, fillData, type ReadData } from "@/domain/deck/csv";
+import { fillLinks, relink, type Filled } from "@/domain/deck/links";
 import { resolveRelative, slideAtLine } from "@/domain/deck/queries";
 import { useRepoHost } from "@/stores/repo-host";
 import { fileKey, splitKey, useWorkspace } from "@/stores/workspace";
@@ -41,24 +42,45 @@ const readData = (repo: string, missing?: ReadonlySet<string>): ReadData => (can
   return path ? files[`${repo}::${path}`] : !useRepoHost.getState().loadData || missing?.has(`${repo}::${candidates[0]}`) ? null : undefined;
 };
 
+/** The text of a deck with the parts of other files that it links to. */
+export function withLinks(text: string, repo: string, path: string, missing?: ReadonlySet<string>): Filled {
+  const { files, paths } = useWorkspace.getState();
+  const { host, loadData } = useRepoHost.getState();
+  return fillLinks(text, path, {
+    // Without a repository, only the open file is known.
+    paths: host ? paths[repo] : undefined,
+    read: (candidates) => {
+      const at = candidates.find((p) => files[fileKey(repo, p)] != null);
+      return at ? { path: at, text: files[fileKey(repo, at)] } : !loadData || missing?.has(fileKey(repo, candidates[0])) ? null : undefined;
+    },
+  });
+}
+
+const parseLinked = (engine: SlideEngine, text: string, repo: string, path: string, missing?: ReadonlySet<string>) => {
+  const filled = withLinks(text, repo, path, missing);
+  const deck = engine.parse(filled.md, readFrom(repo));
+  return filled.wanted.length ? relink(deck, filled) : deck;
+};
+
 /** Parse a deck, or a changed version of it, with the files it reads. */
 export const parseWithFiles = (engine: SlideEngine, text: string, repo: string, path: string, missing?: ReadonlySet<string>) =>
-  fillData(engine.parse(text, readFrom(repo)), path, readData(repo, missing));
+  fillData(parseLinked(engine, text, repo, path, missing), path, readData(repo, missing));
 
 const NONE: ReadonlySet<string> = new Set();
 
-/** The data files of a deck and of the slides it takes from others (`<!-- src: -->`). */
-function usesOf(src: string, repo: string, path: string) {
+/** Where the files can be that a deck reads: linked ones, and the data of its charts and of those in slides from others (`<!-- src: -->`). */
+function filesOf(src: string, repo: string, path: string): string[][] {
   const { files } = useWorkspace.getState();
-  const others = [...src.matchAll(/<!--[^>]*?\bsrc:\s*([^\s;>]+)/g)].map((m) => resolveRelative(path, m[1]));
-  return [[src, path], ...others.map((p) => [files[fileKey(repo, p)] ?? "", p])].flatMap(([text, own]) => dataUses(text, own));
+  const { md, wanted } = withLinks(src, repo, path);
+  const others = [...md.matchAll(/<!--[^>]*?\bsrc:\s*([^\s;>]+)/g)].map((m) => resolveRelative(path, m[1]));
+  return [...wanted, ...[[md, path], ...others.map((p) => [files[fileKey(repo, p)] ?? "", p])].flatMap(([text, own]) => dataUses(text, own).map((u) => u.candidates))];
 }
 
-/** Loads the files a deck's charts are made from. Gives those that aren't there. */
-function useDataFiles(src: string, repo: string, path: string): ReadonlySet<string> {
+/** Loads the files a deck reads. Gives where they can be, and those that aren't there. */
+function useDeckFiles(src: string, repo: string, path: string): { wanted: string; missing: ReadonlySet<string> } {
   const load = useRepoHost((s) => s.loadData);
   const paths = useWorkspace((s) => s.paths[repo]);
-  const wanted = JSON.stringify([...new Set(usesOf(src, repo, path).map((u) => u.candidates.join("\n")))]);
+  const wanted = JSON.stringify([...new Set(filesOf(src, repo, path).map((c) => c.join("\n")))]);
   const have = useWorkspace((s) => (JSON.parse(wanted) as string[]).map((w) => (w.split("\n").some((p) => s.files[fileKey(repo, p)] != null) ? 1 : 0)).join(""));
   const [missing, setMissing] = useState(NONE);
   useEffect(() => {
@@ -74,7 +96,7 @@ function useDataFiles(src: string, repo: string, path: string): ReadonlySet<stri
     return () => void (alive = false);
     // Looked for again when the repository's list of files changes.
   }, [load, wanted, have, repo, paths]);
-  return missing;
+  return { wanted, missing };
 }
 
 const Ctx = createContext<ActiveDeck | null>(null);
@@ -94,19 +116,22 @@ export function DeckProvider({ children }: { children: ReactNode }) {
   // Behind the same delay as the text, so the slide in view is never looked up in an older deck.
   const curLine = useDeferredValue(useEditor((s) => s.curLine));
   const { repo, path } = splitKey(key);
-  const missing = useDataFiles(src, repo, path);
-  const uses = useMemo(() => usesOf(src, repo, path), [src, repo, path]);
+  const { wanted, missing } = useDeckFiles(src, repo, path);
+  const uses = useMemo(() => (JSON.parse(wanted) as string[]).map((w) => w.split("\n")), [wanted]);
   // The contents, so that a chart follows its file.
-  const data = useWorkspace(useShallow((s) => uses.map((u) => u.candidates.map((p) => s.files[fileKey(repo, p)]).find((t) => t != null))));
+  const data = useWorkspace(useShallow((s) => uses.map((candidates) => candidates.map((p) => s.files[fileKey(repo, p)]).find((t) => t != null))));
+
+  // A diagram is shown once its picture is known to be there.
+  const listed = useWorkspace((s) => s.paths[repo]);
 
   const parsed = useMemo(() => {
     // Other files are read at parse time (imports), so edits elsewhere never force a re-parse here.
     const files = useWorkspace.getState().files;
-    const deck = engine.parse(src, readFrom(repo));
+    const deck = parseLinked(engine, src, repo, path, missing);
     // `<!-- src: ./other.md -->` pulls another file's slides in place.
     deck.slides = deck.slides.flatMap((sl) => {
       const rel = sl.dir.src;
-      if (!rel) return [sl];
+      if (!rel || sl.linked) return [sl];
       const text = files[`${repo}::${resolveRelative(path, rel)}`];
       if (text == null) {
         deck.problems.push({ line: sl.startLine, sev: "error", msg: `src: file not found ${rel}` });
@@ -129,9 +154,9 @@ export function DeckProvider({ children }: { children: ReactNode }) {
     const filled = fillData(deck, path, readData(repo, missing));
     const options = deckOptions(deck.meta);
     return { deck: paginate(filled, options), source: filled, options, look: buildLook(options) };
-    // `data` is read from the store.
+    // `data` and `listed` are read from the store.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [engine, src, repo, path, missing, data]);
+  }, [engine, src, repo, path, missing, data, listed]);
 
   const value = useMemo<ActiveDeck>(
     () => ({ key, repo, path, src, ...parsed, current: slideAtLine(parsed.deck, curLine) }),

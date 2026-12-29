@@ -56,10 +56,10 @@ export function InsertMenu() {
     blocks.insert(insertInto.line, BLOCK_SNIPPETS[i].md, insertInto.after);
   };
   /** The dialog puts it where the block would have gone. */
-  const pickDiagram = () => {
+  const pick = (what: "diagram" | "part") => () => {
     setQuery("");
     set({ insertOpen: false });
-    useUi.getState().openModal("diagram");
+    useUi.getState().openModal(what);
   };
   const onSearchKey = (e: React.KeyboardEvent<HTMLInputElement>) => {
     const at = order.indexOf(snipHover);
@@ -122,8 +122,13 @@ export function InsertMenu() {
           ))}
           </div>
           {fromRepo && (
-            <button type="button" onClick={pickDiagram} className="flex h-9 shrink-0 items-center gap-2 border-t border-border px-3 text-left text-[13px] text-foreground/85 hover:bg-muted/70 hover:text-foreground">
+            <button type="button" onClick={pick("diagram")} className="flex h-9 shrink-0 items-center gap-2 border-t border-border px-3 text-left text-[13px] text-foreground/85 hover:bg-muted/70 hover:text-foreground">
               <Icon name="tree-structure" className="text-violet-400" /> Diagram from md2arch…
+            </button>
+          )}
+          {fromRepo && (
+            <button type="button" onClick={pick("part")} className="flex h-9 shrink-0 items-center gap-2 border-t border-border px-3 text-left text-[13px] text-foreground/85 hover:bg-muted/70 hover:text-foreground">
+              <Icon name="link" className="text-sky-400" /> Part of another file…
             </button>
           )}
         </div>

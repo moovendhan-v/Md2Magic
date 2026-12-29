@@ -1,5 +1,9 @@
 # Changelog
 
+## Next
+
+- Show a part of another file on a slide: `![](../docs/notes.md#checkout)` takes the list, table, diagram or code below that heading, and `![](other.md#3)` a whole slide. It follows the file while you edit it.
+
 ## 0.3.14 — 2026-12-25
 
 - Comments for your team: click something on a slide and press Comment, or press Ctrl/⌘+Alt+M. Answer, resolve and reopen them in the panel. They are saved in the `.md` as lines that no slide shows, and share links and exports leave them out.
