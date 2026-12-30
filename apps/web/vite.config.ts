@@ -7,6 +7,8 @@ import { DOC_ORDER } from "./src/lib/doc-order";
 
 const DOCS = path.resolve(import.meta.dirname, "../../docs");
 const SITE = "https://md2magic.cybertechmind.com";
+/** For people who work on this repository, so not on the website. */
+const NOT_A_PAGE = ["monorepo"];
 
 /** The documentation as plain text too: each page at /docs/<name>.md, and all of it in /llms-docs.txt. */
 function plainDocs(): Plugin {
@@ -16,7 +18,7 @@ function plainDocs(): Plugin {
     name: "plain-docs",
     generateBundle() {
       const files = readdirSync(DOCS).filter((f) => f.endsWith(".md")).map((f) => f.slice(0, -3));
-      const lost = files.filter((f) => !DOC_ORDER.includes(f));
+      const lost = files.filter((f) => !DOC_ORDER.includes(f) && !NOT_A_PAGE.includes(f));
       if (lost.length) this.error(`Not in src/lib/doc-order.ts: ${lost.join(", ")}`);
       for (const name of DOC_ORDER) this.emitFile({ type: "asset", fileName: `docs/${name}.md`, source: page(name) });
       // For AI tools that load skills, and what one of them can write.
