@@ -1,0 +1,82 @@
+import { useEffect, useRef, useState } from "react";
+import { ArrowRightLeft, BadgeDollarSign, Boxes, CheckSquare, Code2, Columns2, FileText, GitBranch, ListOrdered, MessageSquare, Network, PanelTop, Plus, Quote, Sigma, Split, Table2 } from "lucide-react";
+import { useGitStore } from "@/store/useGitStore";
+import { getVsCodeApi } from "@/lib/vscode";
+
+const ITEMS = [
+  ["table", "Table", Table2],
+  ["checklist", "Checklist", CheckSquare],
+  ["callout", "Callout box", MessageSquare],
+  ["quote", "Quote", Quote],
+  ["codeblock", "Code block", Code2],
+  ["math", "Formula", Sigma],
+  ["architecture", "Architecture diagram", Boxes],
+  ["mermaid", "Mermaid diagram", GitBranch],
+  ["steps", "Numbered steps", ListOrdered],
+  ["flow", "Steps with arrows", ArrowRightLeft],
+  ["columns", "Columns", Columns2],
+  ["figures", "Big figures", BadgeDollarSign],
+  ["panel", "Panel", PanelTop],
+  ["hr", "Page break", Split],
+] as const;
+
+/* In the editor's toolbar: everything that goes on a line of its own, by name. */
+export default function InsertMenu({ onInsert, onExample }: { onInsert: (syntax: string) => void; onExample?: () => void }) {
+  const [open, setOpen] = useState(false);
+  const root = useRef<HTMLDivElement>(null);
+  const { user, set } = useGitStore() as { user: unknown; set: (s: object) => void };
+  useEffect(() => {
+    if (!open) return;
+    root.current?.querySelector<HTMLElement>("[role=menuitem]")?.focus();
+    const away = (e: PointerEvent) => !root.current?.contains(e.target as Node) && setOpen(false);
+    document.addEventListener("pointerdown", away);
+    return () => document.removeEventListener("pointerdown", away);
+  }, [open]);
+  const onKeyDown = (e: React.KeyboardEvent) => {
+    if (!open) return;
+    if (e.key === "Tab") return setOpen(false);
+    if (e.key === "Escape") {
+      e.stopPropagation();
+      setOpen(false);
+      root.current?.querySelector("button")?.focus();
+      return;
+    }
+    const items = [...(root.current?.querySelectorAll<HTMLElement>("[role=menuitem]") ?? [])];
+    const at = items.indexOf(document.activeElement as HTMLElement);
+    const to = { ArrowDown: at + 1, ArrowUp: at - 1, Home: 0, End: -1 }[e.key];
+    if (to === undefined) return;
+    e.preventDefault();
+    items.at(to % items.length)?.focus();
+  };
+  const row = "flex w-full items-center gap-2.5 rounded-lg px-2 py-1.5 text-left text-sm outline-none hover:bg-muted focus:bg-muted";
+  const choose = (act: () => void) => () => {
+    setOpen(false);
+    act();
+  };
+  return (
+    <div ref={root} className="relative" onKeyDown={onKeyDown}>
+      <button type="button" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen(!open)} className="flex h-8 items-center gap-2 rounded-lg px-2.5 text-sm font-medium hover:bg-muted aria-expanded:bg-muted">
+        <Plus className="h-4 w-4" /> Insert
+      </button>
+      {open && (
+        <div role="menu" aria-label="Insert" className="absolute left-0 top-full z-50 mt-1 max-h-[70vh] w-56 overflow-y-auto rounded-xl border bg-popover p-1 text-popover-foreground shadow-2xl">
+          {ITEMS.map(([syntax, name, Icon]) => (
+            <button key={syntax} type="button" role="menuitem" tabIndex={-1} className={row} onClick={choose(() => onInsert(syntax))}>
+              <Icon className="h-4 w-4 text-muted-foreground" /> {name}
+            </button>
+          ))}
+          {onExample && !getVsCodeApi() && (
+            <button type="button" role="menuitem" tabIndex={-1} className={`${row} mt-1 border-t pt-2`} onClick={choose(onExample)} title="Replaces the text; undo brings it back">
+              <FileText className="h-4 w-4 text-primary" /> Example: client proposal
+            </button>
+          )}
+          {!!user && !getVsCodeApi() && (
+            <button type="button" role="menuitem" tabIndex={-1} className={row} onClick={choose(() => set({ dialog: "diagram" }))}>
+              <Network className="h-4 w-4 text-violet-500" /> Diagram from md2arch
+            </button>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
