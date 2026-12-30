@@ -5,7 +5,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 
-const arch = path.resolve(process.argv[2] || "../md2arcch");
+const arch = path.resolve(process.argv[2] || "../md2arch");
 const registry = fs.readFileSync(path.join(arch, "src/domain/icons/registry.ts"), "utf8");
 const between = (name) => registry.split(`export const ${name}`)[1].split("};")[0];
 const kebab = (s) => s.replace(/([a-z0-9])([A-Z])/g, "$1-$2").toLowerCase();
