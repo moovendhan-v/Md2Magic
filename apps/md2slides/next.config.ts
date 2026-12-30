@@ -7,6 +7,8 @@ const commit = process.env.WORKERS_CI_COMMIT_SHA || process.env.GITHUB_SHA || "d
 const nextConfig: NextConfig = {
   env: { NEXT_PUBLIC_VERSION: commit.slice(0, 7) },
   output: "standalone",
+  // The whole repository: Rush keeps the packages in common/temp.
+  outputFileTracingRoot: path.join(__dirname, "../.."),
   // Ship the Wasm engine and the syntax spec with the server functions that read them from disk.
   outputFileTracingIncludes: {
     "/api/**/*": ["./public/wasm/slide_engine_bg.wasm", "./public/llms-full.txt"],

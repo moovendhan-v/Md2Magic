@@ -2,38 +2,26 @@
   "$schema": "https://developer.microsoft.com/json-schemas/rush/v5/pnpm-config.schema.json",
   "useWorkspaces": true,
   // Only these packages may run code of their own when they are installed.
+  // A missing peer dependency has to be declared, not filled in silently.
+  "autoInstallPeers": false,
+  // Browsers with fewer shader buffers can run md2slides' local AI too. It was scripts/patch-webllm.mjs.
+  "globalPatchedDependencies": { "@mlc-ai/web-llm@0.2.85": "patches/@mlc-ai__web-llm@0.2.85.patch" },
   "globalOnlyBuiltDependencies": ["esbuild", "workerd", "sharp"],
-  // Their types import those of React, but they do not say so. md2docs has React 18, and would get the types of 19.
+  // Their types import those of React, but they do not say so. Without this, an app gets the types of whichever
+  // React version pnpm happened to put in the shared folder. It changes types only.
   "globalPackageExtensions": {
-    "lucide-react@0.454.0": {
-      "peerDependencies": {
-        "@types/react": "*"
-      },
-      "peerDependenciesMeta": {
-        "@types/react": {
-          "optional": true
-        }
-      }
-    },
-    "@radix-ui/react-icons@1.3.2": {
-      "peerDependencies": {
-        "@types/react": "*"
-      },
-      "peerDependenciesMeta": {
-        "@types/react": {
-          "optional": true
-        }
-      }
-    },
-    "next@16.2.11": {
-      "peerDependencies": {
-        "@types/react": "*"
-      },
-      "peerDependenciesMeta": {
-        "@types/react": {
-          "optional": true
-        }
-      }
-    }
+    "@floating-ui/react-dom": { "peerDependencies": { "@types/react": "*" }, "peerDependenciesMeta": { "@types/react": { "optional": true } } },
+    "@radix-ui/react-icons": { "peerDependencies": { "@types/react": "*" }, "peerDependenciesMeta": { "@types/react": { "optional": true } } },
+    "@tanstack/react-query": { "peerDependencies": { "@types/react": "*" }, "peerDependenciesMeta": { "@types/react": { "optional": true } } },
+    "@tanstack/react-router": { "peerDependencies": { "@types/react": "*" }, "peerDependenciesMeta": { "@types/react": { "optional": true } } },
+    "@tanstack/react-store": { "peerDependencies": { "@types/react": "*" }, "peerDependenciesMeta": { "@types/react": { "optional": true } } },
+    "@tanstack/react-table": { "peerDependencies": { "@types/react": "*" }, "peerDependenciesMeta": { "@types/react": { "optional": true } } },
+    "@threeveloper/azure-react-icons": { "peerDependencies": { "@types/react": "*" }, "peerDependenciesMeta": { "@types/react": { "optional": true } } },
+    "cmdk": { "peerDependencies": { "@types/react": "*" }, "peerDependenciesMeta": { "@types/react": { "optional": true } } },
+    "lenis": { "peerDependencies": { "@types/react": "*" }, "peerDependenciesMeta": { "@types/react": { "optional": true } } },
+    "lucide-react": { "peerDependencies": { "@types/react": "*" }, "peerDependenciesMeta": { "@types/react": { "optional": true } } },
+    "next": { "peerDependencies": { "@types/react": "*" }, "peerDependenciesMeta": { "@types/react": { "optional": true } } },
+    "next-themes": { "peerDependencies": { "@types/react": "*" }, "peerDependenciesMeta": { "@types/react": { "optional": true } } },
+    "styled-jsx": { "peerDependencies": { "@types/react": "*" }, "peerDependenciesMeta": { "@types/react": { "optional": true } } }
   }
 }

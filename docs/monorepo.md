@@ -10,7 +10,7 @@ Branch: `feat/rush-monorepo`. Nothing is pushed, merged, published, archived or 
 | --- | --- |
 | 1 Plan | done |
 | 2 Rush, with md2image and Md2Magic's own projects | done |
-| 3 Move the other apps | md2video, md2db, md2api, md2arch, md2docs done, next: md2slides |
+| 3 Move the other apps | md2video, md2db, md2api, md2arch, md2docs, md2slides done, next: obsidian |
 | 4 Shared code | |
 | 5 CI | |
 | 6 Releases | |
@@ -124,6 +124,10 @@ A new dependency: write it into the `package.json` of the project that imports i
 - **Registry.** Everything comes from the public npm registry, as in the old lockfiles, and never from a registry of one computer (`common/config/rush/.npmrc`).
 - **Lockfile.** Made with `pnpm import` from the nine old npm lockfiles, so that direct and indirect dependencies have the versions they had. pnpm keeps one set of dependencies for one version of a package, so where two old lockfiles had different patches below the same one, all have the newer. That changed one thing in a built app: Md2Magic's page reader has `inline-style-parser` 0.2.11, as md2db and md2api had already, and not 0.2.10.
 - **An odd line in md2Docs' old lockfile:** its extension's lockfile says `asynckit` 0.6.0 and `xml2js` 0.6.0, but the addresses and checksums are those of 0.4.0 and 0.5.0. These were installed before, and are now.
+- **md2slides' patch of web-llm** was a script that changed `node_modules` after each install. It is now `common/pnpm-patches`, with the same change: pnpm applies it, and no shared file is edited in place.
+- **Screen tests of md2slides** have pictures from Linux. Checked with the browser of `mcr.microsoft.com/playwright:v1.63.0-noble` against the servers on this computer: all pass but the line with the arrows in the presenter, which that image draws with another font. The live site gives the same difference there, and the new build and the live site are the same to the pixel.
+- **`autoInstallPeers` is `false`, written down.** Left out, Rush saved a lockfile that a clean install refused.
+- **`zod` below the `shadcn` command** is 3.25.76 for all it uses. md2slides itself has 4.6.6 as before.
 - **Commands.** `build` is cached. `test` and `typecheck` always run. The extensions are tried in a real VS Code with `rush vscode:test`.
 - **`packages/mcp` and the website.** The command holds a page built from the sources of the website, and the website served the packed command. `apps/server/scripts/assets.mjs` now puts both together in `apps/server/assets`, which is what the Worker serves. So there is no circle, and the addresses are the same.
 - **The top `package.json`** has shortcuts only. `npm run build` there still builds what `wrangler.jsonc` deploys, so the Worker `md2magic` can be built the old way until its settings are changed.
