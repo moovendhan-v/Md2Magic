@@ -16,8 +16,8 @@ Branch: `feat/rush-monorepo`. Nothing is pushed, merged, published, archived or 
 | 6 Releases | written. Packing, starting and comparing with npm is done here. Publishing needs the owner's clicks |
 | 7 Cloudflare | written: [CLOUDFLARE.md](../.github/CLOUDFLARE.md). Nothing is changed in Cloudflare |
 | 8 Things that must not break | done here. The mirror workflow for md2magic-obsidian is ready in `apps/obsidian/mirror`, not pushed |
-| 9 Check everything | |
-| 10 Report, and wait | |
+| 9 Check everything | done on a Mac from a fresh clone: install, build, typecheck, 1,152 tests, all dry runs, all apps in a browser. On Linux only md2image was tried: one of its tests needs Chrome, and md2slides was not built there |
+| 10 Report, and wait | reported on 2026-12-30. Next: the owner says yes to the push. The notes for the old repositories are in `.github/moved`, not pushed |
 
 ## Folders
 
