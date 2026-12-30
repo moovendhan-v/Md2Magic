@@ -13,6 +13,6 @@ if (!existsSync(".dev.vars")) console.warn("There is no .dev.vars yet, so nobody
 const { routes: _routes, ...config } = readRawConfig({ config: "wrangler.jsonc" }).rawConfig;
 writeFileSync("wrangler.dev.json", JSON.stringify({ ...config, vars: { ...config.vars, PUBLIC_URL: url, SLIDES_FRAMES: "", ARCH_FRAMES: "" } }, null, 2));
 console.log(`\n  ${url}\n`);
-const wrangler = spawn(process.execPath, [createRequire(import.meta.url).resolve("wrangler/bin/wrangler.js"), "dev", "-c", "wrangler.dev.json", "--port", port], { stdio: "inherit" });
+const wrangler = spawn(process.execPath, [path.join(path.dirname(createRequire(import.meta.url).resolve("wrangler/package.json")), "bin/wrangler.js"), "dev", "-c", "wrangler.dev.json", "--port", port], { stdio: "inherit" });
 wrangler.on("exit", (code) => process.exit(code ?? 1));
 for (const signal of ["SIGINT", "SIGTERM"]) process.on(signal, () => wrangler.kill(signal));
