@@ -6,7 +6,7 @@ No password or token is stored anywhere. npm and the VS Code Marketplace trust o
 
 | Workflow | Publishes | Tags |
 | --- | --- | --- |
-| [publish-npm.yml](workflows/publish-npm.yml) | 8 npm packages | `md2magic-v…`, `md2db-v…`, `md2api-v…`, `md2video-v…`, `md2image-v…`, `md2arch-v…`, `md2slides-v…`, `md2slides-react-v…` |
+| [publish-npm.yml](workflows/publish-npm.yml) | 9 npm packages | `md2magic-v…`, `md2docs-v…`, `md2db-v…`, `md2api-v…`, `md2video-v…`, `md2image-v…`, `md2arch-v…`, `md2slides-v…`, `md2slides-react-v…` |
 | [publish-vscode.yml](workflows/publish-vscode.yml) | 6 VS Code extensions, the Md2Magic pack last | `md2docs-vscode-v…`, `md2slides-vscode-v…`, and so on |
 
 What is published, and from which folder, is in [releases.mjs](../common/scripts/releases.mjs). To see what would be published now:

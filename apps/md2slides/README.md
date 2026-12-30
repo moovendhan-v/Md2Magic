@@ -9,7 +9,7 @@
 - **More than 300 templates**, mostly for developers: system design, incidents, releases, APIs, databases
 - **Charts, code and diagrams** that are text, so a pull request shows what changed
 - **PowerPoint in**, and PowerPoint, PDF or HTML out
-- **Made for AI tools:** `claude plugin install md2slides --marketplace moovendhan-v/md2slides`
+- **Made for AI tools:** `claude plugin install md2slides --marketplace moovendhan-v/Md2Magic`
 
 Built with **Next.js (App Router)**, **shadcn/ui**, **Zustand**, **TanStack Query + Table**, and a
 **Rust core compiled to WebAssembly** that runs in the browser and in Cloudflare Workers / server runtimes.
@@ -99,10 +99,10 @@ The full Markdown syntax is in [`public/llms-full.txt`](public/llms-full.txt).
 The MCP server plus two skills, `/md2slides:deck` and `/md2slides:architecture`. It installs from its old repository, which stays for that, and from this one, which has a [marketplace file](../../.claude-plugin/marketplace.json) of its own (`--marketplace moovendhan-v/Md2Magic`):
 
 ```bash
-claude plugin install md2slides --marketplace moovendhan-v/md2slides
+claude plugin install md2slides --marketplace moovendhan-v/Md2Magic
 ```
 
-Before Claude Code 2.1.292, run `claude plugin marketplace add moovendhan-v/md2slides` and then `claude plugin install md2slides@md2slides`.
+Before Claude Code 2.1.292, run `claude plugin marketplace add moovendhan-v/Md2Magic` and then `claude plugin install md2slides@md2magic`.
 
 How to release it and submit it to Anthropic's directory: [docs/publishing.md](docs/publishing.md#claude-plugin).
 

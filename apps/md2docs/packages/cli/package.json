@@ -1,0 +1,30 @@
+{
+  "name": "@cybertechmind/md2magic-docs",
+  "version": "0.1.0",
+  "license": "MIT",
+  "description": "Turns a Markdown file into a styled Word document, in a terminal. Runs on your computer.",
+  "keywords": [
+    "markdown",
+    "word",
+    "docx",
+    "converter",
+    "documentation",
+    "cli"
+  ],
+  "homepage": "https://md2docs.cybertechmind.com",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/moovendhan-v/Md2Magic.git",
+    "directory": "apps/md2docs/packages/cli"
+  },
+  "type": "module",
+  "bin": {
+    "md2magic-docs": "dist/cli.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=20"
+  }
+}

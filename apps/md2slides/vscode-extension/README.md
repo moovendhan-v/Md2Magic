@@ -1,7 +1,7 @@
 # md2slides — Markdown Slides for VS Code
 
 <p align="center">
-  <img src="https://cdn.jsdelivr.net/gh/moovendhan-v/md2slides@main/vscode-extension/media/banner.png" alt="md2slides Banner" width="100%" />
+  <img src="https://raw.githubusercontent.com/moovendhan-v/Md2Magic/main/apps/md2slides/vscode-extension/media/banner.png" alt="md2slides Banner" width="100%" />
 </p>
 
 <p align="center">
@@ -17,10 +17,10 @@ Powered by a high-performance **Rust / Wasm engine**, md2slides gives you live t
 ## 🎬 Video Demo
 
 <p align="center">
-  <video src="https://cdn.jsdelivr.net/gh/moovendhan-v/md2slides@main/public/demo.mp4" width="100%" controls autoplay loop muted playsinline></video>
+  <video src="https://md2slides.cybertechmind.com/demo.mp4" width="100%" controls autoplay loop muted playsinline></video>
 </p>
 
-> 🎥 **Watch the Demo Video**: [https://cdn.jsdelivr.net/gh/moovendhan-v/md2slides@main/public/demo.mp4](https://cdn.jsdelivr.net/gh/moovendhan-v/md2slides@main/public/demo.mp4)
+> 🎥 **Watch the Demo Video**: [https://md2slides.cybertechmind.com/demo.mp4](https://md2slides.cybertechmind.com/demo.mp4)
 
 ---
 
@@ -65,7 +65,7 @@ animate: fade-up
 nums: true
 ---
 
-<!-- layout: image-top; image: https://cdn.jsdelivr.net/gh/moovendhan-v/md2slides@main/public/images/moovendhan_v_cybertechmind.png -->
+<!-- layout: image-top; image: https://md2slides.cybertechmind.com/images/moovendhan_v_cybertechmind.png -->
 ^ www.cybertechmind.com
 # Moovendhan V
 AWS Cloud Developer · Full-Stack Engineer · Builder of CyberTechMind

@@ -18,6 +18,7 @@ export const REPOSITORY = "moovendhan-v/Md2Magic";
 /** `start`: how the packed command is tried. Without it, each command has to answer `--version`. */
 export const PACKAGES = [
   { id: "md2magic", project: "@cybertechmind/md2magic", folder: "packages/mcp" },
+  { id: "md2docs", project: "md2docs", folder: "apps/md2docs/packages/cli" },
   { id: "md2db", project: "md2db", folder: "apps/md2db/packages/md2db" },
   { id: "md2api", project: "md2api", folder: "apps/md2api/packages/md2api" },
   { id: "md2video", project: "md2video", folder: "apps/md2video/packages/md2video" },

@@ -168,7 +168,7 @@ What fits them: in `colour-bands` each layer is a `group`, and lines go from gro
 
 `npx -y github:moovendhan-v/md2Docs input.md -o output.docx` makes a Word file. `-t modern` chooses a template, and `--hr-page-break` starts a page at every `---`. Architecture diagrams are drawn there; Mermaid diagrams appear as code. Do not run the npm package called `md2docs`: it is by somebody else.
 
-In GitHub Actions, `uses: moovendhan-v/md2Docs@main` with `files: docs/**/*.md` and `formats: docx,pdf,html` writes to the folder `md2docs-out`, Mermaid diagrams drawn.
+In GitHub Actions, `uses: moovendhan-v/Md2Magic/apps/md2docs@main` with `files: docs/**/*.md` and `formats: docx,pdf,html` writes to the folder `md2docs-out`, Mermaid diagrams drawn.
 
 ## Example
 

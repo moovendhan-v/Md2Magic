@@ -157,7 +157,7 @@ It signs in to npm with OpenID Connect, so no token is stored anywhere. Set up o
 1. Publish the first version by hand, because npm can only trust a workflow for a package that exists: `npm ci`,
    `npm login`, then `npm publish` in `packages/mcp`.
 2. Let this repository publish it (needs two-factor authentication on your npm account):
-   `npx npm@^11.15.0 trust github @cybertechmind/md2magic-arch --file publish.yml --repo moovendhan-v/md2arch --allow-publish`
+   `npx npm@^11.15.0 trust github @cybertechmind/md2magic-arch --file publish-npm.yml --repo moovendhan-v/Md2Magic --allow-publish`
 3. Release the next version through the workflow within 2 days, or npm drops the authorization and step 2 must be
    repeated.
 

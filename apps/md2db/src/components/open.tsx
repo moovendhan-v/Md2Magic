@@ -15,7 +15,7 @@ export async function openFile(file: File): Promise<string | undefined> {
 }
 
 /** There from the start, so that Open shows something at once. A click selects it, to paste over it. */
-const FIRST = "https://github.com/moovendhan-v/md2db/blob/main/examples/shop.md";
+const FIRST = "https://github.com/moovendhan-v/Md2Magic/blob/main/apps/md2db/examples/shop.md";
 
 export function OpenGitHub() {
   const [link, setLink] = useState(FIRST);

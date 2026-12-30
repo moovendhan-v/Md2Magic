@@ -1,6 +1,6 @@
 # Moovendhan V | Backend & DevOps Cloud Engineer
 
-![Profile Photo](https://cdn.jsdelivr.net/gh/moovendhan-v/md2Docs@refs/heads/main/vscode-extension/assets/moovendhan_banner.png)
+![Profile Photo](https://raw.githubusercontent.com/moovendhan-v/Md2Magic/main/apps/md2docs/vscode-extension/assets/moovendhan_banner.png)
 
 ## Tech Stack
 
@@ -100,7 +100,7 @@ const md2Docs = {
 
 ## Contact & Links
 
-![Author Profile](https://cdn.jsdelivr.net/gh/moovendhan-v/md2Docs@refs/heads/main/vscode-extension/assets/moovendhan_banner.png) 
+![Author Profile](https://raw.githubusercontent.com/moovendhan-v/Md2Magic/main/apps/md2docs/vscode-extension/assets/moovendhan_banner.png) 
 
 - **GitHub**: [github.com/moovendhan-v](https://github.com/moovendhan-v/Md2Magic/tree/main/apps/md2docs)
 - **Website**: [cybertechmind.com](https://cybertechmind.com)

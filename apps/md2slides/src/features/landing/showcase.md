@@ -11,7 +11,7 @@ animate: fade-up
 nums: true
 ---
 
-<!-- layout: image-top; image: https://cdn.jsdelivr.net/gh/moovendhan-v/md2slides@main/public/images/moovendhan_v_cybertechmind.png; shade: 0; align: center; titleSize: 7 -->
+<!-- layout: image-top; image: https://md2slides.cybertechmind.com/images/moovendhan_v_cybertechmind.png; shade: 0; align: center; titleSize: 7 -->
 ^ www.cybertechmind.com
 # Moovendhan v
 AWS Cloud Developer · Full-Stack Engineer · Builder of CyberTechMind

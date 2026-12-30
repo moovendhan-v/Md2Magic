@@ -1,25 +1,20 @@
-#!/usr/bin/env node
-
 import { program } from "commander";
 import fs from "fs";
 import path from "path";
-import { register } from "tsx/esm/api";
 import { Packer } from "docx";
-
-register(); // the shared library is TypeScript
-const { parseMarkdown } = await import("../src/lib/parser.ts");
-const { exportDocx } = await import("../src/lib/exportDocx.ts");
-const { TEMPLATES } = await import("../src/lib/templates.ts");
-const { parseFrontMatter, findTemplate } = await import("../src/lib/frontMatter.ts");
-const { nodeImage } = await import("./images.js");
-const { fileStyles } = await import("../src/lib/styles.ts");
-const { parseTemplate } = await import("../src/lib/templateFile.ts");
-const { findTemplate: templateFileFor } = await import("../tools/templateFiles.mjs");
+import { parseMarkdown } from "../../../src/lib/parser.ts";
+import { exportDocx } from "../../../src/lib/exportDocx.ts";
+import { TEMPLATES } from "../../../src/lib/templates.ts";
+import { parseFrontMatter, findTemplate } from "../../../src/lib/frontMatter.ts";
+import { fileStyles } from "../../../src/lib/styles.ts";
+import { parseTemplate } from "../../../src/lib/templateFile.ts";
+import { findTemplate as templateFileFor } from "../../../tools/templateFiles.mjs";
+import { nodeImage } from "./images.js";
 
 program
-  .name("md2docs")
+  .name("md2magic-docs")
   .description("Convert Markdown to professional Word (.docx) documents")
-  .version("0.1.0")
+  .version(__VERSION__)
   .argument("<file>", "input markdown file")
   .option("-o, --output <file>", "output docx file path")
   .option("-t, --template <name>", `template name (${Object.keys(TEMPLATES).join(", ")})`)
