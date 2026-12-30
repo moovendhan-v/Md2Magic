@@ -1,5 +1,9 @@
 # Changes
 
+## 0.2.1
+
+- Now released from the Md2Magic repository. Links to the code and to issues go there.
+
 ## 0.2.0
 
 - Ten styles, chosen by name: write `style: aws-frames` in a diagram. VS Code suggests the names while you type

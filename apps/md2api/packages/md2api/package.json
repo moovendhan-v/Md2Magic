@@ -1,6 +1,6 @@
 {
   "name": "@cybertechmind/md2magic-api",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "Your OpenAPI or Swagger file as docs, a mock server, a check for breaking changes, and an MCP server for your AI.",
   "license": "MIT",
   "type": "module",

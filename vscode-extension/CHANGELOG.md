@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.2
+
+- Now released from the Md2Magic repository. Links to the code and to issues go there.
+
 ## 0.3.1
 
 - The name says all it opens: docs, slides, diagrams, databases and APIs.
