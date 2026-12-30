@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.53 — 2026-12-30
+
+- The **Open as Slides** button in the editor's bar and the md2slides icon in the sidebar show their pictures again, and slide Markdown has its colours. The files were missing in the package.
+
 ## 0.3.52 — 2026-12-30
 
 - Now released from the Md2Magic repository. Links to the code and to issues go there.

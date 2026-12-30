@@ -32,6 +32,10 @@ jobs:
       - name: Run it in VS Code
         run: xvfb-run -a npm run --if-present vscode:test
       - run: npm run vscode:package
+      - name: Every file that package.json names is in the package
+        run: node "$GITHUB_WORKSPACE/common/scripts/vsix-files.mjs" "$GITHUB_WORKSPACE/$FOLDER"/*.vsix
+        env:
+          FOLDER: ${{ inputs.folder }}
       - uses: actions/upload-artifact@v4
         with:
           name: vsix-${{ inputs.id }}
