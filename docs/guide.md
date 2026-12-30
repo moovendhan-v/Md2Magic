@@ -4,6 +4,21 @@ md2image draws images from one Markdown file: posts, carousels, stories, thumbna
 
 Try it: https://md2image.cybertechmind.com
 
+## Choose a starting point
+
+For a complete post or carousel, ask `find_image_template` in MCP with `words` describing the problem and the outcome. Compare the descriptions and theme settings. Pass the chosen `id` to `get_image_template` for the Markdown. For a single image layout, use `find_layout` instead.
+
+| Situation | Template id | What to keep |
+| --- | --- | --- |
+| A test passes locally but fails in CI | `Engineering/flaky-test` | Reproduce the race, wait for the result and test failure too. |
+| An orders page takes too long | `Engineering/slow-query` | Compare query plans under the same conditions. |
+| A release causes payment errors | `Engineering/rollback` | Check rollback safety, redirect traffic and confirm recovery. |
+| A JSON field needs a new name | `Engineering/api-migration` | Keep older clients working and define when support ends. |
+| Browser memory grows after closing a panel | `Engineering/memory-leak` | Show listener cleanup and a repeatable check. |
+| A team needs to choose between designs | `Engineering/design-decision` | Compare constraints, explain the choice and test the trade-off. |
+
+Use the structure and theme that suit the audience. Replace example code, timings and results with the user's evidence. If results are missing, describe what to measure. Run `check_images` after editing.
+
 ## The shape of a file
 
 ````markdown

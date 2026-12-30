@@ -32,14 +32,13 @@ import { useFilled } from "@/lib/filled";
 import { ask, HUB, opened, setOpened, wanted } from "@/lib/repo";
 import { useHistory } from "@/lib/history";
 import { iconTest } from "@/lib/icons";
+import { EXAMPLES } from "@/lib/templates";
 import { local } from "@/lib/local";
 import { CantSave, download, fileOf, nameFor, packOf, pdfOf, slug, textOf, type Kind } from "@/lib/save";
 import { quoted, setSetting } from "@/lib/setting";
 import { pixels, SIZES } from "@/lib/sizes";
 import { openFilm, toFilm } from "@/lib/video";
 
-/** Every file in the folder `examples`. */
-const EXAMPLES = Object.entries(import.meta.glob<string>("../examples/*.md", { eager: true, query: "?raw", import: "default" })).sort(([a], [b]) => a.localeCompare(b)).map(([, md]) => ({ md, title: readDoc(md).title }));
 const KEY = "md2image-draft";
 const kept = () => {
   if (local) return "";
@@ -339,7 +338,7 @@ export function App() {
         <section aria-label={TOOLS.find(([id]) => id === tool)![1]} className={`relative order-3 min-h-0 min-w-0 flex-col border-t lg:order-none lg:w-[min(var(--side),45vw)] lg:shrink-0 lg:border-t-0 lg:border-r ${open ? "flex" : "hidden"} ${tool === "edit" ? "xl:hidden" : ""}`}>
           <Resizer label="Width of this panel" across value={side} onChange={setSide} />
           {tool === "design" && <div className="shrink-0 border-b p-2"><Few label="Designs" value={shelf} of={[["ready", "Ready designs"], ["layouts", "Layouts"], ["slides", "Slides"]]} onPick={showShelf} /></div>}
-          {tool === "design" && shelf === "ready" && <Designs examples={EXAMPLES} onPick={begin} onCreate={() => setAi(true)} />}
+          {tool === "design" && shelf === "ready" && <Designs onPick={begin} onCreate={() => setAi(true)} />}
           {tool === "design" && shelf === "layouts" && <Gallery settings={sheet ? lookOf(doc, sheet) : settings} onPick={(example) => addSheets([example])} />}
           {slidesOnce && <div className={tool === "design" && shelf === "slides" ? "contents" : "hidden"}><Shelf settings={settings} replaces={other === null || !doc.sheets[other] ? undefined : nameOf(doc.sheets[other])} onKeep={() => setOther(null)} onPick={(slides) => {
             if (other === null) return addSheets(slides.map(slideSheet));

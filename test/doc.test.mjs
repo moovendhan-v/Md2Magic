@@ -6,6 +6,7 @@ import { check } from "../src/lib/check.ts";
 import { CHOICES, readDoc, shotsOf, WORDS } from "../src/lib/doc.ts";
 import { addExtra, addHeading, addPoint, addSheet, addText, copySheet, moveSheet, removeSheet, setAdjust, setExtra, setIcon, setWord, setWords, toFront, wordsOf } from "../src/lib/edit.ts";
 import { extraOf, extraText, KINDS, newExtra } from "../src/lib/extras.ts";
+import { iconTest } from "../src/lib/icons.ts";
 import { insertsAt } from "../src/lib/insert.ts";
 import { crc, pdf, sourceIn, withSource, zip } from "../src/lib/pack.ts";
 import { SETTINGS, spotsOf } from "../src/lib/options.ts";
@@ -15,11 +16,13 @@ import { find } from "../src/lib/find.ts";
 import { fromPost } from "../src/lib/post.ts";
 import { toFilm } from "../src/lib/video.ts";
 
-const errors = (md) => check(md, LAYOUTS).filter((n) => n.level === "error");
+const examples = readdirSync(new URL("../examples", import.meta.url), { recursive: true }).filter((f) => f.endsWith(".md"));
+const hasIcon = await iconTest();
+const errors = (md) => check(md, LAYOUTS, hasIcon).filter((n) => n.level === "error");
 const guide = readFileSync(new URL("../docs/guide.md", import.meta.url), "utf8");
 
 test("every example has no mistake, and the examples use the layout that they show", () => {
-  for (const f of readdirSync(new URL("../examples", import.meta.url))) assert.deepEqual(errors(readFileSync(new URL(`../examples/${f}`, import.meta.url), "utf8")), [], f);
+  for (const f of examples) assert.deepEqual(errors(readFileSync(new URL(`../examples/${f}`, import.meta.url), "utf8")), [], f);
   for (const l of LAYOUTS) {
     assert.deepEqual(errors(l.example), [], l.id);
     assert.equal(readDoc(l.example).sheets.length, 1, l.id);
@@ -141,7 +144,7 @@ test("an article becomes images and a film, with nothing that it doesn't say", (
   const plain = fromPost("Less is more\n\nWe removed half of our code. It was fine.\n\nWhat we removed\n\nThe old login went first. Nobody asked for it.\n", "infographic").md;
   assert.match(plain, /^# Less is more$/m);
   assert.match(plain, /^## What we removed$/m);
-  for (const f of readdirSync(new URL("../examples", import.meta.url))) assert.match(toFilm(readFileSync(new URL(`../examples/${f}`, import.meta.url), "utf8")), /@say /);
+  for (const f of examples) assert.match(toFilm(readFileSync(new URL(`../examples/${f}`, import.meta.url), "utf8")), /@say /);
 });
 
 test("what lies on top is read again as it was written", () => {

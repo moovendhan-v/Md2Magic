@@ -1,0 +1,77 @@
+{
+  "1-carousel": {
+    "about": "Turn a pull request review into a checklist readers can swipe through before merging."
+  },
+  "2-launch": {
+    "about": "Publish one open source release announcement across seven social sizes."
+  },
+  "3-thumbnail": {
+    "about": "Try alternative headline treatments for a technical YouTube thumbnail."
+  },
+  "4-lesson": {
+    "about": "Teach how a web page loads in four illustrated steps."
+  },
+  "5-infographic": {
+    "about": "Trace an online purchase across services in one long system design infographic."
+  },
+  "Crafts/sew-a-button": {
+    "about": "Teach a clothing repair from the supply list through the final fit check."
+  },
+  "Design/focus-ring": {
+    "about": "Show a CSS focus outline and invite a keyboard navigation check."
+  },
+  "Engineering/api-migration": {
+    "about": "Guide clients through a versioned API field rename with compatibility tests and a retirement checklist.",
+    "like": "rename field; backward compatibility; breaking change; deprecate old API; versioning"
+  },
+  "Engineering/design-decision": {
+    "about": "Compare local and server search for an offline app and record how to test the decision.",
+    "like": "architecture decision record; ADR; weigh design tradeoffs; compare alternatives"
+  },
+  "Engineering/flaky-test": {
+    "about": "Reproduce a timing failure in Playwright and replace a fixed sleep with a retrying assertion.",
+    "like": "intermittent CI failure; Playwright; fixed sleep; test timing; flaky tests; random failures"
+  },
+  "Engineering/memory-leak": {
+    "about": "Show how to remove a React event listener and check for callbacks after unmount.",
+    "like": "memory keeps growing; heap; browser cleanup; remove event listeners; detached DOM; unmount"
+  },
+  "Engineering/rollback": {
+    "about": "Give responders a one-page checklist for reversing a checkout rollout and verifying payment recovery.",
+    "like": "roll back a deployment; undo a bad release; canary; production errors; incident response"
+  },
+  "Engineering/slow-query": {
+    "about": "Diagnose a slow PostgreSQL orders query and compare execution plans before and after adding a composite index.",
+    "like": "database performance; EXPLAIN ANALYZE; SQL; Postgres; slow queries; composite index; latency"
+  },
+  "Events/open-mic": {
+    "about": "Announce a poetry night with a stage schedule and instructions for performers."
+  },
+  "Fiction/last-train": {
+    "about": "Tell a midnight mystery as a text conversation and ask readers to write the next message."
+  },
+  "Finance/bike-fund": {
+    "about": "Break a savings goal into costs, monthly deposits and a chart of the projected balance."
+  },
+  "Food/lime-cooler": {
+    "about": "Share a two-serving drink recipe with exact quantities in five numbered steps."
+  },
+  "Gardening/seed-swap": {
+    "about": "Invite gardeners to a seed exchange and show how to prepare and label packets."
+  },
+  "Photography/colour-walk": {
+    "about": "Give photographers a five-shot checklist for a street walk based on one colour."
+  },
+  "Quiz/animal-quiz": {
+    "about": "Invite children to guess a sea creature from three clues before revealing the answer."
+  },
+  "Science/mars-year": {
+    "about": "Explain orbital periods with a planet comparison and a birthday calculation."
+  },
+  "Sports/beat-the-press": {
+    "about": "Introduce a football tactics video about finding a free teammate under pressure."
+  },
+  "Travel/kyoto-walk": {
+    "about": "Map out a morning walk with landmarks in order and a short packing list."
+  }
+}
