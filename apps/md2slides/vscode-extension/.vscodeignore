@@ -1,6 +1,8 @@
 **
 !dist/**
 !media/icon.png
+!media/*.svg
+!syntaxes/**
 !package.json
 !README.md
 !CHANGELOG.md
