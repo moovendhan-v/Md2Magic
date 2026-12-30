@@ -9,11 +9,11 @@ const LINKS = [
   ["/playground", "Diagram playground"],
   ["/contributors", "Contributors"],
   ["/llms-full.txt", "Syntax reference"],
-  [`${BRAND.repo}/tree/main/plugins/md2slides`, "Claude plugin"],
-  [`${BRAND.repo}/tree/main/packages/mcp`, "MCP server"],
+  [`${BRAND.source}/plugins/md2slides`, "Claude plugin"],
+  [`${BRAND.source}/packages/mcp`, "MCP server"],
   ["/utcp.json", "UTCP tools"],
   [BRAND.vscode, "VS Code"],
-  [BRAND.repo, "GitHub"],
+  [BRAND.source, "GitHub"],
 ];
 const SUITE = [
   ["https://md2magic.cybertechmind.com", "Md2Magic"],

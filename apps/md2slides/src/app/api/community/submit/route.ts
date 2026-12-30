@@ -9,6 +9,8 @@ export const runtime = "nodejs";
 
 /** The repository community templates are contributed to. */
 const UPSTREAM = new URL(BRAND.repo).pathname.slice(1);
+/** Where md2slides is in it. */
+const inUpstream = (file: string) => `${BRAND.folder}/${file}`;
 
 /** POST a community template: fork if needed, commit it on a branch and open a pull request. */
 export async function POST(req: Request) {
@@ -19,7 +21,7 @@ export async function POST(req: Request) {
   return withGitHub(async (gh, session) => {
     const wait = rateLimit(`community:${session.login}`, 5, 60 * 60_000);
     if (wait) return bad(`Too many submissions — try again in ${Math.ceil(wait / 60)} min`, 429);
-    if (await gh.exists(UPSTREAM, `community/templates/${s.id}`)) return bad(`A template with id “${s.id}” already exists — pick another id`, 409);
+    if (await gh.exists(UPSTREAM, inUpstream(`community/templates/${s.id}`))) return bad(`A template with id “${s.id}” already exists — pick another id`, 409);
     const author = {
       github: session.login,
       name: s.authorName || session.name || session.login,
@@ -36,7 +38,7 @@ export async function POST(req: Request) {
     try {
       const repoInfo = await gh.repo(UPSTREAM);
       const defaultBranch = repoInfo.default_branch || "main";
-      const existingJson = await gh.file(UPSTREAM, "community/CONTRIBUTORS.json", defaultBranch);
+      const existingJson = await gh.file(UPSTREAM, inUpstream("community/CONTRIBUTORS.json"), defaultBranch);
       const contributorChange = updateContributorsJson(existingJson, author);
       if (contributorChange) {
         changes.push(contributorChange);
@@ -49,7 +51,7 @@ export async function POST(req: Request) {
       }
     }
 
-    const res = await gh.contribute(UPSTREAM, branch, submissionPullRequest(s, author), changes);
+    const res = await gh.contribute(UPSTREAM, branch, submissionPullRequest(s, author), changes.map((c) => ({ ...c, path: inUpstream(c.path) })));
     notify("info", "Community template submitted", { user: session.login, id: s.id, pr: res.url });
     return NextResponse.json(res);
   });

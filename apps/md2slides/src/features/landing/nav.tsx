@@ -34,7 +34,7 @@ export function LandingNav({ signedIn }: { signedIn: boolean }) {
         </div>
         <div className="flex-1" />
         <SmoothToggle />
-        <GitHubLink href={BRAND.repo} name={BRAND.name} />
+        <GitHubLink href={BRAND.source} name={BRAND.name} />
         <Link href="/app" className={`flex h-10 items-center rounded-lg border border-zinc-800 px-4 text-sm font-medium hover:bg-zinc-900 ${FOCUS}`}>
           {signedIn ? "Open app" : "Sign in"}
         </Link>

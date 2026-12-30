@@ -11,7 +11,7 @@ import { useSmooth } from "@md2magic/core/smooth";
 import { STOPS } from "@/lib/tour-stops";
 import { setSetting } from "@/lib/setting";
 
-const REPO = "https://github.com/moovendhan-v/md2video";
+const REPO = "https://github.com/moovendhan-v/Md2Magic/tree/main/apps/md2video";
 const FRONT = "---\ncredit: false\ntheme: dark\n---\n";
 
 const DEMOS: (Tab & { text: string })[] = [

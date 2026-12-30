@@ -246,7 +246,7 @@ export const VSCODE = {
 };
 
 export const WAYS: [string, string, string][] = [
-  ["Add a template", "One deck.md and one small file about it. Your name and GitHub profile appear on it.", `${BRAND.repo}/blob/main/CONTRIBUTING.md`],
+  ["Add a template", "One deck.md and one small file about it. Your name and GitHub profile appear on it.", BRAND.contributing],
   ["Report or fix a bug", "Issues and pull requests are welcome, from typing errors to the engine.", `${BRAND.repo}/issues`],
   ["Star the repository", "It helps other developers to find md2slides.", BRAND.repo],
 ];

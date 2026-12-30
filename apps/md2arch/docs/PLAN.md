@@ -9,7 +9,7 @@ other file, and export a picture when you need one.
 Inspiration: Eraser (diagram-as-code, several diagram types, code-to-diagram, GitHub sync) and
 [caru-ini/stack-diagram](https://github.com/caru-ini/stack-diagram) (clean stack diagrams with real
 logos). No code or assets are taken from either. Folder layout follows
-[md2slides](https://github.com/moovendhan-v/md2slides).
+[md2slides](https://github.com/moovendhan-v/Md2Magic/tree/main/apps/md2slides).
 
 ## 2. Principles
 

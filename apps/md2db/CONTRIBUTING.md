@@ -1,14 +1,16 @@
 # Contributing to md2db
 
-Thanks for helping. Problems and ideas go into [issues](https://github.com/moovendhan-v/md2db/issues).
+Thanks for helping. Problems and ideas go into [issues](https://github.com/moovendhan-v/Md2Magic/issues).
 
 ## Set it up
 
-Needs Node.js 22 or later.
+Needs Node.js 22.19 or later. In the top folder of Md2Magic:
 
 ```bash
-npm ci
+npm run rush -- install --to md2db && npm run rush -- build --to-except md2db
 ```
+
+The other commands run in `apps/md2db`:
 
 ```bash
 npm run dev

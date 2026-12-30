@@ -37,9 +37,9 @@ export function About() {
   useEffect(() => { document.title = "About · md2db"; }, []);
   return (
     <div className="min-h-dvh bg-zinc-950 text-base text-zinc-50">
-      <Nav name="md2db" github="https://github.com/moovendhan-v/md2db" links={[["/", "Home"], ["/docs", "Documentation"]]} />
+      <Nav name="md2db" github="https://github.com/moovendhan-v/Md2Magic/tree/main/apps/md2db" links={[["/", "Home"], ["/docs", "Documentation"]]} />
       <Content />
-      <Footer name="md2db" links={[["/docs", "Documentation"], ["https://github.com/moovendhan-v/md2db", "GitHub"]]} />
+      <Footer name="md2db" links={[["/docs", "Documentation"], ["https://github.com/moovendhan-v/Md2Magic/tree/main/apps/md2db", "GitHub"]]} />
     </div>
   );
 }

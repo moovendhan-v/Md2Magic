@@ -58,7 +58,7 @@ export function Templates() {
         </ul>
         <div className="mt-10 flex flex-wrap items-center gap-x-6 gap-y-3">
           <Link href="/app" className={`${FIELD_BUTTON} focus-visible:ring-white`}>See all in the app <Icon name="arrow-right" /></Link>
-          <a href={`${BRAND.repo}/blob/main/CONTRIBUTING.md`} className="flex min-h-11 items-center rounded font-medium underline underline-offset-4 outline-none focus-visible:ring-3 focus-visible:ring-white">Add your own</a>
+          <a href={BRAND.contributing} className="flex min-h-11 items-center rounded font-medium underline underline-offset-4 outline-none focus-visible:ring-3 focus-visible:ring-white">Add your own</a>
         </div>
       </div>
     </section>

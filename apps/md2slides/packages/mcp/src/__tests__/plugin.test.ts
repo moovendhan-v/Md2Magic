@@ -18,6 +18,12 @@ describe("Claude plugin", () => {
     expect(existsSync(`${dir}.claude-plugin/icon.png`)).toBe(true);
   });
 
+  it("is also in the marketplace of Md2Magic", () => {
+    const top = fileURLToPath(new URL("../../", `file://${root}`));
+    const entry = json(`${top}.claude-plugin/marketplace.json`).plugins.find((p: { name: string }) => p.name === manifest.name);
+    expect(existsSync(`${top}${entry.source}/.claude-plugin/plugin.json`)).toBe(true);
+  });
+
   it("starts an exact version of the MCP server", () => {
     const { command, args } = json(`${dir}.mcp.json`).mcpServers.md2slides;
     expect(command).toBe("npx");

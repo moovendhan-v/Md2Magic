@@ -6,7 +6,7 @@
 
 <p align="center">
   <a href="https://marketplace.visualstudio.com/items?itemName=moovendhan-the-cybertechmind.md2slides"><img src="https://img.shields.io/visual-studio-marketplace/v/moovendhan-the-cybertechmind.md2slides?style=flat-square&color=3b82f6" alt="Visual Studio Marketplace" /></a>
-  <a href="https://github.com/moovendhan-v/md2slides"><img src="https://img.shields.io/badge/license-MIT-green?style=flat-square" alt="License" /></a>
+  <a href="https://github.com/moovendhan-v/Md2Magic/tree/main/apps/md2slides"><img src="https://img.shields.io/badge/license-MIT-green?style=flat-square" alt="License" /></a>
 </p>
 
 **Transform any Markdown file into interactive, presentation-ready slides directly inside VS Code.**  

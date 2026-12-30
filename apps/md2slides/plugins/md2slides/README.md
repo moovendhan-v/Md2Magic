@@ -34,4 +34,4 @@ Your conversation with Claude is handled by Claude as usual.
 
 ## Help
 
-[Open an issue](https://github.com/moovendhan-v/md2slides/issues). MIT licence.
+[Open an issue](https://github.com/moovendhan-v/Md2Magic/issues). MIT licence.

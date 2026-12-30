@@ -1,14 +1,16 @@
 # Contributing to md2api
 
-Thanks for helping. Problems and ideas go into [issues](https://github.com/moovendhan-v/md2api/issues).
+Thanks for helping. Problems and ideas go into [issues](https://github.com/moovendhan-v/Md2Magic/issues).
 
 ## Set it up
 
-Needs Node.js 22 or later.
+Needs Node.js 22.19 or later. In the top folder of Md2Magic:
 
 ```bash
-npm ci
+npm run rush -- install --to md2api && npm run rush -- build --to-except md2api
 ```
+
+The other commands run in `apps/md2api`:
 
 ```bash
 npm run dev

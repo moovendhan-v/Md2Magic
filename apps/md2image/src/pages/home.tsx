@@ -12,7 +12,7 @@ import { useSmooth } from "@md2magic/core/smooth";
 import { STOPS } from "@/lib/tour-stops";
 import { type Size, SIZES, sizeOf } from "@/lib/sizes";
 
-const REPO = "https://github.com/moovendhan-v/md2image";
+const REPO = "https://github.com/moovendhan-v/Md2Magic/tree/main/apps/md2image";
 const DEMOS: (Tab & { text: string })[] = [
   { id: "launch", name: "Launch", icon: Megaphone, text: `---
 sizes: linkedin, story, youtube

@@ -23,7 +23,7 @@ Table users {
   Note: 'Why do we have this table? Write it here.'
 }
 `;
-const REPO = "https://github.com/moovendhan-v/md2db";
+const REPO = "https://github.com/moovendhan-v/Md2Magic/tree/main/apps/md2db";
 const VSCODE = "https://marketplace.visualstudio.com/items?itemName=moovendhan-the-cybertechmind.md2db";
 const PACKAGE = "md2db";
 const EXAMPLE: Address = { place: { from: "example" }, view: "wiki" };

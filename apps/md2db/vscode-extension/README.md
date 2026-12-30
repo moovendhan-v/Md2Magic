@@ -2,7 +2,7 @@
 
 Opens the file of a database as docs, beside the text you write: why every table is there, how they are connected, and what changed.
 
-![The diagram of a database beside its text](https://raw.githubusercontent.com/moovendhan-v/md2db/main/.github/media/vscode.png)
+![The diagram of a database beside its text](https://raw.githubusercontent.com/moovendhan-v/Md2Magic/main/apps/md2db/.github/media/vscode.png)
 
 Open a `.dbml` or `.sql` file and press the button at the top right, or `Ctrl+K Shift+D` (`Cmd+K Shift+D` on a Mac). **md2db: Find the Databases in This Folder** looks for the file for you.
 

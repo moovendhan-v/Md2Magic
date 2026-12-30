@@ -41,4 +41,4 @@ Then ask: "Make a one-minute video about how our deployment works." It reads the
 - The voice, diagrams and slides are made by [md2arch](https://md2arch.cybertechmind.com) and [md2slides](https://md2slides.cybertechmind.com) inside your browser. So you have to be online, but your text is not saved on a server.
 - If Chrome is in an unusual place, put its path into `MD2VIDEO_CHROME`.
 
-[The guide, the code and how to add an animation](https://github.com/moovendhan-v/md2video) · MIT
+[The guide, the code and how to add an animation](https://github.com/moovendhan-v/Md2Magic/tree/main/apps/md2video) · MIT

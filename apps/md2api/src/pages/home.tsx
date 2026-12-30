@@ -44,7 +44,7 @@ components:
         id: { type: integer, examples: [7] }
         email: { type: string, format: email, examples: [ada@example.com] }
 `;
-const REPO = "https://github.com/moovendhan-v/md2api";
+const REPO = "https://github.com/moovendhan-v/Md2Magic/tree/main/apps/md2api";
 const VSCODE = "https://marketplace.visualstudio.com/items?itemName=moovendhan-the-cybertechmind.md2api";
 const PACKAGE = "md2api";
 const SAMPLE: Address = { place: EXAMPLE, view: "docs" };

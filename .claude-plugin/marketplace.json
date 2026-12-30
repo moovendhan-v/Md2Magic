@@ -1,0 +1,13 @@
+{
+  "name": "md2magic",
+  "description": "Slides, diagrams and documents written in Markdown.",
+  "owner": { "name": "Moovendhan V", "url": "https://github.com/moovendhan-v" },
+  "plugins": [
+    {
+      "name": "md2slides",
+      "source": "./apps/md2slides/plugins/md2slides",
+      "description": "Write slide decks and architecture diagrams as Markdown files in your project, checked by the md2slides engine.",
+      "category": "productivity"
+    }
+  ]
+}

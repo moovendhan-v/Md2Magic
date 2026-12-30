@@ -22,8 +22,8 @@ claude --plugin-dir plugins/md2slides
 **Anthropic's directory** (so people can find it inside Claude), once: [claude.ai/directory/manage](https://claude.ai/directory/manage) → Submit new → Plugin bundle.
 
 - Needs a paid Claude plan, and GitHub connected on claude.ai
-- Repository: `moovendhan-v/md2slides`
-- Plugin path: `plugins/md2slides`
+- Repository: `moovendhan-v/Md2Magic`. If it was submitted with `moovendhan-v/md2slides` before, leave it: that address goes on working
+- Plugin path: `apps/md2slides/plugins/md2slides`
 - Branch: `main`
 
 The form asks about data. The plugin's README says what it runs, sends and stores. A person at Anthropic looks at plugins that start an npm package, so allow time for that.

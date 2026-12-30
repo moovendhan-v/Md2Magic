@@ -62,7 +62,7 @@ export function ContributorsPage() {
           <div>
             <p className="text-lg leading-relaxed text-zinc-400">{COMMUNITY_TEMPLATES.length} templates in {categories.length - 1} topics, all free to use. Yours can be the next one, with your name on it.</p>
             <div className="mt-5 flex flex-wrap gap-3">
-              <a href={`${BRAND.repo}/blob/main/CONTRIBUTING.md`} target="_blank" rel="noopener noreferrer" className={MAIN_BUTTON}>Add a template</a>
+              <a href={BRAND.contributing} target="_blank" rel="noopener noreferrer" className={MAIN_BUTTON}>Add a template</a>
               <Link href="/app" className={SIDE_BUTTON}>Open the library</Link>
             </div>
           </div>
@@ -143,7 +143,7 @@ export function ContributorsPage() {
                   <Icon name="plus-circle" /> Submit from App
                 </Link>
                 <a
-                  href={`${BRAND.repo}/blob/main/CONTRIBUTING.md`}
+                  href={BRAND.contributing}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex h-11 items-center gap-2 rounded-xl border border-zinc-800 bg-zinc-900/80 px-4 text-sm font-medium text-zinc-300 transition-colors hover:border-zinc-700 hover:text-white"
@@ -204,7 +204,7 @@ export function ContributorsPage() {
                   <ul className="mt-3.5 flex flex-col gap-2.5 text-xs text-zinc-300">
                     <li className="flex items-start gap-2">
                       <Icon name="check-circle" className="mt-0.5 shrink-0 text-emerald-400" />
-                      <span>Fork and clone <code className="text-zinc-400 font-mono">moovendhan-v/md2slides</code>.</span>
+                      <span>Fork and clone <code className="text-zinc-400 font-mono">moovendhan-v/Md2Magic</code>, then open <code className="text-zinc-400 font-mono">apps/md2slides</code>.</span>
                     </li>
                     <li className="flex items-start gap-2">
                       <Icon name="check-circle" className="mt-0.5 shrink-0 text-emerald-400" />
@@ -221,7 +221,7 @@ export function ContributorsPage() {
                   </ul>
                 </div>
                 <div className="mt-5 border-t border-zinc-900 pt-3">
-                  <a href={`${BRAND.repo}/blob/main/CONTRIBUTING.md`} target="_blank" rel="noopener noreferrer" className="text-xs font-semibold text-indigo-400 hover:text-indigo-300">
+                  <a href={BRAND.contributing} target="_blank" rel="noopener noreferrer" className="text-xs font-semibold text-indigo-400 hover:text-indigo-300">
                     Read CONTRIBUTING.md on GitHub →
                   </a>
                 </div>

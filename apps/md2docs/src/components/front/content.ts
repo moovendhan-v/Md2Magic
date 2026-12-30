@@ -1,5 +1,5 @@
 /** Everything the front page says. Its documents are drawn by the app's own renderer. */
-export const REPO = "https://github.com/moovendhan-v/md2Docs";
+export const REPO = "https://github.com/moovendhan-v/Md2Magic/tree/main/apps/md2docs";
 export const DOCS = "https://md2magic.cybertechmind.com/docs/documents";
 export const VSCODE = "https://marketplace.visualstudio.com/items?itemName=Moovendhan-the-cybertechmind.md-to-docs";
 

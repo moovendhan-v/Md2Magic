@@ -80,7 +80,7 @@ export function TemplatesView() {
             )}
             {source === "contributors" && (
               <Button variant="outline" className="gap-1.5 border-zinc-800" asChild>
-                <a href={`${BRAND.repo}/blob/main/CONTRIBUTING.md`} target="_blank" rel="noopener noreferrer">
+                <a href={BRAND.contributing} target="_blank" rel="noopener noreferrer">
                   <Icon name="git-pull-request" /> Contribute a template
                 </a>
               </Button>

@@ -14,7 +14,7 @@
     "build:cli": "vite build --config vite.cli.config.ts",
     "vscode:build": "tsc -p vscode-extension && node vscode-extension/scripts/build.mjs",
     "vscode:test": "npm run vscode:build && node vscode-extension/test/run.mjs",
-    "vscode:package": "npm run vscode:build && cd vscode-extension && npx --yes @vscode/vsce@4.1.1 package --no-dependencies --baseContentUrl https://github.com/moovendhan-v/md2db/blob/main/vscode-extension --out md2db.vsix"
+    "vscode:package": "npm run vscode:build && cd vscode-extension && npx --yes @vscode/vsce@4.1.1 package --no-dependencies --baseContentUrl https://github.com/moovendhan-v/Md2Magic/blob/main/apps/md2db/vscode-extension --out md2db.vsix"
   },
   "dependencies": {
     "@dagrejs/dagre": "^3.1.5",

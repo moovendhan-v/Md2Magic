@@ -24,4 +24,4 @@ Open a file and press the sparkles icon at the left, or run **Md2Magic: Open thi
 
 Diagrams and slides are drawn by md2arch and md2slides in frames from their websites, which are given the text of the block. Database and API pages are made inside Obsidian. "Try it" sends your request to the server that you chose.
 
-The source is in [md2magic-obsidian](https://github.com/moovendhan-v/md2magic-obsidian).
+The source is in [apps/obsidian](../apps/obsidian). Its releases are in [md2magic-obsidian](https://github.com/moovendhan-v/md2magic-obsidian).

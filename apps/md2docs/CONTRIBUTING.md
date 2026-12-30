@@ -1,14 +1,16 @@
 # Contributing to md2docs
 
-Thanks for helping. Problems and ideas go into [issues](https://github.com/moovendhan-v/md2Docs/issues); for a wrong document, add the Markdown and say whether it was Word, PDF or HTML.
+Thanks for helping. Problems and ideas go into [issues](https://github.com/moovendhan-v/Md2Magic/issues); for a wrong document, add the Markdown and say whether it was Word, PDF or HTML.
 
 ## Set it up
 
-Needs Node.js 22 or later.
+Needs Node.js 22.19 or later. In the top folder of Md2Magic:
 
 ```bash
-npm install
+npm run rush -- install --to md2docs && npm run rush -- build --to-except md2docs
 ```
+
+The other commands run in `apps/md2docs`:
 
 ```bash
 npm run dev

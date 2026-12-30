@@ -102,7 +102,7 @@ export function submissionPullRequest(s: CommunitySubmission, author: Author) {
       `## Community ${kind}`,
       "",
       `- **Name:** ${s.name.trim()}`,
-      `- **Folder:** \`community/templates/${s.id}/\``,
+      `- **Folder:** \`apps/md2slides/community/templates/${s.id}/\``,
       `- **Author (GitHub):** @${author.github}`,
       `- **Category:** ${s.category.trim()}`,
       "",

@@ -230,7 +230,7 @@ skipped. Signed out, GitHub allows 60 requests an hour, so sign in for larger re
 
 ## Part of Md2Magic
 
-[Md2Magic](https://md2magic.cybertechmind.com) shows documents, slides, diagrams and databases of one Markdown file on one page, and reads it aloud. Its apps also work alone: [md2docs](https://github.com/moovendhan-v/md2Docs), [md2slides](https://github.com/moovendhan-v/md2slides), [md2db](https://github.com/moovendhan-v/md2db), [md2api](https://github.com/moovendhan-v/md2api).
+[Md2Magic](https://md2magic.cybertechmind.com) shows documents, slides, diagrams and databases of one Markdown file on one page, and reads it aloud. Its apps also work alone: [md2docs](../md2docs), [md2slides](../md2slides), [md2db](../md2db), [md2api](../md2api).
 
 ## Licence
 

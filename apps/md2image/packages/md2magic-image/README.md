@@ -22,4 +22,4 @@ For Claude Code:
 claude mcp add md2image -- npx -y @cybertechmind/md2magic-image@latest mcp
 ```
 
-[Try it on the website](https://md2image.cybertechmind.com) · [How to write a file](https://github.com/moovendhan-v/md2image/blob/main/docs/guide.md) · [Source](https://github.com/moovendhan-v/md2image)
+[Try it on the website](https://md2image.cybertechmind.com) · [How to write a file](https://github.com/moovendhan-v/Md2Magic/blob/main/apps/md2image/docs/guide.md) · [Source](https://github.com/moovendhan-v/Md2Magic/tree/main/apps/md2image)

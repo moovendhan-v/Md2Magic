@@ -9,11 +9,11 @@ Thanks for helping! The easiest way to contribute is a **community template**. Y
 1. Open https://md2slides.cybertechmind.com/app and sign in with GitHub.
 2. Design your deck in the editor, or a layout in **Template studio**, and check it in the live preview (dark and light).
 3. Click **Submit to community** (Template studio toolbar, or **Customize → Deck** for a deck; also in the ⌘K palette).
-4. Fill in the name, id, category and description, then **Open pull request**. md2slides forks the repo for you if you can't push to it, commits `community/templates/<id>/` and opens the PR, credited to your GitHub account.
+4. Fill in the name, id, category and description, then **Open pull request**. md2slides forks the repo for you if you can't push to it, commits `apps/md2slides/community/templates/<id>/` and opens the PR, credited to your GitHub account.
 
 ### From a clone
 
-1. Fork the repo and create `community/templates/<your-template-id>/`. Use lowercase letters, digits and dashes, e.g. `quarterly-review`.
+1. Fork [Md2Magic](https://github.com/moovendhan-v/Md2Magic). Run `npm run rush -- install --to md2-slides` in its top folder, and everything below in `apps/md2slides`. Create `community/templates/<your-template-id>/`. Use lowercase letters, digits and dashes, e.g. `quarterly-review`.
 2. Add `deck.md`, written in md2slides Markdown ([syntax](public/llms-full.txt)). Slides are separated by `---`.
 3. Add `meta.json`:
 

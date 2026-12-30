@@ -143,7 +143,7 @@ In the Commit window, click a file's name to see the lines added and removed.
 
 ## Part of Md2Magic
 
-[Md2Magic](https://md2magic.cybertechmind.com) shows documents, slides, diagrams and databases of one Markdown file on one page, and reads it aloud. Its apps also work alone: [md2slides](https://github.com/moovendhan-v/md2slides), [md2arch](https://github.com/moovendhan-v/md2arch), [md2db](https://github.com/moovendhan-v/md2db), [md2api](https://github.com/moovendhan-v/md2api).
+[Md2Magic](https://md2magic.cybertechmind.com) shows documents, slides, diagrams and databases of one Markdown file on one page, and reads it aloud. Its apps also work alone: [md2slides](../md2slides), [md2arch](../md2arch), [md2db](../md2db), [md2api](../md2api).
 
 ## Licence
 

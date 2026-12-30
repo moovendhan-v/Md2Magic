@@ -96,7 +96,7 @@ The full Markdown syntax is in [`public/llms-full.txt`](public/llms-full.txt).
 
 ## Claude plugin (`plugins/md2slides`)
 
-The MCP server plus two skills, `/md2slides:deck` and `/md2slides:architecture`. This repository is its own marketplace (`.claude-plugin/marketplace.json`):
+The MCP server plus two skills, `/md2slides:deck` and `/md2slides:architecture`. It installs from its old repository, which stays for that, and from this one, which has a [marketplace file](../../.claude-plugin/marketplace.json) of its own (`--marketplace moovendhan-v/Md2Magic`):
 
 ```bash
 claude plugin install md2slides --marketplace moovendhan-v/md2slides
@@ -199,7 +199,7 @@ Press **Phone** in the presenter and scan the code with your phone's camera. No 
 
 ## Publishing
 
-Pushing to `main` publishes whatever changed: the website, the npm packages and the VS Code extension. Versions go up by themselves. One-time setup and details: [docs/publishing.md](docs/publishing.md).
+A push to `main` deploys the website. The npm packages and the VS Code extension are published when their version is raised. Details: [docs/publishing.md](docs/publishing.md).
 
 ## Architecture
 
@@ -240,7 +240,7 @@ make it durable, save `store.snapshot()` bytes to Cloudflare KV or R2 in `src/se
 
 ## Part of Md2Magic
 
-[Md2Magic](https://md2magic.cybertechmind.com) shows documents, slides, diagrams and databases of one Markdown file on one page, and reads it aloud. Its apps also work alone: [md2docs](https://github.com/moovendhan-v/md2Docs), [md2arch](https://github.com/moovendhan-v/md2arch), [md2db](https://github.com/moovendhan-v/md2db), [md2api](https://github.com/moovendhan-v/md2api).
+[Md2Magic](https://md2magic.cybertechmind.com) shows documents, slides, diagrams and databases of one Markdown file on one page, and reads it aloud. Its apps also work alone: [md2docs](../md2docs), [md2arch](../md2arch), [md2db](../md2db), [md2api](../md2api).
 
 ## Licence
 

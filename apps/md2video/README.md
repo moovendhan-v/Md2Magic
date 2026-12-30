@@ -105,14 +105,14 @@ The search uses the small table of word meanings from md2slides (3.8 MB, made fr
 
 ## Work on md2video
 
-Node.js 22.18 or newer:
+Node.js 22.19 or newer:
 
 ```bash
-git clone https://github.com/moovendhan-v/md2video.git
+git clone https://github.com/moovendhan-v/Md2Magic.git && cd Md2Magic
 ```
 
 ```bash
-cd md2video && npm install && npm run dev
+npm run rush -- install --to md2video && cd apps/md2video && npm run dev
 ```
 
 Then open <http://localhost:4860>. You have to be online for the voice, the diagrams and the slides, because md2arch and md2slides draw them inside your browser.

@@ -580,7 +580,7 @@ export class CloudInfraStack extends cdk.Stack {
 
 ![Author Profile](https://cdn.jsdelivr.net/gh/moovendhan-v/md2Docs@refs/heads/main/vscode-extension/assets/moovendhan_banner.png) 
 
-- **GitHub**: [github.com/moovendhan-v](https://github.com/moovendhan-v/md2Docs)
+- **GitHub**: [github.com/moovendhan-v](https://github.com/moovendhan-v/Md2Magic/tree/main/apps/md2docs)
 - **Website**: [cybertechmind.com](https://cybertechmind.com)
 
 [^1]: High-availability deployment validated across 3 AWS Availability Zones with automated health-check failover.

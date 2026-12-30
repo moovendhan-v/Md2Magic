@@ -2,7 +2,7 @@
 
 Opens an OpenAPI or Swagger file as API docs, beside the text you write.
 
-![The page of one endpoint, with its fields, code and an example answer](https://raw.githubusercontent.com/moovendhan-v/md2api/main/.github/media/vscode.png)
+![The page of one endpoint, with its fields, code and an example answer](https://raw.githubusercontent.com/moovendhan-v/Md2Magic/main/apps/md2api/.github/media/vscode.png)
 
 Open the file and press the **{ }** button at the top right, or `Ctrl+K Shift+A` (`Cmd+K Shift+A` on a Mac). **md2api: Find the APIs in This Folder** looks for the file for you.
 

@@ -63,7 +63,7 @@ The pages come from the sources of Md2Magic (`apps/web`), md2db and md2api in th
 
 ## Updates
 
-Every day, a [GitHub job](.github/workflows/update.yml) takes the newest Md2Magic, md2db and md2api. When that changes the plugin, it is tested in Obsidian and released with the next version.
+Every day, a [GitHub job](https://github.com/moovendhan-v/Md2Magic/tree/main/apps/obsidian/mirror) takes the newest Md2Magic, md2db and md2api. When that changes the plugin, it is tested in Obsidian and released with the next version.
 
 ## Licence
 

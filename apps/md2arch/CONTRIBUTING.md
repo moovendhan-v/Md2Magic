@@ -1,14 +1,16 @@
 # Contributing to md2arch
 
-Thanks for helping. Problems and ideas go into [issues](https://github.com/moovendhan-v/md2arch/issues); for a wrong drawing, add the text of the diagram.
+Thanks for helping. Problems and ideas go into [issues](https://github.com/moovendhan-v/Md2Magic/issues); for a wrong drawing, add the text of the diagram.
 
 ## Set it up
 
-Needs Node.js 22 or later.
+Needs Node.js 22.19 or later. In the top folder of Md2Magic:
 
 ```bash
-npm install
+npm run rush -- install --to md2arch && npm run rush -- build --to-except md2arch
 ```
+
+The other commands run in `apps/md2arch`:
 
 ```bash
 npm run dev
