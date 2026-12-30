@@ -7,7 +7,7 @@
   "bin": { "md2video": "dist/index.js", "md2magic-video": "dist/index.js" },
   "files": ["dist", "README.md", "LICENSE"],
   "engines": { "node": ">=22" },
-  "repository": { "type": "git", "url": "git+https://github.com/moovendhan-v/md2video.git", "directory": "packages/md2video" },
+  "repository": { "type": "git", "url": "git+https://github.com/moovendhan-v/Md2Magic.git", "directory": "apps/md2video/packages/md2video" },
   "homepage": "https://md2video.cybertechmind.com",
   "keywords": ["markdown", "video", "mp4", "animation", "explainer", "architecture", "diagram", "text-to-speech", "mcp"]
 }

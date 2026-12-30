@@ -23,9 +23,8 @@ runs:
       shell: bash
       working-directory: ${{ github.action_path }}
       run: |
-        npm ci --no-audit --no-fund
-        (cd vscode-extension && npm ci --no-audit --no-fund && npm run build)
-        npm install --no-save --no-audit --no-fund playwright@1.63.0
+        node ../../common/scripts/install-run-rush.js install --to md-to-docs
+        (cd vscode-extension && npm run build)
         npx playwright install --with-deps chromium
     - name: Export
       shell: bash

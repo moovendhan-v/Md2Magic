@@ -5,7 +5,7 @@
   "description": "Let Codex, Claude Code and other agents read and edit your md2arch diagrams, over MCP or UTCP. Runs on your computer.",
   "keywords": ["mcp", "utcp", "architecture", "diagram", "aws", "azure", "gcp", "kubernetes"],
   "homepage": "https://md2arch.cybertechmind.com",
-  "repository": { "type": "git", "url": "git+https://github.com/moovendhan-v/md2arch.git", "directory": "packages/mcp" },
+  "repository": { "type": "git", "url": "git+https://github.com/moovendhan-v/Md2Magic.git", "directory": "apps/md2arch/packages/mcp" },
   "type": "module",
   "bin": { "md2arch-mcp": "dist/cli.js", "md2magic-arch": "dist/cli.js" },
   "files": ["dist"],

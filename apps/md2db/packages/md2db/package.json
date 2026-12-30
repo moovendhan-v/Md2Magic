@@ -7,7 +7,7 @@
   "bin": { "md2db": "dist/index.js", "md2magic-db": "dist/index.js" },
   "files": ["dist", "README.md", "LICENSE", "NOTICE"],
   "engines": { "node": ">=22" },
-  "repository": { "type": "git", "url": "git+https://github.com/moovendhan-v/md2db.git", "directory": "packages/md2db" },
+  "repository": { "type": "git", "url": "git+https://github.com/moovendhan-v/Md2Magic.git", "directory": "apps/md2db/packages/md2db" },
   "homepage": "https://md2db.cybertechmind.com",
   "keywords": ["dbml", "database", "documentation", "schema", "erd", "mcp", "migrations", "postgres", "mysql"],
   "dependencies": {

@@ -11,9 +11,9 @@ Branch: `feat/rush-monorepo`. Nothing is pushed, merged, published, archived or 
 | 1 Plan | done |
 | 2 Rush, with md2image and Md2Magic's own projects | done |
 | 3 Move the other apps | md2video, md2db, md2api, md2arch, md2docs, md2slides, obsidian done. The submodules are gone |
-| 4 Shared code | |
-| 5 CI | |
-| 6 Releases | |
+| 4 Shared code | done |
+| 5 CI | written and checked with actionlint. It has not run on GitHub: that needs a push |
+| 6 Releases | written. Packing, starting and comparing with npm is done here. Publishing needs the owner's clicks |
 | 7 Cloudflare | |
 | 8 Things that must not break | |
 | 9 Check everything | |
@@ -128,6 +128,12 @@ A new dependency: write it into the `package.json` of the project that imports i
 - **Screen tests of md2slides** have pictures from Linux. Checked with the browser of `mcr.microsoft.com/playwright:v1.63.0-noble` against the servers on this computer: all pass but the line with the arrows in the presenter, which that image draws with another font. The live site gives the same difference there, and the new build and the live site are the same to the pixel.
 - **`autoInstallPeers` is `false`, written down.** Left out, Rush saved a lockfile that a clean install refused.
 - **`zod` below the `shadcn` command** is 3.25.76 for all it uses. md2slides itself has 4.6.6 as before.
+- **Shared, as sources:** `packages/core` (`smooth`, and `fresh`, a Vite plugin that puts `fresh.js` beside the page) and `packages/ui` (`button`, `page-buttons`, `page-tour`) for md2db, md2api, md2video and md2image; the website takes `fresh` too. After each part, the builds were the same as before, byte for byte.
+- **Not shared, on purpose:** `tour.tsx` is the same file in md2arch, md2slides and md2docs, but they have React 19.3, 19.1 and 18.3, and different versions of the icons and Tailwind. A shared package has one version of each, so sharing it would mean upgrades. `about.tsx` and `repo.ts` differ in each app. The website's own `button.tsx` is the same, but it has another version of `radix-ui`.
+- **CI.** `ci.yml` asks `common/scripts/changed.mjs` what to check. The job `checked` is the one to require for `main`. Pull requests that change `common/` or `rush.json` check everything. The tests of `apps/server` read sources of md2arch and md2docs, so they run for these too. This is not a dependency in `package.json`: then each deploy of the website would build both apps.
+- **Releases.** `.github/PUBLISHING.md`. md2slides gave its packages a new version by itself after each change, and `package.json` stayed behind: 0.2.0 here, 0.2.51 on npm. The numbers are now those of npm and the Marketplace, and a version is raised by hand as for all others. If md2slides' old repository publishes again before the merge, take over its new numbers.
+- **Not taken over:** the tokens `VSCE_PAT` and `OVSX_PAT` of md2slides' workflow. No extension of ours is on Open VSX, so nothing is lost.
+- **Terraform of md2docs** ran `apply` after each push to `main` that touched `terraform/`. Here it only runs by hand, and `plan` is the default. A pull request checks the files without secrets.
 - **Commands.** `build` is cached. `test` and `typecheck` always run. The extensions are tried in a real VS Code with `rush vscode:test`.
 - **`packages/mcp` and the website.** The command holds a page built from the sources of the website, and the website served the packed command. `apps/server/scripts/assets.mjs` now puts both together in `apps/server/assets`, which is what the Worker serves. So there is no circle, and the addresses are the same.
 - **The top `package.json`** has shortcuts only. `npm run build` there still builds what `wrangler.jsonc` deploys, so the Worker `md2magic` can be built the old way until its settings are changed.

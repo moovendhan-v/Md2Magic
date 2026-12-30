@@ -1,41 +1,47 @@
-name: Community templates
+name: md2slides community templates
 
 # Pull requests (including ones opened from the app's "Submit to community"):
 # validate every template. Contributors don't need to commit the generated catalog.
 # Pushes to main: regenerate the catalog in src/data (community*.generated.json) and commit it if it changed.
 on:
   pull_request:
-    paths: ["community/**", "src/data/community.generated.json", "scripts/community.mjs"]
+    paths: ["apps/md2slides/community/**", "apps/md2slides/src/data/community.generated.json", "apps/md2slides/scripts/community.mjs"]
   push:
     branches: [main]
-    paths: ["community/**", "scripts/community.mjs"]
+    paths: ["apps/md2slides/community/**", "apps/md2slides/scripts/community.mjs"]
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: apps/md2slides
 
 jobs:
   validate:
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-      - run: npm ci
+        with: { node-version: 22 }
+      - run: node ../../common/scripts/install-run-rush.js install --to md2-slides
       - name: Validate templates
         run: node scripts/community.mjs
 
   sync-catalog:
     if: github.event_name == 'push'
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+    concurrency: md2slides-catalog
     permissions:
       contents: write
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-      - run: npm ci
+        with: { node-version: 22 }
+      - run: node ../../common/scripts/install-run-rush.js install --to md2-slides
       - name: Regenerate the community catalog
         run: node scripts/community.mjs
       - name: Commit it if it changed

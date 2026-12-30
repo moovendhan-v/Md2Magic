@@ -8,7 +8,7 @@
   "publishConfig": { "access": "public" },
   "files": ["dist", "README.md", "LICENSE"],
   "engines": { "node": ">=22" },
-  "repository": { "type": "git", "url": "git+https://github.com/moovendhan-v/md2image.git", "directory": "packages/md2magic-image" },
+  "repository": { "type": "git", "url": "git+https://github.com/moovendhan-v/Md2Magic.git", "directory": "apps/md2image/packages/md2magic-image" },
   "homepage": "https://md2image.cybertechmind.com",
   "keywords": ["markdown", "image", "png", "social-media", "carousel", "thumbnail", "open-graph", "infographic", "blog", "instagram", "linkedin", "mcp"]
 }

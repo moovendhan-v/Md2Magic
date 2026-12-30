@@ -1,6 +1,6 @@
 {
   "name": "@cybertechmind/md2slides-react",
-  "version": "0.1.2",
+  "version": "0.1.38",
   "description": "md2slides' slide studio as a React component: Markdown slides with live preview, editing on the slides, customizer, layout gallery and presenter",
   "keywords": [
     "markdown",
@@ -41,10 +41,10 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/moovendhan-v/md2slides.git",
-    "directory": "packages/react"
+    "url": "git+https://github.com/moovendhan-v/Md2Magic.git",
+    "directory": "apps/md2slides/packages/react"
   },
-  "homepage": "https://github.com/moovendhan-v/md2slides/tree/main/packages/react",
+  "homepage": "https://github.com/moovendhan-v/Md2Magic/tree/main/apps/md2slides/packages/react",
   "license": "MIT",
   "peerDependencies": {
     "@tanstack/react-query": "^5.0.0",

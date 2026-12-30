@@ -6,6 +6,7 @@
   "license": "MIT",
   "publisher": "moovendhan-the-cybertechmind",
   "homepage": "https://md2magic.cybertechmind.com",
+  "repository": { "type": "git", "url": "git+https://github.com/moovendhan-v/Md2Magic.git", "directory": "vscode-extension" },
   "icon": "icon.png",
   "engines": {
     "vscode": "^1.90.0"

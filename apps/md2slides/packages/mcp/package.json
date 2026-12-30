@@ -1,14 +1,14 @@
 {
   "name": "@cybertechmind/md2magic-slides",
-  "version": "0.2.0",
+  "version": "0.2.51",
   "description": "MCP server, UTCP setup and CLI for md2slides: open and preview decks, or let Claude write slide decks validated by the md2slides engine.",
   "keywords": ["mcp", "model-context-protocol", "utcp", "claude", "markdown", "slides", "presentation", "md2slides", "cli"],
   "type": "module",
   "bin": { "md2slides-mcp": "dist/index.js", "md2slides": "dist/index.js", "md2magic-slides": "dist/index.js" },
   "files": ["dist", "README.md"],
   "engines": { "node": ">=18.17" },
-  "repository": { "type": "git", "url": "https://github.com/moovendhan-v/md2slides.git", "directory": "packages/mcp" },
-  "homepage": "https://github.com/moovendhan-v/md2slides/tree/main/packages/mcp",
+  "repository": { "type": "git", "url": "git+https://github.com/moovendhan-v/Md2Magic.git", "directory": "apps/md2slides/packages/mcp" },
+  "homepage": "https://github.com/moovendhan-v/Md2Magic/tree/main/apps/md2slides/packages/mcp",
   "license": "MIT",
   "scripts": {
     "prepublishOnly": "node build.mjs"

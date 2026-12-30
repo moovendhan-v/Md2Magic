@@ -1,4 +1,4 @@
-name: Update screen test pictures
+name: Update md2slides' screen test pictures
 
 # Run by hand on a branch after changing how something looks on purpose: takes the pictures again and
 # commits them to that branch, where the pull request shows the old and new ones side by side.
@@ -13,13 +13,14 @@ jobs:
     if: github.ref != 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: apps/md2slides
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
-        with:
-          node-version: 24
-          cache: npm
-      - run: npm ci
+        with: { node-version: 24 }
+      - run: node ../../common/scripts/install-run-rush.js install --to md2-slides
       - run: npx playwright install --with-deps chromium --only-shell
       - run: npm run test:screens:build
       - run: npm run test:screens -- --update-snapshots=changed

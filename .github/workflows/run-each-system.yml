@@ -16,12 +16,13 @@ jobs:
       matrix:
         os: [macos-latest, windows-latest, ubuntu-latest]
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: npm ci
-      - run: npm run build -w @cybertechmind/md2magic
+      - run: node common/scripts/install-run-rush.js install --to "@cybertechmind/md2magic"
+      - run: npm run build
+        working-directory: packages/mcp
       - run: node --test --test-timeout=60000 packages/mcp/test/run.test.mjs

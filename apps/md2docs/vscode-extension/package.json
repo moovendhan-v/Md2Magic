@@ -6,6 +6,11 @@
   "license": "MIT",
   "publisher": "moovendhan-the-cybertechmind",
   "homepage": "https://md2docs.cybertechmind.com",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/moovendhan-v/Md2Magic.git",
+    "directory": "apps/md2docs/vscode-extension"
+  },
   "icon": "icon.png",
   "engines": {
     "vscode": "^1.85.0"
@@ -160,10 +165,11 @@
   "scripts": {
     "build": "node esbuild.mjs",
     "watch": "node esbuild.mjs --watch",
-    "package": "npm run build && vsce package",
+    "package": "npm run -s vscode:package",
     "vscode:prepublish": "npm run build",
     "typecheck": "echo \"Plain JavaScript. The page is checked with md2docs\"",
-    "test": "echo \"The tests are in md2docs\""
+    "test": "echo \"The tests are in md2docs\"",
+    "vscode:package": "node -e \"if (require('fs').statSync('icon.png').size > 1048576) throw new Error('The Marketplace takes icons up to 1024 KB')\" && vsce package --no-dependencies --out md2docs.vsix"
   },
   "devDependencies": {
     "@types/vscode": "^1.85.0",
