@@ -1,6 +1,6 @@
 {
   "name": "@cybertechmind/md2magic-slides",
-  "version": "0.2.51",
+  "version": "0.2.52",
   "description": "MCP server, UTCP setup and CLI for md2slides: open and preview decks, or let Claude write slide decks validated by the md2slides engine.",
   "keywords": ["mcp", "model-context-protocol", "utcp", "claude", "markdown", "slides", "presentation", "md2slides", "cli"],
   "type": "module",
