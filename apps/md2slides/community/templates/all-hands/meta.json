@@ -1,0 +1,18 @@
+{
+  "name": "All-hands meeting",
+  "description": "A monthly company meeting: wins, numbers, a team spotlight, honest problems, new people and questions.",
+  "category": "Company",
+  "author": {
+    "github": "moovendhan-v",
+    "name": "Moovendhan V"
+  },
+  "look": {
+    "theme": "slate",
+    "accent": "#ea7a0c",
+    "mode": "light",
+    "style": "confetti",
+    "bgColor": "#fff8ec",
+    "textColor": "#3a2208",
+    "headingFont": "Baloo 2"
+  }
+}

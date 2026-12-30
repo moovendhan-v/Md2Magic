@@ -1,0 +1,19 @@
+{
+  "name": "Book summary",
+  "description": "Present a book to a class or book club: the big idea, key lessons, a favourite passage and questions to discuss.",
+  "category": "Education",
+  "author": {
+    "github": "moovendhan-v",
+    "name": "Moovendhan V"
+  },
+  "look": {
+    "theme": "stone",
+    "accent": "#a8560a",
+    "font": "editorial",
+    "mode": "light",
+    "style": "magazine",
+    "bgColor": "#f5eee0",
+    "textColor": "#2a1a0e",
+    "headingFont": "Cormorant"
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "name": "API keys for your customers",
+  "description": "Your customers want to use your API. Make keys that can be recognised, limited, changed without downtime and blocked in a minute.",
+  "category": "API",
+  "author": {
+    "github": "moovendhan-v",
+    "name": "Moovendhan V"
+  },
+  "look": {
+    "theme": "zinc",
+    "mode": "dark",
+    "accent": "#c6f135",
+    "style": "frame",
+    "bgColor": "#0f1412",
+    "textColor": "#e8f5ee",
+    "headingFont": "Prompt",
+    "nums": false
+  }
+}

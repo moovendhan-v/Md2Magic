@@ -1,0 +1,19 @@
+{
+  "name": "Thesis defense",
+  "description": "Defend a thesis or present a paper: question, method, results, limits and what it adds.",
+  "category": "Research",
+  "author": {
+    "github": "moovendhan-v",
+    "name": "Moovendhan V"
+  },
+  "look": {
+    "theme": "slate",
+    "accent": "#0b76a8",
+    "font": "plex",
+    "mode": "light",
+    "style": "magazine",
+    "bgColor": "#eaf3f8",
+    "textColor": "#10293a",
+    "headingFont": "EB Garamond"
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "name": "Rebase without fear",
+  "description": "Clean up your commits before the review: squash, reword and move them, solve conflicts the right way round, and get everything back when it went wrong.",
+  "category": "Developer",
+  "author": {
+    "github": "moovendhan-v",
+    "name": "Moovendhan V"
+  },
+  "look": {
+    "theme": "zinc",
+    "mode": "light",
+    "accent": "#d9480f",
+    "style": "bricks",
+    "bgColor": "#fff4ec",
+    "textColor": "#3b1708",
+    "headingFont": "Red Rose",
+    "nums": false
+  }
+}

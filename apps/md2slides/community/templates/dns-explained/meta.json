@@ -1,0 +1,18 @@
+{
+  "name": "DNS explained",
+  "description": "Follow a name from the browser to an address: resolvers, records, caching and common mistakes.",
+  "category": "Backend",
+  "author": {
+    "github": "moovendhan-v",
+    "name": "Moovendhan V"
+  },
+  "look": {
+    "theme": "slate",
+    "accent": "#0ea5e9",
+    "mode": "light",
+    "style": "peaks",
+    "bgColor": "#eaf7ff",
+    "textColor": "#0b2a40",
+    "headingFont": "Quicksand"
+  }
+}

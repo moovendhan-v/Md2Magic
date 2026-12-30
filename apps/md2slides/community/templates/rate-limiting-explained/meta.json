@@ -1,0 +1,18 @@
+{
+  "name": "Rate limiting explained",
+  "description": "Compare rate limiting algorithms and show clients how to behave when they hit the limit.",
+  "category": "Backend",
+  "author": {
+    "github": "moovendhan-v",
+    "name": "Moovendhan V"
+  },
+  "look": {
+    "theme": "zinc",
+    "accent": "#f97316",
+    "mode": "light",
+    "style": "tape",
+    "bgColor": "#fff7ed",
+    "textColor": "#331407",
+    "headingFont": "Saira Condensed"
+  }
+}

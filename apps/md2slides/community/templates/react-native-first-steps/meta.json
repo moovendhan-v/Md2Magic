@@ -1,0 +1,19 @@
+{
+  "name": "React Native: the first week",
+  "description": "You know React and want an app on a phone. What is the same, what is different, and what will cost you an afternoon if nobody tells you.",
+  "category": "Mobile",
+  "author": {
+    "github": "moovendhan-v",
+    "name": "Moovendhan V"
+  },
+  "look": {
+    "theme": "zinc",
+    "mode": "dark",
+    "accent": "#61dafb",
+    "style": "circle",
+    "bgColor": "#10142b",
+    "textColor": "#e7ecff",
+    "headingFont": "Ubuntu",
+    "nums": false
+  }
+}

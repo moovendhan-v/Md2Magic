@@ -1,0 +1,19 @@
+{
+  "name": "Client proposal",
+  "description": "A full project proposal: their goal, your approach, timeline, team, price and how to start.",
+  "category": "Client",
+  "author": {
+    "github": "moovendhan-v",
+    "name": "Moovendhan V"
+  },
+  "look": {
+    "theme": "stone",
+    "accent": "#10a36f",
+    "font": "grotesk",
+    "mode": "light",
+    "style": "circle",
+    "bgColor": "#f3faf6",
+    "textColor": "#0b2a1d",
+    "headingFont": "Bricolage Grotesque"
+  }
+}

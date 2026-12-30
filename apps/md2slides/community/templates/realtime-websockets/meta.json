@@ -1,0 +1,18 @@
+{
+  "name": "Real-time with WebSockets",
+  "description": "Build live features: polling, server-sent events and WebSockets compared, plus reconnects and scaling.",
+  "category": "Backend",
+  "author": {
+    "github": "moovendhan-v",
+    "name": "Moovendhan V"
+  },
+  "look": {
+    "theme": "zinc",
+    "accent": "#10b981",
+    "mode": "dark",
+    "style": "circuit",
+    "bgColor": "#03180f",
+    "textColor": "#dcffee",
+    "headingFont": "Quantico"
+  }
+}

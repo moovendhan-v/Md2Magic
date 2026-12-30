@@ -1,0 +1,19 @@
+{
+  "name": "Design doc review",
+  "description": "Walk reviewers through a design doc: context, goals and non-goals, the design, options you rejected and open questions.",
+  "category": "Engineering",
+  "author": {
+    "github": "moovendhan-v",
+    "name": "Moovendhan V"
+  },
+  "look": {
+    "theme": "slate",
+    "accent": "#9bd0ff",
+    "font": "plex",
+    "mode": "dark",
+    "style": "blueprint",
+    "bgColor": "#17324d",
+    "textColor": "#eaf6ff",
+    "headingFont": "Share Tech"
+  }
+}

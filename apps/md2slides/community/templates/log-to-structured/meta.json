@@ -1,0 +1,19 @@
+{
+  "name": "Structured logging",
+  "description": "Move from text logs to structured events: before and after, fields, levels and what never to log.",
+  "category": "DevOps",
+  "author": {
+    "github": "moovendhan-v",
+    "name": "Moovendhan V"
+  },
+  "look": {
+    "theme": "zinc",
+    "accent": "#a3d93a",
+    "font": "plex",
+    "mode": "dark",
+    "style": "console",
+    "bgColor": "#111a05",
+    "textColor": "#f0fbd8",
+    "headingFont": "Share Tech Mono"
+  }
+}

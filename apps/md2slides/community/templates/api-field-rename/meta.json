@@ -1,0 +1,17 @@
+{
+  "name": "Rename an API field without breaking clients",
+  "description": "Plan a response field migration when installed clients still expect the old JSON key, with contract tests and a retirement checklist.",
+  "category": "API",
+  "author": {
+    "github": "moovendhan-v",
+    "name": "Moovendhan V"
+  },
+  "look": {
+    "theme": "slate",
+    "mode": "light",
+    "accent": "#2849be",
+    "font": "plex",
+    "style": "circuit",
+    "headingFont": "IBM Plex Sans"
+  }
+}

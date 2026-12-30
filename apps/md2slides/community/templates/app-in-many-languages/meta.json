@@ -1,0 +1,19 @@
+{
+  "name": "One app, many languages",
+  "description": "Prepare a web app for other languages before the first translator starts: whole sentences, plurals, dates, longer words and right to left.",
+  "category": "Frontend",
+  "author": {
+    "github": "moovendhan-v",
+    "name": "Moovendhan V"
+  },
+  "look": {
+    "theme": "zinc",
+    "mode": "light",
+    "accent": "#a21caf",
+    "style": "confetti",
+    "bgColor": "#fdf4ff",
+    "textColor": "#3a1046",
+    "headingFont": "Fredoka",
+    "nums": false
+  }
+}

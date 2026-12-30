@@ -1,0 +1,16 @@
+{
+  "name": "Backfill a required PostgreSQL column",
+  "description": "Plan a nullable-to-required schema migration on a live table. Coordinate writers, throttle the backfill and validate the constraint before enforcing it.",
+  "category": "Database",
+  "author": { "github": "moovendhan-v", "name": "Moovendhan V" },
+  "look": {
+    "theme": "stone",
+    "mode": "light",
+    "accent": "#076955",
+    "style": "ledger",
+    "font": "editorial",
+    "headingFont": "Alegreya Sans",
+    "bgColor": "#f1f8ef",
+    "textColor": "#112f26"
+  }
+}
