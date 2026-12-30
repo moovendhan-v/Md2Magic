@@ -1,0 +1,23 @@
+/node_modules
+/.next/
+/coverage
+/test-results/
+*.tsbuildinfo
+next-env.d.ts
+.env*
+!.env.example
+.DS_Store
+
+# Cloudflare build output and local secrets
+.open-next/
+.wrangler/
+.dev.vars
+
+# The bundled npm package
+packages/*/dist/
+*.tgz
+
+# The VS Code extension
+vscode-extension/dist/
+vscode-extension/.vscode-test/
+*.vsix

@@ -1,0 +1,20 @@
+name: Something is wrong
+description: Tell us what does not work in md2arch
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations: { required: true }
+  - type: textarea
+    id: file
+    attributes:
+      label: The text that shows it
+      description: The smallest file that shows the problem. Take out secrets and private data first.
+      render: text
+  - type: input
+    id: where
+    attributes:
+      label: Where
+      placeholder: Website, VS Code or command line. Which browser?
