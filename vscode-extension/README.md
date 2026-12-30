@@ -2,7 +2,7 @@
 
 Architecture diagrams as text, in your Markdown files. Write a `md2arch` block, and see it drawn beside you.
 
-![A diagram drawn beside the text](https://raw.githubusercontent.com/moovendhan-v/md2arcch/main/vscode-extension/media/panel.png)
+![A diagram drawn beside the text](https://raw.githubusercontent.com/moovendhan-v/md2arch/main/vscode-extension/media/panel.png)
 
 ````md
 ## Checkout
@@ -36,7 +36,7 @@ To move things by hand, share a link or export pictures, use [md2arch.cybertechm
 
 `client-clean` for a proposal, `aws-frames` for AWS, `dark-glow` for a talk. The others are `hand-sketch`, `colour-bands`, `mono-line`, `blueprint`, `pastel-flow`, `swim-lanes` and `icon-story`. Without a style, a diagram looks as before.
 
-![The same diagram in all ten styles](https://raw.githubusercontent.com/moovendhan-v/md2arcch/main/vscode-extension/media/styles.png)
+![The same diagram in all ten styles](https://raw.githubusercontent.com/moovendhan-v/md2arch/main/vscode-extension/media/styles.png)
 
 ## The language
 

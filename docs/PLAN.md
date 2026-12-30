@@ -9,7 +9,7 @@ other file, and export a picture when you need one.
 Inspiration: Eraser (diagram-as-code, several diagram types, code-to-diagram, GitHub sync) and
 [caru-ini/stack-diagram](https://github.com/caru-ini/stack-diagram) (clean stack diagrams with real
 logos). No code or assets are taken from either. Folder layout follows
-[md2-slides](https://github.com/moovendhan-v/md2-slides).
+[md2slides](https://github.com/moovendhan-v/md2slides).
 
 ## 2. Principles
 
@@ -63,7 +63,7 @@ packages/mcp/         The @cybertechmind/md2magic-arch npm package
 | Framework | Next.js App Router | Server routes keep the token and secrets server-side |
 | Server state | TanStack Query | Caching and status for GitHub calls |
 | Client state | Zustand | Small store, easy persistence |
-| UI | shadcn/ui, Tailwind 4 | Same setup as md2-slides |
+| UI | shadcn/ui, Tailwind 4 | Same setup as md2slides |
 | Layout | elkjs | Handles nested groups and right-angled edges |
 | Rendering | Own SVG | Export is the same markup as the screen |
 
@@ -115,7 +115,7 @@ Each phase is usable on its own.
 | 1. Editor ✅ | Syntax colours, autocomplete for ids and icons, click-to-line, icon browser | A new user writes a diagram without reading the reference |
 | 2. Cloud ✅ | Vendor icon packs (terms: [ICONS.md](ICONS.md)), Terraform and Kubernetes analyzers | A real Terraform project renders readably |
 | 3. Sync (pull requests ✅) | Pull requests and conflict view (done), Action, GitHub App | A diagram change is reviewed entirely on GitHub |
-| 4. AI | Prompt to DSL through one OpenAI-compatible endpoint (as in md2-slides), validated by the parser, rate limited | Output parses without manual fixes |
+| 4. AI | Prompt to DSL through one OpenAI-compatible endpoint (as in md2slides), validated by the parser, rate limited | Output parses without manual fixes |
 | Agents ✅ | MCP and UTCP with review on the canvas | An agent changes a diagram and the user accepts it |
 | 5. Share | Read-only links, embeds, CLI, deploy | A link opens without signing in |
 
