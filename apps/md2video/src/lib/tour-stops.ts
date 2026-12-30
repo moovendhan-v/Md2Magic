@@ -1,4 +1,4 @@
-import type { Stop } from "@/components/page-tour";
+import type { Stop } from "@md2magic/ui/page-tour";
 
 const PRESSED = ["aria-pressed", "true"] as const;
 const tab = (n: number) => `#demo [role=group][aria-label='What to show'] button:nth-child(${n})`;

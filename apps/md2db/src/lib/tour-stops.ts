@@ -1,4 +1,4 @@
-import type { Stop } from "@/components/page-tour";
+import type { Stop } from "@md2magic/ui/page-tour";
 
 const PRESSED = ["aria-pressed", "true"] as const;
 

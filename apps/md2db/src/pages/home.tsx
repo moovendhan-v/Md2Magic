@@ -8,7 +8,7 @@ import { Button } from "@md2magic/ui/button";
 import { type Address, go } from "@/lib/address";
 import { kindOfText } from "@/lib/source";
 import { draft, keepDraft } from "@/lib/use-db";
-import { Tour } from "@/components/page-tour";
+import { Tour } from "@md2magic/ui/page-tour";
 import { STOPS } from "@/lib/tour-stops";
 import { Demo, Versions } from "@/pages/home-demo";
 

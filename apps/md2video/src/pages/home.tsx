@@ -1,7 +1,7 @@
 import { ArrowRight, ChartColumn, Clapperboard, GitBranch, History, Network } from "lucide-react";
 import { useDeferredValue, useEffect, useMemo, useState } from "react";
 import { ANIMATIONS } from "@/animations";
-import { Tour } from "@/components/page-tour";
+import { Tour } from "@md2magic/ui/page-tour";
 import { Closing, Editor, Field, Footer, Hero, MAIN_BUTTON, Nav, type Pain, Pains, Paper, Points, Questions, Section, SIDE_BUTTON, Stage, type Tab, useDarkPage, useNear, type Way, YourAi } from "@/components/front";
 import { Live } from "@/components/live";
 import { Still, useReady } from "@/components/still";

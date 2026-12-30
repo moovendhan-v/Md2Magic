@@ -2,7 +2,7 @@ import { ArrowRight, Images, Megaphone, Play, Quote, SquareCode } from "lucide-r
 import { useDeferredValue, useEffect, useMemo, useState } from "react";
 import { Closing, Editor, Field, Footer, Hero, MAIN_BUTTON, Nav, type Pain, Pains, Paper, Points, Questions, Section, SIDE_BUTTON, Stage, type Tab, useDarkPage, useNear, type Way, YourAi } from "@/components/front";
 import { DemoFilm } from "@/components/demo-film";
-import { Tour } from "@/components/page-tour";
+import { Tour } from "@md2magic/ui/page-tour";
 import { Preview, Still, useReady } from "@/components/still";
 import { LAYOUTS } from "@/layouts";
 import { check } from "@/lib/check";
