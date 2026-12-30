@@ -1,0 +1,8 @@
+/*
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: https:; frame-src https://md2arch.cybertechmind.com https://md2slides.cybertechmind.com https://md2magic.cybertechmind.com; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'self' https://md2magic.cybertechmind.com
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: no-referrer
+# The names of these files change with what is in them, so an old one is always right. It is still asked for again, after it
+# was used: "immutable" would also hold for a wrong answer, which can come for a moment while a new version goes online.
+/assets/*
+  Cache-Control: public, max-age=300, stale-while-revalidate=31536000
