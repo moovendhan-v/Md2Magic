@@ -1,0 +1,48 @@
+{
+  "name": "md2db",
+  "displayName": "md2db: Database Docs from DBML and SQL",
+  "description": "Opens a DBML, SQL or Markdown file as database docs: why every table is there, a diagram of all of them, and what changed in every commit.",
+  "version": "0.1.0",
+  "license": "MIT",
+  "publisher": "moovendhan-the-cybertechmind",
+  "homepage": "https://md2db.cybertechmind.com",
+  "repository": { "type": "git", "url": "https://github.com/moovendhan-v/md2db.git", "directory": "vscode-extension" },
+  "bugs": { "url": "https://github.com/moovendhan-v/md2db/issues" },
+  "icon": "icon.png",
+  "galleryBanner": { "color": "#087f56", "theme": "dark" },
+  "engines": { "vscode": "^1.90.0" },
+  "categories": ["Visualization", "Programming Languages", "Other"],
+  "keywords": ["dbml", "sql", "erd", "database", "schema"],
+  "main": "./dist/extension.js",
+  "activationEvents": ["onLanguage:sql", "onLanguage:markdown"],
+  "capabilities": { "untrustedWorkspaces": { "supported": true } },
+  "contributes": {
+    "languages": [{ "id": "dbml", "aliases": ["DBML"], "extensions": [".dbml"], "configuration": "./language-configuration.json" }],
+    "grammars": [{ "language": "dbml", "scopeName": "source.dbml", "path": "./syntaxes/dbml.json" }],
+    "commands": [
+      { "command": "md2db.open", "title": "Open with md2db", "icon": { "light": "media/db-light.svg", "dark": "media/db-dark.svg" } },
+      { "command": "md2db.text", "title": "Show the Text", "category": "md2db", "icon": "$(go-to-file)" },
+      { "command": "md2db.find", "title": "Find the Databases in This Folder", "category": "md2db" },
+      { "command": "md2db.ai", "title": "Let Your AI Assistant Ask the Database Docs (MCP)", "category": "md2db" }
+    ],
+    "customEditors": [
+      { "viewType": "md2db.file", "displayName": "md2db", "priority": "option", "selector": [{ "filenamePattern": "*.dbml" }, { "filenamePattern": "*.sql" }, { "filenamePattern": "*.md" }, { "filenamePattern": "*.markdown" }] }
+    ],
+    "menus": {
+      "editor/title": [
+        { "command": "md2db.open", "when": "(md2db.fits || resourceExtname == .dbml) && !activeCustomEditorId && !isInDiffEditor && !notebookEditorFocused", "group": "navigation@0" },
+        { "command": "md2db.text", "when": "activeCustomEditorId == md2db.file", "group": "navigation@0" }
+      ],
+      "explorer/context": [
+        { "command": "md2db.open", "when": "resourceExtname =~ /^\\.(dbml|sql)$/i", "group": "navigation@20" }
+      ],
+      "commandPalette": [
+        { "command": "md2db.open", "when": "resourceExtname =~ /^\\.(dbml|sql|md|markdown)$/i" },
+        { "command": "md2db.text", "when": "activeCustomEditorId == md2db.file" }
+      ]
+    },
+    "keybindings": [
+      { "command": "md2db.open", "key": "ctrl+k shift+d", "mac": "cmd+k shift+d", "when": "(md2db.fits || resourceExtname == .dbml) && editorTextFocus" }
+    ]
+  }
+}

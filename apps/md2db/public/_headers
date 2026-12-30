@@ -1,0 +1,12 @@
+/*
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; connect-src 'self' https://api.github.com https://raw.githubusercontent.com; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'self' https://md2magic.cybertechmind.com; frame-ancestors 'self' https://md2magic.cybertechmind.com
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: no-referrer
+# The names of these files change with what is in them, so an old one is always right. It is still asked for again, after it
+# was used: "immutable" would also hold for a wrong answer, which can come for a moment while a new version goes online.
+/assets/*
+  Cache-Control: public, max-age=300, stale-while-revalidate=31536000
+# What it draws may be inside of any page and any editor. There is no login and nothing of the visitor on it.
+/embed
+  ! Content-Security-Policy
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; connect-src 'self' https://api.github.com https://raw.githubusercontent.com; object-src 'none'; base-uri 'none'; form-action 'self'
