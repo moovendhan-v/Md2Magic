@@ -2,5 +2,38 @@
   "$schema": "https://developer.microsoft.com/json-schemas/rush/v5/pnpm-config.schema.json",
   "useWorkspaces": true,
   // Only these packages may run code of their own when they are installed.
-  "globalOnlyBuiltDependencies": ["esbuild", "workerd", "sharp"]
+  "globalOnlyBuiltDependencies": ["esbuild", "workerd", "sharp"],
+  // Their types import those of React, but they do not say so. md2docs has React 18, and would get the types of 19.
+  "globalPackageExtensions": {
+    "lucide-react@0.454.0": {
+      "peerDependencies": {
+        "@types/react": "*"
+      },
+      "peerDependenciesMeta": {
+        "@types/react": {
+          "optional": true
+        }
+      }
+    },
+    "@radix-ui/react-icons@1.3.2": {
+      "peerDependencies": {
+        "@types/react": "*"
+      },
+      "peerDependenciesMeta": {
+        "@types/react": {
+          "optional": true
+        }
+      }
+    },
+    "next@16.2.11": {
+      "peerDependencies": {
+        "@types/react": "*"
+      },
+      "peerDependenciesMeta": {
+        "@types/react": {
+          "optional": true
+        }
+      }
+    }
+  }
 }

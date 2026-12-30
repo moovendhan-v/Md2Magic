@@ -161,12 +161,15 @@
     "build": "node esbuild.mjs",
     "watch": "node esbuild.mjs --watch",
     "package": "npm run build && vsce package",
-    "vscode:prepublish": "npm run build"
+    "vscode:prepublish": "npm run build",
+    "typecheck": "echo \"Plain JavaScript. The page is checked with md2docs\"",
+    "test": "echo \"The tests are in md2docs\""
   },
   "devDependencies": {
     "@types/vscode": "^1.85.0",
     "@vscode/vsce": "^2.22.0",
-    "esbuild": "^0.20.0"
+    "esbuild": "^0.20.0",
+    "md2docs": "workspace:*"
   },
   "capabilities": {
     "untrustedWorkspaces": {
