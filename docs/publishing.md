@@ -30,7 +30,7 @@ Trusted publishing needs no passwords or tokens in the repository.
 **npm**, once for each of the two packages: npmjs.com → the package → Settings → Trusted Publisher → GitHub Actions:
 
 - Organization or user: `moovendhan-v`
-- Repository: `md2-slides`
+- Repository: `md2slides`
 - Workflow filename: `publish.yml`
 - Allow `npm publish`
 
@@ -39,7 +39,7 @@ Without it, npm refuses the release and the workflow fails. No `NPM_TOKEN` secre
 **VS Code Marketplace:** marketplace.visualstudio.com/manage → the publisher → Trusted Publishing → Create:
 
 - Repository owner: `moovendhan-v`
-- Repository: `md2-slides`
+- Repository: `md2slides`
 - Workflow: `publish.yml`
 - Environment: leave empty
 
@@ -63,7 +63,7 @@ claude --plugin-dir plugins/md2slides
 **Anthropic's directory** (so people can find it inside Claude), once: [claude.ai/directory/manage](https://claude.ai/directory/manage) → Submit new → Plugin bundle.
 
 - Needs a paid Claude plan, and GitHub connected on claude.ai
-- Repository: `moovendhan-v/md2-slides`
+- Repository: `moovendhan-v/md2slides`
 - Plugin path: `plugins/md2slides`
 - Branch: `main`
 

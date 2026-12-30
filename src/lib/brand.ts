@@ -3,13 +3,13 @@ export const BRAND = {
   name: "md2slides",
   tagline: "Write Markdown. Present like a designer.",
   description: "Markdown slide decks synced to GitHub: live preview, draggable components, share links without a server, HTML export and a VS Code extension.",
-  repo: "https://github.com/moovendhan-v/md2-slides",
+  repo: "https://github.com/moovendhan-v/md2slides",
   /** Public app URL (preview links from the MCP server, canonical links). Override with NEXT_PUBLIC_SITE_URL / MD2SLIDES_APP_URL. */
   url: "https://md2slides.cybertechmind.com",
   /** npm package that runs the MCP server: `npx -y @cybertechmind/md2magic-slides`. */
   mcpPackage: "@cybertechmind/md2magic-slides",
   /** Installs the Claude plugin in plugins/md2slides. */
-  pluginInstall: "claude plugin install md2slides --marketplace moovendhan-v/md2-slides",
+  pluginInstall: "claude plugin install md2slides --marketplace moovendhan-v/md2slides",
   /** VS Code Marketplace page of the extension in vscode-extension/. */
   vscode: "https://marketplace.visualstudio.com/items?itemName=moovendhan-the-cybertechmind.md2slides",
   vscodeId: "moovendhan-the-cybertechmind.md2slides",

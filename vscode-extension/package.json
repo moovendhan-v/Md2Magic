@@ -8,10 +8,10 @@
   "icon": "media/icon.png",
   "repository": {
     "type": "git",
-    "url": "https://github.com/moovendhan-v/md2-slides.git",
+    "url": "https://github.com/moovendhan-v/md2slides.git",
     "directory": "vscode-extension"
   },
-  "bugs": "https://github.com/moovendhan-v/md2-slides/issues",
+  "bugs": "https://github.com/moovendhan-v/md2slides/issues",
   "engines": {
     "vscode": "^1.90.0"
   },

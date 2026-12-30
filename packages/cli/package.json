@@ -17,10 +17,10 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/moovendhan-v/md2-slides.git",
+    "url": "https://github.com/moovendhan-v/md2slides.git",
     "directory": "packages/cli"
   },
-  "homepage": "https://github.com/moovendhan-v/md2-slides",
+  "homepage": "https://github.com/moovendhan-v/md2slides",
   "license": "MIT",
   "dependencies": {
     "md2slides-mcp": "^0.1.1"

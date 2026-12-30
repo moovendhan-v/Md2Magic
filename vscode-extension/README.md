@@ -1,12 +1,12 @@
 # md2slides — Markdown Slides for VS Code
 
 <p align="center">
-  <img src="https://cdn.jsdelivr.net/gh/moovendhan-v/md2-slides@main/vscode-extension/media/banner.png" alt="md2slides Banner" width="100%" />
+  <img src="https://cdn.jsdelivr.net/gh/moovendhan-v/md2slides@main/vscode-extension/media/banner.png" alt="md2slides Banner" width="100%" />
 </p>
 
 <p align="center">
   <a href="https://marketplace.visualstudio.com/items?itemName=moovendhan-the-cybertechmind.md2slides"><img src="https://img.shields.io/visual-studio-marketplace/v/moovendhan-the-cybertechmind.md2slides?style=flat-square&color=3b82f6" alt="Visual Studio Marketplace" /></a>
-  <a href="https://github.com/moovendhan-v/md2-slides"><img src="https://img.shields.io/badge/license-MIT-green?style=flat-square" alt="License" /></a>
+  <a href="https://github.com/moovendhan-v/md2slides"><img src="https://img.shields.io/badge/license-MIT-green?style=flat-square" alt="License" /></a>
 </p>
 
 **Transform any Markdown file into interactive, presentation-ready slides directly inside VS Code.**  
@@ -17,10 +17,10 @@ Powered by a high-performance **Rust / Wasm engine**, md2slides gives you live t
 ## 🎬 Video Demo
 
 <p align="center">
-  <video src="https://cdn.jsdelivr.net/gh/moovendhan-v/md2-slides@main/public/demo.mp4" width="100%" controls autoplay loop muted playsinline></video>
+  <video src="https://cdn.jsdelivr.net/gh/moovendhan-v/md2slides@main/public/demo.mp4" width="100%" controls autoplay loop muted playsinline></video>
 </p>
 
-> 🎥 **Watch the Demo Video**: [https://cdn.jsdelivr.net/gh/moovendhan-v/md2-slides@main/public/demo.mp4](https://cdn.jsdelivr.net/gh/moovendhan-v/md2-slides@main/public/demo.mp4)
+> 🎥 **Watch the Demo Video**: [https://cdn.jsdelivr.net/gh/moovendhan-v/md2slides@main/public/demo.mp4](https://cdn.jsdelivr.net/gh/moovendhan-v/md2slides@main/public/demo.mp4)
 
 ---
 
@@ -65,7 +65,7 @@ animate: fade-up
 nums: true
 ---
 
-<!-- layout: image-top; image: https://cdn.jsdelivr.net/gh/moovendhan-v/md2-slides@main/public/images/moovendhan_v_cybertechmind.png -->
+<!-- layout: image-top; image: https://cdn.jsdelivr.net/gh/moovendhan-v/md2slides@main/public/images/moovendhan_v_cybertechmind.png -->
 ^ www.cybertechmind.com
 # Moovendhan V
 AWS Cloud Developer · Full-Stack Engineer · Builder of CyberTechMind

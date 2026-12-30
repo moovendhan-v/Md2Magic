@@ -9,7 +9,7 @@
 - **More than 300 templates**, mostly for developers: system design, incidents, releases, APIs, databases
 - **Charts, code and diagrams** that are text, so a pull request shows what changed
 - **PowerPoint in**, and PowerPoint, PDF or HTML out
-- **Made for AI tools:** `claude plugin install md2slides --marketplace moovendhan-v/md2-slides`
+- **Made for AI tools:** `claude plugin install md2slides --marketplace moovendhan-v/md2slides`
 
 Built with **Next.js (App Router)**, **shadcn/ui**, **Zustand**, **TanStack Query + Table**, and a
 **Rust core compiled to WebAssembly** that runs in the browser and in Cloudflare Workers / server runtimes.
@@ -99,10 +99,10 @@ The full Markdown syntax is in [`public/llms-full.txt`](public/llms-full.txt).
 The MCP server plus two skills, `/md2slides:deck` and `/md2slides:architecture`. This repository is its own marketplace (`.claude-plugin/marketplace.json`):
 
 ```bash
-claude plugin install md2slides --marketplace moovendhan-v/md2-slides
+claude plugin install md2slides --marketplace moovendhan-v/md2slides
 ```
 
-Before Claude Code 2.1.292, run `claude plugin marketplace add moovendhan-v/md2-slides` and then `claude plugin install md2slides@md2slides`.
+Before Claude Code 2.1.292, run `claude plugin marketplace add moovendhan-v/md2slides` and then `claude plugin install md2slides@md2slides`.
 
 How to release it and submit it to Anthropic's directory: [docs/publishing.md](docs/publishing.md#claude-plugin).
 
@@ -240,7 +240,7 @@ make it durable, save `store.snapshot()` bytes to Cloudflare KV or R2 in `src/se
 
 ## Part of Md2Magic
 
-[Md2Magic](https://md2magic.cybertechmind.com) shows documents, slides, diagrams and databases of one Markdown file on one page, and reads it aloud. Its apps also work alone: [md2docs](https://github.com/moovendhan-v/md2Docs), [md2arch](https://github.com/moovendhan-v/md2arcch), [md2db](https://github.com/moovendhan-v/md2db), [md2api](https://github.com/moovendhan-v/md2api).
+[Md2Magic](https://md2magic.cybertechmind.com) shows documents, slides, diagrams and databases of one Markdown file on one page, and reads it aloud. Its apps also work alone: [md2docs](https://github.com/moovendhan-v/md2Docs), [md2arch](https://github.com/moovendhan-v/md2arch), [md2db](https://github.com/moovendhan-v/md2db), [md2api](https://github.com/moovendhan-v/md2api).
 
 ## Licence
 
