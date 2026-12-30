@@ -10,7 +10,7 @@ Branch: `feat/rush-monorepo`. Nothing is pushed, merged, published, archived or 
 | --- | --- |
 | 1 Plan | done |
 | 2 Rush, with md2image and Md2Magic's own projects | done |
-| 3 Move the other apps | md2video, md2db done, next: md2api |
+| 3 Move the other apps | md2video, md2db, md2api done, next: md2arch |
 | 4 Shared code | |
 | 5 CI | |
 | 6 Releases | |
