@@ -47,7 +47,7 @@ the user's computer: see [@cybertechmind/md2magic-arch](packages/mcp/README.md).
 
 ## Deploy to Cloudflare Workers
 
-`wrangler.jsonc` deploys a Worker named `md2arcch`. [docs/cloudflare.md](../../docs/cloudflare.md) has the settings
+`wrangler.jsonc` deploys a Worker named `md2arcch`. [.github/CLOUDFLARE.md](../../.github/CLOUDFLARE.md) has the settings
 of Cloudflare's Git integration. From a terminal:
 `npm run deploy`.
 

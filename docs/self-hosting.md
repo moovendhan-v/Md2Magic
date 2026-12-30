@@ -33,10 +33,10 @@ md2slides and md2arch read them from `.env.local` on your computer. md2docs sign
 
 ## On Cloudflare
 
-Each app has a `wrangler.jsonc`. Change the names and addresses in it to yours first. Then connect the repository in the Cloudflare dashboard, once for each app: [the settings](cloudflare.md).
+Each app has a `wrangler.jsonc`. Change the names and addresses in it to yours first. Then connect the repository in the Cloudflare dashboard, once for each app: [the settings](https://github.com/moovendhan-v/Md2Magic/blob/main/.github/CLOUDFLARE.md).
 
 The AI of md2slides uses Workers AI there. Elsewhere, set `AI_BASE_URL`, `AI_API_KEY` and `AI_MODEL` for any service that speaks OpenAI's format.
 
 ## Take part
 
-See [CONTRIBUTING.md](../CONTRIBUTING.md). Slide templates are welcome too: they live in `apps/md2slides/community/templates`, and **Submit to community** in the app opens the pull request for you.
+See [CONTRIBUTING.md](https://github.com/moovendhan-v/Md2Magic/blob/main/CONTRIBUTING.md). Slide templates are welcome too: they live in `apps/md2slides/community/templates`, and **Submit to community** in the app opens the pull request for you.

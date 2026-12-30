@@ -56,7 +56,7 @@ npm test
 
 ## Put it online
 
-It is a Cloudflare Worker with files only, which costs nothing. How Cloudflare builds it: [docs/cloudflare.md](../../docs/cloudflare.md).
+It is a Cloudflare Worker with files only, which costs nothing. How Cloudflare builds it: [.github/CLOUDFLARE.md](../../.github/CLOUDFLARE.md).
 
 ## Part of Md2Magic
 

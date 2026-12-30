@@ -12,8 +12,8 @@ It is connected to this repository already, so the merge builds it. **Change the
 | Build command | `npm run build` (as before) |
 | Deploy command | `npm run deploy` (before: `npx wrangler deploy`, which would now download the newest wrangler instead of ours) |
 | Preview command | `npm run preview`, only after the merge |
-| Build watch paths, include | `apps/web/*`, `apps/server/*`, `packages/mcp/*`, `packages/core/*`, `wrangler.jsonc`, `package.json`, `common/config/*`, `common/pnpm-patches/*`, `common/scripts/install-run*`, `rush.json` |
-| Build watch paths, exclude | `apps/server/test/*` |
+| Build watch paths, include | `apps/web/*`, `apps/server/*`, `packages/mcp/*`, `packages/core/*`, `docs/*`, `skills/*`, `examples/*`, `LICENSE`, `wrangler.jsonc`, `package.json`, `common/config/*`, `common/pnpm-patches/*`, `common/scripts/install-run*`, `rush.json` |
+| Build watch paths, exclude | `apps/server/test/*`, `docs/monorepo.md` |
 
 Cloudflare's own install does no harm here: the top `package.json` has no dependencies.
 

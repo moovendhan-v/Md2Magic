@@ -130,7 +130,7 @@ New here? [Start here](START-HERE.md) shows the parts, and follows one request t
 
 ## Put it online
 
-Cloudflare builds and deploys every push to `main` ([docs/cloudflare.md](docs/cloudflare.md)).
+Cloudflare builds and deploys every push to `main` ([.github/CLOUDFLARE.md](.github/CLOUDFLARE.md)).
 The deploy also creates the addresses listed under `routes` in `wrangler.jsonc`, with their DNS records and certificates.
 
 Once, before people can sign in:
