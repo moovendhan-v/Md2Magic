@@ -8,7 +8,7 @@ import { LAYOUTS } from "@/layouts";
 import { check } from "@/lib/check";
 import { lookOf, readDoc } from "@/lib/doc";
 import type { Ready } from "@/lib/compose";
-import { useSmooth } from "@/lib/smooth";
+import { useSmooth } from "@md2magic/core/smooth";
 import { STOPS } from "@/lib/tour-stops";
 import { type Size, SIZES, sizeOf } from "@/lib/sizes";
 

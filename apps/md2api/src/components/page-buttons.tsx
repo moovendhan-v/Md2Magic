@@ -1,5 +1,5 @@
 import { Mouse } from "lucide-react";
-import { setSmooth, useIsSmooth } from "@/lib/smooth";
+import { setSmooth, useIsSmooth } from "@md2magic/core/smooth";
 
 const LOOK = "place-items-center rounded-lg outline-none focus-visible:ring-3 focus-visible:ring-current";
 

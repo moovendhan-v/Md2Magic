@@ -7,7 +7,7 @@ import { Live } from "@/components/live";
 import { Still, useReady } from "@/components/still";
 import { check } from "@/lib/check";
 import { readFilm } from "@/lib/film";
-import { useSmooth } from "@/lib/smooth";
+import { useSmooth } from "@md2magic/core/smooth";
 import { STOPS } from "@/lib/tour-stops";
 import { setSetting } from "@/lib/setting";
 

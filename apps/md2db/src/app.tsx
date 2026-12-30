@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import { addressOf, useHref } from "@/lib/address";
-import { useSmooth } from "@/lib/smooth";
+import { useSmooth } from "@md2magic/core/smooth";
 import { About } from "@/pages/about";
 import { Docs } from "@/pages/docs";
 import { Embed } from "@/pages/embed";
