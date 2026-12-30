@@ -29,6 +29,7 @@
     "yaml": "^2.9.1"
   },
   "devDependencies": {
+    "@md2magic/core": "workspace:*",
     "@tailwindcss/vite": "^4.3.5",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
