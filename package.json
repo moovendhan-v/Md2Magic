@@ -10,6 +10,8 @@
   "scripts": {
     "rush": "node common/scripts/install-run-rush.js",
     "build": "node common/scripts/install-run-rush.js install --to @md2magic/server && node common/scripts/install-run-rush.js build --to @md2magic/server",
+    "deploy": "apps/server/node_modules/.bin/wrangler deploy",
+    "preview": "apps/server/node_modules/.bin/wrangler preview",
     "dev": "npm run build && node apps/server/scripts/dev.mjs"
   }
 }

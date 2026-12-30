@@ -56,7 +56,7 @@ npm test
 
 ## Put it online
 
-It is a Cloudflare Worker with files only, which costs nothing. In the Cloudflare dashboard, connect the repository with the build command `npm run build` and the deploy command `npx wrangler deploy`.
+It is a Cloudflare Worker with files only, which costs nothing. How Cloudflare builds it: [docs/cloudflare.md](../../docs/cloudflare.md).
 
 ## Part of Md2Magic
 

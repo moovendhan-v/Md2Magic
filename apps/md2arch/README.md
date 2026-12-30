@@ -47,8 +47,8 @@ the user's computer: see [@cybertechmind/md2magic-arch](packages/mcp/README.md).
 
 ## Deploy to Cloudflare Workers
 
-`wrangler.jsonc` deploys a Worker named `md2arcch`. In Cloudflare's Git integration keep the build
-command `npm run build` and the deploy command `npx wrangler deploy`. From a terminal:
+`wrangler.jsonc` deploys a Worker named `md2arcch`. [docs/cloudflare.md](../../docs/cloudflare.md) has the settings
+of Cloudflare's Git integration. From a terminal:
 `npm run deploy`.
 
 For GitHub sign-in, add `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` and `SESSION_SECRET` to the Worker

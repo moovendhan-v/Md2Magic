@@ -14,7 +14,7 @@ Branch: `feat/rush-monorepo`. Nothing is pushed, merged, published, archived or 
 | 4 Shared code | done |
 | 5 CI | written and checked with actionlint. It has not run on GitHub: that needs a push |
 | 6 Releases | written. Packing, starting and comparing with npm is done here. Publishing needs the owner's clicks |
-| 7 Cloudflare | |
+| 7 Cloudflare | written: [cloudflare.md](cloudflare.md). Nothing is changed in Cloudflare |
 | 8 Things that must not break | |
 | 9 Check everything | |
 | 10 Report, and wait | |
