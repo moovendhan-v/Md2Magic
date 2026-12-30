@@ -1,7 +1,7 @@
 import { Check, Copy, type LucideIcon, Pause, Play, Plus, RotateCcw } from "lucide-react";
 import { type ReactNode, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { AppSwitcher } from "@/components/apps";
-import { GitHubLink, SmoothToggle } from "@/components/page-buttons";
+import { GitHubLink, SmoothToggle } from "@md2magic/ui/page-buttons";
 import { setDark } from "@/components/theme";
 
 /* The parts of a front page in the look of Md2Magic. The other apps have the same. */

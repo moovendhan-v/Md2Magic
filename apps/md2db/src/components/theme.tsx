@@ -1,6 +1,6 @@
 import { Moon, Sun } from "lucide-react";
 import { useSyncExternalStore } from "react";
-import { SmoothToggle } from "@/components/page-buttons";
+import { SmoothToggle } from "@md2magic/ui/page-buttons";
 import { Button } from "@md2magic/ui/button";
 
 const listeners = new Set<() => void>();

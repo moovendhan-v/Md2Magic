@@ -6,7 +6,8 @@
   "type": "module",
   "description": "Components that are the same in several apps",
   "exports": {
-    "./button": "./src/button.tsx"
+    "./button": "./src/button.tsx",
+    "./page-buttons": "./src/page-buttons.tsx"
   },
   "scripts": {
     "build": "",
