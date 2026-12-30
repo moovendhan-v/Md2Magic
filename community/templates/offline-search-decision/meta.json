@@ -1,0 +1,17 @@
+{
+  "name": "Offline search architecture decision",
+  "description": "Choose between a server index and on-device search for private field notes, then test edits, deletions and cold starts in airplane mode.",
+  "category": "Architecture",
+  "author": {
+    "github": "moovendhan-v",
+    "name": "Moovendhan V"
+  },
+  "look": {
+    "theme": "stone",
+    "mode": "light",
+    "accent": "#12664d",
+    "font": "geist",
+    "style": "contour",
+    "headingFont": "Geist"
+  }
+}

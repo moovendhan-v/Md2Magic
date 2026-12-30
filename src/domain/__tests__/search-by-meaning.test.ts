@@ -34,6 +34,19 @@ describe("search by meaning", () => {
   });
   it.each([["k8s", "kubernetes-basics"], ["CORS", "cors-explained"], ["redis", "redis-more-than-a-cache"], ["make a talk about kubernetes for my team", "kubernetes-basics"]])("still knows names: %s", (q, id) => expect(ids(q)[0]).toBe(id));
   it.each(["", "the of and", "zzxxqq", "asdf qwer", "!!!"])("finds nothing for %j", (q) => expect(ids(q)).toEqual([]));
+  it.each([
+    ["undo a failing canary deployment for checkout", "canary-rollback"],
+    ["change a JSON response field for older clients", "api-field-rename"],
+    ["should we index notes locally for offline search?", "offline-search-decision"],
+    ["the queue delivered a job twice", "duplicate-job-delivery"],
+    ["autocomplete shows results from a previous request", "stale-search-results"],
+    ["backfill a required column in Postgres", "required-column-backfill"],
+  ])("suggests a developer deck for %s", (query, id) => {
+    const hits = library.search(query, { kind: "deck", limit: 3 });
+    expect(hits.map((hit) => hit.id)).toContain(id);
+    expect(hits.find((hit) => hit.id === id)?.description).toBeTruthy();
+    expect(example(library, id)?.markdown).toMatch(/^---\n[\s\S]*style: /);
+  });
   it("names the slide that fits, and gives it alone", () => {
     const hit = library.search("undo a git commit").find((h) => h.id === "git-undo-guide")!;
     const one = example(library, hit.id, hit.best_slide!.number)!;

@@ -76,6 +76,15 @@
       }
     },
     {
+      "id": "community-api-field-rename",
+      "name": "Rename an API field without breaking clients",
+      "description": "Plan a response field migration when installed clients still expect the old JSON key, with contract tests and a retirement checklist.",
+      "cat": "API",
+      "author": "Moovendhan V",
+      "authorGithub": "moovendhan-v",
+      "slides": 7
+    },
+    {
       "id": "community-api-keys-done-right",
       "name": "API keys for your customers",
       "description": "Your customers want to use your API. Make keys that can be recognised, limited, changed without downtime and blocked in a minute.",
@@ -608,6 +617,15 @@
       "name": "Campaign plan",
       "description": "Plan a marketing campaign: goal, audience, message, channels, budget and how you measure it.",
       "cat": "Marketing",
+      "author": "Moovendhan V",
+      "authorGithub": "moovendhan-v",
+      "slides": 7
+    },
+    {
+      "id": "community-canary-rollback",
+      "name": "Canary rollback for failed payments",
+      "description": "Walk an on-call team through a checkout error spike, a safe traffic rollback and checks for missing or duplicate charges.",
+      "cat": "DevOps",
       "author": "Moovendhan V",
       "authorGithub": "moovendhan-v",
       "slides": 7
@@ -1485,6 +1503,15 @@
         ],
         "description": "Disaster-recovery options compared, cost rising left to right. Strategy in the first cell, RTO/RPO in the second."
       }
+    },
+    {
+      "id": "community-duplicate-job-delivery",
+      "name": "Handle duplicate queue deliveries",
+      "description": "Pick this for a worker that applies the same event twice after a crash. Make a database update idempotent and prove it by replaying messages.",
+      "cat": "Backend",
+      "author": "Moovendhan V",
+      "authorGithub": "moovendhan-v",
+      "slides": 6
     },
     {
       "id": "community-elasticsearch-first-search",
@@ -3039,6 +3066,15 @@
       }
     },
     {
+      "id": "community-offline-search-decision",
+      "name": "Offline search architecture decision",
+      "description": "Choose between a server index and on-device search for private field notes, then test edits, deletions and cold starts in airplane mode.",
+      "cat": "Architecture",
+      "author": "Moovendhan V",
+      "authorGithub": "moovendhan-v",
+      "slides": 7
+    },
+    {
       "id": "community-one-big-decision",
       "name": "Architecture decision, in one sitting",
       "description": "Get a team to decide one technical question: the context, the options side by side, the choice, its price, and when to look again.",
@@ -3747,6 +3783,15 @@
       }
     },
     {
+      "id": "community-required-column-backfill",
+      "name": "Backfill a required PostgreSQL column",
+      "description": "Plan a nullable-to-required schema migration on a live table. Coordinate writers, throttle the backfill and validate the constraint before enforcing it.",
+      "cat": "Database",
+      "author": "Moovendhan V",
+      "authorGithub": "moovendhan-v",
+      "slides": 7
+    },
+    {
       "id": "community-rest-api-design",
       "name": "REST API design",
       "description": "How to name addresses, pick a method and a status code, shape errors and stay friendly for years. A design guide that looks like a browser.",
@@ -4250,6 +4295,15 @@
       "author": "Moovendhan V",
       "authorGithub": "moovendhan-v",
       "slides": 7
+    },
+    {
+      "id": "community-stale-search-results",
+      "name": "Stop stale autocomplete results",
+      "description": "Use when a slower search overwrites a newer one. Reproduce the browser race, guard UI updates and test reversed response order.",
+      "cat": "Frontend",
+      "author": "Moovendhan V",
+      "authorGithub": "moovendhan-v",
+      "slides": 6
     },
     {
       "id": "community-startup-pitch",
@@ -5222,7 +5276,7 @@
         "Structure",
         "Comparison"
       ],
-      "templates": 325,
+      "templates": 331,
       "github": "moovendhan-v",
       "name": "Moovendhan V",
       "role": "Creator & maintainer",

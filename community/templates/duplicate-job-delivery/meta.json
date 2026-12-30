@@ -1,0 +1,16 @@
+{
+  "name": "Handle duplicate queue deliveries",
+  "description": "Pick this for a worker that applies the same event twice after a crash. Make a database update idempotent and prove it by replaying messages.",
+  "category": "Backend",
+  "author": { "github": "moovendhan-v", "name": "Moovendhan V" },
+  "look": {
+    "theme": "night",
+    "mode": "dark",
+    "accent": "#f4bd58",
+    "style": "blueprint",
+    "font": "plex",
+    "headingFont": "Azeret Mono",
+    "bgColor": "#19180e",
+    "textColor": "#fff5db"
+  }
+}

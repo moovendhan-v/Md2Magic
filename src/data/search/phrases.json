@@ -1,4 +1,10 @@
 {
+ "canary-rollback": "roll back a bad checkout deployment; failed payments after release; check for double charges during a canary",
+ "api-field-rename": "rename a JSON key safely; support old mobile app versions; contract tests for a breaking API change",
+ "offline-search-decision": "compare local and server search; find notes in airplane mode; architecture decision for on-device indexing",
+ "duplicate-job-delivery": "worker processed the same job twice; stop awarding points twice; idempotent consumer for at least once delivery",
+ "stale-search-results": "old suggestions replace newer results; typeahead shows the wrong matches; ajax replies arrive out of order",
+ "required-column-backfill": "make a nullable field mandatory; add a not null constraint without downtime; backfill existing rows in batches",
  "pitch": "raise money from investors; present a startup idea; funding round",
  "arch": "explain how our system is built; which parts talk to each other; system overview",
  "postmortem": "what went wrong and why; explain an outage to the team",

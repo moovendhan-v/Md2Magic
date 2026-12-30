@@ -128,6 +128,25 @@
       }
     },
     {
+      "id": "community-api-field-rename",
+      "name": "Rename an API field without breaking clients",
+      "description": "Plan a response field migration when installed clients still expect the old JSON key, with contract tests and a retirement checklist.",
+      "cat": "API",
+      "author": "Moovendhan V",
+      "authorGithub": "moovendhan-v",
+      "md": "---\noldKey: full_name\nnewKey: display_name\n---\n<!-- layout: center -->\n^ Profile API migration\n# A rename blanks the profile\nMove from ${oldKey} to ${newKey} while older apps stay online.\n\n---\n\n## A successful request hides the break\n\n```js old-client.js {2}\nconst profile = { display_name: \"River\" }\nconst label = profile.full_name ?? \"\"\n```\n\n> [!WARNING] HTTP 200 reaches the phone. The name on screen is empty.\n\nNote: Run the existing client against the proposed response. The old reader only understands the original field, so checking the status code misses the regression.\n\n---\n\n## Each version keeps its own contract\n\n| Field | GET /v1/me | GET /v2/me |\n| --- | --- | --- |\n| id | 42 | 42 |\n| ${oldKey} | River | Absent |\n| ${newKey} | Absent | River |\n\nNote: Both keys represent the same value in this example. Keep the v1 serializer unchanged and expose the renamed key on v2. A change in meaning needs its own migration plan.\n\n---\n\n## The new reader handles either response\n\n```js profile.js {2}\nfunction nameOf(profile) {\n  return profile.display_name ?? profile.full_name\n}\n```\n\nNote: Deploy this reader while the client still calls v1. Nullish coalescing keeps an intentional empty string intact. Treat a missing value in both fields as a contract failure.\n\n---\n\n## Contract tests protect both versions\n\n```js profile.test.js {3-4}\nconst v1 = await getProfile(\"/v1/me\")\nconst v2 = await getProfile(\"/v2/me\")\nexpect(v1).toEqual({ id: 42, full_name: \"River\" })\nexpect(v2).toEqual({ id: 42, display_name: \"River\" })\nexpect(nameOf(v1)).toBe(\"River\")\nexpect(nameOf(v2)).toBe(\"River\")\n```\n\nNote: Seed a test account and use a helper that fetches its profile. These checks catch a renamed key even when the fallback still produces the right label. Run the oldest supported client against v1 too.\n\n---\n\n## Move readers before retiring v1\n\n:::timeline style=h\n- Pilot | Switch a small group to v2\n- Expand | Check blank names and errors\n- Retire | Confirm v1 callers have migrated\n:::\n\nNote: Switch affected clients back to v1 if blank names increase. Check logs across the supported client update cycle and honour the published support window before shutting down v1.\n\n---\n\n<!-- layout: statement -->\n^ Release check\n# Both clients must show the same name\n",
+      "stars": 0,
+      "community": true,
+      "look": {
+        "theme": "slate",
+        "mode": "light",
+        "accent": "#2849be",
+        "font": "plex",
+        "style": "circuit",
+        "headingFont": "IBM Plex Sans"
+      }
+    },
+    {
       "id": "community-api-keys-done-right",
       "name": "API keys for your customers",
       "description": "Your customers want to use your API. Make keys that can be recognised, limited, changed without downtime and blocked in a minute.",
@@ -1029,6 +1048,25 @@
         "bgColor": "#ffe3d1",
         "textColor": "#1c0f08",
         "headingFont": "Luckiest Guy"
+      }
+    },
+    {
+      "id": "community-canary-rollback",
+      "name": "Canary rollback for failed payments",
+      "description": "Walk an on-call team through a checkout error spike, a safe traffic rollback and checks for missing or duplicate charges.",
+      "cat": "DevOps",
+      "author": "Moovendhan V",
+      "authorGithub": "moovendhan-v",
+      "md": "---\nstable: v41\ncanary: v42\n---\n<!-- layout: center -->\n^ Checkout incident drill\n# Checkout failures spike on the canary\nHow we pulled ${canary} from rotation and checked every affected order.\n\n---\n\n^ Five-minute sample\n## The error rate jumps on ${canary}\n\n| Build | Attempts | Errors | Error rate |\n| --- | --- | --- | --- |\n| Stable ${stable} | 9,000 | 9 | 0.1% |\n| Canary ${canary} | 1,000 | 40 | 4.0% |\n\n> [!WARNING] Pause the rollout. Some requests timed out after the bank approved payment.\n\nNote: These are example counts from the same window. Compare rates by build, then trace a failed request to see whether the payment provider already accepted it.\n\n---\n\n## The stable build can take over\n\n:::cards style=outline cols=3\n- database | Data | ${stable} reads orders written by ${canary}.\n- lightning | Capacity | Stable instances can handle all requests.\n- shield-check | Retries | Both builds reuse the same payment key.\n:::\n\nNote: Check schema changes, available capacity and the provider’s record of each payment key. If any check fails, keep the rollout paused and ask the incident lead for a safe recovery path.\n\n---\n\n## New traffic returns to ${stable}\n\n:::flow style=steps\n- git-branch | Route | Set the canary weight to zero.\n- clock | Drain | Let active requests finish.\n- chart-line-up | Confirm | Check traffic by build.\n:::\n\nNote: Keep the canary logs for diagnosis. Once the traffic change propagates, confirm that no new checkout requests reach the canary.\n\n---\n\n## A timeout can hide a charge\n\n| Provider record | Order record | Next step |\n| --- | --- | --- |\n| Paid | Pending | Confirm the existing payment |\n| Paid | Complete | Leave the order alone |\n| Unknown | Pending | Hold and reconcile |\n\nNote: Match provider and order records by payment key. A timeout alone never authorizes a second charge. Escalate unresolved cases to the payments team.\n\n---\n\n## The recovery checks pass\n\n:::stats style=boxed\n- 0.1% | Errors after rollback\n- 1 | Charge per test order\n- 0 | Unresolved attempts\n:::\n\nNote: In this drill, ten of the next ten thousand requests failed, matching the stable baseline. Verify a test receipt, then reconcile every affected attempt before closing the incident.\n\n---\n\n<!-- layout: statement -->\n^ Incident exit criteria\n# Check the orders before declaring recovery\n",
+      "stars": 0,
+      "community": true,
+      "look": {
+        "theme": "night",
+        "mode": "dark",
+        "accent": "#ffb665",
+        "font": "mono",
+        "style": "console",
+        "headingFont": "JetBrains Mono"
       }
     },
     {
@@ -2431,6 +2469,27 @@
           "items[title,text]"
         ],
         "description": "Disaster-recovery options compared, cost rising left to right. Strategy in the first cell, RTO/RPO in the second."
+      }
+    },
+    {
+      "id": "community-duplicate-job-delivery",
+      "name": "Handle duplicate queue deliveries",
+      "description": "Pick this for a worker that applies the same event twice after a crash. Make a database update idempotent and prove it by replaying messages.",
+      "cat": "Backend",
+      "author": "Moovendhan V",
+      "authorGithub": "moovendhan-v",
+      "md": "<!-- layout: center -->\n^ Worker reliability\n# One purchase earned points twice\nMaking a rewards consumer safe to retry\n---\n## The crash happens after commit\n:::flow style=pipeline\n- envelope | Receive | Purchase P42\n- database | Commit | Add 20 points\n- warning | Crash | No acknowledgement\n- arrow-clockwise | Redeliver | Same purchase\n:::\nNote: In an at-least-once queue the broker can send the same message again. Moving the acknowledgement before the commit risks losing points instead.\n---\n## Identify the purchase across retries\n:::cards cols=3\n- receipt | Purchase ID | Stays the same across deliveries\n- users | Customer ID | One customer can buy twice\n- clock | Attempt ID | Changes on every retry\n:::\nNote: Here each purchase earns one award. Use a unique purchase ID on the rewards ledger. If refunds are separate events, give them separate identities.\n---\n## Only new ledger rows earn points\n```sql award.sql\nWITH earned AS (\n  INSERT INTO awards (purchase_id, user_id, points)\n  VALUES ($1, $2, $3)\n  ON CONFLICT (purchase_id) DO NOTHING\n  RETURNING user_id, points\n)\nUPDATE accounts AS a\nSET balance = a.balance + e.points\nFROM earned AS e WHERE a.id = e.user_id;\n```\nNote: PostgreSQL runs this as one statement. Require a unique non-null purchase ID and a foreign key to an existing account. Acknowledge only after the transaction commits. External actions need their own delivery guarantees.\n---\n## Prove the balance survives redelivery\n| Test from zero | Award rows | Balance |\n| --- | --- | --- |\n| P42 delivered twice | 1 | 20 |\n| Two workers race on P42 | 1 | 20 |\n| P42 and P43 each earn 20 | 2 | 40 |\nNote: In the first test stop the worker immediately after commit and let the queue redeliver. Check both the ledger and the account after the retry.\n---\n<!-- layout: statement -->\n# Count purchases once, however often messages arrive\n",
+      "stars": 0,
+      "community": true,
+      "look": {
+        "theme": "night",
+        "mode": "dark",
+        "accent": "#f4bd58",
+        "style": "blueprint",
+        "font": "plex",
+        "headingFont": "Azeret Mono",
+        "bgColor": "#19180e",
+        "textColor": "#fff5db"
       }
     },
     {
@@ -4940,6 +4999,25 @@
       }
     },
     {
+      "id": "community-offline-search-decision",
+      "name": "Offline search architecture decision",
+      "description": "Choose between a server index and on-device search for private field notes, then test edits, deletions and cold starts in airplane mode.",
+      "cat": "Architecture",
+      "author": "Moovendhan V",
+      "authorGithub": "moovendhan-v",
+      "md": "---\nsample: Cedar Ridge\nrenamed: Birch Creek\n---\n<!-- layout: center -->\n^ Architecture decision · Field notes\n# Search must work without a signal\nA local index keeps private notes searchable after a restart.\n\n---\n\n## A saved note disappears from search\n\n:::flow style=pipeline\n- pencil | Save | Write “${sample}” on the trail.\n- globe | Disconnect | Switch to airplane mode.\n- magnifying-glass | Search | The server request fails.\n:::\n\nNote: Open the note directly to confirm the device saved it. Searching for the same title then isolates the network dependency in the search path.\n\n---\n\n## The constraints favour an on-device index\n\n| Requirement | Server only | On device |\n| --- | --- | --- |\n| Search after offline restart | Fails | Works |\n| Note text stays local | No | Yes |\n| Phone storage | Notes | Notes and index |\n\nNote: The team accepts extra disk usage because field staff need the entire notebook offline. Measure that cost on the oldest supported phone.\n\n---\n\n## One transaction keeps results current\n\n:::cards style=iconLeft cols=3\n- pencil | Save | Write the note and index its words.\n- arrows-clockwise | Edit | Replace the old terms for that note ID.\n- trash | Delete | Remove both the note and its terms.\n:::\n\n> [!TIP] Roll back both writes if either one fails.\n\nNote: Put the notes and the full-text index in the same local database. Use one transaction per change. Keep the index rebuildable from saved notes.\n\n---\n\n## Airplane mode exposes stale results\n\n| Action | Search | Expected matches |\n| --- | --- | --- |\n| Restart offline | ${sample} | One |\n| Rename the note | ${sample} | Zero |\n| Search again | ${renamed} | One |\n| Delete and restart | ${renamed} | Zero |\n\nNote: Start with the original title and a blank body. Rename the note to the second title while offline. Use a fresh notebook so no other note contains either phrase.\n\n---\n\n## The device sets the limits\n\n### Before release\n- Load the largest supported notebook.\n- Measure cold search time and index size.\n- Confirm search sends no network requests.\n\n|||\n\n### Revisit the decision when\n- Index growth exceeds the storage budget.\n- Search slows on the oldest supported phone.\n- Teams need to share notebooks.\n\nNote: Agree on limits with the mobile team before testing. Record the device, notebook size and measurements so a later team can repeat the comparison.\n\n---\n\n<!-- layout: statement -->\n^ Acceptance test\n# Find the latest edit in airplane mode\n",
+      "stars": 0,
+      "community": true,
+      "look": {
+        "theme": "stone",
+        "mode": "light",
+        "accent": "#12664d",
+        "font": "geist",
+        "style": "contour",
+        "headingFont": "Geist"
+      }
+    },
+    {
       "id": "community-one-big-decision",
       "name": "Architecture decision, in one sitting",
       "description": "Get a team to decide one technical question: the context, the options side by side, the choice, its price, and when to look again.",
@@ -6108,6 +6186,27 @@
       }
     },
     {
+      "id": "community-required-column-backfill",
+      "name": "Backfill a required PostgreSQL column",
+      "description": "Plan a nullable-to-required schema migration on a live table. Coordinate writers, throttle the backfill and validate the constraint before enforcing it.",
+      "cat": "Database",
+      "author": "Moovendhan V",
+      "authorGithub": "moovendhan-v",
+      "md": "<!-- layout: center -->\n^ Database migration\n# Add a required column in stages\nKeep orders flowing while older rows catch up\n---\n## Old writers need a transition\n:::flow style=steps\n- plus | Expand | Add a nullable currency column\n- pencil | Deploy | Write currency for every new order\n- magnifying-glass | Check | Find any remaining old writers\n:::\nNote: During rollout readers tolerate missing currency. Check background imports as well as the main service. Wait for old writers to drain before tightening the rule.\n---\n## Backfill small ranges from trusted data\n```sql batch.sql\nUPDATE orders AS o\nSET currency = p.currency\nFROM payments AS p\nWHERE o.payment_id = p.id\n  AND o.id >= $1 AND o.id < $2\n  AND o.currency IS NULL;\n```\nNote: This example assumes a single authoritative payment per order. Commit one range at a time and save progress after commit. Investigate missing payments separately.\n---\n## Let production decide the pace\n| Signal | Action |\n| --- | --- |\n| Replica lag rises | Pause and let replicas catch up |\n| Order writes slow down | Shrink the next batch |\n| Missing source currency | Queue for manual reconciliation |\nNote: Agree on thresholds with the on-call team before starting. A pause leaves the service running on its compatible reader.\n---\n## Validate before enforcing the final rule\n```sql migration.sql\nALTER TABLE orders ADD CONSTRAINT currency_present\n  CHECK (currency IS NOT NULL) NOT VALID;\n\nALTER TABLE orders VALIDATE CONSTRAINT currency_present;\n\nALTER TABLE orders ALTER COLUMN currency SET NOT NULL;\n```\nNote: Run each step in its own transaction with a short lock timeout. The check blocks new nulls immediately. A validated check lets modern PostgreSQL avoid a second table scan during SET NOT NULL. Brief exclusive locks still apply.\n---\n## Test both sides of the constraint\n### Must succeed\n- A new order supplies a currency.\n- An old order reads its original currency.\n|||\n### Must fail\n- An insert omits currency.\n- An update replaces currency with null.\nNote: Run these cases against a staging copy. Before removing the read fallback, verify that no production rows are missing currency.\n---\n<!-- layout: statement -->\n# Enforce only what every writer can supply\n",
+      "stars": 0,
+      "community": true,
+      "look": {
+        "theme": "stone",
+        "mode": "light",
+        "accent": "#076955",
+        "style": "ledger",
+        "font": "editorial",
+        "headingFont": "Alegreya Sans",
+        "bgColor": "#f1f8ef",
+        "textColor": "#112f26"
+      }
+    },
+    {
       "id": "community-rest-api-design",
       "name": "REST API design",
       "description": "How to name addresses, pick a method and a status code, shape errors and stay friendly for years. A design guide that looks like a browser.",
@@ -6897,6 +6996,27 @@
         "accent": "#059669",
         "headingFont": "Work Sans",
         "nums": false
+      }
+    },
+    {
+      "id": "community-stale-search-results",
+      "name": "Stop stale autocomplete results",
+      "description": "Use when a slower search overwrites a newer one. Reproduce the browser race, guard UI updates and test reversed response order.",
+      "cat": "Frontend",
+      "author": "Moovendhan V",
+      "authorGithub": "moovendhan-v",
+      "md": "<!-- layout: center -->\n^ Frontend debugging\n# The search box goes backwards\nWhy typing “cat” brings back results for “ca”\n---\n## Two requests finish in reverse\n:::timeline style=h\n- 0 ms | Send “ca”\n- 90 ms | Send “cat”\n- 180 ms | Show “cat”\n- 410 ms | “ca” replaces it\n:::\nNote: Use the network panel to capture a fast second request behind a slow first one. These example times measure elapsed time since the first keystroke.\n---\n## Debouncing still leaves a race\n### Fewer requests\n- Wait for a pause before sending.\n- A slow request can still be running.\n|||\n### One current result\n- Mark each edit with a new number.\n- Only the latest number may update the screen.\nNote: Ask what happens when the user clears the box before the previous request returns.\n---\n## Guard both success and failure\n```ts search.ts {3|4|7|9}\nlet latest = 0;\nasync function search(text: string) {\n  const request = ++latest;\n  if (!text) return showResults([]);\n  try {\n    const rows = await lookup(text);\n    if (request === latest) showResults(rows);\n  } catch (error) {\n    if (request === latest) showError(error);\n  }\n}\n```\nNote: Keep the counter private to one search box. Advance it on every edit, including a clear. Apply the same guard to any loading indicator.\n---\n## Complete the older request last\n| First request | Later edit | Expected screen |\n| --- | --- | --- |\n| Delayed success | “cat” succeeds | Cat results |\n| Delayed error | “cat” succeeds | No error banner |\n| Delayed success | Clear input | Empty list |\nNote: Hold the first promise in a test, complete the second, then release the first. Verify the screen after both promises settle.\n---\n<!-- layout: statement -->\n# The latest edit owns the screen\n",
+      "stars": 0,
+      "community": true,
+      "look": {
+        "theme": "slate",
+        "mode": "light",
+        "accent": "#085abb",
+        "style": "metro",
+        "font": "geist",
+        "headingFont": "Spline Sans",
+        "bgColor": "#eff7ff",
+        "textColor": "#0a2641"
       }
     },
     {
@@ -8441,7 +8561,7 @@
         "Structure",
         "Comparison"
       ],
-      "templates": 325,
+      "templates": 331,
       "github": "moovendhan-v",
       "name": "Moovendhan V",
       "role": "Creator & maintainer",
