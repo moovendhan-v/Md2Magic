@@ -1,0 +1,14 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // Files only, and no code on the server. Cloudflare does not charge for requests to files.
+  "name": "md2video",
+  "compatibility_date": "2026-12-01",
+  // The second address is for people who come from Md2Magic. A deployment removes every address that is not in this list.
+  "routes": [
+    { "pattern": "md2video.cybertechmind.com", "custom_domain": true },
+    { "pattern": "video.md2magic.cybertechmind.com", "custom_domain": true }
+  ],
+  "workers_dev": true,
+  "preview_urls": true,
+  "assets": { "directory": "dist", "not_found_handling": "single-page-application" }
+}

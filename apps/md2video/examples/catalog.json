@@ -1,0 +1,71 @@
+{
+  "Art/print-studio": {
+    "about": "Run a craft workshop with a materials checklist, a technique demonstration and two results to compare."
+  },
+  "Coding/bug-fix": {
+    "about": "Explain why a JavaScript default overwrites zero and verify the fix with edge-case assertions."
+  },
+  "Engineering/api-migration": {
+    "about": "Migrate clients to a renamed API field while keeping the old response working during the transition.",
+    "like": "rename field; backward compatibility; breaking change; deprecate old API; versioning"
+  },
+  "Engineering/design-decision": {
+    "about": "Compare inline and queued file exports, explain the trade-offs and test the decision under failure.",
+    "like": "architecture decision record; ADR; weigh design tradeoffs; compare alternatives"
+  },
+  "Engineering/flaky-test": {
+    "about": "Diagnose a flaky Playwright test, replace a fixed delay with a retrying assertion and stress-test the fix.",
+    "like": "intermittent CI failure; Playwright; fixed sleep; test timing; flaky tests; random failures"
+  },
+  "Engineering/memory-leak": {
+    "about": "Trace a browser memory leak to a lingering event listener and verify that closed panels are released.",
+    "like": "memory keeps growing; heap; browser cleanup; remove event listeners; detached DOM; unmount"
+  },
+  "Engineering/rollback": {
+    "about": "Walk responders through a failed canary release, safe traffic rollback and checks for recovery.",
+    "like": "roll back a deployment; undo a bad release; canary; production errors; incident response"
+  },
+  "Engineering/slow-query": {
+    "about": "Investigate a slow PostgreSQL query and compare execution plans before and after adding a composite index.",
+    "like": "database performance; EXPLAIN ANALYZE; SQL; Postgres; slow queries; composite index; latency"
+  },
+  "Events/film-festival": {
+    "about": "Promote a local event with a programme, screening times and instructions for getting tickets."
+  },
+  "Finance/rainy-day": {
+    "about": "Turn a sample expense into a savings goal and compare weekly contributions against time to reach it."
+  },
+  "Food/recipe": {
+    "about": "Teach a recipe with measured ingredients, prep steps and a bottom-to-top assembly sequence."
+  },
+  "Mystery/night-train": {
+    "about": "Turn conflicting testimony and a timetable into a mystery that pauses for viewers to solve."
+  },
+  "Product/product-launch": {
+    "about": "Introduce a product by showing a familiar mix-up, how the product prevents it and what to try first."
+  },
+  "Sci-fi/signal": {
+    "about": "Build a science fiction cliffhanger from a strange signal, a lost crew and a radio exchange."
+  },
+  "Science/moon-phases": {
+    "about": "Explain a repeating natural phenomenon and guide viewers through a hands-on science demonstration."
+  },
+  "Sports/race-recap": {
+    "about": "Recap a race with split times, key moves and a finish decided by a narrow margin."
+  },
+  "Travel/city-walk": {
+    "about": "Plan a walking itinerary with timed stops, photo prompts and a choice of return routes."
+  },
+  "Wellness/sound-break": {
+    "about": "Lead a quiet listening exercise with timed pauses for noticing sounds near and far."
+  },
+  "cloud-architecture": {
+    "about": "Explain an AWS order pipeline and how a queue protects purchases during peaks."
+  },
+  "sign-in": {
+    "about": "Trace a sign-in request from the browser to the server and back with a sequence diagram."
+  },
+  "workflow": {
+    "about": "Show how a change moves from an idea through review, tests and release."
+  }
+}

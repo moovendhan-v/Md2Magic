@@ -1,0 +1,233 @@
+[
+ {
+  "id": "aws-web-app",
+  "name": "Three-tier web app",
+  "group": "AWS",
+  "about": "Load balancer, app servers and a database in a VPC",
+  "source": "diagram architecture\ndirection right\n\nusers \"Users\" [icon: users]\ndns \"Route 53\" [icon: aws-route53]\n\ngroup aws \"AWS Cloud\" [icon: cloud, color: #f59e0b] {\n  cdn \"CloudFront\" [icon: aws-cloudfront]\n  assets \"Static assets\" [icon: aws-s3]\n  group vpc \"VPC\" [icon: aws-vpc, color: #8b5cf6] {\n    group public \"Public subnet\" [icon: web, color: #22c55e] {\n      alb \"Load Balancer\" [icon: aws-elb]\n    }\n    group private \"Private subnet\" [icon: lock, color: #0ea5e9] {\n      app \"App servers\" [icon: aws-ec2]\n      cache \"ElastiCache\" [icon: aws-elasticache]\n      db \"RDS\" [icon: aws-rds]\n    }\n  }\n}\n\n1. users -> dns\n2. users -> cdn : HTTPS\n3a. cdn -> assets\n3b. cdn -> alb\n4. alb -> app\n5a. app -> cache\n5b. app -> db"
+ },
+ {
+  "id": "aws-event-driven",
+  "name": "Event-driven orders",
+  "group": "AWS",
+  "about": "One event, three services that react to it",
+  "source": "diagram architecture\ndirection right\n\ngroup aws \"AWS Cloud\" [icon: cloud] {\n  gateway \"Amazon API Gateway\" [icon: aws-api-gateway]\n  create \"AWS Lambda | Create order\" [icon: aws-lambda]\n  bus \"Amazon EventBridge\" [icon: aws-eventbridge]\n  stock \"AWS Lambda | Update inventory\" [icon: aws-lambda]\n  notify \"Amazon SNS | Notify subscribers\" [icon: aws-sns]\n  stream \"Amazon Kinesis | Stream order data\" [icon: aws-kinesis]\n}\n\ngateway -> create\ncreate -> bus : OrderCreated\nbus -> stock\nbus -> notify\nbus -> stream"
+ },
+ {
+  "id": "aws-bulk-notifications",
+  "name": "Bulk notifications",
+  "group": "AWS",
+  "about": "Send email, SMS and push to a long list, with a queue for what fails",
+  "source": "diagram architecture\ndirection right\n\ngroup aws \"AWS Cloud\" [icon: cloud] {\n  list \"Amazon S3 | Recipient CSV\" [icon: aws-s3]\n  split \"AWS Lambda | Queue recipients\" [icon: aws-lambda]\n  queue \"Amazon SQS | Delivery queue\" [icon: aws-sqs]\n  send \"AWS Lambda | Send messages\" [icon: aws-lambda]\n  email \"Amazon SES | Email\" [icon: aws-ses]\n  sms \"Amazon SNS | SMS\" [icon: aws-sns]\n  push \"Amazon SNS | Mobile push\" [icon: aws-sns]\n  dead \"Dead-letter queue\" [icon: aws-sqs]\n}\n\nlist -> split -> queue -> send\nsend -> email\nsend -> sms\nsend -> push\nqueue --> dead : After retries"
+ },
+ {
+  "id": "aws-serverless",
+  "name": "Serverless API",
+  "group": "AWS",
+  "about": "API Gateway, Lambda and DynamoDB, with emails sent in the background",
+  "source": "diagram architecture\ndirection right\n\napp \"Web app\" [icon: web]\n\ngroup aws \"AWS Cloud\" [icon: cloud, color: #f59e0b] {\n  api \"API Gateway\" [icon: aws-api-gateway]\n  auth \"Cognito\" [icon: aws-cognito]\n  orders \"Orders\" [icon: aws-lambda]\n  table \"Orders table\" [icon: aws-dynamodb]\n  events \"Order events\" [icon: aws-sqs]\n  mailer \"Mailer\" [icon: aws-lambda]\n  ses \"SES\" [icon: aws-ses]\n}\n\n1. app -> api : HTTPS\n2a. api -> auth : verify\n2b. api -> orders\n3a. orders -> table\n3b. orders --> events : order.created\n4. events --> mailer\n5. mailer -> ses"
+ },
+ {
+  "id": "aws-containers",
+  "name": "Containers on Fargate",
+  "group": "AWS",
+  "about": "Two ECS services behind a load balancer, with a queue and Aurora",
+  "source": "diagram architecture\ndirection right\n\nusers \"Users\" [icon: users]\n\ngroup aws \"AWS Cloud\" [icon: cloud, color: #f59e0b] {\n  waf \"WAF\" [icon: aws-waf]\n  registry \"ECR\" [icon: aws-ecr]\n  jobs \"Jobs\" [icon: aws-sqs]\n  logs \"CloudWatch\" [icon: aws-cloudwatch]\n  group vpc \"VPC\" [icon: aws-vpc, color: #8b5cf6] {\n    group public \"Public subnet\" [icon: web, color: #22c55e] {\n      alb \"Load Balancer\" [icon: aws-elb]\n    }\n    group private \"Private subnet\" [icon: lock, color: #0ea5e9] {\n      api \"API service\" [icon: aws-fargate]\n      worker \"Worker\" [icon: aws-fargate]\n      db \"Aurora\" [icon: aws-aurora]\n    }\n  }\n}\n\n1. users -> waf : HTTPS\n2. waf -> alb\n3. alb -> api\n4a. api -> db\n4b. api --> jobs : enqueue\n5. jobs --> worker\n6. worker -> db\nregistry --> api : image\nworker --> logs"
+ },
+ {
+  "id": "aws-eks",
+  "name": "EKS platform",
+  "group": "AWS",
+  "about": "A Kubernetes cluster with managed data services beside it",
+  "source": "diagram architecture\ndirection right\n\nusers \"Users\" [icon: users]\n\ngroup aws \"AWS Cloud\" [icon: cloud, color: #f59e0b] {\n  alb \"Load Balancer\" [icon: aws-elb]\n  group cluster \"EKS cluster\" [icon: aws-eks, color: #326ce5] {\n    ingress \"Ingress\" [icon: k8s-ingress]\n    group shop \"shop\" [icon: k8s-namespace, color: #0ea5e9] {\n      web \"Web\" [icon: k8s-deployment]\n      orders \"Orders\" [icon: k8s-deployment]\n      catalog \"Catalog\" [icon: k8s-deployment]\n    }\n  }\n  db \"Aurora\" [icon: aws-aurora]\n  search \"OpenSearch\" [icon: aws-opensearch]\n  events \"MSK\" [icon: aws-msk]\n}\n\n1. users -> alb : HTTPS\n2. alb -> ingress\n3. ingress -> web\n4a. web -> orders\n4b. web -> catalog\n5a. orders -> db\n5b. orders --> events : order.placed\n5c. catalog -> search"
+ },
+ {
+  "id": "aws-events",
+  "name": "Event-driven services",
+  "group": "AWS",
+  "about": "One event bus, many listeners, and a queue for failures",
+  "source": "diagram architecture\ndirection right\n\ngroup aws \"AWS Cloud\" [icon: cloud, color: #f59e0b] {\n  orders \"Orders\" [icon: aws-lambda]\n  payments \"Payments\" [icon: aws-lambda]\n  bus \"EventBridge\" [icon: aws-eventbridge]\n  stock \"Stock queue\" [icon: aws-sqs]\n  notify \"Notifications\" [icon: aws-sns]\n  flow \"Refund flow\" [icon: aws-step-functions]\n  stockfn \"Update stock\" [icon: aws-lambda]\n  table \"Inventory\" [icon: aws-dynamodb]\n  failed \"Failed messages\" [icon: aws-sqs, color: #ef4444]\n}\nemail \"Email\" [icon: mail]\n\n1a. orders --> bus : order.placed\n1b. payments --> bus : payment.failed\n2a. bus --> stock\n2b. bus --> notify\n2c. bus --> flow\n3a. stock --> stockfn\n4a. stockfn -> table\n4b. stockfn --> failed : after 3 tries\n3b. notify -> email"
+ },
+ {
+  "id": "aws-data",
+  "name": "Data lake",
+  "group": "AWS",
+  "about": "Streams and files into S3, queried with Athena and Redshift",
+  "source": "diagram architecture\ndirection right\n\napps \"Apps\" [icon: services]\nfiles \"Partner files\" [icon: file]\n\ngroup aws \"AWS Cloud\" [icon: cloud, color: #f59e0b] {\n  stream \"Kinesis\" [icon: aws-kinesis]\n  group lake \"Data lake\" [icon: storage, color: #22c55e] {\n    raw \"Raw\" [icon: aws-s3]\n    etl \"Glue\" [icon: aws-glue]\n    clean \"Curated\" [icon: aws-s3]\n  }\n  athena \"Athena\" [icon: aws-athena]\n  warehouse \"Redshift\" [icon: aws-redshift]\n}\nteam \"Analysts\" [icon: users]\n\napps --> stream : events\nstream --> raw\nfiles -> raw\nraw -> etl\netl -> clean\nclean -> athena\nclean -> warehouse\nathena -> team\nwarehouse -> team"
+ },
+ {
+  "id": "aws-rag",
+  "name": "AI assistant (RAG)",
+  "group": "AWS",
+  "about": "Answers from your own documents with Bedrock and OpenSearch",
+  "source": "diagram architecture\ndirection right\n\nuser \"User\" [icon: user]\n\ngroup aws \"AWS Cloud\" [icon: cloud, color: #f59e0b] {\n  api \"API Gateway\" [icon: aws-api-gateway]\n  chat \"Chat\" [icon: aws-lambda]\n  history \"Chat history\" [icon: aws-dynamodb]\n  model \"Bedrock\" [icon: aws-bedrock]\n  vectors \"Vector search\" [icon: aws-opensearch]\n  group ingest \"Ingestion\" [icon: workflow, color: #22c55e] {\n    docs \"Documents\" [icon: aws-s3]\n    index \"Split and embed\" [icon: aws-lambda]\n  }\n}\n\n1. user -> api : question\n2. api -> chat\n3. chat -> history\n4. chat -> vectors : find passages\n5. chat -> model : prompt\n6. docs --> index : on upload\n7. index -> vectors"
+ },
+ {
+  "id": "aws-static-site",
+  "name": "Static site with CI/CD",
+  "group": "AWS",
+  "about": "A site on S3 and CloudFront, built and published on every push",
+  "source": "diagram architecture\ndirection right\n\ndev \"Developer\" [icon: user]\nrepo \"GitHub\" [icon: github]\nvisitors \"Visitors\" [icon: users]\n\ngroup aws \"AWS Cloud\" [icon: cloud, color: #f59e0b] {\n  group delivery \"Delivery\" [icon: workflow, color: #6366f1] {\n    pipeline \"CodePipeline\" [icon: aws-codepipeline]\n    build \"CodeBuild\" [icon: aws-codebuild]\n  }\n  group hosting \"Hosting\" [icon: web, color: #22c55e] {\n    dns \"Route 53\" [icon: aws-route53]\n    waf \"WAF\" [icon: aws-waf]\n    cdn \"CloudFront\" [icon: aws-cloudfront]\n    cert \"Certificate\" [icon: aws-certificate]\n    site \"Site bucket\" [icon: aws-s3]\n  }\n}\n\ndev -> repo : push\nrepo -> pipeline\npipeline -> build\nbuild -> site : publish\nbuild --> cdn : invalidate\nvisitors -> dns\ndns -> waf\nwaf -> cdn\ncert --> cdn : TLS\ncdn -> site"
+ },
+ {
+  "id": "aws-multi-region",
+  "name": "Multi-region failover",
+  "group": "AWS",
+  "about": "Two regions with a replicated database and DNS failover",
+  "source": "diagram architecture\ndirection right\n\nusers \"Users\" [icon: users]\ndns \"Route 53\" [icon: aws-route53]\n\ngroup primary \"Primary: us-east-1\" [icon: cloud, color: #22c55e] {\n  alb1 \"Load Balancer\" [icon: aws-elb]\n  app1 \"App\" [icon: aws-ecs]\n  db1 \"Aurora writer\" [icon: aws-aurora]\n  files1 \"Files\" [icon: aws-s3]\n}\n\ngroup standby \"Standby: eu-west-1\" [icon: cloud, color: #f59e0b] {\n  alb2 \"Load Balancer\" [icon: aws-elb]\n  app2 \"App\" [icon: aws-ecs]\n  db2 \"Aurora replica\" [icon: aws-aurora]\n  files2 \"Files\" [icon: aws-s3]\n}\n\nusers -> dns\ndns -> alb1 : healthy\ndns --> alb2 : failover\nalb1 -> app1\napp1 -> db1\napp1 -> files1\nalb2 -> app2\napp2 -> db2\napp2 -> files2\ndb1 --> db2 : replicate\nfiles1 --> files2 : replicate"
+ },
+ {
+  "id": "aws-order-pipeline",
+  "name": "Order processing pipeline",
+  "group": "AWS",
+  "about": "Step Functions run payment, stock and shipping, with alerts on failure",
+  "source": "diagram architecture\ndirection right\n\nshop \"Shop\" [icon: web]\nstripe \"Stripe\" [icon: stripe]\n\ngroup aws \"AWS Cloud\" [icon: cloud, color: #f59e0b] {\n  api \"API Gateway\" [icon: aws-api-gateway]\n  flow \"Order workflow\" [icon: aws-step-functions]\n  group steps \"Steps\" [icon: function, color: #ec4899] {\n    pay \"Take payment\" [icon: aws-lambda]\n    stock \"Reserve stock\" [icon: aws-lambda]\n    ship \"Book shipping\" [icon: aws-lambda]\n  }\n  orders \"Orders\" [icon: aws-dynamodb]\n  failed \"Failed orders\" [icon: aws-sqs]\n  alerts \"Alerts\" [icon: aws-sns]\n}\n\n1. shop -> api : POST /orders\n2. api -> flow : start\n3a. flow -> pay\n3b. flow -> stock\n3c. flow -> ship\n4a. pay -> stripe\n4b. stock -> orders\n4c. ship -> orders\nflow --> failed : on failure\nfailed --> alerts"
+ },
+ {
+  "id": "aws-observability",
+  "name": "Monitoring and alerting",
+  "group": "AWS",
+  "about": "Logs, metrics and an audit trail, with alerts to the team on call",
+  "source": "diagram architecture\ndirection right\n\ngroup workloads \"Workloads\" [icon: services, color: #0ea5e9] {\n  ecs \"Services\" [icon: aws-ecs]\n  fn \"Functions\" [icon: aws-lambda]\n  db \"RDS\" [icon: aws-rds]\n}\n\ngroup observe \"Observability\" [icon: cloud, color: #f59e0b] {\n  metrics \"CloudWatch\" [icon: aws-cloudwatch]\n  trail \"CloudTrail\" [icon: aws-cloudtrail]\n  archive \"Log archive\" [icon: aws-s3]\n  search \"OpenSearch\" [icon: aws-opensearch]\n  rules \"EventBridge\" [icon: aws-eventbridge]\n  topic \"Alarms\" [icon: aws-sns]\n}\n\noncall \"On call\" [icon: mobile]\nanalyst \"Security team\" [icon: shield]\n\necs --> metrics : logs\nfn --> metrics : logs\ndb --> metrics : metrics\nworkloads --> trail : API calls\nmetrics --> search : stream\ntrail --> archive\ntrail --> rules\nmetrics --> topic : alarm\nrules --> topic\ntopic --> oncall\nanalyst -> search"
+ },
+ {
+  "id": "azure-web-app",
+  "name": "Web app",
+  "group": "Azure",
+  "about": "Front Door, App Service and SQL, with secrets in Key Vault",
+  "source": "diagram architecture\ndirection right\n\nusers \"Users\" [icon: users]\n\ngroup azure \"Azure\" [icon: cloud, color: #0078d4] {\n  door \"Front Door\" [icon: azure-front-door]\n  files \"Storage Account\" [icon: azure-storage]\n  group vnet \"Virtual network\" [icon: azure-vnet, color: #0ea5e9] {\n    app \"App Service\" [icon: azure-app-service]\n    cache \"Cache for Redis\" [icon: azure-redis]\n    db \"SQL Database\" [icon: azure-sql-database]\n  }\n  vault \"Key Vault\" [icon: azure-key-vault]\n  insights \"Application Insights\" [icon: azure-app-insights]\n}\n\n1. users -> door : HTTPS\n2a. door -> files : static files\n2b. door -> app\n3a. app -> cache\n3b. app -> db\napp -> vault : secrets\napp --> insights"
+ },
+ {
+  "id": "azure-aks",
+  "name": "Microservices on AKS",
+  "group": "Azure",
+  "about": "An AKS cluster with Service Bus, Cosmos DB and API Management",
+  "source": "diagram architecture\ndirection right\n\nclients \"Clients\" [icon: users]\n\ngroup azure \"Azure\" [icon: cloud, color: #0078d4] {\n  apim \"API Management\" [icon: azure-api-management]\n  registry \"Container Registry\" [icon: azure-container-registry]\n  group vnet \"Virtual network\" [icon: azure-vnet, color: #0ea5e9] {\n    gateway \"Application Gateway\" [icon: azure-application-gateway]\n    group aks \"AKS cluster\" [icon: azure-aks, color: #326ce5] {\n      orders \"Orders\" [icon: k8s-deployment]\n      billing \"Billing\" [icon: k8s-deployment]\n    }\n  }\n  bus \"Service Bus\" [icon: azure-service-bus]\n  cosmos \"Cosmos DB\" [icon: azure-cosmos-db]\n  sql \"SQL Database\" [icon: azure-sql-database]\n}\n\n1. clients -> apim : HTTPS\n2. apim -> gateway\n3a. gateway -> orders\n3b. gateway -> billing\n4a. orders -> cosmos\n4b. orders --> bus : order.placed\n5. bus --> billing\n4c. billing -> sql\nregistry --> orders : image"
+ },
+ {
+  "id": "azure-events",
+  "name": "Event processing",
+  "group": "Azure",
+  "about": "Event Hubs into Functions, stored in Cosmos DB and watched live",
+  "source": "diagram architecture\ndirection right\n\ndevices \"Devices\" [icon: mobile]\n\ngroup azure \"Azure\" [icon: cloud, color: #0078d4] {\n  hubs \"Event Hubs\" [icon: azure-event-hubs]\n  fn \"Process events\" [icon: azure-functions]\n  cosmos \"Cosmos DB\" [icon: azure-cosmos-db]\n  archive \"Archive\" [icon: azure-storage]\n  alerts \"Logic Apps\" [icon: azure-logic-apps]\n  monitor \"Monitor\" [icon: azure-monitor]\n}\nops \"On call\" [icon: users]\n\n1. devices --> hubs : telemetry\n2a. hubs --> fn\n2b. hubs --> archive : capture\n3a. fn -> cosmos\n3b. fn --> alerts : too hot\nfn --> monitor\nalerts -> ops"
+ },
+ {
+  "id": "azure-openai-rag",
+  "name": "AI assistant with your documents",
+  "group": "Azure",
+  "about": "Azure OpenAI answers from documents that are indexed as they arrive",
+  "source": "diagram architecture\ndirection right\n\nusers \"Staff\" [icon: users]\n\ngroup azure \"Azure\" [icon: cloud, color: #0078d4] {\n  web \"Chat app\" [icon: azure-static-web-apps]\n  apim \"API Management\" [icon: azure-api-management]\n  chat \"Chat API\" [icon: azure-container-apps]\n  llm \"Azure OpenAI\" [icon: azure-openai]\n  vectors \"Vectors\" [icon: azure-cosmos-db]\n  group ingest \"Ingestion\" [icon: workflow, color: #8b5cf6] {\n    docs \"Documents\" [icon: azure-storage]\n    events \"Event Grid\" [icon: azure-event-grid]\n    index \"Index documents\" [icon: azure-functions]\n  }\n  vault \"Key Vault\" [icon: azure-key-vault]\n}\n\n1. users -> web\n2. web -> apim\n3. apim -> chat\n4. chat -> vectors : search\n5. chat -> llm : prompt\nchat -> vault : secrets\n6. docs --> events : new file\n7. events --> index\n8a. index -> llm : embed\n8b. index -> vectors"
+ },
+ {
+  "id": "azure-hub-spoke",
+  "name": "Hub and spoke network",
+  "group": "Azure",
+  "about": "A shared firewall in the hub, with separate production and test networks",
+  "source": "diagram architecture\ndirection right\n\ninternet \"Internet\" [icon: web]\noffice \"Office\" [icon: network]\n\ngroup hub \"Hub network\" [icon: azure-vnet, color: #0078d4] {\n  firewall \"Firewall\" [icon: azure-firewall]\n  dns \"Private DNS\" [icon: azure-dns]\n  logs \"Log Analytics\" [icon: azure-log-analytics]\n}\n\ngroup prod \"Production\" [icon: azure-vnet, color: #22c55e] {\n  gateway \"Application Gateway\" [icon: azure-application-gateway]\n  aks \"AKS\" [icon: azure-aks]\n  sql \"SQL Database\" [icon: azure-sql-database]\n}\n\ngroup test \"Test\" [icon: azure-vnet, color: #f59e0b] {\n  vm \"Test VMs\" [icon: azure-vm]\n  testdb \"Test database\" [icon: azure-postgresql]\n}\n\ninternet -> firewall\noffice -> firewall : VPN\nfirewall -> gateway\ngateway -> aks\naks -> sql\nfirewall -> vm\nvm -> testdb\nfirewall -> dns\nfirewall --> logs"
+ },
+ {
+  "id": "gcp-cloud-run",
+  "name": "Cloud Run web app",
+  "group": "Google Cloud",
+  "about": "A container app with Cloud SQL, storage and background tasks",
+  "source": "diagram architecture\ndirection right\n\nusers \"Users\" [icon: users]\n\ngroup gcp \"Google Cloud\" [icon: cloud, color: #4285f4] {\n  lb \"Load Balancing\" [icon: gcp-networking]\n  assets \"Cloud Storage\" [icon: gcp-cloud-storage]\n  web \"Web\" [icon: gcp-cloud-run]\n  api \"API\" [icon: gcp-cloud-run]\n  db \"Cloud SQL\" [icon: gcp-cloud-sql]\n  topic \"Pub/Sub\" [icon: gcp-integration]\n  worker \"Worker\" [icon: gcp-cloud-run]\n}\n\n1. users -> lb : HTTPS\n2a. lb -> assets\n2b. lb -> web\n3. web -> api\n4a. api -> db\n4b. api --> topic : publish\n5. topic --> worker\n6. worker -> db"
+ },
+ {
+  "id": "gcp-data",
+  "name": "Streaming analytics",
+  "group": "Google Cloud",
+  "about": "Pub/Sub and Dataflow into BigQuery, with a model on top",
+  "source": "diagram architecture\ndirection right\n\napps \"Apps\" [icon: mobile]\n\ngroup gcp \"Google Cloud\" [icon: cloud, color: #4285f4] {\n  topic \"Pub/Sub\" [icon: gcp-integration]\n  flow \"Dataflow\" [icon: gcp-analytics]\n  lake \"Raw events\" [icon: gcp-cloud-storage]\n  warehouse \"BigQuery\" [icon: gcp-bigquery]\n  model \"Vertex AI\" [icon: gcp-vertex-ai]\n  api \"Predictions API\" [icon: gcp-cloud-run]\n}\n\n1. apps --> topic : events\n2. topic --> flow\n3a. flow -> lake\n3b. flow -> warehouse\n4. warehouse -> model : train\n5. model -> api\n6. api -> apps"
+ },
+ {
+  "id": "gcp-gke",
+  "name": "Microservices on GKE",
+  "group": "Google Cloud",
+  "about": "Services in a cluster with Cloud SQL, storage and deliveries from CI",
+  "source": "diagram architecture\ndirection right\n\nusers \"Users\" [icon: users]\nrepo \"GitHub Actions\" [icon: githubactions]\n\ngroup gcp \"Google Cloud\" [icon: gcp, color: #4285f4] {\n  lb \"Load Balancing\" [icon: gcp-networking]\n  registry \"Artifact Registry\" [icon: gcp-containers]\n  group cluster \"GKE cluster\" [icon: gcp-gke, color: #22c55e] {\n    web \"Web\" [icon: k8s-deployment]\n    catalog \"Catalog\" [icon: k8s-deployment]\n    orders \"Orders\" [icon: k8s-deployment]\n  }\n  sql \"Cloud SQL\" [icon: gcp-cloud-sql]\n  media \"Media\" [icon: gcp-cloud-storage]\n  ops \"Observability\" [icon: gcp-observability]\n}\n\n1. users -> lb\n2. lb -> web\n3a. web -> catalog\n3b. web -> orders\n4a. catalog -> media\n4b. catalog -> sql\n4c. orders -> sql\nrepo -> registry : push image\nregistry --> cluster : deploy\ncluster --> ops : logs, metrics"
+ },
+ {
+  "id": "gcp-ml",
+  "name": "Machine learning pipeline",
+  "group": "Google Cloud",
+  "about": "Train on BigQuery with Vertex AI and serve predictions from Cloud Run",
+  "source": "diagram architecture\ndirection right\n\nsources \"App data\" [icon: database]\nclient \"Client app\" [icon: mobile]\n\ngroup gcp \"Google Cloud\" [icon: gcp, color: #4285f4] {\n  group training \"Training\" [icon: ai, color: #8b5cf6] {\n    raw \"Raw data\" [icon: gcp-cloud-storage]\n    warehouse \"BigQuery\" [icon: gcp-bigquery]\n    train \"Vertex AI training\" [icon: gcp-vertex-ai]\n    models \"Models\" [icon: gcp-cloud-storage]\n  }\n  group serving \"Serving\" [icon: web, color: #22c55e] {\n    api \"Prediction API\" [icon: gcp-cloud-run]\n    endpoint \"Vertex AI endpoint\" [icon: gcp-vertex-ai]\n  }\n}\n\n1. sources --> raw : daily export\n2. raw -> warehouse\n3. warehouse -> train : features\n4. train -> models\n5. models --> endpoint : deploy\n6. client -> api\n7a. api -> endpoint\n7b. api --> warehouse : feedback"
+ },
+ {
+  "id": "k8s-app",
+  "name": "App on Kubernetes",
+  "group": "Kubernetes",
+  "about": "Ingress, services, deployments and a database with its volume",
+  "source": "diagram architecture\ndirection right\n\nusers \"Users\" [icon: users]\n\ngroup cluster \"Cluster\" [icon: kubernetes, color: #326ce5] {\n  ingress \"Ingress\" [icon: k8s-ingress]\n  group app \"app\" [icon: k8s-namespace, color: #0ea5e9] {\n    websvc \"web\" [icon: k8s-service]\n    web \"web\" [icon: k8s-deployment]\n    apisvc \"api\" [icon: k8s-service]\n    api \"api\" [icon: k8s-deployment]\n    scaler \"Autoscaler\" [icon: k8s-hpa]\n    config \"Settings\" [icon: k8s-configmap]\n  }\n  group data \"data\" [icon: k8s-namespace, color: #22c55e] {\n    db \"postgres\" [icon: k8s-statefulset]\n    disk \"Volume\" [icon: k8s-pvc]\n  }\n}\n\nusers -> ingress : HTTPS\ningress -> websvc -> web\ningress -> apisvc -> api\nweb -> apisvc\napi -> db\ndb -> disk\nscaler --> api : scales\nconfig --> api"
+ },
+ {
+  "id": "k8s-gitops",
+  "name": "GitOps delivery",
+  "group": "Kubernetes",
+  "about": "From a merge to a running release, without touching the cluster",
+  "source": "diagram architecture\ndirection right\n\ndev \"Developer\" [icon: user]\nrepo \"App repository\" [icon: github]\nci \"Build and test\" [icon: githubactions]\nregistry \"Image registry\" [icon: docker]\nconfig \"Config repository\" [icon: github]\n\ngroup cluster \"Cluster\" [icon: kubernetes, color: #326ce5] {\n  sync \"Argo CD\" [icon: workflow]\n  app \"App\" [icon: k8s-deployment]\n  metrics \"Monitoring\" [icon: k8s-daemonset]\n}\n\ndev -> repo : merge\nrepo -> ci\nci -> registry : push image\nci -> config : new tag\nsync -> config : watch\nsync -> app : apply\nregistry --> app : pull\nmetrics --> app"
+ },
+ {
+  "id": "k8s-observability",
+  "name": "Metrics and logs",
+  "group": "Kubernetes",
+  "about": "Collectors on every node, with storage, dashboards and alerts",
+  "source": "diagram architecture\ndirection right\n\nengineer \"Engineer\" [icon: user]\npager \"On call\" [icon: mobile]\n\ngroup cluster \"Cluster\" [icon: kubernetes, color: #326ce5] {\n  group apps \"apps\" [icon: k8s-namespace, color: #22c55e] {\n    api \"API\" [icon: k8s-deployment]\n    worker \"Worker\" [icon: k8s-deployment]\n  }\n  group monitoring \"monitoring\" [icon: k8s-namespace, color: #f59e0b] {\n    agent \"Log collector\" [icon: k8s-daemonset]\n    prometheus \"Prometheus\" [icon: k8s-statefulset]\n    loki \"Loki\" [icon: k8s-statefulset]\n    volume \"Volumes\" [icon: k8s-pvc]\n    alerts \"Alertmanager\" [icon: k8s-deployment]\n    grafana \"Grafana\" [icon: k8s-deployment]\n  }\n}\n\nprometheus -> api : scrape\nprometheus -> worker : scrape\napi --> agent : logs\nworker --> agent : logs\nagent -> loki\nprometheus -> volume\nloki -> volume\nprometheus --> alerts\nalerts --> pager\nengineer -> grafana\ngrafana -> prometheus\ngrafana -> loki"
+ },
+ {
+  "id": "workflow-release",
+  "name": "Release workflow",
+  "group": "Workflows",
+  "about": "Test, approve, deploy and roll back when it is not healthy",
+  "source": "diagram flowchart\ndirection right\n\npush \"Push to main\" [shape: pill, icon: github]\ntest \"Run tests\" [icon: githubactions]\npassed \"Tests passed?\" [shape: diamond]\nfix \"Push a fix\"\napprove \"Release approved?\" [shape: diamond]\nhold \"Hold release\" [shape: pill]\ndeploy \"Deploy to ECS\"\nhealthy \"Healthy?\" [shape: diamond]\nlive \"Live\" [shape: pill]\nrollback \"Roll back\"\nnotify \"Notify team\" [shape: pill]\n\npush -> test -> passed\npassed -> approve : Yes\npassed -> fix : No\nfix -> test : Retry\napprove -> deploy : Yes\napprove -> hold : No\ndeploy -> healthy\nhealthy -> live : Yes\nhealthy -> rollback : No\nrollback -> notify"
+ },
+ {
+  "id": "workflow-tickets",
+  "name": "Ticket routing",
+  "group": "Workflows",
+  "about": "Answer common questions at once and send urgent ones to the on-call team",
+  "source": "diagram flowchart\ndirection right\n\nnew \"New ticket\" [shape: pill, icon: mail]\nknown \"Known question?\" [shape: diamond]\nreply \"Send the answer\"\nurgent \"Is it urgent?\" [shape: diamond]\noncall \"Page on call\" [icon: mobile]\nteam \"Assign to a team\" [icon: users]\nsolved \"Solved?\" [shape: diamond]\nescalate \"Escalate\"\nclosed \"Closed\" [shape: pill]\n\nnew -> known\nknown -> reply : Yes\nknown -> urgent : No\nurgent -> oncall : Yes\nurgent -> team : No\nreply -> solved\noncall -> solved\nteam -> solved\nsolved -> closed : Yes\nsolved -> escalate : No\nescalate -> team"
+ },
+ {
+  "id": "workflow-payments",
+  "name": "Payment retries",
+  "group": "Workflows",
+  "about": "Retry failed payments, then ask for a new card before cancelling",
+  "source": "diagram flowchart\ndirection right\n\ndue \"Payment due\" [shape: pill]\ncharge \"Charge the card\" [icon: stripe]\npaid \"Paid?\" [shape: diamond]\nreceipt \"Send receipt\" [icon: mail]\ntries \"Fewer than 3 tries?\" [shape: diamond]\nwait \"Wait 2 days\"\nask \"Ask for a new card\" [icon: mail]\nupdated \"Card updated?\" [shape: diamond]\ncancel \"Cancel subscription\"\ndone \"Done\" [shape: pill]\n\ndue -> charge -> paid\npaid -> receipt : Yes\nreceipt -> done\npaid -> tries : No\ntries -> wait : Yes\nwait -> charge : Retry\ntries -> ask : No\nask -> updated\nupdated -> charge : Yes\nupdated -> cancel : No\ncancel -> done"
+ },
+ {
+  "id": "architecture",
+  "name": "Web platform",
+  "group": "General",
+  "about": "A product on your own stack, without a cloud vendor",
+  "source": "diagram architecture\ndirection down\n\nuser \"Users\" [icon: users]\n\ngroup edge \"Edge\" {\n  cdn \"CDN\" [icon: cloudflare]\n}\n\ngroup app \"Application\" [color: #6366f1] {\n  web \"Web app\" [icon: nextjs]\n  api \"API\" [icon: nodejs]\n  worker \"Worker\" [icon: function]\n}\n\ngroup data \"Data\" {\n  db \"PostgreSQL\" [icon: postgres, shape: cylinder]\n  cache \"Redis\" [icon: redis, shape: cylinder]\n  queue \"Jobs\" [icon: queue]\n}\n\nuser -> cdn : HTTPS\ncdn -> web -> api\napi -> db\napi <-> cache\napi --> queue : enqueue\nqueue --> worker\nworker -> db"
+ },
+ {
+  "id": "multi-cloud",
+  "name": "Multi-cloud with Cloudflare",
+  "group": "General",
+  "about": "Cloudflare in front of AWS and Google Cloud, with analytics in BigQuery",
+  "source": "diagram architecture\ndirection right\n\nusers \"Users\" [icon: users]\nedge \"Cloudflare\" [icon: cloudflare]\nlogin \"Auth0\" [icon: auth0]\n\ngroup aws \"AWS\" [icon: cloud, color: #f59e0b] {\n  api \"API\" [icon: aws-fargate]\n  db \"Aurora\" [icon: aws-aurora]\n  events \"Kinesis\" [icon: aws-kinesis]\n}\n\ngroup gcp \"Google Cloud\" [icon: gcp, color: #4285f4] {\n  web \"Web app\" [icon: gcp-cloud-run]\n  load \"Loader\" [icon: gcp-serverless]\n  warehouse \"BigQuery\" [icon: gcp-bigquery]\n}\n\nusers -> edge\nusers -> login : sign in\nedge -> web : pages\nedge -> api : /api\nweb -> api\napi -> login : verify\napi -> db\napi --> events\nevents --> load\nload -> warehouse"
+ },
+ {
+  "id": "flowchart",
+  "name": "Flowchart",
+  "group": "General",
+  "about": "Steps, decisions and loops",
+  "source": "diagram flowchart\ndirection down\n\nstart \"Open pull request\" [shape: pill, icon: github]\nci \"Run CI\" [icon: githubactions]\nok \"Checks pass?\" [shape: diamond]\nreview \"Code review\"\nfix \"Push a fix\"\nmerge \"Merge and deploy\" [shape: pill]\n\nstart -> ci -> ok\nok -> review : yes\nok -> fix : no\nfix -> ci\nreview -> merge : approved"
+ },
+ {
+  "id": "erd",
+  "name": "Database schema",
+  "group": "General",
+  "about": "Tables, columns and how they relate",
+  "source": "diagram erd\n\nentity users \"users\" {\n  id uuid pk\n  email text unique\n  name text\n}\n\nentity posts \"posts\" {\n  id uuid pk\n  author_id uuid\n  title text\n}\n\nentity comments \"comments\" {\n  id uuid pk\n  post_id uuid\n  author_id uuid\n  body text\n}\n\nposts -> users : author_id\ncomments -> posts : post_id\ncomments -> users : author_id"
+ },
+ {
+  "id": "sequence",
+  "name": "Sequence",
+  "group": "General",
+  "about": "Who calls whom, in order",
+  "source": "diagram sequence\n\nbrowser \"Browser\" [icon: web]\napp \"md2arch\" [icon: nextjs]\ngh \"GitHub\" [icon: github]\n\nbrowser -> app : Sign in\napp --> browser : redirect with state\nbrowser -> gh : authorize\ngh --> browser : code\nbrowser -> app : callback\napp -> gh : exchange code\ngh --> app : access token\napp --> browser : session cookie"
+ }
+]
