@@ -178,8 +178,8 @@ export const AI_SETUP: { id: "plugin" | "mcp" | "utcp"; name: string; about: str
     about: "For Claude Code. Free, no md2slides account needed. It adds two commands: /md2slides:deck writes slides, /md2slides:architecture draws your project’s architecture.",
     clients: [
       { name: "Install", how: "Run this in a terminal, then open Claude Code in your project.", code: BRAND.pluginInstall },
-      { name: "Older Claude Code", how: "Before version 2.1.292, run these two lines instead.", code: "claude plugin marketplace add moovendhan-v/md2slides\nclaude plugin install md2slides@md2slides" },
-      { name: "Update", how: "Get the newest version.", code: "claude plugin marketplace update md2slides\nclaude plugin update md2slides@md2slides" },
+      { name: "Older Claude Code", how: "Before version 2.1.292, run these two lines instead.", code: "claude plugin marketplace add moovendhan-v/Md2Magic\nclaude plugin install md2slides@md2magic" },
+      { name: "Update", how: "Get the newest version.", code: "claude plugin marketplace update md2magic\nclaude plugin update md2slides@md2magic" },
     ],
     prompt: "/md2slides:deck a 6-slide intro to this project for new team members",
     result: ["create_deck decks/team-intro.md · 6 slides · 0 problems", "preview: md2slides.cybertechmind.com/v#AQBVj1F…"],

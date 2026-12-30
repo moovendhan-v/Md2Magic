@@ -15,7 +15,7 @@ export async function openFile(file: File): Promise<string | undefined> {
 }
 
 /** There from the start, so that Open shows something at once. A click selects it, to paste over it. */
-const FIRST = "https://github.com/moovendhan-v/md2api/blob/main/examples/parcels.yaml";
+const FIRST = "https://github.com/moovendhan-v/Md2Magic/blob/main/apps/md2api/examples/parcels.yaml";
 
 export function OpenLink() {
   const [link, setLink] = useState(FIRST);

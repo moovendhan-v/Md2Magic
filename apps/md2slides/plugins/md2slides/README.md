@@ -7,10 +7,10 @@ Ask Claude for a slide deck or an architecture diagram. It writes a Markdown fil
 In Claude Code:
 
 ```bash
-claude plugin install md2slides --marketplace moovendhan-v/md2slides
+claude plugin install md2slides --marketplace moovendhan-v/Md2Magic
 ```
 
-Before Claude Code 2.1.292, run `claude plugin marketplace add moovendhan-v/md2slides` and then `claude plugin install md2slides@md2slides`.
+Before Claude Code 2.1.292, run `claude plugin marketplace add moovendhan-v/Md2Magic` and then `claude plugin install md2slides@md2magic`.
 
 It needs Node.js 18.17 or newer.
 

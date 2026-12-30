@@ -22,7 +22,7 @@ claude --plugin-dir plugins/md2slides
 **Anthropic's directory** (so people can find it inside Claude), once: [claude.ai/directory/manage](https://claude.ai/directory/manage) → Submit new → Plugin bundle.
 
 - Needs a paid Claude plan, and GitHub connected on claude.ai
-- Repository: `moovendhan-v/Md2Magic`. If it was submitted with `moovendhan-v/md2slides` before, leave it: that address goes on working
+- Repository: `moovendhan-v/Md2Magic`. If it was submitted with `moovendhan-v/md2slides` before, change it to this one
 - Plugin path: `apps/md2slides/plugins/md2slides`
 - Branch: `main`
 

@@ -28,7 +28,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: moovendhan-v/md2Docs@main
+      - uses: moovendhan-v/Md2Magic/apps/md2docs@main
         with:
           files: docs/**/*.md
           formats: docx,pdf

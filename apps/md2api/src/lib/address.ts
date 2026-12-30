@@ -8,7 +8,8 @@ export type View = "docs" | "changes" | "edit";
 export type Place = { from: "github"; at: OnGitHub } | { from: "url"; url: string } | { from: "link"; packed: string } | { from: "draft" } | { from: "program"; name: string };
 export interface Address { place?: Place; wrong?: boolean; view: View; op?: string; model?: string; part?: string; version?: string; was?: string; /** Show only what is new since this version. "" is the last version that was different. */ since?: string }
 
-export const EXAMPLE: Place = { from: "github", at: { repo: "moovendhan-v/md2api", file: "examples/parcels.yaml", ref: "main" } };
+/** As it was when md2api moved into this repository: only there, GitHub knows the earlier versions of the file. */
+export const EXAMPLE: Place = { from: "github", at: { repo: "moovendhan-v/Md2Magic", file: "examples/parcels.yaml", ref: "18f9f2604285851e3561f0cd68338b372a75f5d2" } };
 const VIEWS: View[] = ["docs", "changes", "edit"];
 /** Only from the web, or from a server on this computer. */
 export const isOpen = (url: string) => { try { const u = new URL(url); return u.protocol === "https:" || (u.protocol === "http:" && /^(localhost|127\.0\.0\.1|\[::1\])$/.test(u.hostname)); } catch { return false; } };
