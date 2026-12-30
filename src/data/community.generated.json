@@ -1362,7 +1362,7 @@
       "cat": "Developer",
       "author": "Moovendhan V",
       "authorGithub": "moovendhan-v",
-      "md": "<!-- layout: custom:cli-reference -->\n^ md2-slides CLI\n# Commands\nRun with npx, nothing to install.\n:::stats\n- npx -y md2-slides deck.md | Validate and open the deck in your browser\n- npx -y md2-slides deck.md --no-open | Validate only, print the outline\n- npx -y md2-slides deck.md --port 8080 | Preview on a different port\n- npx -y md2-slides | Start the MCP server for Claude\n:::\n",
+      "md": "<!-- layout: custom:cli-reference -->\n^ md2slides CLI\n# Commands\nRun with npx, nothing to install.\n:::stats\n- npx -y @cybertechmind/md2magic-slides deck.md | Validate and open the deck in your browser\n- npx -y @cybertechmind/md2magic-slides deck.md --no-open | Preview without opening the browser\n- npx -y @cybertechmind/md2magic-slides deck.md --port 8080 | Preview on a different port\n- npx -y @cybertechmind/md2magic-slides | Start the MCP server for Claude\n:::\n",
       "stars": 0,
       "community": true,
       "look": {
@@ -6095,7 +6095,7 @@
       "cat": "Developer",
       "author": "Moovendhan V",
       "authorGithub": "moovendhan-v",
-      "md": "<!-- layout: custom:release-notes -->\n^ v2.4.0\n# Release notes\nOctober 2026 · run npx -y md2-slides@latest\n:::cards\n- sparkle | Added | Submit layouts to the community from the app\n- sparkle | Added | 35 new community layouts\n- wrench | Fixed | Landing slides render live, no stale images\n- lightning | Faster | MCP server finds your repo on its own\n- warning | Changed | --root is now optional\n:::\n",
+      "md": "<!-- layout: custom:release-notes -->\n^ v2.4.0\n# Release notes\nOctober 2026 · run npx -y @cybertechmind/md2magic-slides@latest\n:::cards\n- sparkle | Added | Submit layouts to the community from the app\n- sparkle | Added | 35 new community layouts\n- wrench | Fixed | Landing slides render live, no stale images\n- lightning | Faster | MCP server finds your repo on its own\n- warning | Changed | --root is now optional\n:::\n",
       "stars": 0,
       "community": true,
       "look": {

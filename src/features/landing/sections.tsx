@@ -57,7 +57,7 @@ export function Film() {
   return (
     <Section id="film" title="See it work in 90 seconds" text="Write in the text or on the slide, change the design, and present, all in one place.">
       <video ref={film} poster="/images/film.webp" preload="metadata" loop muted playsInline controls aria-label="A walk through the md2slides app" className="aspect-video w-full rounded-2xl border border-zinc-800 bg-black object-cover">
-        <source src="https://cdn.jsdelivr.net/gh/moovendhan-v/md2-slides@main/public/demo.mp4" type="video/mp4" />
+        <source src="https://cdn.jsdelivr.net/gh/moovendhan-v/md2slides@main/public/demo.mp4" type="video/mp4" />
         <source src="/demo.mp4" type="video/mp4" />
       </video>
     </Section>

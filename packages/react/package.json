@@ -41,10 +41,10 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/moovendhan-v/md2-slides.git",
+    "url": "git+https://github.com/moovendhan-v/md2slides.git",
     "directory": "packages/react"
   },
-  "homepage": "https://github.com/moovendhan-v/md2-slides/tree/main/packages/react",
+  "homepage": "https://github.com/moovendhan-v/md2slides/tree/main/packages/react",
   "license": "MIT",
   "peerDependencies": {
     "@tanstack/react-query": "^5.0.0",

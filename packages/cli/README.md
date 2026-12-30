@@ -3,7 +3,7 @@
 Preview, validate, and launch interactive presentations from any Markdown file.
 
 ```bash
-npx -y md2-slides demo.md
+npx -y @cybertechmind/md2magic-slides demo.md
 ```
 
 ## Features
@@ -16,11 +16,11 @@ npx -y md2-slides demo.md
 
 ```bash
 # Preview and open a slide deck in your browser
-npx -y md2-slides path/to/slides.md
+npx -y @cybertechmind/md2magic-slides path/to/slides.md
 
-# Validate without opening browser
-npx -y md2-slides path/to/slides.md --no-open
+# Preview without opening the browser
+npx -y @cybertechmind/md2magic-slides path/to/slides.md --no-open
 
 # Run as Claude MCP server
-npx -y md2-slides
+npx -y @cybertechmind/md2magic-slides
 ```

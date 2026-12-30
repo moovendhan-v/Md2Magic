@@ -1,7 +1,7 @@
 <!-- layout: custom:release-notes -->
 ^ v2.4.0
 # Release notes
-October 2026 · run npx -y md2-slides@latest
+October 2026 · run npx -y @cybertechmind/md2magic-slides@latest
 :::cards
 - sparkle | Added | Submit layouts to the community from the app
 - sparkle | Added | 35 new community layouts

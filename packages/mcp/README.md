@@ -8,13 +8,13 @@ npx -y @cybertechmind/md2magic-slides
 
 ## Connect it
 
-**Claude Code**: install the [plugin](https://github.com/moovendhan-v/md2-slides/tree/main/plugins/md2slides), which brings this server and two skills (`/md2slides:deck`, `/md2slides:architecture`):
+**Claude Code**: install the [plugin](https://github.com/moovendhan-v/md2slides/tree/main/plugins/md2slides), which brings this server and two skills (`/md2slides:deck`, `/md2slides:architecture`):
 
 ```bash
-claude plugin install md2slides --marketplace moovendhan-v/md2-slides
+claude plugin install md2slides --marketplace moovendhan-v/md2slides
 ```
 
-Before Claude Code 2.1.292, run `claude plugin marketplace add moovendhan-v/md2-slides` and then `claude plugin install md2slides@md2slides`.
+Before Claude Code 2.1.292, run `claude plugin marketplace add moovendhan-v/md2slides` and then `claude plugin install md2slides@md2slides`.
 
 Or add only the server:
 

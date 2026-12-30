@@ -12,7 +12,7 @@ nums: true
 ---
 <!-- pos: right -->
 
-<!-- layout: image-top; image: https://cdn.jsdelivr.net/gh/moovendhan-v/md2-slides@main/public/images/moovendhan_v_cybertechmind.png -->
+<!-- layout: image-top; image: https://cdn.jsdelivr.net/gh/moovendhan-v/md2slides@main/public/images/moovendhan_v_cybertechmind.png -->
 ^ www.cybertechmind.com
 # Moovendhan v
 AWS Cloud Developer · Full-Stack Engineer · Builder of CyberTechMind

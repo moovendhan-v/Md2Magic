@@ -204,7 +204,7 @@ export function ContributorsPage() {
                   <ul className="mt-3.5 flex flex-col gap-2.5 text-xs text-zinc-300">
                     <li className="flex items-start gap-2">
                       <Icon name="check-circle" className="mt-0.5 shrink-0 text-emerald-400" />
-                      <span>Fork and clone <code className="text-zinc-400 font-mono">moovendhan-v/md2-slides</code>.</span>
+                      <span>Fork and clone <code className="text-zinc-400 font-mono">moovendhan-v/md2slides</code>.</span>
                     </li>
                     <li className="flex items-start gap-2">
                       <Icon name="check-circle" className="mt-0.5 shrink-0 text-emerald-400" />
