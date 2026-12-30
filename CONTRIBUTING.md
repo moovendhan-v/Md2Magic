@@ -1,23 +1,22 @@
 # Contributing to Md2Magic
 
-Thanks for helping. This repository is the login, the dashboard and the canvas. Documents, slides and diagrams are made in their own repositories,
-and changes to them go there: [md2docs](https://github.com/moovendhan-v/md2Docs), [md2slides](https://github.com/moovendhan-v/md2slides) and
-[md2arch](https://github.com/moovendhan-v/md2arch).
+Thanks for helping. All apps are in this repository: the login, the dashboard and the canvas in `apps/web` and `apps/server`, and
+each other app in its own folder, such as `apps/md2slides`. [The repository](docs/monorepo.md) lists the folders and the commands.
 
 [Start here](START-HERE.md) shows how the code works, with a tour.
 
 ## Set it up
 
-See [Run it on your computer](README.md#run-it-on-your-computer). The tests need the submodules:
+See [Run it on your computer](README.md#run-it-on-your-computer). There is one install for all apps:
 
 ```bash
-git submodule update --init
+npm run rush -- install
 ```
 
 ## Before you open a pull request
 
 ```bash
-npm run typecheck && npm test
+npm run rush -- typecheck --from git:origin/main && npm run rush -- test --from git:origin/main
 ```
 
 - The GitHub token never leaves the server. Nothing may put it, or anything made from it, into a page or into browser storage.

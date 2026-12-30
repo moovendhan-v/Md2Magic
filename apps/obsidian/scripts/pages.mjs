@@ -1,20 +1,18 @@
 /** Builds pages/: the pages of Md2Magic, md2db and md2api from their own sources, as files that main.js can hold. */
-import { existsSync } from "node:fs";
 import { mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 
 const here = path.join(import.meta.dirname, "..");
-/** The submodule, or a checkout elsewhere: PRODUCTS=/home/me/code */
-const at = (name) => [process.env.PRODUCTS && path.join(process.env.PRODUCTS, name), path.join(here, "products", name)].find((p) => p && existsSync(path.join(p, "package.json")));
+const apps = path.join(here, "..");
 const out = path.join(here, "pages");
 const MOST_ASSET = 100_000_000;
 /** These letters are enough for the pages. Anything else is shown in a font of the device. */
 const FONTS = /^(geist-latin|geist-latin-ext|geist-mono-latin|archivo-latin)-(wght|wdth)-normal\.woff2$/;
 
 const PAGES = [
-  { name: "magic", web: "Md2Magic/apps/web", input: "src/vscode/main.tsx", logo: "public/logo.svg", none: { "@breezystack/lamejs": "export const Mp3Encoder = null;" } },
+  { name: "magic", web: "web", input: "src/vscode/main.tsx", logo: "public/logo.svg", none: { "@breezystack/lamejs": "export const Mp3Encoder = null;" } },
   // Reading SQL takes 15 MB, so it stays on the website.
   { name: "db", web: "md2db", input: "src/hosted/main.tsx", logo: "public/logo.svg", none: { "lib/sql": "export const DIALECTS = []; export const toSql = () => { throw new Error('Not here'); }; export const readSql = () => ({ problems: [{ line: 1, message: 'SQL files open on md2db.cybertechmind.com.' }] });" } },
   { name: "api", web: "md2api", input: "src/hosted/main.tsx", logo: "public/logo.svg", none: {} },
@@ -23,7 +21,7 @@ const PAGES = [
 await rm(out, { recursive: true, force: true });
 await mkdir(out);
 await Promise.all(PAGES.map(async ({ name, web, input, logo, none }) => {
-  const root = path.join(at(web.split("/")[0]) ?? "", ...web.split("/").slice(1));
+  const root = path.join(apps, web);
   const need = createRequire(path.join(root, "package.json"));
   const from = async (id) => import(pathToFileURL(need.resolve(id)));
   const { build } = await from("vite");

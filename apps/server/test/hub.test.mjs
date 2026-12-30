@@ -4,7 +4,7 @@ import os from "node:os";
 import path from "node:path";
 import { after, before, test } from "node:test";
 import { Miniflare, convertV4MiniflareOptions } from "miniflare";
-import docsWorker from "../../../products/docs/worker/index.js";
+import docsWorker from "../../md2docs/worker/index.js";
 import { Config } from "../dist/config.js";
 import { Gateway } from "../dist/gateway.js";
 import { cookiesFor, seal, unseal } from "../dist/session.js";

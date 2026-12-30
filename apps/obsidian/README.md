@@ -52,14 +52,14 @@ There is no account, no payment, no advertising and no telemetry. Database pages
 ## Build it
 
 ```bash
-git clone --recurse-submodules https://github.com/moovendhan-v/md2magic-obsidian
+git clone https://github.com/moovendhan-v/Md2Magic && cd Md2Magic
 ```
 
 ```bash
-npm ci && npm run setup && npm run pages && npm run build
+npm run rush -- install && npm run rush -- build --to md2magic-obsidian
 ```
 
-The pages come from the sources of [Md2Magic](https://github.com/moovendhan-v/Md2Magic), [md2db](https://github.com/moovendhan-v/md2db) and [md2api](https://github.com/moovendhan-v/md2api), which are submodules in `products/`. `npm run test:obsidian` uses the plugin in the real Obsidian; set `OBSIDIAN` to the path of the program.
+The pages come from the sources of Md2Magic (`apps/web`), md2db and md2api in the same repository. `npm run test:obsidian` uses the plugin in the real Obsidian; set `OBSIDIAN` to the path of the program.
 
 ## Updates
 

@@ -22,6 +22,7 @@
     { "packageName": "md2arch", "projectFolder": "apps/md2arch" },
     { "packageName": "md2docs", "projectFolder": "apps/md2docs" },
     { "packageName": "md-to-docs", "projectFolder": "apps/md2docs/vscode-extension" },
-    { "packageName": "md2-slides", "projectFolder": "apps/md2slides" }
+    { "packageName": "md2-slides", "projectFolder": "apps/md2slides" },
+    { "packageName": "md2magic-obsidian", "projectFolder": "apps/obsidian" }
   ]
 }

@@ -7,8 +7,5 @@ const manifest = await read("manifest.json");
 const version = manifest.version.replace(/\d+$/, (n) => String(Number(n) + 1));
 await write("manifest.json", { ...manifest, version });
 await write("package.json", { ...(await read("package.json")), version });
-const lock = await read("package-lock.json");
-lock.version = lock.packages[""].version = version;
-await write("package-lock.json", lock);
 await write("versions.json", { ...(await read("versions.json")), [version]: manifest.minAppVersion });
 console.log(version);
