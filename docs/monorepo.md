@@ -9,8 +9,8 @@ Branch: `feat/rush-monorepo`. Nothing is pushed, merged, published, archived or 
 | Step | State |
 | --- | --- |
 | 1 Plan | done |
-| 2 Rush, with md2image and Md2Magic's own projects | next |
-| 3 Move the other apps | |
+| 2 Rush, with md2image and Md2Magic's own projects | done |
+| 3 Move the other apps | next: md2video |
 | 4 Shared code | |
 | 5 CI | |
 | 6 Releases | |
@@ -105,7 +105,25 @@ A change made in an old repository after that is brought over with `git subtree 
 | VS Code | Set trusted publishing back to the old repository. |
 | Cloudflare | Connect the Worker to its old repository again, or choose an earlier deployment under Deployments → Rollback. Names, domains and secrets belong to the Worker, so they stay. |
 
+## Every day
+
+```bash
+npm run rush install
+npm run rush build
+npm run rush test
+npm run rush typecheck
+```
+
+With `npm install -g @microsoft/rush` it is only `rush install` and so on. One project and what it needs: `rush build --to md2image`. What depends on it: `--from`. `rush test --verbose` shows the output of the tests. In a folder, `rushx NAME` runs one script of its `package.json`.
+
+A new dependency: write it into the `package.json` of the project that imports it, then `rush update`, and commit the lockfile.
+
 ## Decisions
 
-- Node 22.23 on this computer; the repository allows 22.19 and newer 22 versions.
-- Everything is installed from the public npm registry, as in the old lockfiles, and never from a registry of one computer.
+- **Versions.** Rush 5.183.0, pnpm 10.34.10 (what newer ones changed in their settings, Rush does not write yet). Node 22.19 or newer, or 24, which the npm releases use.
+- **Registry.** Everything comes from the public npm registry, as in the old lockfiles, and never from a registry of one computer (`common/config/rush/.npmrc`).
+- **Lockfile.** Made with `pnpm import` from the nine old npm lockfiles, so every direct dependency has the version it had. pnpm keeps one set of indirect dependencies for the same parent, so where two old lockfiles had different patches of one, all have the newer: `inline-style-parser` 0.2.11 and `style-to-object` 2.0.4 are also in the website now, which had 0.2.10 and 2.0.3.
+- **Commands.** `build` is cached. `test` and `typecheck` always run. The extensions are tried in a real VS Code with `rush vscode:test`.
+- **`packages/mcp` and the website.** The command holds a page built from the sources of the website, and the website served the packed command. `apps/server/scripts/assets.mjs` now puts both together in `apps/server/assets`, which is what the Worker serves. So there is no circle, and the addresses are the same.
+- **The top `package.json`** has shortcuts only. `npm run build` there still builds what `wrangler.jsonc` deploys, so the Worker `md2magic` can be built the old way until its settings are changed.
+- **Declared now, was missing:** `esbuild` in `apps/server` (its tests bundle md2arch's parser).

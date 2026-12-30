@@ -1,0 +1,8 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/rush/v5/experiments.schema.json",
+  "usePnpmFrozenLockfileForRushInstall": true,
+  "usePnpmPreferFrozenLockfileForRushUpdate": true,
+  // Our builds may write notes to stderr, and are cached all the same.
+  "buildCacheWithAllowWarningsInSuccessfulBuild": true,
+  "buildSkipWithAllowWarningsInSuccessfulBuild": true
+}

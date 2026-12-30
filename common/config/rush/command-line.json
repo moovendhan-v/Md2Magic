@@ -1,0 +1,29 @@
+/** Commands beside "rush build". They run the script of the same name in each project. */
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/rush/v5/command-line.schema.json",
+  "commands": [
+    {
+      "commandKind": "bulk", "name": "build", "summary": "Builds what changed", "enableParallelism": true, "incremental": true,
+      // Vite and Next.js write notes to stderr. A build that fails still fails.
+      "allowWarningsInSuccessfulBuild": true
+    },
+    {
+      "commandKind": "bulk", "name": "rebuild", "summary": "Builds everything again", "enableParallelism": true, "incremental": false,
+      "allowWarningsInSuccessfulBuild": true
+    },
+    {
+      // Never from the cache: a test that was asked for runs.
+      "commandKind": "bulk", "name": "test", "summary": "Runs the tests. Run \"rush build\" first", "enableParallelism": true, "incremental": false,
+      "ignoreDependencyOrder": true, "disableBuildCache": true, "allowWarningsInSuccessfulBuild": true
+    },
+    {
+      "commandKind": "bulk", "name": "typecheck", "summary": "Checks the types. Run \"rush build\" first", "enableParallelism": true, "incremental": false,
+      "ignoreDependencyOrder": true, "disableBuildCache": true, "allowWarningsInSuccessfulBuild": true
+    },
+    {
+      "commandKind": "bulk", "name": "vscode:test", "summary": "Tries the extensions in a real VS Code. On Linux it needs a display: xvfb-run -a", "enableParallelism": false, "incremental": false,
+      "ignoreDependencyOrder": true, "ignoreMissingScript": true, "disableBuildCache": true, "allowWarningsInSuccessfulBuild": true
+    }
+  ],
+  "parameters": []
+}

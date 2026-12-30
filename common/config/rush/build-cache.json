@@ -1,0 +1,6 @@
+/** Kept on this computer only, in common/temp/build-cache. What belongs to a build is in config/rush-project.json of each project. */
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/rush/v5/build-cache.schema.json",
+  "buildCacheEnabled": true,
+  "cacheProvider": "local-only"
+}

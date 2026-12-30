@@ -1,0 +1,17 @@
+/** All projects of Md2Magic. See docs/monorepo.md */
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/rush/v5/rush.schema.json",
+  "rushVersion": "5.183.0",
+  "pnpmVersion": "10.34.10",
+  "nodeSupportedVersionRange": ">=22.19.0 <23.0.0 || >=24.0.0 <25.0.0",
+  "repository": { "url": "https://github.com/moovendhan-v/Md2Magic", "defaultBranch": "main", "defaultRemote": "origin" },
+  "projects": [
+    // Md2Magic itself
+    { "packageName": "@md2magic/web", "projectFolder": "apps/web" },
+    { "packageName": "@md2magic/server", "projectFolder": "apps/server" },
+    { "packageName": "@cybertechmind/md2magic", "projectFolder": "packages/mcp" },
+    { "packageName": "md2magic", "projectFolder": "vscode-extension" },
+    // The products
+    { "packageName": "md2image", "projectFolder": "apps/md2image" }
+  ]
+}

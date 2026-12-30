@@ -105,7 +105,7 @@ Where is the check that someone may read a private repository?
 ```
 
 ## Run it
-<!-- covers: scripts/dev.mjs, .dev.vars.example -->
+<!-- covers: apps/server/scripts/dev.mjs, .dev.vars.example -->
 
 You need Node.js 22.19 or later.
 
