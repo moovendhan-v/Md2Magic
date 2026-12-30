@@ -9,7 +9,7 @@ import { readFilm } from "../src/lib/film.ts";
 import { timeFilm } from "../src/lib/time.ts";
 
 const at = new URL("../examples/", import.meta.url);
-const FILMS = readdirSync(at).filter((f) => f.endsWith(".md")).map((f) => readFileSync(new URL(f, at), "utf8"));
+const FILMS = readdirSync(at, { recursive: true }).filter((f) => f.endsWith(".md")).map((f) => readFileSync(new URL(f, at), "utf8"));
 const titles = (md) => readFilm(md).scenes.map((s) => s.title);
 const MD = "---\ntheme: dark\n---\n\n# A\n\n@say One.\n@say Two.\n\n## B\n\n- x\n- y\n\n```md\n## not a scene\n```\n\n## C\n\nLast\n";
 

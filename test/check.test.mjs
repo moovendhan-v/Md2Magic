@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import test from "node:test";
 import { check, written } from "../src/lib/check.ts";
+import { iconTest } from "../src/lib/icons.ts";
 
 const KNOWN = [{ id: "cards", needs: { what: "a list with `-`", has: (s) => s.items.length > 0 } }, { id: "cycle" }];
 const about = (md) => check(md, KNOWN, (i) => i !== "nothing").filter((n) => n.level === "error").map((n) => `${n.line} ${n.text}`);
@@ -36,8 +37,10 @@ test("@ in code and addresses in text are no mistakes", () => {
   assert.deepEqual(about("# A\n\nWrite to me@example.com\n\n```py\n@decorator\ndef a(): pass\n```"), []);
 });
 const files = (dir) => readdirSync(new URL(dir, import.meta.url));
-test("every example is right", () => {
+test("every example is right", async () => {
+  const hasIcon = await iconTest();
   const ids = files("../src/animations").filter((f) => !f.includes(".")).map((id) => ({ id }));
-  const all = [...files("../examples").map((f) => `../examples/${f}`), ...ids.filter((a) => a.id !== "credit").map((a) => `../src/animations/${a.id}/example.md`)];
-  for (const f of all) assert.deepEqual(check(readFileSync(new URL(f, import.meta.url), "utf8"), ids).map((n) => `${f}:${n.line} ${n.text}`), []);
+  const examples = readdirSync(new URL("../examples", import.meta.url), { recursive: true }).filter((f) => f.endsWith(".md"));
+  const all = [...examples.map((f) => `../examples/${f}`), ...ids.filter((a) => a.id !== "credit").map((a) => `../src/animations/${a.id}/example.md`)];
+  for (const f of all) assert.deepEqual(check(readFileSync(new URL(f, import.meta.url), "utf8"), ids, hasIcon).map((n) => `${f}:${n.line} ${n.text}`), []);
 });

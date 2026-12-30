@@ -2,6 +2,21 @@
 
 This page is for people and for AI. To have an AI write a film, give it this page and your topic, and paste the answer into md2video.
 
+## Choose a starting point
+
+For a complete film, ask `find_film_template` in MCP with `words` describing the problem and the outcome. Compare the descriptions and theme settings. Pass the chosen `id` to `get_film_template` for the Markdown. For a single scene, use `find_animation` instead.
+
+| Situation | Template id | What to keep |
+| --- | --- | --- |
+| A test passes locally but fails in CI | `Engineering/flaky-test` | Reproduce the race, wait for the result and test failure too. |
+| An orders page takes too long | `Engineering/slow-query` | Compare query plans under the same conditions. |
+| A release causes payment errors | `Engineering/rollback` | Check rollback safety, redirect traffic and confirm recovery. |
+| A JSON field needs a new name | `Engineering/api-migration` | Keep older clients working and define when support ends. |
+| Browser memory grows after closing a panel | `Engineering/memory-leak` | Show listener cleanup and a repeatable check. |
+| A team needs to choose between designs | `Engineering/design-decision` | Compare constraints, explain the choice and test the trade-off. |
+
+Use the structure and theme that suit the audience. Replace example code, timings and results with the user's evidence. If results are missing, describe what to measure. Run `check_film` after editing.
+
 ## The file
 
 - Between two lines of `---` at the top are the settings.

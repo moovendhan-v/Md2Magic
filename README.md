@@ -49,7 +49,36 @@ api "Server" [icon: nodejs]
 @step 2: And the server answers with a cookie.
 ````
 
-In [examples](examples) are whole films: a sign-in, a cloud architecture and a workflow. And [docs/guide.md](docs/guide.md) explains all of it.
+See [examples](examples) for the original films on sign-in, cloud architecture and workflows. [The guide](docs/guide.md) explains the file format.
+
+## Film templates
+
+Open **Script → Templates** and search by title, genre or format. Try `Mystery` for a puzzle or `tall` for a vertical short. Point at a scene to see it move. Choosing a film replaces the script. Undo brings it back.
+
+Change the headings, then rewrite the `@say` lines for the narrator. Use `voice: none` to keep the subtitles without downloading a voice. The templates below use built-in animations and need no media files of your own.
+
+Search by the problem, too. Try `intermittent CI failure` or `query latency`. With MCP, `find_film_template` returns short descriptions and theme settings. Pass one result’s `id` to `get_film_template` to read the full Markdown.
+
+| Genre | Template | When to pick it | Format |
+| --- | --- | --- | --- |
+| Engineering | [Rename an API field](examples/Engineering/api-migration.md) | Migrate clients to a renamed API field while keeping the old response working during the transition. | wide |
+| Engineering | [Queue large exports](examples/Engineering/design-decision.md) | Compare inline and queued file exports, explain the trade-offs and test the decision under failure. | square |
+| Engineering | [Fix a flaky test](examples/Engineering/flaky-test.md) | Diagnose a flaky Playwright test, replace a fixed delay with a retrying assertion and stress-test the fix. | wide |
+| Engineering | [Find a memory leak](examples/Engineering/memory-leak.md) | Trace a browser memory leak to a lingering event listener and verify that closed panels are released. | wide |
+| Engineering | [Roll back a canary](examples/Engineering/rollback.md) | Walk responders through a failed canary release, safe traffic rollback and checks for recovery. | tall |
+| Engineering | [Speed up a slow query](examples/Engineering/slow-query.md) | Investigate a slow PostgreSQL query and compare execution plans before and after adding a composite index. | wide |
+| Art | [One leaf, two prints](examples/Art/print-studio.md) | Run a craft workshop with a materials checklist, a technique demonstration and two results to compare. | wide |
+| Coding | [The missing zero](examples/Coding/bug-fix.md) | Explain why a JavaScript default overwrites zero and verify the fix with edge-case assertions. | wide |
+| Events | [Rooftop Shorts](examples/Events/film-festival.md) | Promote a local event with a programme, screening times and instructions for getting tickets. | square |
+| Finance | [The bicycle fund](examples/Finance/rainy-day.md) | Turn a sample expense into a savings goal and compare weekly contributions against time to reach it. | square |
+| Food | [Peach toast](examples/Food/recipe.md) | Teach a recipe with measured ingredients, prep steps and a bottom-to-top assembly sequence. | tall |
+| Mystery | [The night train](examples/Mystery/night-train.md) | Turn conflicting testimony and a timetable into a mystery that pauses for viewers to solve. | tall |
+| Product | [Meet Pinboard](examples/Product/product-launch.md) | Introduce a product by showing a familiar mix-up, how the product prevents it and what to try first. | square |
+| Sci-fi | [Return signal](examples/Sci-fi/signal.md) | Build a science fiction cliffhanger from a strange signal, a lost crew and a radio exchange. | wide |
+| Science | [A slice of Moon](examples/Science/moon-phases.md) | Explain a repeating natural phenomenon and guide viewers through a hands-on science demonstration. | wide |
+| Sports | [The bell lap](examples/Sports/race-recap.md) | Recap a race with split times, key moves and a finish decided by a narrow margin. | square |
+| Travel | [A morning in Porto](examples/Travel/city-walk.md) | Plan a walking itinerary with timed stops, photo prompts and a choice of return routes. | tall |
+| Wellness | [A listening break](examples/Wellness/sound-break.md) | Lead a quiet listening exercise with timed pauses for noticing sounds near and far. | tall |
 
 ## From the terminal
 
