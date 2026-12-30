@@ -1,7 +1,12 @@
+import path from "node:path";
 import type { NextConfig } from "next";
 
+/** The whole repository: Rush keeps the packages in common/temp. */
+const root = path.join(__dirname, "../..");
+
 const nextConfig: NextConfig = {
-  turbopack: { root: __dirname },
+  turbopack: { root },
+  outputFileTracingRoot: root,
   /** The app was at / before the front page was. Links to it still work. */
   async redirects() {
     const app = { source: "/", destination: "/app", permanent: false };

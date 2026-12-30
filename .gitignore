@@ -18,3 +18,5 @@ rush-logs/
 # What apps/server makes to put online
 apps/server/assets/
 apps/server/bundle/
+# Only a mark for Next.js, see common/scripts/next-root.mjs
+/pnpm-lock.yaml

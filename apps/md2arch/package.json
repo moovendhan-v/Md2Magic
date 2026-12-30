@@ -6,7 +6,7 @@
   "type": "module",
   "scripts": {
     "dev": "next dev",
-    "build": "opennextjs-cloudflare build",
+    "build": "npm run -s build:site && npm run -s build:mcp",
     "build:next": "next build",
     "start": "next start",
     "preview": "npm run build && opennextjs-cloudflare preview",
@@ -18,7 +18,8 @@
     "vscode:build": "node vscode-extension/scripts/build.mjs",
     "vscode:test": "npm run vscode:build && node vscode-extension/test/run.mjs",
     "vscode:package": "npm run vscode:build && cd vscode-extension && npx --yes @vscode/vsce@4.1.1 package --no-dependencies --out md2arch.vsix",
-    "icons": "node scripts/build-cloud-icons.mjs"
+    "icons": "node scripts/build-cloud-icons.mjs",
+    "build:site": "node ../../common/scripts/next-root.mjs && opennextjs-cloudflare build"
   },
   "dependencies": {
     "@tanstack/react-query": "^5.108.9",

@@ -15,6 +15,7 @@
     { "packageName": "md2image", "projectFolder": "apps/md2image" },
     { "packageName": "md2video", "projectFolder": "apps/md2video" },
     { "packageName": "md2db", "projectFolder": "apps/md2db" },
-    { "packageName": "md2api", "projectFolder": "apps/md2api" }
+    { "packageName": "md2api", "projectFolder": "apps/md2api" },
+    { "packageName": "md2arch", "projectFolder": "apps/md2arch" }
   ]
 }
