@@ -18,7 +18,7 @@ npx -y @cybertechmind/md2magic-slides demo.md
 # Preview and open a slide deck in your browser
 npx -y @cybertechmind/md2magic-slides path/to/slides.md
 
-# Validate without opening browser
+# Preview without opening the browser
 npx -y @cybertechmind/md2magic-slides path/to/slides.md --no-open
 
 # Run as Claude MCP server
