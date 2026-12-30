@@ -1,6 +1,6 @@
 # Contributing to md2arch
 
-Thanks for helping. Problems and ideas go into [issues](https://github.com/moovendhan-v/md2arcch/issues); for a wrong drawing, add the text of the diagram.
+Thanks for helping. Problems and ideas go into [issues](https://github.com/moovendhan-v/md2arch/issues); for a wrong drawing, add the text of the diagram.
 
 ## Set it up
 

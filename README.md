@@ -157,7 +157,7 @@ It signs in to npm with OpenID Connect, so no token is stored anywhere. Set up o
 1. Publish the first version by hand, because npm can only trust a workflow for a package that exists: `npm ci`,
    `npm login`, then `npm publish` in `packages/mcp`.
 2. Let this repository publish it (needs two-factor authentication on your npm account):
-   `npx npm@^11.15.0 trust github @cybertechmind/md2magic-arch --file publish.yml --repo moovendhan-v/md2arcch --allow-publish`
+   `npx npm@^11.15.0 trust github @cybertechmind/md2magic-arch --file publish.yml --repo moovendhan-v/md2arch --allow-publish`
 3. Release the next version through the workflow within 2 days, or npm drops the authorization and step 2 must be
    repeated.
 
@@ -230,7 +230,7 @@ skipped. Signed out, GitHub allows 60 requests an hour, so sign in for larger re
 
 ## Part of Md2Magic
 
-[Md2Magic](https://md2magic.cybertechmind.com) shows documents, slides, diagrams and databases of one Markdown file on one page, and reads it aloud. Its apps also work alone: [md2docs](https://github.com/moovendhan-v/md2Docs), [md2slides](https://github.com/moovendhan-v/md2-slides), [md2db](https://github.com/moovendhan-v/md2db), [md2api](https://github.com/moovendhan-v/md2api).
+[Md2Magic](https://md2magic.cybertechmind.com) shows documents, slides, diagrams and databases of one Markdown file on one page, and reads it aloud. Its apps also work alone: [md2docs](https://github.com/moovendhan-v/md2Docs), [md2slides](https://github.com/moovendhan-v/md2slides), [md2db](https://github.com/moovendhan-v/md2db), [md2api](https://github.com/moovendhan-v/md2api).
 
 ## Licence
 

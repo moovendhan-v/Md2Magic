@@ -25,7 +25,7 @@ describe("request validation", () => {
   it.each(["../x", "a/..", "a/b/c", "a b/c", ""])("rejects repository %j", (v) => expect(() => valid.repo(v)).toThrow());
   it.each(["../x", "a//b", "/a", "a/./b"])("rejects path %j", (v) => expect(() => valid.path(v)).toThrow());
   it("accepts normal values", () => {
-    expect(valid.repo("moovendhan-v/md2arcch")).toBe("moovendhan-v/md2arcch");
+    expect(valid.repo("moovendhan-v/md2arch")).toBe("moovendhan-v/md2arch");
     expect(valid.path(".github/a.arch")).toBe(".github/a.arch");
   });
 });

@@ -1,7 +1,7 @@
 import type { DiagramKind } from "@/domain/dsl/types";
 
 /** Everything the front page says. Its diagrams are drawn by the app itself. */
-export const REPO = "https://github.com/moovendhan-v/md2arcch";
+export const REPO = "https://github.com/moovendhan-v/md2arch";
 export const DOCS = "https://md2magic.cybertechmind.com/docs/diagrams";
 export const VSCODE = "https://marketplace.visualstudio.com/items?itemName=moovendhan-the-cybertechmind.md2arch";
 

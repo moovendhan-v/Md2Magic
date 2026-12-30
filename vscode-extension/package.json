@@ -9,10 +9,10 @@
   "icon": "media/icon.png",
   "repository": {
     "type": "git",
-    "url": "https://github.com/moovendhan-v/md2arcch.git",
+    "url": "https://github.com/moovendhan-v/md2arch.git",
     "directory": "vscode-extension"
   },
-  "bugs": "https://github.com/moovendhan-v/md2arcch/issues",
+  "bugs": "https://github.com/moovendhan-v/md2arch/issues",
   "engines": { "vscode": "^1.90.0" },
   "categories": ["Visualization", "Programming Languages", "Other"],
   "keywords": ["markdown", "architecture", "diagram", "aws", "cloud", "kubernetes", "diagrams as code"],
