@@ -10,13 +10,14 @@
   },
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit && vite build",
+    "build": "npm run -s build:web && npm run -s build:cli",
     "build:cli": "vite build --config vite.cli.config.ts",
-    "package": "npm run build && npm run build:cli",
+    "package": "npm run -s build",
     "typecheck": "tsc --noEmit",
     "test": "node --test test/*.test.mjs",
     "test:pictures": "node test/pictures.mjs",
-    "pictures": "node test/pictures.mjs --keep"
+    "pictures": "node test/pictures.mjs --keep",
+    "build:web": "tsc --noEmit && vite build"
   },
   "dependencies": {
     "@fontsource-variable/archivo": "^6.0.1",

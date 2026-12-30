@@ -10,7 +10,7 @@ Branch: `feat/rush-monorepo`. Nothing is pushed, merged, published, archived or 
 | --- | --- |
 | 1 Plan | done |
 | 2 Rush, with md2image and Md2Magic's own projects | done |
-| 3 Move the other apps | next: md2video |
+| 3 Move the other apps | md2video done, next: md2db |
 | 4 Shared code | |
 | 5 CI | |
 | 6 Releases | |
@@ -126,4 +126,5 @@ A new dependency: write it into the `package.json` of the project that imports i
 - **Commands.** `build` is cached. `test` and `typecheck` always run. The extensions are tried in a real VS Code with `rush vscode:test`.
 - **`packages/mcp` and the website.** The command holds a page built from the sources of the website, and the website served the packed command. `apps/server/scripts/assets.mjs` now puts both together in `apps/server/assets`, which is what the Worker serves. So there is no circle, and the addresses are the same.
 - **The top `package.json`** has shortcuts only. `npm run build` there still builds what `wrangler.jsonc` deploys, so the Worker `md2magic` can be built the old way until its settings are changed.
+- **The same as before?** Each build was compared with its live website, file by file, without the hashes in file names. What differs is listed here: Md2Magic's page reader, because of the two patches above.
 - **Declared now, was missing:** `esbuild` in `apps/server` (its tests bundle md2arch's parser).

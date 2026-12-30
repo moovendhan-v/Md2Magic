@@ -12,6 +12,7 @@
     { "packageName": "@cybertechmind/md2magic", "projectFolder": "packages/mcp" },
     { "packageName": "md2magic", "projectFolder": "vscode-extension" },
     // The products
-    { "packageName": "md2image", "projectFolder": "apps/md2image" }
+    { "packageName": "md2image", "projectFolder": "apps/md2image" },
+    { "packageName": "md2video", "projectFolder": "apps/md2video" }
   ]
 }
