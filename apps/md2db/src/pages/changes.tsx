@@ -1,7 +1,7 @@
 import { ArrowRight, ChevronRight, ExternalLink, TriangleAlert } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Counts, Heading, Sign, To } from "@/components/bits";
-import { Button } from "@/components/ui/button";
+import { Button } from "@md2magic/ui/button";
 import { type Address, go } from "@/lib/address";
 import { type Change, diff, type Diff, isSame, type Past } from "@/lib/diff";
 import type { Version } from "@/lib/github";

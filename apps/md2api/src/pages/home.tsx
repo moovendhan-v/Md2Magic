@@ -4,7 +4,7 @@ import { To } from "@/components/bits";
 import { Closing, Field, Footer, Hero, InVsCode, MAIN_BUTTON, Nav, type Pain, Pains, Paper, Points, Questions, Section, useDarkPage, type Way, YourAi } from "@/components/front";
 import { OpenFile, openFile, OpenLink } from "@/components/open";
 import { YourRepo } from "@/components/your-repo";
-import { Button } from "@/components/ui/button";
+import { Button } from "@md2magic/ui/button";
 import { type Address, EXAMPLE, go } from "@/lib/address";
 import { kindOfText } from "@/lib/source";
 import { draft, keepDraft } from "@/lib/use-api";

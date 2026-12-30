@@ -1,7 +1,7 @@
 import { Moon, Sun } from "lucide-react";
 import { useSyncExternalStore } from "react";
 import { SmoothToggle } from "@/components/page-buttons";
-import { Button } from "@/components/ui/button";
+import { Button } from "@md2magic/ui/button";
 
 const listeners = new Set<() => void>();
 export const useDark = () => useSyncExternalStore((l) => { listeners.add(l); return () => void listeners.delete(l); }, () => document.documentElement.classList.contains("dark"));

@@ -4,7 +4,7 @@ import { useDeferredValue, useEffect, useMemo, useState } from "react";
 import { Few, Panel, Part, TILE, Words } from "@/components/controls";
 import { OwnFiles } from "@/components/own-files";
 import { Preview } from "@/components/still";
-import { Button } from "@/components/ui/button";
+import { Button } from "@md2magic/ui/button";
 import { CHOICES, isPicture, type Settings } from "@/lib/doc";
 import { carry } from "@/lib/drag";
 import { type Extra, newExtra } from "@/lib/extras";

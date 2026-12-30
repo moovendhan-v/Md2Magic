@@ -1,6 +1,6 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
-import { Button } from "@/components/ui/button";
+import { Button } from "@md2magic/ui/button";
 
 /** A list that scrolls, with the numbers of its pages below. The number follows the scrolling, and the next row looks in. */
 export function Paged({ children, count, className = "" }: { children: ReactNode; /** How many things are in the list. */ count: number; className?: string }) {

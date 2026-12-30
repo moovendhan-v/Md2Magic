@@ -1,7 +1,7 @@
 import { Check, ChevronLeft, ChevronRight, Copy, CopyPlus, Download, FileText, Loader2, Trash2 } from "lucide-react";
 import { useRef, useState } from "react";
 import { Still } from "@/components/still";
-import { Button } from "@/components/ui/button";
+import { Button } from "@md2magic/ui/button";
 import { sheetAt, type Ready } from "@/lib/compose";
 import { nameOf, shotsOf, type Sheet } from "@/lib/doc";
 import { pixels, type Size } from "@/lib/sizes";

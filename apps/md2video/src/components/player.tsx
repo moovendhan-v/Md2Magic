@@ -1,7 +1,7 @@
 import { Captions, CaptionsOff, Loader2, Maximize, Pause, Play, RotateCcw, SkipBack, SkipForward } from "lucide-react";
 import * as React from "react";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Button } from "@/components/ui/button";
+import { Button } from "@md2magic/ui/button";
 import { PAGES } from "@/lib/draw";
 import { carried, valueOf, type Carries } from "@/lib/drag";
 import { Moving } from "@/lib/media";

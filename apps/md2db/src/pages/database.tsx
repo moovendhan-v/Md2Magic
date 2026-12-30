@@ -8,7 +8,7 @@ import { Diagram, download, Menu } from "@/components/diagram";
 import { Sidebar } from "@/components/sidebar";
 import { SaveDraft, YourRepo } from "@/components/your-repo";
 import { ThemeToggle } from "@/components/theme";
-import { Button } from "@/components/ui/button";
+import { Button } from "@md2magic/ui/button";
 import { type Address, back, go, type Place, useBack, type View } from "@/lib/address";
 import { diff } from "@/lib/diff";
 import { hub } from "@/lib/repo";

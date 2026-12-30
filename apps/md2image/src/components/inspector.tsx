@@ -3,7 +3,7 @@ import { useMemo, useState } from "react";
 import { chip, Few, Group, Slide, Words } from "@/components/controls";
 import { IconGrid } from "@/components/panels";
 import { Still } from "@/components/still";
-import { Button } from "@/components/ui/button";
+import { Button } from "@md2magic/ui/button";
 import { Window } from "@/components/window";
 import { LAYOUTS, layoutFor } from "@/layouts";
 import type { Ready } from "@/lib/compose";

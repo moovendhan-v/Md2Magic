@@ -19,7 +19,7 @@ import { type Field, linesOf } from "@/components/stage";
 import { useReady } from "@/components/still";
 import { SaveTo } from "@/components/save-to";
 import { ThemeToggle } from "@/components/theme";
-import { Button } from "@/components/ui/button";
+import { Button } from "@md2magic/ui/button";
 import { Window } from "@/components/window";
 import { LAYOUTS, layoutFor } from "@/layouts";
 import { readyOf } from "@/lib/ask";

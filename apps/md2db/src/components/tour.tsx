@@ -1,7 +1,7 @@
 import { ChevronLeft, ChevronRight, Pause, Play, RotateCcw, Volume2, VolumeX, X } from "lucide-react";
 import { useEffect, useEffectEvent, useState } from "react";
 import { To } from "@/components/bits";
-import { Button } from "@/components/ui/button";
+import { Button } from "@md2magic/ui/button";
 import { type Address, go } from "@/lib/address";
 import { pickVoice, readingTime, spoken, type Step } from "@/lib/tour";
 

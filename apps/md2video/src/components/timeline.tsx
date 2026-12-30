@@ -3,7 +3,7 @@ import * as React from "react";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { ANIMATIONS } from "@/animations";
 import { clock } from "@/components/player";
-import { Button } from "@/components/ui/button";
+import { Button } from "@md2magic/ui/button";
 import { lanesOf, LANE, Tops } from "@/components/tops";
 import { carried, goesOn, valueOf, type Carries } from "@/lib/drag";
 import type { Extra } from "@/lib/extras";

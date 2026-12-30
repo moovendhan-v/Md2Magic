@@ -1,6 +1,6 @@
 import { Link2, Trash2, Upload } from "lucide-react";
 import { useEffect, useState } from "react";
-import { Button } from "@/components/ui/button";
+import { Button } from "@md2magic/ui/button";
 import { carry } from "@/lib/drag";
 import { isPictureFile } from "@/lib/doc";
 import { local } from "@/lib/local";

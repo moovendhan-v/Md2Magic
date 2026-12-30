@@ -17,6 +17,7 @@
     // The products
     // Shared by the apps, as sources. They are not published
     { "packageName": "@md2magic/core", "projectFolder": "packages/core" },
+    { "packageName": "@md2magic/ui", "projectFolder": "packages/ui" },
     { "packageName": "md2image", "projectFolder": "apps/md2image" },
     { "packageName": "md2video", "projectFolder": "apps/md2video" },
     { "packageName": "md2db", "projectFolder": "apps/md2db" },

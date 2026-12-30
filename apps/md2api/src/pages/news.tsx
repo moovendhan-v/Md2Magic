@@ -2,7 +2,7 @@ import { FileUp, TriangleAlert, X } from "lucide-react";
 import { useRef, useState } from "react";
 import { CopyButton, Heading, Method, Path, To } from "@/components/bits";
 import { program } from "@/lib/host";
-import { Button } from "@/components/ui/button";
+import { Button } from "@md2magic/ui/button";
 import { type Address, go, type Place } from "@/lib/address";
 import { type Api, type Operation, operationIn } from "@/lib/api";
 import type { OpChange, Risk } from "@/lib/diff";

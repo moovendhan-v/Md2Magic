@@ -23,6 +23,7 @@
     "@fontsource-variable/geist-mono": "^6.0.1",
     "@fontsource-variable/source-serif-4": "^6.0.1",
     "@md2magic/core": "workspace:*",
+    "@md2magic/ui": "workspace:*",
     "class-variance-authority": "^0.7.1",
     "cn": "^0.5.2",
     "lucide": "^1.96.0",

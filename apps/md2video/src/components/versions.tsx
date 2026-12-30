@@ -1,7 +1,7 @@
 import { FolderOpen, Undo2 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { Still, useReady } from "@/components/still";
-import { Button } from "@/components/ui/button";
+import { Button } from "@md2magic/ui/button";
 import { Window } from "@/components/window";
 import { changes, type Change } from "@/lib/changes";
 import { readFilm, type Film } from "@/lib/film";

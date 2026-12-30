@@ -1,6 +1,6 @@
 import { ArrowLeft, ExternalLink, FolderGit2, Loader2, Save } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { Button } from "@/components/ui/button";
+import { Button } from "@md2magic/ui/button";
 import { useDark } from "@/components/theme";
 import { chosenRepo, HUB, openPath, pictureIn } from "@/lib/repo";
 import { addressOf, linked, linkTo, picturesTo, shownAs } from "@/lib/refs";

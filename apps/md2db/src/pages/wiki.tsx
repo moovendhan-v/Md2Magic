@@ -3,7 +3,7 @@ import { useState } from "react";
 import { Chip, CopyButton, Counts, Dot, Heading, To } from "@/components/bits";
 import { Note } from "@/components/note";
 import { bestBy, colorOf, partOf } from "@/components/sidebar";
-import { Button } from "@/components/ui/button";
+import { Button } from "@md2magic/ui/button";
 import type { Address } from "@/lib/address";
 import { type Diff } from "@/lib/diff";
 import { askAi, coverage, facts, why } from "@/lib/explain";

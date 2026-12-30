@@ -1,5 +1,5 @@
 import { ChevronRight, ExternalLink, Sparkles, TriangleAlert } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Button } from "@md2magic/ui/button";
 import { CopyButton, Counts, Heading, Method, Path, To } from "@/components/bits";
 import { Note } from "@/components/note";
 import { addressFor, ServerChoice } from "@/components/server";

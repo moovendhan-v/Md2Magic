@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
 import { Board, type Does } from "@/components/board";
 import { type Field, Stage } from "@/components/stage";
 import { Still } from "@/components/still";
-import { Button } from "@/components/ui/button";
+import { Button } from "@md2magic/ui/button";
 import { boxOf, type Ready, sheetAt } from "@/lib/compose";
 import { lookOf, nameOf, type Sheet } from "@/lib/doc";
 import { type Carries, carried, carry, valueOf } from "@/lib/drag";

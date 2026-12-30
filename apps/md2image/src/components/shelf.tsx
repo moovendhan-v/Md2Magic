@@ -1,7 +1,7 @@
 import { Loader2, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useDark } from "@/components/theme";
-import { Button } from "@/components/ui/button";
+import { Button } from "@md2magic/ui/button";
 import { SLIDES } from "@/lib/ask";
 import type { Settings } from "@/lib/doc";
 

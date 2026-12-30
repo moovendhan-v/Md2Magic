@@ -1,6 +1,6 @@
 import { Check, Copy } from "lucide-react";
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
+import { Button } from "@md2magic/ui/button";
 import { Window } from "@/components/window";
 import { filmIn, promptFor } from "@/lib/prompt";
 

@@ -1,6 +1,6 @@
 import { Link2, MonitorDot, Music, Square, Trash2, Upload, Video } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { Button } from "@/components/ui/button";
+import { Button } from "@md2magic/ui/button";
 import { carry } from "@/lib/drag";
 import { isMusicFile } from "@/lib/film";
 import { local } from "@/lib/local";

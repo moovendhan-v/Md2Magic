@@ -2,7 +2,7 @@ import { ArrowRight, CircleHelp, EyeOff, Network, Pencil } from "lucide-react";
 import { Chip, CopyButton, Heading, KeyIcon, Sign, To } from "@/components/bits";
 import { Mini } from "@/components/diagram";
 import { Note } from "@/components/note";
-import { Button } from "@/components/ui/button";
+import { Button } from "@md2magic/ui/button";
 import type { Address } from "@/lib/address";
 import { type Past, since } from "@/lib/diff";
 import { askAi, facts, refsOf, sentence, why } from "@/lib/explain";

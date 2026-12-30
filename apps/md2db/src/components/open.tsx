@@ -1,6 +1,6 @@
 import { ArrowRight, FileUp } from "lucide-react";
 import { type FormEvent, useRef, useState } from "react";
-import { Button } from "@/components/ui/button";
+import { Button } from "@md2magic/ui/button";
 import { Input } from "@/components/ui/input";
 import { go } from "@/lib/address";
 import { filesOf, fromLink } from "@/lib/github";

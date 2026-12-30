@@ -4,7 +4,7 @@ import { CopyButton, field, Method, Path } from "@/components/bits";
 import { Code, Pre } from "@/components/code";
 import { download } from "@/components/menu";
 import { addressFor, ServerChoice } from "@/components/server";
-import { Button } from "@/components/ui/button";
+import { Button } from "@md2magic/ui/button";
 import { type Answer, type Api, type Example, isObj, type Media, type Operation, type Param, serversOf } from "@/lib/api";
 import { code } from "@/lib/code";
 import { asInput, choicesOf, type Filling, fromInput } from "@/lib/fill";

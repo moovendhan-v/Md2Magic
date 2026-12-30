@@ -1,6 +1,6 @@
 import { Check, Copy, KeyRound, Link2 } from "lucide-react";
 import { type ComponentProps, type MouseEvent, type ReactNode, useState } from "react";
-import { Button } from "@/components/ui/button";
+import { Button } from "@md2magic/ui/button";
 import { type Address, go, urlOf } from "@/lib/address";
 import type { Kind } from "@/lib/diff";
 

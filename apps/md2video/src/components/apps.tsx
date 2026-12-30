@@ -1,6 +1,6 @@
 import { Clapperboard, Database, FileText, Image, LayoutGrid, type LucideIcon, Network, Presentation, Webhook } from "lucide-react";
 import { DropdownMenu } from "radix-ui";
-import { Button } from "@/components/ui/button";
+import { Button } from "@md2magic/ui/button";
 
 const HUB = "md2magic.cybertechmind.com";
 /** Whoever came from Md2Magic stays under its address, where one sign-in is enough for all apps. */

@@ -2,7 +2,7 @@ import { FileText, Link2, Plus, Search, Upload } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Gallery, Preview } from "@/components/gallery";
 import { Near } from "@/components/insert-menu";
-import { Button } from "@/components/ui/button";
+import { Button } from "@md2magic/ui/button";
 import { carry } from "@/lib/drag";
 import type { Settings } from "@/lib/film";
 import { APIS, ARCH, DATABASES, type Ready } from "@/lib/library";

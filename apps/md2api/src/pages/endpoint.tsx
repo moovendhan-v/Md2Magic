@@ -6,7 +6,7 @@ import { Note } from "@/components/note";
 import { Resize } from "@/components/resize";
 import { Fields, Row, Rules, Type } from "@/components/schema";
 import { Try } from "@/components/try";
-import { Button } from "@/components/ui/button";
+import { Button } from "@md2magic/ui/button";
 import type { Address } from "@/lib/address";
 import { type Answer, type Api, type Media, type Operation, operationIn } from "@/lib/api";
 import { code, LANGUAGES, type Language } from "@/lib/code";

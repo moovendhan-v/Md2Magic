@@ -5,7 +5,7 @@ import { To } from "@/components/bits";
 import { bestBy, colorOf, partOf } from "@/components/sidebar";
 import { useDark } from "@/components/theme";
 import { Tour } from "@/components/tour";
-import { Button } from "@/components/ui/button";
+import { Button } from "@md2magic/ui/button";
 import { program, tell } from "@/lib/host";
 import { stepsOf } from "@/lib/tour";
 import { type Address, go } from "@/lib/address";

@@ -1,6 +1,6 @@
 import { ArrowUpRight, Check, Circle, Minus, Music, Search, Square } from "lucide-react";
 import { useDeferredValue, useEffect, useMemo, useState } from "react";
-import { Button } from "@/components/ui/button";
+import { Button } from "@md2magic/ui/button";
 import { OwnFiles } from "@/components/own-files";
 import { carry } from "@/lib/drag";
 import { ENTERS, newExtra, TRANSITIONS, type Enter, type Extra, type Transition } from "@/lib/extras";

@@ -1,6 +1,6 @@
 import { Highlighter } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Button } from "@/components/ui/button";
+import { Button } from "@md2magic/ui/button";
 
 /** The small parts that the panels are made of. */
 export const Panel = ({ title, about, children }: { title: string; about?: string; children: ReactNode }) => (

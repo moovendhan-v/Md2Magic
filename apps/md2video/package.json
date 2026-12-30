@@ -24,6 +24,7 @@
     "@fontsource-variable/geist": "^6.0.1",
     "@fontsource-variable/geist-mono": "^6.0.1",
     "@md2magic/core": "workspace:*",
+    "@md2magic/ui": "workspace:*",
     "@mediabunny/aac-encoder": "^1.66.8",
     "class-variance-authority": "^0.7.1",
     "cn": "^0.5.2",

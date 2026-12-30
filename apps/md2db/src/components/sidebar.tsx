@@ -1,7 +1,7 @@
 import { ArrowDownAZ, ChevronRight, ChevronsDownUp, ChevronsUpDown, CircleHelp, EyeOff, List, Radio, Search, SlidersHorizontal, Table2 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Dot, To } from "@/components/bits";
-import { Button } from "@/components/ui/button";
+import { Button } from "@md2magic/ui/button";
 import { Input } from "@/components/ui/input";
 import type { Address } from "@/lib/address";
 import { privateIn } from "@/lib/privacy";

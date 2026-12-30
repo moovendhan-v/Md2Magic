@@ -5,6 +5,7 @@
 @import "@fontsource-variable/geist-mono";
 @import "@fontsource-variable/archivo/wdth.css";
 @import "@fontsource-variable/source-serif-4";
+@source "../../../packages/ui/src";
 
 @custom-variant dark (&:is(.dark *));
 

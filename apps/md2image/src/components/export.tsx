@@ -2,7 +2,7 @@ import { Check, ChevronDown, Clapperboard, Copy, Download, FileDown, FileText, F
 import { Popover } from "radix-ui";
 import { useState } from "react";
 import { Few } from "@/components/controls";
-import { Button } from "@/components/ui/button";
+import { Button } from "@md2magic/ui/button";
 import type { Kind } from "@/lib/save";
 import { pixels, type Size } from "@/lib/sizes";
 

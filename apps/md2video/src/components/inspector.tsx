@@ -1,7 +1,7 @@
 import { ArrowUpRight, Circle, Image, Minus, MousePointer2, Plus, RotateCcw, Shapes, Square, Tag, Trash2, Type } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { ANIMATIONS } from "@/animations";
-import { Button } from "@/components/ui/button";
+import { Button } from "@md2magic/ui/button";
 import { addSaid, setAdjust, setAnimation, setCamera, setExtra, setHeading, setLength, setSaid, setWait } from "@/lib/edit";
 import { ADJUSTS, hasWhat, isLine, MOVES, nameOfMove, WIDE_MOVES, type Adjust, type Extra, type Kind, type Move } from "@/lib/extras";
 import type { Scene } from "@/lib/film";

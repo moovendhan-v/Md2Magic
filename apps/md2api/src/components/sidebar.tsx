@@ -1,7 +1,7 @@
 import { ChevronRight, ChevronsDownUp, ChevronsUpDown, Search } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Counts, Method, Sign, To } from "@/components/bits";
-import { Button } from "@/components/ui/button";
+import { Button } from "@md2magic/ui/button";
 import { Input } from "@/components/ui/input";
 import { type Address, go } from "@/lib/address";
 import type { Api } from "@/lib/api";

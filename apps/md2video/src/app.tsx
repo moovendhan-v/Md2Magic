@@ -14,7 +14,7 @@ import { Resizer, useSize } from "@/components/resizer";
 import { SaveTo } from "@/components/save-to";
 import { ThemeToggle } from "@/components/theme";
 import { Timeline } from "@/components/timeline";
-import { Button } from "@/components/ui/button";
+import { Button } from "@md2magic/ui/button";
 import { textOf, Versions } from "@/components/versions";
 import { picturesOf, type Pictures } from "@/lib/ask";
 import { check, type Note } from "@/lib/check";

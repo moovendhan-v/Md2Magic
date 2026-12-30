@@ -1,7 +1,7 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { ChevronsUpDown, FolderGit2, X } from "lucide-react";
 import { type ReactNode, useEffect, useRef, useState } from "react";
-import { Button } from "@/components/ui/button";
+import { Button } from "@md2magic/ui/button";
 import { go } from "@/lib/address";
 import { chosenRepo, hub } from "@/lib/repo";
 import { draft, keepDraft } from "@/lib/use-db";
