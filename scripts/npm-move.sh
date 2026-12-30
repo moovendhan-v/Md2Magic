@@ -11,8 +11,8 @@ npm() { npx -y npm@11 "$@"; }
 # old name, new name, repository, workflow. "-" is a package that has its name already.
 LIST="
 md2magic-mcp   md2magic         Md2Magic    publish-npm.yml
-md2slides-mcp  md2magic-slides  md2-slides  publish.yml
-md2arch-mcp    md2magic-arch    md2arcch    publish.yml
+md2slides-mcp  md2magic-slides  md2slides   publish.yml
+md2arch-mcp    md2magic-arch    md2arch     publish.yml
 md2db          md2magic-db      md2db       publish-npm.yml
 md2api         md2magic-api     md2api      publish-npm.yml
 md2video       md2magic-video   md2video    publish-npm.yml

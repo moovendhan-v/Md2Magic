@@ -51,8 +51,8 @@ Each part has an editor of its own, which also works alone. Md2Magic is one plac
 | App | Makes |
 | --- | --- |
 | [md2docs](https://github.com/moovendhan-v/md2Docs) | Word, PDF and HTML documents |
-| [md2slides](https://github.com/moovendhan-v/md2-slides) | Slides, with a presenter view |
-| [md2arch](https://github.com/moovendhan-v/md2arcch) | Architecture diagrams, flowcharts, data models and sequences |
+| [md2slides](https://github.com/moovendhan-v/md2slides) | Slides, with a presenter view |
+| [md2arch](https://github.com/moovendhan-v/md2arch) | Architecture diagrams, flowcharts, data models and sequences |
 | [md2db](https://github.com/moovendhan-v/md2db) | Pages that say why each table of a database is there |
 | [md2api](https://github.com/moovendhan-v/md2api) | API docs from an OpenAPI or Swagger file, with a warning when a change can break apps |
 | [md2video](https://github.com/moovendhan-v/md2video) | An animated video with a voice from one Markdown file, made in the browser |

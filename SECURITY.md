@@ -7,7 +7,7 @@ you found a security problem, without any details, and you will be told where to
 
 Say what someone could do with it, and the steps to see it happen. Only test with your own account and your own repositories.
 
-The website always runs the latest commit of `main`, so fixes go there. Problems in a single app belong in its own repository: [md2docs](https://github.com/moovendhan-v/md2Docs), [md2slides](https://github.com/moovendhan-v/md2-slides) or [md2arch](https://github.com/moovendhan-v/md2arcch).
+The website always runs the latest commit of `main`, so fixes go there. Problems in a single app belong in its own repository: [md2docs](https://github.com/moovendhan-v/md2Docs), [md2slides](https://github.com/moovendhan-v/md2slides) or [md2arch](https://github.com/moovendhan-v/md2arch).
 
 ## What matters most here
 

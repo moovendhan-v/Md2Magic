@@ -7,10 +7,10 @@ md2docs, md2slides and md2arch are open source under the MIT licence. Each one r
 You need Node.js 22 or later.
 
 ```bash
-git clone https://github.com/moovendhan-v/md2-slides && cd md2-slides && npm install && npm run dev
+git clone https://github.com/moovendhan-v/md2slides && cd md2slides && npm install && npm run dev
 ```
 
-The other two are at `moovendhan-v/md2Docs` and `moovendhan-v/md2arcch`, and start the same way. Writing, exporting and sharing work at once. Opening files from GitHub needs the next step.
+The other two are at `moovendhan-v/md2Docs` and `moovendhan-v/md2arch`, and start the same way. Writing, exporting and sharing work at once. Opening files from GitHub needs the next step.
 
 ## Sign in with GitHub
 
@@ -39,4 +39,4 @@ The AI of md2slides uses Workers AI there. Elsewhere, set `AI_BASE_URL`, `AI_API
 
 ## Take part
 
-Each repository has a `CONTRIBUTING.md`. Slide templates are welcome too: they live in `community/templates` of md2-slides, and **Submit to community** in the app opens the pull request for you.
+Each repository has a `CONTRIBUTING.md`. Slide templates are welcome too: they live in `community/templates` of md2slides, and **Submit to community** in the app opens the pull request for you.
