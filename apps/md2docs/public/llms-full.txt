@@ -1,0 +1,202 @@
+# md2docs documents
+
+> How to write Markdown that md2docs turns into Word, PDF and HTML. It is GitHub's Markdown with a few additions. The look comes from a template, so do not style the text with HTML.
+
+## The top of the file
+
+All lines are optional. Headers, footers and the cover print them.
+
+```
+---
+app: md2docs
+title: Quarterly report
+subtitle: Platform team
+author: Sam Lee
+organization: Acme
+date: 1 March 2027
+version: 1.2
+template: Editorial
+cover: true
+---
+```
+
+One `key: value` on each line; lists and nested YAML are ignored. `template` is one of the names below, or one that the user saved.
+
+Templates: `boardroom`, `proposal` (for documents that go to a client), `editorial`, `technical`, `modern`, `corporate`, `forest`, `academic`, `crimson`, `ocean`, `luxury`, `cyberpunk`, `noir`, `slate`, `lavender`, `terracotta`, `arctic`, `blueprint`, `newspaper`, `bauhaus`, `rosegold`, `mono`, `emerald`, `desert`, `midnight`, `copper`, `zen`, `retro`, `pastel`, `coral`, `ivory`, `steel`, `wine`, `sunset`.
+
+## Text
+
+- One `# Title`, then `##` and `###` for sections.
+- **Bold**, *italic*, ~~struck~~, `code`, links, nested lists, numbered lists and `- [x]` task lists.
+- Tables with `| a | b |`. `:---`, `:---:` and `---:` align a column.
+- Code blocks name their language: ```` ```ts ````.
+- A line break inside a paragraph is kept, so write each paragraph on one line.
+- Pictures: `![name](path.png)`, with a path from the document's folder or an `https:` address.
+- Links to a heading: `[text](#when-payments-fail)`.
+- Footnotes: `[^1]` in the text and `[^1]: The note` on a line of its own.
+
+## Additions
+
+| Write | Get |
+| --- | --- |
+| `[TOC]` on its own line | A table of contents |
+| `<!-- pagebreak -->` on its own line | A new page |
+| `> [!NOTE]` as the first line of a quote | A callout. Also `TIP`, `IMPORTANT`, `WARNING` and `CAUTION`. Words after the bracket are its title |
+| `$E = mc^2$` in a sentence | A formula, in LaTeX |
+| `$$ E = mc^2 $$` on its own | A formula on a line of its own |
+| A code block marked `architecture` | An architecture diagram with cloud icons, see below |
+| A code block marked `mermaid` | A drawn Mermaid diagram |
+
+Text of a callout starts on the line after `> [!NOTE]`. What stands on the first line is its title.
+
+`md2slides` blocks, and ERDs and sequence diagrams in `md2arch` blocks, appear as code. A picture that md2arch saved, `![Checkout](shop.checkout.svg "md2arch")`, is shown as it is: keep such lines.
+
+## Pages
+
+These lines at the top of the file set up the pages:
+
+```yaml
+template: Client Proposal
+page: landscape
+margin: narrow
+footer: "{{title}} · {{date}} | Confidential · Page {{page}}"
+```
+
+`page` is `landscape` or `portrait`, `margin` is `narrow`, `normal` or `wide`. `header` and `footer` take what stands left and right, with `|` between, or `none`. They know `{{title}}`, `{{date}}`, `{{author}}`, `{{organization}}`, `{{version}}`, `{{page}}` and `{{totalPages}}`.
+
+## Layout blocks
+
+A block starts with `:::` and its name, and ends with `:::` on its own line. Blocks can stand inside `columns` and `panel`.
+
+| Write | Get |
+| --- | --- |
+| `::: lead` | The grey line under a title |
+| `::: steps` | Numbered cards, from a list: `1. **Ask** What happens first.` |
+| `::: flow` | The same, with arrows between |
+| `::: figures` | Big numbers, from a list: `- **$40** Storage \| per month` |
+| `::: columns` | Columns, with `+++` on its own line between them. `::: columns 2:1` sets their widths |
+| `::: panel Title \| small text` | A box. `[blue]` at the end of the line tints it |
+| `::: small`, `::: center` | Small print, and a centred caption |
+
+`[blue]`, `[green]`, `[teal]`, `[orange]`, `[red]`, `[purple]`, `[gray]` or a colour such as `[#0f766e]` also works for `steps`, `flow` and `figures`. Leave out the backslash when you write `|`.
+
+In a table, `==first cell==` lifts the whole row out. 🟢 🔵 🟠 🔴 are drawn as coloured dots.
+
+```md
+::: columns
+::: panel What you pay for | per month
+::: figures
+- **$24** Safety | checks
+- **$18** Chat | and memory
+:::
+:::
++++
+### Please note
+
+- These are examples.
+:::
+```
+
+## Architecture diagrams
+
+A code block marked `architecture` is drawn as a picture, in the preview and in every export. Nothing else is needed for it, and nothing is sent anywhere.
+
+~~~md
+```architecture
+style: client-clean
+staff "Staff | signed in" [icon: users]
+
+group app "Our system | keeps the data" [color: blue] {
+  row {
+    chat "Chat panel | in the app" [icon: chat]
+    api "Backend | login, permission" [icon: aws-fargate, style: new]
+  }
+  row {
+    audit "Audit record" [icon: aws-dynamodb]
+    live "Live data" [icon: aws-aurora, style: planned, badge: "Release 2"]
+  }
+}
+
+1. staff <-> chat
+2. chat <-> api
+3. api -> audit
+3. api -> live
+
+legend "New or changed" [style: new]
+legend "**1** Ask   **2** Check   **3** Record"
+```
+~~~
+
+It is the language of md2arch, and a diagram can move between the two. A block marked `md2arch` is drawn as well, unless it is an ERD or a sequence diagram.
+
+**Boxes.** `id "Name | small text | next line" [icon: …]`. The small text takes `**bold**`. `style: new` gives a thick green border, `style: planned` a dashed orange one, and `badge: "…"` a label on the border. `shape` is `box`, `pill`, `diamond`, `cylinder`, `text` or `person`. `width`, `under: other` and `beside: other` place a box exactly.
+
+**Styles.** `style: dark-glow` in the block chooses how it looks, and `diagrams: dark-glow` at the top of the file does it for all of its diagrams. The text of the boxes and lines stays the same. Choose by what the document is for. A style that the user names always wins. Do not mix styles in one document.
+
+| The document | Style | How it looks |
+| --- | --- | --- |
+| Proposal, solution design, anything for a client | `client-clean` | White, pale zones, cards with an icon. The one to take when nothing else fits |
+| AWS or cloud architecture for engineers | `aws-frames` | Service icons with a name below, in frames for cloud, region, VPC and subnets |
+| Talk, video, developer page | `dark-glow` | Dark, numbered zones and lines in bright colours |
+| Blog post, workshop, first idea | `hand-sketch` | Drawn by hand on cream paper |
+| Overview for managers | `colour-bands` | One coloured band for each layer, thick arrows from band to band |
+| Paper, book, print | `mono-line` | Black lines on white. Lines with a number are red: the main path |
+| Network, site or infrastructure plan | `blueprint` | White lines on blue, with a title plate |
+| Onboarding, customer journey, start-up deck | `pastel-flow` | Soft pills. A long path turns by itself |
+| Process that several teams share | `swim-lanes` | One lane for each group, one path through all of them |
+| Social post, lesson, explaining to anyone | `icon-story` | Large icons in circles, in the order of the story |
+
+What fits them: in `colour-bands` each layer is a `group`, and lines go from group to group (`plan -> build`). In `swim-lanes` each team is a `group`, questions are `[shape: diamond]`, and a box named "Start" or "End" becomes a dot. `icon-story` and `pastel-flow` like one path of 4 to 9 boxes. `title "Name | small text"` stands in the drawing itself. In all of them, leave out `row`, `column`, `direction` and `color` at first: the style has its own. All ten: https://md2docs.cybertechmind.com/examples/diagram-styles.md
+
+**Icons.** The names of https://md2arch.cybertechmind.com/icons.txt, such as `aws-lambda` or `postgres`, and `chat`, `git`, `browser`, `search`, `bell`, `chart`, `settings`, `calendar`, `card`, `folder`, `bot`, `code`, `phone`, `cart`, `document`.
+
+**Groups.** `group id "Name | small text" [color: blue] { … }`. `style` is `panel`, `outline`, `frame`, `dashed` or `band`. `kind: aws`, `region`, `vpc`, `public` or `private` draws the frame and the corner sign that AWS diagrams have.
+
+**Places.** Boxes follow the way the lines go. Put them into `row { … }` and `column { … }` to say it yourself; `row [align: start]` moves a row to one side.
+
+**Lines.** `->`, `-->` (dashed) and `<->`, with a number in front and a text after a colon: `2. api -> db : SQL`. `4, 6.` puts two numbers into one mark, and `1+6.` puts two marks beside each other. `[color: #16a34a, from: right, to: top]` at the end changes a line.
+
+## The user's own design
+
+`md2docs.template.json` in the file's folder, or in one above it, is used when the file names no template. It only holds what differs from a built-in one, its `base`:
+
+```json
+{ "name": "Acme", "base": "editorial", "styles": { "heading": { "color": "#1d4ed8" }, "code": { "bg": "#f1f5f9" } } }
+```
+
+## Export without the app
+
+`npx -y github:moovendhan-v/md2Docs input.md -o output.docx` makes a Word file. `-t modern` chooses a template, and `--hr-page-break` starts a page at every `---`. Architecture diagrams are drawn there; Mermaid diagrams appear as code. Do not run the npm package called `md2docs`: it is by somebody else.
+
+In GitHub Actions, `uses: moovendhan-v/md2Docs@main` with `files: docs/**/*.md` and `formats: docx,pdf,html` writes to the folder `md2docs-out`, Mermaid diagrams drawn.
+
+## Example
+
+````md
+---
+app: md2docs
+title: Payments runbook
+cover: true
+---
+# Payments runbook
+
+[TOC]
+
+## When payments fail
+
+> [!WARNING] Do not retry by hand
+> A second attempt can charge the customer twice.
+
+1. Look at the error rate.
+2. Turn off the provider that fails.
+
+<!-- pagebreak -->
+
+## Who to call
+
+| Role | When |
+| --- | :---: |
+| On call | Always |
+````
+
+A longer one for a client, with every layout block: https://md2docs.cybertechmind.com/examples/solution-design.md

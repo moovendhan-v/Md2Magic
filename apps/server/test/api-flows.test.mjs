@@ -11,8 +11,8 @@ import { looksSecret, prose, singular } from "../../web/src/lib/from-code/words.
 const file = (name) => ({ name, text: readFileSync(new URL(`./from-code/${name}`, import.meta.url), "utf8").replace(/<CANARY_(\w+)>/g, (_, of) => `${of[0]}-S3cret-Canary-${of.length}`) });
 const paste = (value, name = "Pasted text") => ({ name, text: typeof value === "string" ? value : JSON.stringify(value) });
 
-/** md2arch's own parser, from its repository, where that is checked out. */
-const ARCH = new URL("../../../products/arch/src/domain/dsl/parse.ts", import.meta.url);
+/** md2arch's own parser. */
+const ARCH = new URL("../../md2arch/src/domain/dsl/parse.ts", import.meta.url);
 const real = existsSync(ARCH)
   ? await (async () => {
       const { build } = await import("esbuild");

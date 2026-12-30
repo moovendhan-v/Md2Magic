@@ -1,7 +1,7 @@
 import { plain } from "./canvas";
 import { DOC_GROUPS, DOC_ORDER } from "./doc-order";
 
-const FILES = import.meta.glob<string>("../../../../docs/*.md", { query: "?raw", import: "default", eager: true });
+const FILES = import.meta.glob<string>(["../../../../docs/*.md", "!../../../../docs/monorepo.md"], { query: "?raw", import: "default", eager: true });
 
 export interface Doc {
   id: string;

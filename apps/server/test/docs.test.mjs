@@ -11,7 +11,7 @@ const blocks = (md) => [...md.matchAll(/^(`{3,})(\S*)\n([\s\S]*?)\n\1$/gm)].map(
 const prose = (md) => md.replace(/^(`{3,})[^\n]*\n[\s\S]*?\n\1$/gm, "").replace(/(`+)[^`\n]+\1/g, "");
 
 test("documentation: every page is in the list, and begins with its title", () => {
-  assert.deepEqual(readdirSync(new URL("../../../docs", import.meta.url)).sort(), DOC_ORDER.map((id) => `${id}.md`).sort());
+  assert.deepEqual(readdirSync(new URL("../../../docs", import.meta.url)).sort(), ["monorepo.md", ...DOC_ORDER.map((id) => `${id}.md`)].sort(), "monorepo.md is for people who work on this repository, and not a page");
   for (const [id, md] of PAGES) assert.match(md, /^# \S.*\n\n/, id);
 });
 

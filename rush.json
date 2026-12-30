@@ -1,0 +1,31 @@
+/** All projects of Md2Magic. See docs/monorepo.md */
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/rush/v5/rush.schema.json",
+  "rushVersion": "5.183.0",
+  "pnpmVersion": "10.34.10",
+  // Some extensions and packages live inside their app.
+  "projectFolderMinDepth": 1,
+  "projectFolderMaxDepth": 4,
+  "nodeSupportedVersionRange": ">=22.19.0 <23.0.0 || >=24.0.0 <25.0.0",
+  "repository": { "url": "https://github.com/moovendhan-v/Md2Magic", "defaultBranch": "main", "defaultRemote": "origin" },
+  "projects": [
+    // Md2Magic itself
+    { "packageName": "@md2magic/web", "projectFolder": "apps/web" },
+    { "packageName": "@md2magic/server", "projectFolder": "apps/server" },
+    { "packageName": "@cybertechmind/md2magic", "projectFolder": "packages/mcp" },
+    { "packageName": "md2magic", "projectFolder": "vscode-extension" },
+    // The products
+    // Shared by the apps, as sources. They are not published
+    { "packageName": "@md2magic/core", "projectFolder": "packages/core" },
+    { "packageName": "@md2magic/ui", "projectFolder": "packages/ui" },
+    { "packageName": "md2image", "projectFolder": "apps/md2image" },
+    { "packageName": "md2video", "projectFolder": "apps/md2video" },
+    { "packageName": "md2db", "projectFolder": "apps/md2db" },
+    { "packageName": "md2api", "projectFolder": "apps/md2api" },
+    { "packageName": "md2arch", "projectFolder": "apps/md2arch" },
+    { "packageName": "md2docs", "projectFolder": "apps/md2docs" },
+    { "packageName": "md-to-docs", "projectFolder": "apps/md2docs/vscode-extension" },
+    { "packageName": "md2-slides", "projectFolder": "apps/md2slides" },
+    { "packageName": "md2magic-obsidian", "projectFolder": "apps/obsidian" }
+  ]
+}

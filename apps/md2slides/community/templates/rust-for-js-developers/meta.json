@@ -1,0 +1,19 @@
+{
+  "name": "Rust for JavaScript developers",
+  "description": "A first Rust talk for JavaScript people: ownership, no null, errors as values and where it pays off.",
+  "category": "Education",
+  "author": {
+    "github": "moovendhan-v",
+    "name": "Moovendhan V"
+  },
+  "look": {
+    "theme": "stone",
+    "accent": "#ea6a24",
+    "font": "grotesk",
+    "mode": "dark",
+    "style": "bricks",
+    "bgColor": "#1e0f07",
+    "textColor": "#ffeee2",
+    "headingFont": "Black Ops One"
+  }
+}

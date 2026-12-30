@@ -1,0 +1,18 @@
+{
+  "name": "Big O lesson",
+  "description": "A computer science lesson on how algorithms scale, with code, numbers and exercises.",
+  "category": "Education",
+  "author": {
+    "github": "moovendhan-v",
+    "name": "Moovendhan V"
+  },
+  "look": {
+    "theme": "slate",
+    "accent": "#f59e0b",
+    "mode": "dark",
+    "style": "contour",
+    "bgColor": "#241703",
+    "textColor": "#fff3dc",
+    "headingFont": "Bitter"
+  }
+}

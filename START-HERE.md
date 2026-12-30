@@ -6,7 +6,7 @@ app: md2docs
 Md2Magic shows one Markdown file from GitHub as a page with text, diagrams, slides and a spoken tour. This page is for people who want to change its code: the parts, one request from start to end, and where to find things.
 
 ## The main parts
-<!-- covers: wrangler.jsonc, .gitmodules -->
+<!-- covers: wrangler.jsonc -->
 
 The hub is one Cloudflare Worker with a website and an API. Documents, slides and diagrams are drawn by three other apps, which have repositories and Workers of their own.
 
@@ -43,7 +43,9 @@ github "GitHub | files and versions" [icon: github]
 | --- | --- |
 | `apps/web` | The website: React, TanStack Router and Query, Tailwind |
 | `apps/server` | The Worker: gateway, login and API |
-| `products` | The three apps as Git submodules. They are changed in their own repositories |
+| `apps/md2docs`, `apps/md2slides`, `apps/md2arch`, `apps/md2db`, `apps/md2api`, `apps/md2video`, `apps/md2image` | The other apps. Each is a website, a Worker and, for some, an extension and an npm package of its own |
+| `apps/obsidian` | The Obsidian plugin, made from the sources of the website, md2db and md2api |
+| `common` | What Rush needs: the versions of all packages, and the commands |
 | `preview`, `check`, `explain` | Three GitHub Actions for pull requests, without a build |
 | `skills`, `docs`, `examples` | Text for AI tools, the documentation, and files to try |
 | `vscode-extension` | The VS Code extension. Its page is made from the sources of the website |
@@ -51,8 +53,8 @@ github "GitHub | files and versions" [icon: github]
 ```quiz
 You want to change how a slide looks. Where do you begin?
 - [ ] In `apps/web`, since the page is shown there
-- [x] In the repository of md2slides
-- [ ] In `products`, with a commit in this repository
+- [x] In `apps/md2slides`
+- [ ] In `apps/server`, which hands the page on
 > The hub only gives the text to a frame of that app, and the app draws it.
 ```
 
@@ -105,7 +107,7 @@ Where is the check that someone may read a private repository?
 ```
 
 ## Run it
-<!-- covers: scripts/dev.mjs, .dev.vars.example -->
+<!-- covers: apps/server/scripts/dev.mjs, .dev.vars.example -->
 
 You need Node.js 22.19 or later.
 
@@ -117,11 +119,10 @@ npm run dev
 
 Open <http://md2magic.localhost:3000>. The start page and `/view` work at once. To sign in, fill in `.dev.vars` as [the README](README.md) says. The three apps show as not running until you start them too.
 
-Before a pull request, run the checks. The tests need the submodules, and run the Worker in Cloudflare's own runtime.
+Before a pull request, run the checks. They build and test what you changed, and what depends on it.
 
 ```bash
-git submodule update --init
-npm run typecheck && npm test
+npm run rush -- typecheck --from git:origin/main && npm run rush -- test --from git:origin/main
 ```
 
 ## Where to change what

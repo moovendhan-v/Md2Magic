@@ -9,3 +9,14 @@ dist/
 wrangler.dev.json
 *.vsix
 .vscode-test/
+
+# Rush
+common/temp/
+.rush/
+rush-logs/
+*.build.log
+# What apps/server makes to put online
+apps/server/assets/
+apps/server/bundle/
+# Only a mark for Next.js, see common/scripts/next-root.mjs
+/pnpm-lock.yaml

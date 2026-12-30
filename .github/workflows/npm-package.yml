@@ -1,5 +1,6 @@
+# For our other repositories. The packages of this one are published by publish-npm.yml alone.
 # Publishes a package to npm from any of our repositories, without a password or token: npm trusts the workflow.
-# A repository uses it with a few lines, see publish-npm.yml. How to add a package: .github/PUBLISHING.md
+# A repository uses it with a few lines: .github/PUBLISHING.md
 # Raise the version in the package.json and merge. This builds, tests and publishes it, then adds a tag and a GitHub release.
 name: npm package
 

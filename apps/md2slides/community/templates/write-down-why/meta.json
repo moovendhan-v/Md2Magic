@@ -1,0 +1,19 @@
+{
+  "name": "Write down why",
+  "description": "Architecture decision records: one short page for each decision, kept beside the code, so that nobody has to guess in two years.",
+  "category": "Architecture",
+  "author": {
+    "github": "moovendhan-v",
+    "name": "Moovendhan V"
+  },
+  "look": {
+    "theme": "zinc",
+    "mode": "light",
+    "accent": "#8a3b12",
+    "style": "magazine",
+    "bgColor": "#faf6ef",
+    "textColor": "#27201a",
+    "headingFont": "Instrument Serif",
+    "nums": false
+  }
+}

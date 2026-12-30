@@ -1,0 +1,25 @@
+openapi: 3.1.0
+info:
+  title: Parcels
+  version: 1.0.0
+  description: Send a parcel, and follow it.
+servers:
+  - url: http://localhost:4319
+security:
+  - key: []
+paths:
+  /parcels:
+    get:
+      operationId: listParcels
+      summary: List parcels
+      parameters:
+        - { name: limit, in: query, description: How many at most., schema: { type: integer, default: 20 } }
+      responses:
+        "200":
+          description: The newest first.
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "models/parcel.yaml" } }
+components:
+  securitySchemes:
+    key: { type: apiKey, in: header, name: X-Api-Key }

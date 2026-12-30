@@ -1,0 +1,126 @@
+# The old Cloudflare Pages setup of md2docs. The website is now the Worker md2docx, which Cloudflare builds by itself.
+# It only runs by hand. In its own repository, a push to main applied it: here, a merge must never change Cloudflare.
+# It needs these secrets in this repository: CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID, CLOUDFLARE_ZONE_ID,
+# R2_ACCESS_KEY_ID and R2_SECRET_ACCESS_KEY. Pull requests are checked without them.
+name: md2docs Terraform
+
+on:
+  pull_request:
+    paths: ["apps/md2docs/terraform/**", ".github/workflows/md2docs-terraform.yml"]
+  workflow_dispatch:
+    inputs:
+      action:
+        description: "Terraform action to run"
+        required: true
+        default: plan
+        type: choice
+        options:
+          - plan
+          - apply
+          - destroy
+
+permissions:
+  contents: read
+
+concurrency:
+  group: terraform-${{ github.ref_name }}   # separate lock per branch
+  cancel-in-progress: false                 # never cancel mid-apply
+
+jobs:
+  validate:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: apps/md2docs/terraform
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "~> 1.6"
+      - run: terraform init -backend=false
+      - run: terraform validate
+
+  terraform:
+    if: github.event_name == 'workflow_dispatch'
+    name: Terraform ${{ inputs.action }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+
+    env:
+      # Terraform's S3 backend reads these exact env var names (AWS SDK naming)
+      AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      AWS_REGION: auto
+      TF_IN_AUTOMATION: "true"
+
+    defaults:
+      run:
+        working-directory: apps/md2docs/terraform
+
+    steps:
+      # ── 1. Checkout ──────────────────────────────────────────────────────────
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # ── 2. Setup Terraform ───────────────────────────────────────────────────
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "~> 1.6"
+
+      # ── 3. Generate terraform.tfvars from secrets ────────────────────────────
+      # terraform.tfvars is gitignored so we recreate it in CI from secrets.
+      # Non-sensitive values are hardcoded here (they're already in the repo).
+      - name: Write terraform.tfvars
+        run: |
+          cat > terraform.tfvars <<EOF
+          cloudflare_api_token   = "${{ secrets.CLOUDFLARE_API_TOKEN }}"
+          cloudflare_account_id  = "${{ secrets.CLOUDFLARE_ACCOUNT_ID }}"
+
+          project_name       = "md-to-docs"
+          production_branch  = "main"
+
+          github_owner      = "moovendhan-v"
+          github_repo_name  = "md-to-docs"
+
+          node_version = "20"
+
+          custom_domain             = "md2docs.cybertechmind.com"
+          custom_domain_record_name = "md2docs"
+          cloudflare_zone_id        = "${{ secrets.CLOUDFLARE_ZONE_ID }}"
+
+          dev_domain             = "dev.md2docs.cybertechmind.com"
+          dev_domain_record_name = "dev.md2docs"
+          EOF
+
+      # ── 4. terraform init ────────────────────────────────────────────────────
+      - name: Terraform Init
+        run: terraform init -upgrade
+
+      # ── 5. terraform validate ────────────────────────────────────────────────
+      - name: Terraform Validate
+        run: terraform validate
+
+      # ── 6. terraform plan (always — shown in PR + apply jobs) ────────────────
+      - name: Terraform Plan
+        id: plan
+        run: terraform plan -var-file="terraform.tfvars" -no-color -out=tfplan
+        continue-on-error: false
+
+      # ── 8. terraform apply (by hand, on main) ─────────
+      - name: Terraform Apply
+        if: inputs.action == 'apply' && github.ref == 'refs/heads/main'
+        run: terraform apply -auto-approve tfplan
+
+      # ── 9. terraform destroy (manual trigger only) ───────────────────────────
+      - name: Terraform Destroy
+        if: inputs.action == 'destroy' && github.ref == 'refs/heads/main'
+        run: terraform destroy -var-file="terraform.tfvars" -auto-approve
+
+      # ── 10. Show outputs ─────────────────────────────────────────────────────
+      - name: Terraform Output
+        if: inputs.action == 'apply' && github.ref == 'refs/heads/main'
+        run: terraform output

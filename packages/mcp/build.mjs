@@ -10,7 +10,9 @@ const { version } = JSON.parse(await readFile(path.join(here, "package.json"), "
 const outfile = path.join(here, "dist/cli.js");
 await build({ entryPoints: [path.join(here, "src/cli.ts")], outfile, bundle: true, platform: "node", target: "node20", format: "esm", define: { __VERSION__: JSON.stringify(version) }, banner: { js: "#!/usr/bin/env node" } });
 await chmod(outfile, 0o755);
-await copyFile(path.join(here, "../../LICENSE"), path.join(here, "LICENSE"));
+// Only when it is another one: Rush doesn't keep a build that touched its own sources.
+const [ours, licence] = await Promise.all(["LICENSE", "../../LICENSE"].map((f) => readFile(path.join(here, f), "utf8").catch(() => "")));
+if (ours !== licence) await copyFile(path.join(here, "../../LICENSE"), path.join(here, "LICENSE"));
 
 /** The page of `md2magic run`, from the sources of the website. */
 const web = path.join(here, "../../apps/web");

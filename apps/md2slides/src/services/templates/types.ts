@@ -1,0 +1,15 @@
+import type { Meaning } from "@/domain/search/meaning";
+import type { TemplateFilter, TemplatePage, TemplateRecord, TemplateSource } from "@/engine/types";
+
+/**
+ * Where templates live. Implementations: the in-browser Wasm store
+ * (IndexedDB-persisted) and the HTTP client for the Wasm-backed server API.
+ */
+export interface TemplateRepository {
+  /** With `q`, the ones that fit best come first; `meaning` also finds what is said in other words. */
+  query(filter: TemplateFilter, meaning?: Meaning): Promise<TemplatePage>;
+  get(id: string): Promise<TemplateRecord | undefined>;
+  save(t: TemplateRecord): Promise<TemplateRecord>;
+  remove(id: string): Promise<boolean>;
+  categories(source: TemplateSource): Promise<string[]>;
+}

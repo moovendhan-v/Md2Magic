@@ -2,6 +2,12 @@ name: An idea
 description: Tell us what Md2Magic should be able to do
 labels: [enhancement]
 body:
+  - type: dropdown
+    id: app
+    attributes:
+      label: Which part?
+      options: [Md2Magic, md2docs, md2slides, md2arch, md2db, md2api, md2video, md2image, Obsidian plugin, Something else]
+    validations: { required: true }
   - type: textarea
     id: problem
     attributes:

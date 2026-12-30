@@ -1,0 +1,19 @@
+{
+  "name": "Git branching guide",
+  "description": "Agree how your team branches, merges and releases, with a picture of the history.",
+  "category": "Engineering",
+  "author": {
+    "github": "moovendhan-v",
+    "name": "Moovendhan V"
+  },
+  "look": {
+    "theme": "zinc",
+    "accent": "#ea580c",
+    "font": "grotesk",
+    "mode": "light",
+    "style": "leaves",
+    "bgColor": "#fff6ee",
+    "textColor": "#43200a",
+    "headingFont": "Zilla Slab"
+  }
+}

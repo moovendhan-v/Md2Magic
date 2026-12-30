@@ -4,7 +4,7 @@ import os from "node:os";
 import path from "node:path";
 import { after, before, test } from "node:test";
 import { Miniflare, convertV4MiniflareOptions } from "miniflare";
-import docsWorker from "../../../products/docs/worker/index.js";
+import docsWorker from "../../md2docs/worker/index.js";
 import { Config } from "../dist/config.js";
 import { Gateway } from "../dist/gateway.js";
 import { cookiesFor, seal, unseal } from "../dist/session.js";
@@ -179,14 +179,14 @@ before(async () => {
       {
         name: "hub",
         modules: true,
-        scriptPath: path.join(root, "dist/worker.js"),
-        modulesRoot: path.join(root, "dist"), // or it depends on where the tests are started
+        scriptPath: path.join(root, "apps/server/bundle/worker.js"),
+        modulesRoot: path.join(root, "apps/server/bundle"), // or it depends on where the tests are started
         compatibilityDate,
         bindings: settings,
         durableObjects: { SESSIONS: { className: "UserSession", useSQLite: true }, SHARED: { className: "SharedFile", useSQLite: true }, SHARE_LISTS: { className: "ShareList", useSQLite: true } },
         ratelimits: { PAGES_LIMIT: { namespace_id: "2101", simple: { limit: 20, period: 60 } } },
         serviceBindings: { DOCS: "refusing", SLIDES: "echo", ARCH: "broken" },
-        assets: { directory: path.join(root, "apps/web/dist"), binding: "ASSETS", run_worker_first: deployed.run_worker_first, headers: readFileSync(path.join(root, "apps/web/dist/_headers"), "utf8"), assetConfig: { not_found_handling: deployed.not_found_handling }, routerConfig: { has_user_worker: true } },
+        assets: { directory: path.join(root, "apps/server/assets"), binding: "ASSETS", run_worker_first: deployed.run_worker_first, headers: readFileSync(path.join(root, "apps/server/assets/_headers"), "utf8"), assetConfig: { not_found_handling: deployed.not_found_handling }, routerConfig: { has_user_worker: true } },
         outboundService: github,
       },
       { name: "echo", modules: true, script: ECHO, compatibilityDate },

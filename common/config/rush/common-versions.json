@@ -1,0 +1,5 @@
+/** Each project keeps its own versions of React, Next.js, TypeScript and Tailwind. */
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/rush/v5/common-versions.schema.json",
+  "preferredVersions": {}
+}

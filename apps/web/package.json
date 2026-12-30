@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "echo \"The tests of the website are in apps/server/test\""
   },
   "dependencies": {
     "@breezystack/lamejs": "^1.2.7",
@@ -28,6 +29,7 @@
     "yaml": "^2.9.1"
   },
   "devDependencies": {
+    "@md2magic/core": "workspace:*",
     "@tailwindcss/vite": "^4.3.5",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",

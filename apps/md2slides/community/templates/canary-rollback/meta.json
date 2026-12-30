@@ -1,0 +1,17 @@
+{
+  "name": "Canary rollback for failed payments",
+  "description": "Walk an on-call team through a checkout error spike, a safe traffic rollback and checks for missing or duplicate charges.",
+  "category": "DevOps",
+  "author": {
+    "github": "moovendhan-v",
+    "name": "Moovendhan V"
+  },
+  "look": {
+    "theme": "night",
+    "mode": "dark",
+    "accent": "#ffb665",
+    "font": "mono",
+    "style": "console",
+    "headingFont": "JetBrains Mono"
+  }
+}

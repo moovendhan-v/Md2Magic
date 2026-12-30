@@ -1,0 +1,19 @@
+{
+  "name": "Where does this state live?",
+  "description": "Four homes for state in a React app, and how to choose. Most of it needs no store at all, only the right place.",
+  "category": "Frontend",
+  "author": {
+    "github": "moovendhan-v",
+    "name": "Moovendhan V"
+  },
+  "look": {
+    "theme": "zinc",
+    "mode": "light",
+    "accent": "#0d9373",
+    "style": "peaks",
+    "bgColor": "#eefaf6",
+    "textColor": "#0b2f2a",
+    "headingFont": "Be Vietnam Pro",
+    "nums": false
+  }
+}

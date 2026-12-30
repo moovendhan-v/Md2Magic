@@ -1,8 +1,8 @@
 {
-  "$schema": "node_modules/wrangler/config-schema.json",
+  "$schema": "apps/server/node_modules/wrangler/config-schema.json",
   // The hub: its website, the login, and the gateway in front of the products.
   "name": "md2magic",
-  // Compiled by "npm run build": NestJS needs the type information that Wrangler's own bundler leaves out.
+  // Compiled by "rush build --to @md2magic/server": NestJS needs the type information that Wrangler's own bundler leaves out.
   "main": "apps/server/dist/worker.js",
   "compatibility_date": "2026-09-25",
   "alias": {
@@ -13,7 +13,8 @@
     "@nestjs/websockets/socket-module.js": "./apps/server/not-installed.js"
   },
   "assets": {
-    "directory": "apps/web/dist",
+    // The website and the md2magic command, put together by apps/server/scripts/assets.mjs.
+    "directory": "apps/server/assets",
     "binding": "ASSETS",
     // An unknown address gets the website from the Worker (gateway.ts). A script that is gone must not.
     "not_found_handling": "none",

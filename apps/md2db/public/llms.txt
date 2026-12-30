@@ -1,0 +1,39 @@
+# md2db
+
+> Shows a database so that people understand it: why each table is there, how tables are connected, what changed between commits and what it can break, and which columns are private. Everything comes from one text file in the repository: DBML, SQL, or Markdown with a ```dbml block. Free and open source (MIT). No account.
+
+## When you document a database for someone
+
+1. If there is a database or migrations, get the structure: `DATABASE_URL=… npx @cybertechmind/md2magic-db sync docs/database.dbml` (PostgreSQL, MySQL, MariaDB), or `--from schema.sql`.
+2. Write a note for each table and each column that is not clear: `Note: '…'` inside the table, `[note: '…']` behind the column. Say why it is there, not what it holds. Look in migrations, code and `git log -S name`. If you can't find the reason, don't make one up: list it as a question.
+3. Mark private columns: `classification: 'personal'` or `'secret'`, or `@personal` / `@secret` in a comment of the database.
+4. Put tables into groups: `TableGroup Name [note: '…'] { table_a table_b }`.
+5. Run `npx @cybertechmind/md2magic-db check docs/database.dbml`. It names mistakes with their line and tables without a reason.
+6. Give the link: https://md2db.cybertechmind.com/?repo=OWNER/REPO&file=docs/database.dbml (public repositories).
+
+In a Markdown file, two more blocks are read:
+
+```events
+order.paid: Why it is sent
+  from: checkout
+  to: warehouse, email
+  tables: orders
+  data: order_id, email @personal
+```
+
+```env
+# What it is for. Names only, never a value.
+SMTP_HOST= # @optional
+```
+
+## MCP
+
+`npx -y @cybertechmind/md2magic-db mcp` is a local MCP server that only reads. Tools: database_overview, table, search_database, join_path, private_data, events, settings, database_changes, unexplained_tables.
+
+## More
+
+- [Documentation](https://md2db.cybertechmind.com/docs)
+- [Example](https://md2db.cybertechmind.com/?example)
+- [Md2Magic](https://md2magic.cybertechmind.com): documents, slides, diagrams and databases from Markdown
+
+For UTCP, `utcp init` adds the same tools to `.utcp_config.json`.

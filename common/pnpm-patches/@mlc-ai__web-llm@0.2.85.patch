@@ -1,0 +1,18 @@
+diff --git a/lib/index.js b/lib/index.js
+index 77e7eaf..045764a 100644
+--- a/lib/index.js
++++ b/lib/index.js
+@@ -4159,12 +4159,7 @@ function requireLib$2 () {
+ 		                        `exceeds limit. requested=${requiredMaxComputeWorkgroupStorageSize}, ` +
+ 		                        `limit=${adapter.limits.maxComputeWorkgroupStorageSize}. `);
+ 		                }
+-		                const requiredMaxStorageBuffersPerShaderStage = 10; // default is 8
+-		                if (requiredMaxStorageBuffersPerShaderStage > adapter.limits.maxStorageBuffersPerShaderStage) {
+-		                    throw Error(`Cannot initialize runtime because of requested maxStorageBuffersPerShaderStage ` +
+-		                        `exceeds limit. requested=${requiredMaxStorageBuffersPerShaderStage}, ` +
+-		                        `limit=${adapter.limits.maxStorageBuffersPerShaderStage}. `);
+-		                }
++		                const requiredMaxStorageBuffersPerShaderStage = Math.min(10, adapter.limits.maxStorageBuffersPerShaderStage || 8);
+ 		                const candidates = [1024, 512, 256];
+ 		                const limit = adapter.limits.maxComputeInvocationsPerWorkgroup;
+ 		                const requiredMaxComputeInvocationsPerWorkgroup = candidates.find(x => x <= limit) || undefined;

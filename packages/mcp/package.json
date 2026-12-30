@@ -18,6 +18,7 @@
     "prepack": "node build.mjs"
   },
   "devDependencies": {
+    "@md2magic/web": "workspace:*",
     "@types/node": "^22.20.8",
     "esbuild": "^0.28.0",
     "typescript": "^5.9.3"

@@ -1,0 +1,2 @@
+/_next/static/*
+  Cache-Control: public, max-age=300, stale-while-revalidate=31536000

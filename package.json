@@ -1,31 +1,17 @@
 {
-  "name": "md2magic",
-  "version": "0.1.0",
+  "name": "md2magic-repository",
+  "version": "0.0.0",
   "license": "MIT",
   "private": true,
-  "type": "module",
+  "description": "Shortcuts only. The projects are in rush.json, and Rush installs what they need.",
   "engines": {
     "node": ">=22.19"
   },
-  "workspaces": [
-    "apps/*",
-    "packages/*"
-  ],
   "scripts": {
-    "build": "npm run build -w @cybertechmind/md2magic && npm run build -w @md2magic/web && npm run pack:mcp && npm run build -w @md2magic/server",
-    "dev": "npm run build && node scripts/dev.mjs",
-    "pack:mcp": "npm pack -w @cybertechmind/md2magic --pack-destination apps/web/dist && mv apps/web/dist/cybertechmind-md2magic-*.tgz apps/web/dist/md2magic-mcp.tgz",
-    "deploy": "npm run build && wrangler deploy",
-    "typecheck": "npm run typecheck --workspaces",
-    "test": "npm run build && wrangler deploy --dry-run --outdir dist && npm test -w @cybertechmind/md2magic && npm test -w @md2magic/server",
-    "products:update": "git submodule update --remote --merge",
-    "vscode:build": "tsc -p vscode-extension && node vscode-extension/scripts/build.mjs",
-    "vscode:test": "npm run vscode:build && node vscode-extension/test/run.mjs",
-    "vscode:package": "npm run vscode:build && cd vscode-extension && npx --yes @vscode/vsce@4.1.1 package --no-dependencies --allow-missing-repository --out md2magic.vsix"
-  },
-  "devDependencies": {
-    "@types/vscode": "^1.90.0",
-    "@vscode/test-electron": "^3.1.0",
-    "wrangler": "^4.177.0"
+    "rush": "node common/scripts/install-run-rush.js",
+    "build": "node common/scripts/install-run-rush.js install --to @md2magic/server && node common/scripts/install-run-rush.js build --to @md2magic/server",
+    "deploy": "apps/server/node_modules/.bin/wrangler deploy",
+    "preview": "apps/server/node_modules/.bin/wrangler preview",
+    "dev": "npm run build && node apps/server/scripts/dev.mjs"
   }
 }

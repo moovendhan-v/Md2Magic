@@ -1,0 +1,33 @@
+{
+  "name": "md2magic-obsidian",
+  "version": "0.1.2",
+  "private": true,
+  "description": "Md2Magic for Obsidian",
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "pages": "node scripts/pages.mjs",
+    "build": "npm run -s pages && npm run -s typecheck && node scripts/build.mjs",
+    "lint": "eslint .",
+    "test": "node --test test/*.test.mjs",
+    "test:obsidian": "node test/run.mjs",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@codemirror/commands": "^6.11.2",
+    "@codemirror/language": "^6.13.1",
+    "@codemirror/state": "^6.7.6",
+    "@codemirror/view": "^6.43.13",
+    "@md2magic/web": "workspace:*",
+    "@types/node": "^22.20.8",
+    "esbuild": "^0.28.2",
+    "eslint": "^9.39.5",
+    "eslint-plugin-obsidianmd": "^0.6.0",
+    "md2api": "workspace:*",
+    "md2db": "workspace:*",
+    "obsidian": "^1.16.0",
+    "playwright-core": "^1.66.1",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.77.0"
+  }
+}

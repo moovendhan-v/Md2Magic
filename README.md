@@ -50,13 +50,13 @@ Each part has an editor of its own, which also works alone. Md2Magic is one plac
 
 | App | Makes |
 | --- | --- |
-| [md2docs](https://github.com/moovendhan-v/md2Docs) | Word, PDF and HTML documents |
-| [md2slides](https://github.com/moovendhan-v/md2slides) | Slides, with a presenter view |
-| [md2arch](https://github.com/moovendhan-v/md2arch) | Architecture diagrams, flowcharts, data models and sequences |
-| [md2db](https://github.com/moovendhan-v/md2db) | Pages that say why each table of a database is there |
-| [md2api](https://github.com/moovendhan-v/md2api) | API docs from an OpenAPI or Swagger file, with a warning when a change can break apps |
-| [md2video](https://github.com/moovendhan-v/md2video) | An animated video with a voice from one Markdown file, made in the browser |
-| [md2image](https://github.com/moovendhan-v/md2image) | Posts, carousels, infographics and thumbnails from one Markdown file or a blog post |
+| [md2docs](apps/md2docs) | Word, PDF and HTML documents |
+| [md2slides](apps/md2slides) | Slides, with a presenter view |
+| [md2arch](apps/md2arch) | Architecture diagrams, flowcharts, data models and sequences |
+| [md2db](apps/md2db) | Pages that say why each table of a database is there |
+| [md2api](apps/md2api) | API docs from an OpenAPI or Swagger file, with a warning when a change can break apps |
+| [md2video](apps/md2video) | An animated video with a voice from one Markdown file, made in the browser |
+| [md2image](apps/md2image) | Posts, carousels, infographics and thumbnails from one Markdown file or a blog post |
 
 To plan the work itself, there is [TaskFlow](https://taskflow.cybertechmind.com/): boards, sprints and docs for a team, which you host yourself. [How to run it](docs/taskflow.md).
 
@@ -122,14 +122,15 @@ New here? [Start here](START-HERE.md) shows the parts, and follows one request t
 | --- | --- |
 | `apps/web` | Landing page, login and dashboard: React, TanStack Router and Query, shadcn/ui |
 | `apps/server` | The Worker: NestJS for the login and the hub's API, and the gateway to the products |
-| `products/*` | The three products as git submodules, unchanged. Each is deployed from its own repository |
+| `apps/md2docs`, `apps/md2slides`, `apps/md2arch`, `apps/md2db`, `apps/md2api`, `apps/md2video`, `apps/md2image` | The other apps. Each is a website, a Worker and, for some, an extension and an npm package of its own |
+| `apps/obsidian` | The Obsidian plugin, made from the sources of the website, md2db and md2api |
 | `preview`, `check`, `explain` | The three GitHub Actions for pull requests |
 | `vscode-extension` | The VS Code extension: the page of a file, made from the same sources as the website. It also installs the extensions of the three products |
 | `wrangler.jsonc` | Addresses, and the connections to the products' Workers |
 
 ## Put it online
 
-Cloudflare builds and deploys every push to `main` (build command `npm run build`, deploy command `npx wrangler deploy`).
+Cloudflare builds and deploys every push to `main` ([.github/CLOUDFLARE.md](.github/CLOUDFLARE.md)).
 The deploy also creates the addresses listed under `routes` in `wrangler.jsonc`, with their DNS records and certificates.
 
 Once, before people can sign in:
@@ -169,10 +170,10 @@ npm run dev
 Open <http://md2magic.localhost:3000>. Chrome, Edge and Firefox send `*.localhost` to your own computer. If your browser does not,
 add `md2magic.localhost` and its `docs.`, `slides.` and `arch.` subdomains to your hosts file.
 
-The products show as "not running" until you start them too: build one in its own repository and run `npx wrangler dev`
-there, with the same `SESSION_SECRET`. The hub finds it by its Worker's name.
+The products show as "not running" until you start them too: build one, such as `npm run rush -- build --to md2docs`, and run `npx wrangler dev`
+in its folder, with the same `SESSION_SECRET`. The hub finds it by its Worker's name.
 
-`npm test` runs the Worker's tests in Cloudflare's runtime. It needs the submodules: `git submodule update --init`.
+`npm run rush -- test --only @md2magic/server` runs the Worker's tests in Cloudflare's runtime. [The repository](docs/monorepo.md) has the other commands.
 
 ## How it works
 
@@ -206,13 +207,9 @@ the page is open. It gets no session in the other apps, because the gateway drop
 **Other addresses.** Change `routes` and `PUBLIC_URL` in `wrangler.jsonc`. For products that are not at `docs.`, `slides.` and `arch.` below the hub, add
 `DOCS_URL`, `SLIDES_URL`, `ARCH_URL` and `COOKIE_DOMAIN` to `vars`. `COOKIE_DOMAIN` sends the session cookie to every site under that domain, so only use one whose sites you all trust.
 
-## Update the products
+## The products
 
-```bash
-npm run products:update
-```
-
-Then commit the new submodule versions. This does not deploy them. If a product changes its session cookie, update `PRODUCTS` in `apps/server/src/config.ts`.
+If a product changes its session cookie, update `PRODUCTS` in `apps/server/src/config.ts`.
 
 **Workspace.** The dashboard lists the Markdown files of a repository with the app each one is for. A file can say so itself:
 
@@ -234,5 +231,5 @@ are kept in the browser's `localStorage` until signing out.
 
 ## Licence
 
-[MIT](LICENSE). The products in `products/` have their own licence files. Names, logos and icons of other companies belong to them, and their own terms apply. A voice is saved as MP3 by [lamejs](https://github.com/shijinyu/lamejs) (LGPL-3.0), which the website loads as a file of its own.
+[MIT](LICENSE). The apps in `apps/` have their own licence files. Names, logos and icons of other companies belong to them, and their own terms apply. A voice is saved as MP3 by [lamejs](https://github.com/shijinyu/lamejs) (LGPL-3.0), which the website loads as a file of its own.
 [How to contribute](CONTRIBUTING.md) and [how to report a security problem](SECURITY.md).

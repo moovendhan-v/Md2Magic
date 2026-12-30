@@ -1,0 +1,18 @@
+{
+  "name": "Accessibility audit",
+  "description": "Present audit results: who is affected, what fails, how to fix it in code and in what order.",
+  "category": "Frontend",
+  "author": {
+    "github": "moovendhan-v",
+    "name": "Moovendhan V"
+  },
+  "look": {
+    "theme": "stone",
+    "accent": "#2563eb",
+    "mode": "light",
+    "style": "loud",
+    "bgColor": "#ffe066",
+    "textColor": "#111111",
+    "headingFont": "Atkinson Hyperlegible"
+  }
+}

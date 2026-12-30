@@ -1,0 +1,5 @@
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": { "lib": ["es2024", "dom", "dom.iterable", "dom.asynciterable"], "types": ["node", "vscode", "vite/client"], "paths": { "@/*": ["../src/*"] } },
+  "include": ["src"]
+}

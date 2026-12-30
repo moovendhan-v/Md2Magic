@@ -1,0 +1,177 @@
+@import "katex/dist/katex.min.css";
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  /* The look of the Md2Magic front page: black and white, with amber for the one thing to do. */
+  :root {
+    --background: 0 0% 100%;
+    --foreground: 240 6% 4%;
+    --card: 0 0% 100%;
+    --card-foreground: 240 6% 4%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 240 6% 4%;
+    --primary: 39 91% 54%;
+    --primary-foreground: 0 0% 4%;
+    --key: 26 90% 37%; /* amber that can be read as text */
+    --secondary: 240 5% 96%;
+    --secondary-foreground: 240 6% 4%;
+    --muted: 240 5% 96%;
+    --muted-foreground: 240 4% 43%;
+    --accent: 240 5% 96%;
+    --accent-foreground: 240 6% 4%;
+    --destructive: 0 72% 45%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 240 6% 90%;
+    --input: 240 6% 88%;
+    --ring: 39 91% 48%;
+    --radius: 0.625rem;
+    --canvas: 240 5% 93%;
+    --side: 0 0% 98%;
+  }
+
+  .dark {
+    --background: 240 10% 4%;
+    --foreground: 0 0% 98%;
+    --card: 240 9% 6%;
+    --card-foreground: 0 0% 98%;
+    --popover: 240 9% 6%;
+    --popover-foreground: 0 0% 98%;
+    --primary: 39 91% 54%;
+    --primary-foreground: 0 0% 4%;
+    --key: 39 91% 54%;
+    --secondary: 240 4% 14%;
+    --secondary-foreground: 0 0% 98%;
+    --muted: 240 6% 10%;
+    --muted-foreground: 240 5% 65%;
+    --accent: 240 5% 13%;
+    --accent-foreground: 0 0% 98%;
+    --destructive: 0 84% 65%;
+    --destructive-foreground: 0 0% 4%;
+    --border: 240 4% 16%;
+    --input: 240 4% 20%;
+    --ring: 39 91% 54%;
+    --canvas: 240 7% 8%;
+    --side: 240 10% 4%;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+  }
+}
+
+/* Mermaid diagram styling and pagination protection */
+.mermaid-diagram, .mermaid, [class*="mermaid"] {
+  break-inside: avoid !important;
+  page-break-inside: avoid !important;
+}
+
+.mermaid-diagram:not([data-arch]) svg, .mermaid svg {
+  max-width: 100% !important;
+  max-height: 420px !important;
+  height: auto !important;
+  display: block !important;
+  margin: 0 auto !important;
+}
+
+/* Prevent react-resizable-panels outer wrappers from blocking flexbox shrinking */
+[data-panel] {
+  min-width: 0 !important;
+  min-height: 0 !important;
+}
+
+/* ── Preview interactive hover highlights ─────────────────────────────────── */
+
+/* enable pointer events inside the preview */
+.preview-interactive {
+  cursor: default;
+}
+
+/* generic block hover */
+.preview-interactive h1:hover,
+.preview-interactive h2:hover,
+.preview-interactive h3:hover,
+.preview-interactive h4:hover,
+.preview-interactive h5:hover,
+.preview-interactive h6:hover,
+.preview-interactive p:hover,
+.preview-interactive pre:hover,
+.preview-interactive blockquote:hover,
+.preview-interactive ul:hover,
+.preview-interactive ol:hover,
+.preview-interactive table:hover,
+.preview-interactive a:hover,
+.preview-interactive img:hover,
+.preview-interactive hr:hover {
+  outline: 2px solid rgba(245, 168, 28, 0.55) !important;
+  outline-offset: 4px;
+  border-radius: 3px;
+  cursor: pointer;
+}
+
+/* ── Editor Markdown Syntax Highlighting ──────────────────────────────────── */
+
+.md-heading {
+  @apply text-primary font-semibold;
+}
+.md-blockquote {
+  @apply text-blue-700 dark:text-blue-300;
+}
+.md-code-block {
+  @apply text-foreground/80;
+}
+.md-inline-code {
+  @apply text-blue-700 dark:text-blue-300;
+}
+.md-list-marker {
+  @apply text-blue-700 dark:text-blue-300;
+}
+.md-link {
+  @apply text-blue-700 dark:text-blue-300;
+}
+.md-image {
+  @apply text-blue-700 dark:text-blue-300;
+}
+.md-html-tag {
+  @apply text-muted-foreground;
+}
+.md-hr {
+  @apply text-muted-foreground;
+}
+
+
+/* Raw HTML inside markdown: undo Tailwind's reset so it looks like HTML. */
+.raw-html img { display: inline-block; vertical-align: middle; max-width: 100%; }
+.raw-html h1 { font-size: 2em; font-weight: bold; }
+.raw-html h2 { font-size: 1.5em; font-weight: bold; }
+.raw-html h3 { font-size: 1.17em; font-weight: bold; }
+.raw-html ul { list-style: disc; padding-left: 1.5em; }
+.raw-html ol { list-style: decimal; padding-left: 1.5em; }
+.raw-html a { text-decoration: underline; }
+
+/* See app/home.tsx. */
+[data-shared] .front-page { visibility: hidden; }
+
+/* Titles of the app itself */
+.display { font-family: "Archivo Variable", ui-sans-serif, system-ui, sans-serif; font-stretch: 118%; font-weight: 800; letter-spacing: -0.022em; line-height: 1.04; }
+
+/* Until the app has started (src/components/Loading.tsx) */
+.app-loading-again, .app-loading-failed { display: none; }
+[data-start="again"] .app-loading-again, [data-start="failed"] .app-loading-failed { display: block; }
+[data-start="failed"] .app-loading-bar { visibility: hidden; }
+.app-loading-bar { animation: app-loading 1.1s ease-in-out infinite alternate; }
+@keyframes app-loading { from { transform: translateX(-30%); } to { transform: translateX(180%); } }
+@media (prefers-reduced-motion: reduce) { .app-loading-bar { animation: none; } }
+
+/* The front page */
+@keyframes front-filling { from { transform: scaleX(0); } }
+@keyframes front-page-in { from { opacity: 0; transform: translateY(14px); } }
+@keyframes front-line-in { from { opacity: 0; transform: translateX(-6px); } }
+
+/* The pages in front of the app are dark. So is what is behind them, or it flashes white while someone scrolls fast. */
+body:has(.front-page) { background: #09090b; }

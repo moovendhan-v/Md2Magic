@@ -1,7 +1,13 @@
 name: Something is wrong
-description: Tell us what does not work in Md2Magic
+description: Tell us what does not work in Md2Magic or one of its apps
 labels: [bug]
 body:
+  - type: dropdown
+    id: app
+    attributes:
+      label: Which part?
+      options: [Md2Magic, md2docs, md2slides, md2arch, md2db, md2api, md2video, md2image, Obsidian plugin, Something else]
+    validations: { required: true }
   - type: textarea
     id: what
     attributes:

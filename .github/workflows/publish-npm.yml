@@ -1,11 +1,13 @@
-# Publishes packages/mcp to npm when the version in its package.json was raised on main. Nothing else is needed, and there is no token.
-# npm trusts this file by its name, so renaming it stops publishing.
+# Publishes all npm packages of this repository. The list is in common/scripts/releases.mjs.
+# To release: raise "version" in the package.json of the package and merge. "Run workflow" on main does the same by hand.
+# A version that is on npm already is left alone, so merging anything else publishes nothing.
+# npm trusts this file by its name, so renaming it stops publishing. There is no token.
 name: Publish to npm
 
 on:
   push:
     branches: [main]
-    paths: [packages/mcp/package.json]
+    paths: [packages/mcp/package.json, "apps/*/packages/*/package.json"]
   workflow_dispatch:
 
 permissions:
@@ -15,12 +17,102 @@ concurrency:
   group: publish-npm
 
 jobs:
-  npm:
-    uses: ./.github/workflows/npm-package.yml
+  plan:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      new: ${{ steps.plan.outputs.new }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - run: node common/scripts/releases.mjs check
+      - id: plan
+        run: node common/scripts/releases.mjs npm
+
+  build:
+    name: Build ${{ matrix.package.id }}
+    needs: plan
+    if: needs.plan.outputs.new != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        package: ${{ fromJSON(needs.plan.outputs.new) }}
+    env:
+      FOLDER: ${{ matrix.package.folder }}
+      PROJECT: ${{ matrix.package.project }}
+      VERSION: ${{ matrix.package.version }}
+      START: ${{ matrix.package.start }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - run: node common/scripts/install-run-rush.js install --to "$PROJECT"
+      - run: node common/scripts/install-run-rush.js build --to "$PROJECT" --verbose
+      - run: node common/scripts/install-run-rush.js typecheck --only "$PROJECT" --verbose
+      - run: node common/scripts/install-run-rush.js test --only "$PROJECT" --verbose
+      - name: Pack
+        run: node common/scripts/pack.mjs "$FOLDER" "$RUNNER_TEMP/package.tgz"
+      - name: Nothing in the React package loads from a CDN
+        if: matrix.package.id == 'md2slides-react'
+        run: |
+          ! grep -lE "cdn\.tailwindcss\.com|cdn\.jsdelivr\.net|fonts\.googleapis\.com|unpkg\.com" "$FOLDER"/dist/*.js "$FOLDER"/dist/*.css
+      - name: The packed command starts
+        if: matrix.package.id != 'md2slides-react'
+        run: |
+          npm install --prefix "$RUNNER_TEMP/try" "$RUNNER_TEMP/package.tgz"
+          for command in $(node -p 'Object.keys(JSON.parse(require("fs").readFileSync(`${process.env.FOLDER}/package.json`, "utf8")).bin ?? {}).join(" ")'); do
+            if [ -n "$START" ]; then "$RUNNER_TEMP/try/node_modules/.bin/$command" "$START" > /dev/null
+            else test "$("$RUNNER_TEMP/try/node_modules/.bin/$command" --version)" = "$VERSION"; fi
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: npm-${{ matrix.package.id }}
+          path: ${{ runner.temp }}/package.tgz
+          if-no-files-found: error
+
+  slides-screens:
+    needs: plan
+    if: contains(needs.plan.outputs.new, '"md2-slides"')
+    uses: ./.github/workflows/md2slides-screens.yml
+
+  # Apart from the build, so that no dependency's code runs where publishing is allowed.
+  publish:
+    name: Publish ${{ matrix.package.id }}
+    needs: [plan, build, slides-screens]
+    if: ${{ !cancelled() && needs.build.result == 'success' && contains(fromJSON('["success", "skipped"]'), needs.slides-screens.result) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
     permissions:
-      contents: write
-      id-token: write
-    with:
-      folder: packages/mcp
-      check: npm run build -w @cybertechmind/md2magic && npm test -w @cybertechmind/md2magic
-      tag: mcp-v
+      contents: write # the tag and release
+      id-token: write # signs in to npm as this workflow, so there is no token to store
+    strategy:
+      fail-fast: false
+      matrix:
+        package: ${{ fromJSON(needs.plan.outputs.new) }}
+    env:
+      NAME: ${{ matrix.package.name }}
+      VERSION: ${{ matrix.package.version }}
+      TAG: ${{ matrix.package.tag }}${{ matrix.package.version }}
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+      - uses: actions/download-artifact@v4
+        with: { name: "npm-${{ matrix.package.id }}" }
+      - name: Publish to npm
+        run: |
+          case "$VERSION" in *-*) channel=next ;; *) channel=latest ;; esac
+          npm publish ./package.tgz --ignore-scripts --access public --provenance --tag "$channel"
+      - name: Tag and release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          if gh release view "$TAG" > /dev/null 2>&1; then exit 0; fi
+          case "$VERSION" in *-*) set -- --prerelease ;; *) set -- --latest=false ;; esac
+          gh release create "$TAG" --target "$GITHUB_SHA" --title "$NAME $VERSION" --generate-notes "$@"

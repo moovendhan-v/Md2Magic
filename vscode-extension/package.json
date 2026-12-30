@@ -6,6 +6,7 @@
   "license": "MIT",
   "publisher": "moovendhan-the-cybertechmind",
   "homepage": "https://md2magic.cybertechmind.com",
+  "repository": { "type": "git", "url": "git+https://github.com/moovendhan-v/Md2Magic.git", "directory": "vscode-extension" },
   "icon": "icon.png",
   "engines": {
     "vscode": "^1.90.0"
@@ -116,5 +117,21 @@
     "moovendhan-the-cybertechmind.md2arch",
     "moovendhan-the-cybertechmind.md2db",
     "moovendhan-the-cybertechmind.md2api"
-  ]
+  ],
+  "scripts": {
+    "build": "tsc && node scripts/build.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "echo \"This one is tried in a real VS Code: rush vscode:test\"",
+    "vscode:test": "npm run -s build && node test/run.mjs",
+    "vscode:package": "npm run -s build && npx --yes @vscode/vsce@4.1.1 package --no-dependencies --allow-missing-repository --out md2magic.vsix"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261223.1",
+    "@md2magic/server": "workspace:*",
+    "@md2magic/web": "workspace:*",
+    "@types/node": "^22.20.8",
+    "@types/vscode": "^1.90.0",
+    "@vscode/test-electron": "^3.1.0",
+    "typescript": "^5.9.3"
+  }
 }

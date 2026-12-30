@@ -1,0 +1,33 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "name": "DBML",
+  "scopeName": "source.dbml",
+  "patterns": [{ "include": "#comments" }, { "include": "#strings" }, { "include": "#blocks" }, { "include": "#settings" }, { "include": "#columns" }, { "include": "#words" }],
+  "repository": {
+    "comments": { "patterns": [{ "name": "comment.line.double-slash.dbml", "match": "//.*$" }, { "name": "comment.block.dbml", "begin": "/\\*", "end": "\\*/" }] },
+    "strings": {
+      "patterns": [
+        { "name": "string.quoted.triple.dbml", "begin": "'''", "end": "'''", "patterns": [{ "name": "constant.character.escape.dbml", "match": "\\\\." }] },
+        { "name": "string.quoted.single.dbml", "begin": "'", "end": "'|$", "patterns": [{ "name": "constant.character.escape.dbml", "match": "\\\\." }] },
+        { "name": "string.interpolated.dbml", "begin": "`", "end": "`" },
+        { "name": "string.quoted.double.dbml", "match": "\"[^\"]*\"" }
+      ]
+    },
+    "blocks": {
+      "patterns": [
+        { "match": "(?i)^\\s*(Project|TableGroup|TablePartial|Table|Enum|Ref|Note|Records|indexes|checks)\\b\\s*((?:\"[^\"]*\"|[\\w.]+)*)(?:\\s+(as)\\s+(\\w+))?", "captures": { "1": { "name": "keyword.control.dbml" }, "2": { "name": "entity.name.type.dbml" }, "3": { "name": "keyword.control.dbml" }, "4": { "name": "entity.name.type.dbml" } } }
+      ]
+    },
+    "settings": {
+      "begin": "\\[", "end": "\\]",
+      "patterns": [
+        { "include": "#strings" },
+        { "match": "(?i)\\b(primary key|pk|not null|null|unique|increment|note|ref|default|name|type|headercolor|color|delete|update|check|cascade|restrict|set null|set default|no action)\\b", "name": "keyword.other.dbml" },
+        { "match": "(?i)\\b(true|false)\\b|#[0-9a-f]{3,8}\\b|\\b\\d+(\\.\\d+)?\\b", "name": "constant.numeric.dbml" },
+        { "match": "<>|[<>-]", "name": "keyword.operator.dbml" }
+      ]
+    },
+    "columns": { "patterns": [{ "match": "^\\s*(\"[^\"]*\"|\\w+)\\s+(\"[^\"]*\"|\\w[\\w.]*(?:\\([^)]*\\))?(?:\\[\\])?)(?=\\s*(\\[|$|//))", "captures": { "1": { "name": "variable.other.dbml" }, "2": { "name": "support.type.dbml" } } }] },
+    "words": { "patterns": [{ "match": "<>|[<>]", "name": "keyword.operator.dbml" }, { "match": "~\\w+", "name": "entity.name.type.dbml" }] }
+  }
+}

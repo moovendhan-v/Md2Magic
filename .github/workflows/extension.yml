@@ -1,0 +1,39 @@
+# Builds an extension, tries it in a real VS Code and packs it. ci.yml and publish-vscode.yml use it.
+name: Extension
+
+on:
+  workflow_call:
+    inputs:
+      id: { required: true, type: string }
+      project: { required: true, type: string }
+      cwd: { required: true, type: string }
+      folder: { required: true, type: string }
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      PROJECT: ${{ inputs.project }}
+    defaults:
+      run:
+        working-directory: ${{ inputs.cwd }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: node "$GITHUB_WORKSPACE/common/scripts/install-run-rush.js" install --to "$PROJECT"
+      # The hub's extension takes files that the website's build makes. The others are built from sources alone.
+      - run: node "$GITHUB_WORKSPACE/common/scripts/install-run-rush.js" build --to-except "$PROJECT" --verbose
+      - run: npm run typecheck
+      - name: Run it in VS Code
+        run: xvfb-run -a npm run --if-present vscode:test
+      - run: npm run vscode:package
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vsix-${{ inputs.id }}
+          path: ${{ inputs.folder }}/*.vsix
+          if-no-files-found: error

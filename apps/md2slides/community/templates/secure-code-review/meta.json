@@ -1,0 +1,19 @@
+{
+  "name": "Secure code review",
+  "description": "Teach a team to spot common security bugs in pull requests, with vulnerable and fixed code.",
+  "category": "Security",
+  "author": {
+    "github": "moovendhan-v",
+    "name": "Moovendhan V"
+  },
+  "look": {
+    "theme": "night",
+    "accent": "#f43f5e",
+    "font": "plex",
+    "mode": "dark",
+    "style": "frame",
+    "bgColor": "#190810",
+    "textColor": "#ffe9ef",
+    "headingFont": "Marcellus"
+  }
+}

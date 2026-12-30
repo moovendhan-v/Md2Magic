@@ -1,5 +1,6 @@
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
+import { fresh } from "@md2magic/core/fresh";
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import { defineConfig, type Plugin } from "vite";
@@ -7,6 +8,8 @@ import { DOC_ORDER } from "./src/lib/doc-order";
 
 const DOCS = path.resolve(import.meta.dirname, "../../docs");
 const SITE = "https://md2magic.cybertechmind.com";
+/** For people who work on this repository, so not on the website. */
+const NOT_A_PAGE = ["monorepo"];
 
 /** The documentation as plain text too: each page at /docs/<name>.md, and all of it in /llms-docs.txt. */
 function plainDocs(): Plugin {
@@ -16,7 +19,7 @@ function plainDocs(): Plugin {
     name: "plain-docs",
     generateBundle() {
       const files = readdirSync(DOCS).filter((f) => f.endsWith(".md")).map((f) => f.slice(0, -3));
-      const lost = files.filter((f) => !DOC_ORDER.includes(f));
+      const lost = files.filter((f) => !DOC_ORDER.includes(f) && !NOT_A_PAGE.includes(f));
       if (lost.length) this.error(`Not in src/lib/doc-order.ts: ${lost.join(", ")}`);
       for (const name of DOC_ORDER) this.emitFile({ type: "asset", fileName: `docs/${name}.md`, source: page(name) });
       // For AI tools that load skills, and what one of them can write.
@@ -30,7 +33,7 @@ function plainDocs(): Plugin {
 }
 
 export default defineConfig({
-  plugins: [react(), tailwindcss(), plainDocs()],
+  plugins: [react(), tailwindcss(), plainDocs(), fresh("_md2magic/fresh.js")],
   // A folder that no product has: it is served without the Worker, at every address.
   build: { assetsDir: "_md2magic/assets", rolldownOptions: { input: ["index.html", "view.html", "shelf.html"].map((f) => path.resolve(import.meta.dirname, f)) } },
   resolve: { alias: { "@": path.resolve(import.meta.dirname, "src") } },

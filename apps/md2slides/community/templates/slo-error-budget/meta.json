@@ -1,0 +1,18 @@
+{
+  "name": "SLOs and error budgets",
+  "description": "Introduce service level objectives: what to measure, how much failure is allowed and what happens when the budget is gone.",
+  "category": "DevOps",
+  "author": {
+    "github": "moovendhan-v",
+    "name": "Moovendhan V"
+  },
+  "look": {
+    "theme": "zinc",
+    "accent": "#34d399",
+    "mode": "dark",
+    "style": "contour",
+    "bgColor": "#0b1f1c",
+    "textColor": "#e0fbf4",
+    "headingFont": "Newsreader"
+  }
+}

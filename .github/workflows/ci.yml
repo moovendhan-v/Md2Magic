@@ -1,0 +1,180 @@
+# Checks what a change touches, and what depends on it. See docs/monorepo.md
+# A pull request is compared with its base, a push to main with the push before it.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch: # everything
+
+permissions:
+  contents: read
+
+concurrency:
+  # On main, none is skipped: the next push only looks at what came after this one.
+  group: ci-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: true
+
+jobs:
+  changed:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      projects: ${{ steps.changed.outputs.projects }}
+      extensions: ${{ steps.changed.outputs.extensions }}
+      names: ${{ steps.changed.outputs.names }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: node common/scripts/releases.mjs check
+      - id: changed
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: node common/scripts/changed.mjs "$BASE"
+
+  project:
+    name: ${{ matrix.project.name }}
+    needs: changed
+    if: needs.changed.outputs.projects != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        project: ${{ fromJSON(needs.changed.outputs.projects) }}
+    env:
+      PROJECT: ${{ matrix.project.name }}
+    defaults:
+      run:
+        working-directory: ${{ matrix.project.folder }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: node "$GITHUB_WORKSPACE/common/scripts/install-run-rush.js" install --to "$PROJECT"
+
+      - name: Cloud icons match their generator
+        if: matrix.project.name == 'md2arch'
+        run: npm run icons && git diff --exit-code src/data/cloud-icons.generated.json
+      - name: Pictures of the films
+        if: matrix.project.name == 'md2video'
+        run: npm run test:pictures
+      - uses: actions/upload-artifact@v4
+        if: failure() && matrix.project.name == 'md2video'
+        with: { name: changed-pictures, path: apps/md2video/test/pictures/changed, if-no-files-found: ignore }
+      - name: Start the databases
+        if: matrix.project.name == 'md2db'
+        run: |
+          docker run -d --name postgres -p 5432:5432 -e POSTGRES_HOST_AUTH_METHOD=trust --health-cmd pg_isready --health-interval 2s --health-retries 30 postgres:16
+          docker run -d --name mariadb -p 3306:3306 -e MARIADB_ALLOW_EMPTY_ROOT_PASSWORD=1 -e MARIADB_DATABASE=shop --health-cmd "healthcheck.sh --connect --innodb_initialized" --health-interval 2s --health-retries 30 mariadb:11
+          for name in postgres mariadb; do
+            for _ in $(seq 60); do test "$(docker inspect -f '{{.State.Health.Status}}' $name)" = healthy && break; sleep 2; done
+            test "$(docker inspect -f '{{.State.Health.Status}}' $name)" = healthy
+          done
+          echo "TEST_POSTGRES=postgres://postgres@localhost:5432/postgres" >> "$GITHUB_ENV"
+          echo "TEST_MYSQL=mysql://root@127.0.0.1:3306/shop" >> "$GITHUB_ENV"
+
+      - run: node "$GITHUB_WORKSPACE/common/scripts/install-run-rush.js" build --to "$PROJECT" --verbose
+      - if: matrix.project.lint
+        run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+
+      - name: The MCP server of md2slides starts
+        if: matrix.project.name == 'md2-slides'
+        run: |
+          echo "" | timeout 10 node packages/mcp/dist/index.js
+          node packages/mcp/dist/index.js utcp | grep -q utcp.json
+      - name: Nothing in the React package loads from a CDN
+        if: matrix.project.name == 'md2-slides'
+        run: |
+          ! grep -lE "cdn\.tailwindcss\.com|cdn\.jsdelivr\.net|fonts\.googleapis\.com|unpkg\.com" packages/react/dist/*.js packages/react/dist/*.css
+      - uses: actions/upload-artifact@v4
+        if: matrix.project.name == 'md2magic-obsidian'
+        with:
+          name: obsidian-plugin
+          path: |
+            apps/obsidian/main.js
+            apps/obsidian/manifest.json
+            apps/obsidian/styles.css
+          if-no-files-found: error
+
+  extension:
+    name: ${{ matrix.extension.id }} in VS Code
+    needs: changed
+    if: needs.changed.outputs.extensions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        extension: ${{ fromJSON(needs.changed.outputs.extensions) }}
+    uses: ./.github/workflows/extension.yml
+    with:
+      id: ${{ matrix.extension.id }}
+      project: ${{ matrix.extension.project }}
+      cwd: ${{ matrix.extension.cwd }}
+      folder: ${{ matrix.extension.folder }}
+
+  # The app and the React package in a real browser, compared with the pictures in e2e/screens.
+  slides-screens:
+    needs: changed
+    if: contains(fromJSON(needs.changed.outputs.names), 'md2-slides')
+    uses: ./.github/workflows/md2slides-screens.yml
+
+  docs-exports:
+    needs: changed
+    if: contains(fromJSON(needs.changed.outputs.names), 'md2docs')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: apps/md2docs
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: node ../../common/scripts/install-run-rush.js install --to md-to-docs
+      - run: node ../../common/scripts/install-run-rush.js build --to md-to-docs --verbose
+      - name: Install the export checking tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libreoffice-writer poppler-utils
+          npx playwright install --with-deps chromium
+      - name: Compare exports with the preview
+        run: node test/e2e.mjs
+      - name: Test the designer, saved work and GitHub sync in a browser
+        run: node --import tsx test/ui.mjs
+
+  docs-action:
+    needs: changed
+    if: contains(fromJSON(needs.changed.outputs.names), 'md2docs')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Export the sample with the GitHub Action
+        uses: ./apps/md2docs
+        with:
+          files: apps/md2docs/test/action/*.md
+          formats: docx,pdf
+      - name: Check the results
+        run: |
+          unzip -l md2docs-out/apps/md2docs/test/action/sample.docx | grep -q 'word/media/.*\.png'
+          head -c 5 md2docs-out/apps/md2docs/test/action/sample.pdf | grep -q '%PDF-'
+      - uses: actions/upload-artifact@v4
+        with: { name: sample-exports, path: md2docs-out }
+
+  # One name for the rule that protects main, whatever ran above.
+  checked:
+    needs: [changed, project, extension, slides-screens, docs-exports, docs-action]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "$RESULTS"
+          case " $RESULTS " in *" failure "*|*" cancelled "*) exit 1 ;; esac

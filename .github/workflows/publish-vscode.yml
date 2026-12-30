@@ -1,53 +1,142 @@
-# Builds, tests and publishes the extension. Its page is made from the sources of the website.
-# To release: raise "version" in vscode-extension/package.json and merge. "Run workflow" on main does the same by hand.
-# A version that is already in the Marketplace is left alone.
+# Publishes all VS Code extensions of this repository. The list is in common/scripts/releases.mjs.
+# To release: raise "version" in the extension's package.json and merge. "Run workflow" on main does the same by hand.
+# A version that is in the Marketplace already is left alone, so merging anything else publishes nothing.
 # The Marketplace trusts this file by its name ("Trusted publishing" of the publisher), so there is no token to store.
-name: Publish VS Code extension
+name: Publish VS Code extensions
 
 on:
-  pull_request:
-    paths: ["vscode-extension/**", "apps/web/**", "apps/server/src/files.ts", "package.json", "package-lock.json", ".github/workflows/publish-vscode.yml"]
   push:
     branches: [main]
-    paths: ["vscode-extension/package.json"]
+    paths: [vscode-extension/package.json, "apps/*/vscode-extension/package.json"]
   workflow_dispatch:
 
 permissions:
   contents: read
 
+concurrency:
+  group: publish-vscode
+
 jobs:
-  build:
+  plan:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 5
+    outputs:
+      new: ${{ steps.plan.outputs.new }}
+      first: ${{ steps.split.outputs.first }}
+      last: ${{ steps.split.outputs.last }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-      - run: npm ci
-      - name: Run it in VS Code
-        run: xvfb-run -a npm run vscode:test
-      - run: npm run vscode:package
-      - uses: actions/upload-artifact@v4
-        with:
-          name: vsix
-          path: vscode-extension/md2magic.vsix
-          if-no-files-found: error
+        with: { node-version: 22 }
+      - run: node common/scripts/releases.mjs check
+      - id: plan
+        run: node common/scripts/releases.mjs vscode
+      - id: split
+        env:
+          NEW: ${{ steps.plan.outputs.new }}
+        run: |
+          echo "first=$(jq -c 'map(select(.last | not))' <<< "$NEW")" >> "$GITHUB_OUTPUT"
+          echo "last=$(jq -c 'map(select(.last))' <<< "$NEW")" >> "$GITHUB_OUTPUT"
+
+  build:
+    name: Build ${{ matrix.extension.id }}
+    needs: plan
+    if: needs.plan.outputs.new != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        extension: ${{ fromJSON(needs.plan.outputs.new) }}
+    uses: ./.github/workflows/extension.yml
+    with:
+      id: ${{ matrix.extension.id }}
+      project: ${{ matrix.extension.project }}
+      cwd: ${{ matrix.extension.cwd }}
+      folder: ${{ matrix.extension.folder }}
+
+  test:
+    name: Test ${{ matrix.extension.id }}
+    needs: plan
+    if: needs.plan.outputs.new != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        extension: ${{ fromJSON(needs.plan.outputs.new) }}
+    env:
+      # The tests of these two are in the project that they are made from.
+      PROJECT: ${{ matrix.extension.id == 'md2docs' && 'md2docs' || matrix.extension.id == 'md2magic' && '@md2magic/server' || matrix.extension.project }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: node common/scripts/install-run-rush.js install --to "$PROJECT"
+      - run: node common/scripts/install-run-rush.js build --to "$PROJECT" --verbose
+      - run: node common/scripts/install-run-rush.js test --only "$PROJECT" --verbose
+
+  slides-screens:
+    needs: plan
+    if: contains(needs.plan.outputs.new, '"md2-slides"')
+    uses: ./.github/workflows/md2slides-screens.yml
 
   # Apart from the build, so that no dependency's code runs where publishing is allowed.
   publish:
-    needs: build
-    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    name: Publish ${{ matrix.extension.id }}
+    needs: [plan, build, test, slides-screens]
+    if: ${{ !cancelled() && needs.plan.outputs.first != '[]' && needs.build.result == 'success' && needs.test.result == 'success' && contains(fromJSON('["success", "skipped"]'), needs.slides-screens.result) }}
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     permissions:
-      id-token: write
+      contents: write # the tag and release
+      id-token: write # signs in to the Marketplace as this workflow
+    strategy:
+      fail-fast: false
+      matrix:
+        extension: ${{ fromJSON(needs.plan.outputs.first) }}
+    env:
+      NAME: ${{ matrix.extension.name }}
+      VERSION: ${{ matrix.extension.version }}
+      TAG: ${{ matrix.extension.tag }}${{ matrix.extension.version }}
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
     steps:
       - uses: actions/setup-node@v4
-        with:
-          node-version: 22
+        with: { node-version: 22 }
       - uses: actions/download-artifact@v4
-        with:
-          name: vsix
-      - run: npx --yes @vscode/vsce@4.1.1 publish --oidc --packagePath md2magic.vsix --skip-duplicate
+        with: { name: "vsix-${{ matrix.extension.id }}" }
+      - run: npx --yes @vscode/vsce@4.1.1 publish --oidc --packagePath ./*.vsix --skip-duplicate
+      - name: Tag and release
+        run: |
+          if gh release view "$TAG" > /dev/null 2>&1; then exit 0; fi
+          gh release create "$TAG" ./*.vsix --target "$GITHUB_SHA" --title "$NAME $VERSION" --generate-notes --latest=false
+
+  # The Md2Magic pack lists the others, so it is the last.
+  pack:
+    name: Publish ${{ matrix.extension.id }}
+    needs: [plan, build, test, slides-screens, publish]
+    if: ${{ !cancelled() && needs.plan.outputs.last != '[]' && needs.build.result == 'success' && needs.test.result == 'success' && contains(fromJSON('["success", "skipped"]'), needs.slides-screens.result) && contains(fromJSON('["success", "skipped"]'), needs.publish.result) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write # the tag and release
+      id-token: write # signs in to the Marketplace as this workflow
+    strategy:
+      matrix:
+        extension: ${{ fromJSON(needs.plan.outputs.last) }}
+    env:
+      NAME: ${{ matrix.extension.name }}
+      VERSION: ${{ matrix.extension.version }}
+      TAG: ${{ matrix.extension.tag }}${{ matrix.extension.version }}
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/download-artifact@v4
+        with: { name: "vsix-${{ matrix.extension.id }}" }
+      - run: npx --yes @vscode/vsce@4.1.1 publish --oidc --packagePath ./*.vsix --skip-duplicate
+      - name: Tag and release
+        run: |
+          if gh release view "$TAG" > /dev/null 2>&1; then exit 0; fi
+          gh release create "$TAG" ./*.vsix --target "$GITHUB_SHA" --title "$NAME $VERSION" --generate-notes --latest=false

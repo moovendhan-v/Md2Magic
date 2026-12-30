@@ -1,0 +1,14 @@
+# How Claude itself asked the search when people described a slide in plain words | the entries that fit.
+architecture diagram: mobile app, API gateway, services with databases | block-architecture-services a-micro a-3tier block-architecture-web-app arch aws-architecture service-flow
+sequence of messages between browser, server and Google during sign-in (OAuth login) | login-with-oauth a-auth block-mermaid-sequence
+database tables and their relationships, entity relationship diagram | a-schema block-mermaid-er-diagram
+document workflow: draft, review, published, sent back when rejected (state flow with a loop) | state-machine block-mermaid-state block-mermaid-flowchart
+funnel showing where customers drop out between visit and payment | funnel-steps d-funnel block-funnel
+project plan timeline with phases over months, one slide | project-gantt block-mermaid-gantt roadmap-rail
+AI assistant retrieves answer from our PDF documents (retrieval augmented generation pipeline) | arch-rag-app rag-explained
+incident postmortem: site outage, what happened, root cause, action items | incident-review postmortem a-incident a-rca
+friendly simple explanation of the cloud with an everyday analogy, one slide | word-definition block-image-text versus rubber-duck
+org chart: one lead with three direct reports | org-chart
+git branch diagram: feature branch leaves main and merges back | commit-graph block-mermaid-git-graph
+prioritize tasks by effort and impact, 2x2 matrix, what to do first | priority-matrix block-mermaid-quadrant
+user growth over months, bar or line chart | c-col c-line block-line-chart block-column-chart

@@ -1,0 +1,34 @@
+name: md2slides screens
+
+# Opens the built app and the React package in a real browser and compares them with the pictures in
+# apps/md2slides/e2e/screens. Runs on pull requests (ci.yml) and before a release (publish-npm.yml, publish-vscode.yml).
+# See apps/md2slides/docs/screen-tests.md.
+on:
+  workflow_call:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  screens:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: apps/md2slides
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - run: node ../../common/scripts/install-run-rush.js install --to md2-slides
+      - run: npx playwright install --with-deps chromium --only-shell
+      - run: npm run test:screens:build
+      - run: npm run test:screens
+      - name: Keep the report, with the before, after and difference pictures
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: screen-test-report
+          path: apps/md2slides/playwright-report
+          retention-days: 14

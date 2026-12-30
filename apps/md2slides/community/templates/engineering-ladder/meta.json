@@ -1,0 +1,18 @@
+{
+  "name": "Engineering career ladder",
+  "description": "Explain levels for engineers: scope, expectations, two tracks and how promotion works.",
+  "category": "People",
+  "author": {
+    "github": "moovendhan-v",
+    "name": "Moovendhan V"
+  },
+  "look": {
+    "theme": "slate",
+    "accent": "#c084fc",
+    "mode": "dark",
+    "style": "peaks",
+    "bgColor": "#1b1029",
+    "textColor": "#f7ecff",
+    "headingFont": "Kanit"
+  }
+}

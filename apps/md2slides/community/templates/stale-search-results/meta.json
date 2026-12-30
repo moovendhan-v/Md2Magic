@@ -1,0 +1,16 @@
+{
+  "name": "Stop stale autocomplete results",
+  "description": "Use when a slower search overwrites a newer one. Reproduce the browser race, guard UI updates and test reversed response order.",
+  "category": "Frontend",
+  "author": { "github": "moovendhan-v", "name": "Moovendhan V" },
+  "look": {
+    "theme": "slate",
+    "mode": "light",
+    "accent": "#085abb",
+    "style": "metro",
+    "font": "geist",
+    "headingFont": "Spline Sans",
+    "bgColor": "#eff7ff",
+    "textColor": "#0a2641"
+  }
+}
