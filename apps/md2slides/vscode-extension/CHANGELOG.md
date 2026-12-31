@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.55 — 2026-12-31
+
+- The example in the sample deck uses the new command `npx -y @cybertechmind/md2magic-docs`.
+
 ## 0.3.54 — 2026-12-30
 
 - The pictures on this page and in the sample deck load from the Md2Magic repository.

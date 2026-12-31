@@ -30,13 +30,13 @@
 
 ```bash
 # Convert a markdown file to Word
-npx -y github:moovendhan-v/md2Docs input.md -o output.docx
+npx -y @cybertechmind/md2magic-docs input.md -o output.docx
 
 # Use a specific template (e.g., boardroom, editorial, technical, modern, academic)
-npx -y github:moovendhan-v/md2Docs input.md -t modern -o output.docx
+npx -y @cybertechmind/md2magic-docs input.md -t modern -o output.docx
 ```
 
-Keep the `github:` part: the package called `md2docs` on npm is by somebody else, and does something different.
+Use the full name: the package called `md2docs` on npm is by somebody else, and does something different.
 
 The CLI embeds PNG, JPEG and GIF images and architecture diagrams. Mermaid diagrams need a browser, so they appear as source code; use the web app or the VS Code extension to export them as pictures.
 

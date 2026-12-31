@@ -10,5 +10,5 @@
 
 ## Tools
 
-- Command line, Markdown to Word: `npx -y github:moovendhan-v/md2Docs input.md -o output.docx`. The npm package called `md2docs` is by somebody else: do not run it
+- Command line, Markdown to Word: `npx -y @cybertechmind/md2magic-docs input.md -o output.docx`. The npm package called `md2docs` is by somebody else: do not run it
 - [GitHub Action](https://md2magic.cybertechmind.com/docs/command-line.md): Word, PDF and HTML with every push
