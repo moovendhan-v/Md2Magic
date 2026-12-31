@@ -8,7 +8,7 @@ export const metadata: Metadata = {
   title,
   description,
   alternates: { canonical: "/about" },
-  openGraph: { title, description, url: "/about", siteName: "md2docs", type: "website" },
+  openGraph: { title, description, url: "/about", siteName: "md2docs", type: "website", images: "/opengraph-image.png" },
 };
 
 export default function Page() {

@@ -191,13 +191,16 @@ export const Questions = ({ items }: { items: [string, string][] }) => <section 
 export const Closing = ({ title, children }: { title: string; children: ReactNode }) => <section className={`${WIDE} flex flex-wrap items-center justify-between gap-6 py-20 sm:py-28`}><Title>{title}</Title>{children}</section>;
 
 const SUITE = ["Md2Magic", "md2docs", "md2slides", "md2arch", "md2db", "md2api", "md2video", "md2image"];
+/** People choose there between a problem and an idea. */
+const FEEDBACK: [string, string] = ["https://github.com/moovendhan-v/Md2Magic/issues/new/choose", "Give feedback"];
+
 export function Footer({ name, links }: { name: string; links: [string, string][] }) {
   const suite = SUITE.filter((s) => s !== name).map((s): [string, string] => [`https://${s.toLowerCase()}.cybertechmind.com`, s]);
   return (
     <footer className="border-t border-zinc-800">
       <div className={`${WIDE} flex flex-wrap items-center justify-between gap-x-12 gap-y-6 py-8 text-sm text-zinc-400`}>
         <div className="space-y-2"><Name name={name} /><p>Built by <a href="https://profile.cybertechmind.com" className="text-zinc-50 underline underline-offset-4">Moovendhan V</a></p></div>
-        <div className="space-y-1">{([[name, links], ["Md2Magic apps", suite]] as const).map(([label, some]) => <nav key={label} aria-label={label} className="flex flex-wrap gap-x-6 lg:justify-end">{some.map(([href, text]) => <a key={href} href={href} className={`rounded py-2 hover:text-zinc-50 ${FOCUS}`}>{text}</a>)}</nav>)}</div>
+        <div className="space-y-1">{([[name, [...links, FEEDBACK]], ["Md2Magic apps", suite]] as const).map(([label, some]) => <nav key={label} aria-label={label} className="flex flex-wrap gap-x-6 lg:justify-end">{some.map(([href, text]) => <a key={href} href={href} className={`rounded py-2 hover:text-zinc-50 ${FOCUS}`}>{text}</a>)}</nav>)}</div>
       </div>
     </footer>
   );

@@ -1,5 +1,6 @@
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
+import { forReaders, found } from "@md2magic/core/found";
 import { fresh } from "@md2magic/core/fresh";
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
@@ -33,7 +34,27 @@ function plainDocs(): Plugin {
 }
 
 export default defineConfig({
-  plugins: [react(), tailwindcss(), plainDocs(), fresh("_md2magic/fresh.js")],
+  plugins: [
+    react(),
+    tailwindcss(),
+    plainDocs(),
+    fresh("_md2magic/fresh.js"),
+    found({
+      site: SITE,
+      name: "Md2Magic",
+      picture: "/_md2magic/og.png",
+      text: forReaders(path.resolve(import.meta.dirname, "../../README.md")),
+      files: "https://github.com/moovendhan-v/Md2Magic/blob/main/",
+      pages: [
+        // /docs opens the first page.
+        ...["", ...DOC_ORDER].map((name) => {
+          const text = readFileSync(path.join(DOCS, `${name || DOC_ORDER[0]}.md`), "utf8");
+          return { path: name ? `/docs/${name}` : "/docs", title: `${/^# (.+)$/m.exec(text)![1]} · Md2Magic documentation`, text, ...(!name && { same: `/docs/${DOC_ORDER[0]}` }) };
+        }),
+        { path: "/about", title: "About Md2Magic and who makes it", description: "Md2Magic is made by Moovendhan V, who writes the CyberTechMind blog about AWS, security and backend development." },
+      ],
+    }),
+  ],
   // A folder that no product has: it is served without the Worker, at every address.
   build: { assetsDir: "_md2magic/assets", rolldownOptions: { input: ["index.html", "view.html", "shelf.html"].map((f) => path.resolve(import.meta.dirname, f)) } },
   resolve: { alias: { "@": path.resolve(import.meta.dirname, "src") } },

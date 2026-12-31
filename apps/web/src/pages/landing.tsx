@@ -262,6 +262,7 @@ export function Landing() {
             {PRODUCTS.map((p) => linkTo(p.id) && <a key={p.id} href={linkTo(p.id)} className="py-2 hover:text-foreground">{p.name}</a>)}
             {SITES.map(({ info, href }) => <a key={info.id} href={href} className="py-2 hover:text-foreground">{info.name}</a>)}
             <a href={TASKFLOW} className="py-2 hover:text-foreground">TaskFlow</a>
+            <a href="https://github.com/moovendhan-v/Md2Magic/issues/new/choose" className="py-2 hover:text-foreground">Give feedback</a>
           </nav>
         </div>
       </footer>
