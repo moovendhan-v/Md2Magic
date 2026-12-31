@@ -1,7 +1,8 @@
+import { FilesView } from "@md2magic/vscode/files-view";
 import * as vscode from "vscode";
 import { connectAi } from "./ai";
-import { find, isOurs, Pages, show, showText } from "./page";
-import { FIRST, fits, NAME, VIEW } from "./product";
+import { filesHere, find, isOurs, Pages, show, showText } from "./page";
+import { FIRST, fits, GLOB, NAME, VIEW } from "./product";
 import { send } from "./send";
 
 /** From a menu there is a file; from the command list or a key, it is the one that is open. */
@@ -13,6 +14,7 @@ function target(uri: unknown): vscode.Uri | undefined {
 
 export function activate(context: vscode.ExtensionContext) {
   const pages = new Pages(context.extensionUri);
+  const files = new FilesView(NAME, GLOB, filesHere);
   // The button is only there for files that fit.
   let timer: NodeJS.Timeout | undefined;
   let said: boolean | undefined;
@@ -23,6 +25,7 @@ export function activate(context: vscode.ExtensionContext) {
   };
   context.subscriptions.push(
     pages,
+    files,
     { dispose: () => clearTimeout(timer) },
     vscode.window.registerCustomEditorProvider(VIEW, pages, { webviewOptions: { retainContextWhenHidden: true, enableFindWidget: true } }),
     vscode.window.onDidChangeActiveTextEditor(look),
@@ -44,5 +47,5 @@ export function activate(context: vscode.ExtensionContext) {
     vscode.commands.registerCommand(`${NAME}.ai`, connectAi),
   );
   look();
-  return { onMessage: pages.onMessage, onAnswer: pages.onAnswer, isShown: () => said, send };
+  return { onMessage: pages.onMessage, onAnswer: pages.onAnswer, isShown: () => said, files: () => files.getChildren(), send };
 }

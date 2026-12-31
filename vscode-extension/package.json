@@ -2,11 +2,15 @@
   "name": "md2magic",
   "displayName": "Md2Magic: Docs, Slides, Diagrams, Databases and APIs",
   "description": "Opens a Markdown file as one page: its text, diagrams, slides and databases by topic, with a tour that reads it aloud and every version from Git. With md2docs, md2slides, md2arch, md2db and md2api.",
-  "version": "0.3.2",
+  "version": "0.4.0",
   "license": "MIT",
   "publisher": "moovendhan-the-cybertechmind",
   "homepage": "https://md2magic.cybertechmind.com",
-  "repository": { "type": "git", "url": "git+https://github.com/moovendhan-v/Md2Magic.git", "directory": "vscode-extension" },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/moovendhan-v/Md2Magic.git",
+    "directory": "vscode-extension"
+  },
   "icon": "icon.png",
   "engines": {
     "vscode": "^1.90.0"
@@ -42,6 +46,37 @@
         "title": "Show the Text",
         "category": "Md2Magic",
         "icon": "$(go-to-file)"
+      },
+      {
+        "command": "md2magic.refresh",
+        "title": "Refresh",
+        "category": "Md2Magic",
+        "icon": "$(refresh)"
+      }
+    ],
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "md2magic",
+          "title": "Md2Magic",
+          "icon": "media/sidebar.svg"
+        }
+      ]
+    },
+    "views": {
+      "md2magic": [
+        {
+          "id": "md2magic.files",
+          "name": "Files",
+          "icon": "media/sidebar.svg",
+          "contextualTitle": "Md2Magic"
+        }
+      ]
+    },
+    "viewsWelcome": [
+      {
+        "view": "md2magic.files",
+        "contents": "There is no Markdown, .arch or .dbml file in this folder."
       }
     ],
     "customEditors": [
@@ -99,6 +134,17 @@
         {
           "command": "md2magic.text",
           "when": "activeCustomEditorId == md2magic.file"
+        },
+        {
+          "command": "md2magic.refresh",
+          "when": "false"
+        }
+      ],
+      "view/title": [
+        {
+          "command": "md2magic.refresh",
+          "when": "view == md2magic.files",
+          "group": "navigation"
         }
       ]
     },
@@ -128,6 +174,7 @@
   "devDependencies": {
     "@cloudflare/workers-types": "^5.20261223.1",
     "@md2magic/server": "workspace:*",
+    "@md2magic/vscode": "workspace:*",
     "@md2magic/web": "workspace:*",
     "@types/node": "^22.20.8",
     "@types/vscode": "^1.90.0",

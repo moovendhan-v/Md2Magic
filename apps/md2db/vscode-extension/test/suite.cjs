@@ -13,7 +13,10 @@ async function until(what, check, ms = 30_000) {
 exports.run = async () => {
   const folder = vscode.workspace.workspaceFolders[0].uri;
   const uri = vscode.Uri.joinPath(folder, "shop.dbml");
-  const { onMessage, onAnswer, isShown } = await vscode.extensions.getExtension("moovendhan-the-cybertechmind.md2db").activate();
+  const { onMessage, onAnswer, isShown, files } = await vscode.extensions.getExtension("moovendhan-the-cybertechmind.md2db").activate();
+  // Its icon in the sidebar lists the files.
+  await vscode.commands.executeCommand("md2db.files.focus");
+  assert.deepEqual((await files()).map((u) => u.path.split("/").pop()), ["old.sql", "shop.dbml"]);
   const said = [];
   onMessage((m) => said.push(m));
   const answers = [];

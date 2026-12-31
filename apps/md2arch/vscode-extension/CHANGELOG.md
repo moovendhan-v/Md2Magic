@@ -1,5 +1,9 @@
 # Changes
 
+## 0.3.0
+
+- md2arch has an icon in the sidebar. It lists the files with diagrams in your folder, and a click draws one
+
 ## 0.2.1
 
 - Now released from the Md2Magic repository. Links to the code and to issues go there.

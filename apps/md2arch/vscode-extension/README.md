@@ -20,6 +20,7 @@ api -> db : SQL
 ## What it does
 
 - **Open diagram**: the button at the top of the editor, or above the block. The panel follows your typing and your cursor. Click a shape to go to its line.
+- **In the sidebar**: the md2arch icon lists the files with diagrams in the folder. A click draws one.
 - **Present**: goes through the connections one by one, and shows or reads aloud what you wrote as `@note 2: ...`.
 - **Live traffic**: requests move through the diagram, and services scale up when there are too many. Add `handles`, `scale` and `sends` to say how much each part takes.
 - **What breaks**, in Present: click a box to switch it off, and see what stops, what waits and what still works.

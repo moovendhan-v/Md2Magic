@@ -65,6 +65,9 @@ importers:
         specifier: ^2.9.1
         version: 2.9.1
     devDependencies:
+      '@md2magic/vscode':
+        specifier: workspace:*
+        version: link:../../packages/vscode
       '@tailwindcss/vite':
         specifier: ^4.3.5
         version: 4.3.5(vite@8.4.6(@types/node@22.20.8)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.46.0)(tsx@4.23.16)(yaml@2.9.1))
@@ -180,6 +183,9 @@ importers:
       '@fontsource-variable/geist-mono':
         specifier: ^6.0.1
         version: 6.0.1
+      '@md2magic/vscode':
+        specifier: workspace:*
+        version: link:../../packages/vscode
       '@modelcontextprotocol/sdk':
         specifier: ^1.32.3
         version: 1.32.3(zod@4.6.7)
@@ -307,6 +313,9 @@ importers:
         specifier: ^4.0.1
         version: 4.0.1
     devDependencies:
+      '@md2magic/vscode':
+        specifier: workspace:*
+        version: link:../../packages/vscode
       '@tailwindcss/vite':
         specifier: ^4.3.5
         version: 4.3.5(vite@8.4.6(@types/node@22.20.8)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.46.0)(tsx@4.23.16)(yaml@2.9.1))
@@ -1078,6 +1087,18 @@ importers:
         specifier: ^5.9.3
         version: 5.9.3
 
+  ../../packages/vscode:
+    devDependencies:
+      '@types/node':
+        specifier: ^22.20.8
+        version: 22.20.8
+      '@types/vscode':
+        specifier: ~1.90.0
+        version: 1.90.0
+      typescript:
+        specifier: ^5.9.3
+        version: 5.9.3
+
   ../../vscode-extension:
     devDependencies:
       '@cloudflare/workers-types':
@@ -1086,6 +1107,9 @@ importers:
       '@md2magic/server':
         specifier: workspace:*
         version: link:../apps/server
+      '@md2magic/vscode':
+        specifier: workspace:*
+        version: link:../packages/vscode
       '@md2magic/web':
         specifier: workspace:*
         version: link:../apps/web
@@ -17633,7 +17657,7 @@ snapshots:
 
   '@types/ws@8.5.10':
     dependencies:
-      '@types/node': 26.6.12
+      '@types/node': 22.20.8
 
   '@types/yargs-parser@21.0.3': {}
 

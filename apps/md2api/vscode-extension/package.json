@@ -2,45 +2,180 @@
   "name": "md2api",
   "displayName": "md2api: API Docs from OpenAPI and Swagger",
   "description": "Opens an OpenAPI or Swagger file as API docs: every endpoint in plain words, code in nine languages, Try it without CORS, and what changed in every commit.",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "license": "MIT",
   "publisher": "moovendhan-the-cybertechmind",
   "homepage": "https://md2api.cybertechmind.com",
-  "repository": { "type": "git", "url": "git+https://github.com/moovendhan-v/Md2Magic.git", "directory": "apps/md2api/vscode-extension" },
-  "bugs": { "url": "https://github.com/moovendhan-v/Md2Magic/issues" },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/moovendhan-v/Md2Magic.git",
+    "directory": "apps/md2api/vscode-extension"
+  },
+  "bugs": {
+    "url": "https://github.com/moovendhan-v/Md2Magic/issues"
+  },
   "icon": "icon.png",
-  "galleryBanner": { "color": "#0e7490", "theme": "dark" },
-  "engines": { "vscode": "^1.90.0" },
-  "categories": ["Visualization", "Testing", "Other"],
-  "keywords": ["openapi", "swagger", "api docs", "rest client", "mcp"],
+  "galleryBanner": {
+    "color": "#0e7490",
+    "theme": "dark"
+  },
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "categories": [
+    "Visualization",
+    "Testing",
+    "Other"
+  ],
+  "keywords": [
+    "openapi",
+    "swagger",
+    "api docs",
+    "rest client",
+    "mcp"
+  ],
   "main": "./dist/extension.js",
-  "activationEvents": ["onLanguage:yaml", "onLanguage:json", "onLanguage:markdown"],
-  "capabilities": { "untrustedWorkspaces": { "supported": true } },
+  "activationEvents": [
+    "onLanguage:yaml",
+    "onLanguage:json",
+    "onLanguage:markdown"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": true
+    }
+  },
   "contributes": {
     "commands": [
-      { "command": "md2api.open", "title": "Open with md2api", "icon": { "light": "media/api-light.svg", "dark": "media/api-dark.svg" } },
-      { "command": "md2api.text", "title": "Show the Text", "category": "md2api", "icon": "$(go-to-file)" },
-      { "command": "md2api.find", "title": "Find the APIs in This Folder", "category": "md2api" },
-      { "command": "md2api.ai", "title": "Let Your AI Assistant Ask the API (MCP)", "category": "md2api" }
+      {
+        "command": "md2api.open",
+        "title": "Open with md2api",
+        "icon": {
+          "light": "media/api-light.svg",
+          "dark": "media/api-dark.svg"
+        }
+      },
+      {
+        "command": "md2api.text",
+        "title": "Show the Text",
+        "category": "md2api",
+        "icon": "$(go-to-file)"
+      },
+      {
+        "command": "md2api.find",
+        "title": "Find the APIs in This Folder",
+        "category": "md2api"
+      },
+      {
+        "command": "md2api.ai",
+        "title": "Let Your AI Assistant Ask the API (MCP)",
+        "category": "md2api"
+      },
+      {
+        "command": "md2api.refresh",
+        "title": "Refresh",
+        "category": "md2api",
+        "icon": "$(refresh)"
+      }
+    ],
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "md2api",
+          "title": "md2api",
+          "icon": "media/sidebar.svg"
+        }
+      ]
+    },
+    "views": {
+      "md2api": [
+        {
+          "id": "md2api.files",
+          "name": "APIs",
+          "icon": "media/sidebar.svg",
+          "contextualTitle": "md2api"
+        }
+      ]
+    },
+    "viewsWelcome": [
+      {
+        "view": "md2api.files",
+        "contents": "There is no OpenAPI or Swagger file in this folder.\n\nIt can be YAML, JSON, or a Markdown file with an `openapi` block."
+      }
     ],
     "customEditors": [
-      { "viewType": "md2api.file", "displayName": "md2api", "priority": "option", "selector": [{ "filenamePattern": "*.yaml" }, { "filenamePattern": "*.yml" }, { "filenamePattern": "*.json" }, { "filenamePattern": "*.md" }, { "filenamePattern": "*.markdown" }] }
+      {
+        "viewType": "md2api.file",
+        "displayName": "md2api",
+        "priority": "option",
+        "selector": [
+          {
+            "filenamePattern": "*.yaml"
+          },
+          {
+            "filenamePattern": "*.yml"
+          },
+          {
+            "filenamePattern": "*.json"
+          },
+          {
+            "filenamePattern": "*.md"
+          },
+          {
+            "filenamePattern": "*.markdown"
+          }
+        ]
+      }
     ],
     "menus": {
       "editor/title": [
-        { "command": "md2api.open", "when": "md2api.fits && !activeCustomEditorId && !isInDiffEditor && !notebookEditorFocused", "group": "navigation@0" },
-        { "command": "md2api.text", "when": "activeCustomEditorId == md2api.file", "group": "navigation@0" }
+        {
+          "command": "md2api.open",
+          "when": "md2api.fits && !activeCustomEditorId && !isInDiffEditor && !notebookEditorFocused",
+          "group": "navigation@0"
+        },
+        {
+          "command": "md2api.text",
+          "when": "activeCustomEditorId == md2api.file",
+          "group": "navigation@0"
+        }
       ],
       "explorer/context": [
-        { "command": "md2api.open", "when": "resourceExtname =~ /^\\.(ya?ml|json)$/i", "group": "navigation@21" }
+        {
+          "command": "md2api.open",
+          "when": "resourceExtname =~ /^\\.(ya?ml|json)$/i",
+          "group": "navigation@21"
+        }
       ],
       "commandPalette": [
-        { "command": "md2api.open", "when": "resourceExtname =~ /^\\.(ya?ml|json|md|markdown)$/i" },
-        { "command": "md2api.text", "when": "activeCustomEditorId == md2api.file" }
+        {
+          "command": "md2api.open",
+          "when": "resourceExtname =~ /^\\.(ya?ml|json|md|markdown)$/i"
+        },
+        {
+          "command": "md2api.text",
+          "when": "activeCustomEditorId == md2api.file"
+        },
+        {
+          "command": "md2api.refresh",
+          "when": "false"
+        }
+      ],
+      "view/title": [
+        {
+          "command": "md2api.refresh",
+          "when": "view == md2api.files",
+          "group": "navigation"
+        }
       ]
     },
     "keybindings": [
-      { "command": "md2api.open", "key": "ctrl+k shift+a", "mac": "cmd+k shift+a", "when": "md2api.fits && editorTextFocus" }
+      {
+        "command": "md2api.open",
+        "key": "ctrl+k shift+a",
+        "mac": "cmd+k shift+a",
+        "when": "md2api.fits && editorTextFocus"
+      }
     ]
   }
 }

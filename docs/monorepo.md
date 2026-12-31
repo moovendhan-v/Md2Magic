@@ -36,6 +36,7 @@ Branch: `feat/rush-monorepo`. Nothing is pushed, merged, published, archived or 
 | `apps/md2slides` | md2slides | `md2-slides` | `md2-slides` |
 | `apps/obsidian` | md2magic-obsidian | `md2magic-obsidian` | |
 | `packages/ui`, `packages/core` | new, step 4 | `@md2magic/ui`, `@md2magic/core` | |
+| `packages/vscode` | new, for the VS Code extensions | `@md2magic/vscode` | |
 
 The packages and extensions inside an app (`apps/md2db/packages/md2db`, `apps/md2db/vscode-extension` and so on) are built from the sources of that app, so they stay in it and belong to its Rush project.
 

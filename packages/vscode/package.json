@@ -1,0 +1,21 @@
+{
+  "name": "@md2magic/vscode",
+  "version": "0.0.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "description": "What the VS Code extensions share",
+  "exports": {
+    "./files-view": "./src/files-view.ts"
+  },
+  "scripts": {
+    "build": "",
+    "typecheck": "tsc --noEmit",
+    "test": ""
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "@types/vscode": "~1.90.0",
+    "typescript": "^5.9.3"
+  }
+}

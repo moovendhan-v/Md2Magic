@@ -1,3 +1,4 @@
+import { findFiles } from "@md2magic/vscode/files-view";
 import * as vscode from "vscode";
 import type { FromPage, ToPage } from "../../src/lib/host";
 import { type Repository, repositoryOf } from "./git";
@@ -135,18 +136,7 @@ async function save(document: vscode.TextDocument, name: string, data: Uint8Arra
 }
 export const show = (uri: vscode.Uri) => vscode.commands.executeCommand("vscode.openWith", uri, VIEW);
 
-const MOST_READ = 2000;
-export async function filesHere(): Promise<vscode.Uri[]> {
-  const files = await vscode.workspace.findFiles(GLOB, "**/{node_modules,vendor,dist,build,out,.*}/**", MOST_READ);
-  const found: vscode.Uri[] = [];
-  await Promise.all(Array.from({ length: 20 }, async () => {
-    for (let uri = files.pop(); uri; uri = files.pop()) {
-      const text = await vscode.workspace.fs.readFile(uri).then((b) => new TextDecoder().decode(b), () => "");
-      if (fits(text, uri.path)) found.push(uri);
-    }
-  }));
-  return found.sort((a, b) => a.path.localeCompare(b.path));
-}
+export const filesHere = () => findFiles(GLOB, fits);
 export async function find() {
   const files = await vscode.window.withProgress({ location: vscode.ProgressLocation.Window, title: `${NAME}: looking for files` }, filesHere);
   if (!files.length) return void vscode.window.showInformationMessage(`${NONE}.`);
