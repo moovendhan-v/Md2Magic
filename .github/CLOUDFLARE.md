@@ -1,6 +1,6 @@
 # Cloudflare
 
-Eight Workers, one repository. Names, domains, secrets and service bindings stay: they belong to the Worker and to its `wrangler.jsonc`, not to the Git connection. Only the settings under **Settings → Build** change. The facts about Cloudflare are from its [documentation](https://developers.cloudflare.com/workers/ci-cd/builds/) in December 2026. What is set in the dashboard now could not be seen from here, so write it down before you change it.
+Eight Workers, one repository. Names, domains, secrets and service bindings stay: they belong to the Worker and to its `wrangler.jsonc`, not to the Git connection. Only the settings under **Settings → Build** change. The facts about Cloudflare are from its [documentation](https://developers.cloudflare.com/workers/ci-cd/builds/) in December 2026. A Worker has one connection for `main`, so the old one has to go before the new one can be made.
 
 ## md2magic
 
@@ -25,7 +25,7 @@ The same for all of them:
 | --- | --- |
 | Git repository | `moovendhan-v/Md2Magic`, branch `main` |
 | Build command | `node ../../common/scripts/website.mjs` |
-| Deploy command | `npx wrangler deploy` (it finds the version of the lockfile in the app's folder) |
+| Deploy command | `npx wrangler deploy` (it finds the version of the lockfile in the app's folder). For `md2arcch` and `md2-slides`: `OPEN_NEXT_DEPLOY=true npx wrangler deploy`, or wrangler hands over to OpenNext, which looks for a `pnpm` that Cloudflare doesn't have. OpenNext's own step only fills a cache that these two don't use |
 | Build variable | `SKIP_DEPENDENCY_INSTALL` = `1`. Without it, Cloudflare runs `npm install` in the app's folder, and npm can't read `workspace:*` |
 | Build variable | `NODE_VERSION` = `22` |
 
@@ -52,10 +52,12 @@ Build variables and secrets that a Worker has now stay as they are, unless Cloud
 
 ## Change over, one Worker at a time
 
+Done on 31 December 2026 for all seven. This stays here for a new Worker, and for the way back.
+
 1. Write down or photograph **Settings → Build** of the Worker.
 2. Disconnect the old repository and connect `moovendhan-v/Md2Magic`. This doesn't touch the running website.
 3. Enter the settings above and start a build.
 4. Look at the front page, the editor and, for md2docs, md2slides and md2arch, the sign-in with GitHub.
 5. Go on with the next one: md2image, md2video, md2db, md2api, md2arcch, md2docx, md2-slides.
 
-**Back:** *Deployments → Rollback* brings the old website back at once. Then connect the old repository again with the settings from step 1. The old repositories stay complete for this.
+**Back:** *Deployments → Rollback* brings the old website back at once. Then connect the old repository again, as long as it exists: root directory `/`, `npm run build`, `npx wrangler deploy`, no variables.
