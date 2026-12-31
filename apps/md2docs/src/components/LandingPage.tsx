@@ -283,7 +283,7 @@ function Question({ title, text }: { title: string; text: string }) {
 }
 
 function Footer() {
-  const own = [["/about", "About"], ["https://youtu.be/2PVrCLR6hVQ", "Watch the film"], [DOCS, "Documentation"], ["/llms-full.txt", "Syntax reference"], ["https://md2magic.cybertechmind.com/docs/command-line", "GitHub Action"], [VSCODE, "VS Code"], [REPO, "GitHub"]];
+  const own = [["/about", "About"], ["https://youtu.be/2PVrCLR6hVQ", "Watch the film"], [DOCS, "Documentation"], ["/llms-full.txt", "Syntax reference"], ["https://md2magic.cybertechmind.com/docs/command-line", "GitHub Action"], [VSCODE, "VS Code"], [REPO, "GitHub"], ["https://github.com/moovendhan-v/Md2Magic/issues/new/choose", "Give feedback"]];
   const suite = [["https://md2magic.cybertechmind.com", "Md2Magic"], ["https://md2slides.cybertechmind.com", "md2slides"], ["https://md2arch.cybertechmind.com", "md2arch"], ["https://md2db.cybertechmind.com", "md2db"], ["https://md2api.cybertechmind.com", "md2api"], ["https://md2video.cybertechmind.com", "md2video"], ["https://md2image.cybertechmind.com", "md2image"]];
   return (
     <footer className="border-t border-zinc-800">

@@ -14,6 +14,7 @@ const LINKS = [
   ["/utcp.json", "UTCP tools"],
   [BRAND.vscode, "VS Code"],
   [BRAND.source, "GitHub"],
+  ["https://github.com/moovendhan-v/Md2Magic/issues/new/choose", "Give feedback"],
 ];
 const SUITE = [
   ["https://md2magic.cybertechmind.com", "Md2Magic"],

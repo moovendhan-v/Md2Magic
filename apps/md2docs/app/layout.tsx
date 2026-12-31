@@ -15,7 +15,7 @@ export const metadata: Metadata = {
   authors: [{ name: "Moovendhan V", url: "https://profile.cybertechmind.com" }],
   alternates: { canonical: "/" },
   openGraph: { title, description, url: "/", siteName: "md2docs", type: "website" },
-  twitter: { card: "summary" },
+  twitter: { card: "summary_large_image" },
 };
 
 /* Runs before anything is drawn. A share link opens the shared document, so the front page isn't flashed first;

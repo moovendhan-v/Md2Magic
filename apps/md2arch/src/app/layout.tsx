@@ -7,6 +7,7 @@ import "@fontsource-variable/geist-mono/index.css";
 import "./globals.css";
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://md2arch.cybertechmind.com"),
   title: "md2arch",
   description: "Diagrams as code, generated from your repositories and synced to GitHub.",
 };
