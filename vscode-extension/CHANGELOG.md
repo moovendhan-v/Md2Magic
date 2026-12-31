@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.0
+
+- **Md2Magic in the sidebar.** Its icon lists the Markdown, `.arch` and `.dbml` files of your folder, and a click opens one as a page.
+- md2arch, md2db and md2api have an icon in the sidebar too, so each app that is installed can be seen there.
+
 ## 0.3.2
 
 - Now released from the Md2Magic repository. Links to the code and to issues go there.

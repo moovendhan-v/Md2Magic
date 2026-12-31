@@ -1,6 +1,7 @@
+import { FilesView, findFiles } from "@md2magic/vscode/files-view";
 import * as vscode from "vscode";
 import type { Mode } from "@/features/vscode/protocol";
-import { blocksOf, holdsDiagrams } from "./diagrams";
+import { blocksOf, holdsDiagrams, mayHold } from "./diagrams";
 import { addInstructions } from "./instructions";
 import { Panels } from "./panels";
 import { helpWithWriting } from "./writing";
@@ -14,6 +15,8 @@ async function show(panels: Panels, mode: Mode, uri: unknown, page: unknown) {
 
 export function activate(context: vscode.ExtensionContext) {
   const panels = new Panels(context.extensionUri);
+  const GLOB = "**/*.{arch,md,markdown}";
+  const files = new FilesView("md2arch", GLOB, () => findFiles(GLOB, mayHold));
   /** The button in the title is only there for files with a diagram. */
   const mark = () => {
     const document = vscode.window.activeTextEditor?.document;
@@ -22,6 +25,7 @@ export function activate(context: vscode.ExtensionContext) {
   mark();
   context.subscriptions.push(
     panels,
+    files,
     helpWithWriting(),
     vscode.window.onDidChangeActiveTextEditor(mark),
     vscode.workspace.onDidChangeTextDocument((e) => { if (e.document === vscode.window.activeTextEditor?.document) mark(); }),
@@ -29,5 +33,5 @@ export function activate(context: vscode.ExtensionContext) {
     vscode.commands.registerCommand("md2arch.insert", () => vscode.commands.executeCommand("editor.action.insertSnippet", { langId: "markdown", name: "Architecture diagram" })),
     vscode.commands.registerCommand("md2arch.instructions", addInstructions),
   );
-  return { onMessage: panels.onMessage };
+  return { onMessage: panels.onMessage, files: () => files.getChildren() };
 }

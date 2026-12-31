@@ -17,7 +17,10 @@ exports.run = async () => {
   const editor = await vscode.window.showTextDocument(document);
   const lineOf = (text, from = 0) => { for (let i = from; ; i++) if (document.lineAt(i).text.includes(text)) return i; };
   const extension = vscode.extensions.getExtension("moovendhan-the-cybertechmind.md2arch");
-  const { onMessage } = await extension.activate();
+  const { onMessage, files } = await extension.activate();
+  // Its icon in the sidebar lists the files.
+  await vscode.commands.executeCommand("md2arch.files.focus");
+  assert.deepEqual((await files()).map((u) => u.path.split("/").pop()), ["shop.md"]);
   const said = [];
   onMessage((m) => said.push(m));
 

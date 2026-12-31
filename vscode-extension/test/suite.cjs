@@ -13,7 +13,10 @@ async function until(what, check, ms = 30_000) {
 exports.run = async () => {
   const folder = vscode.workspace.workspaceFolders[0].uri;
   const uri = vscode.Uri.joinPath(folder, "shop.md");
-  const { onMessage, onAnswer } = await vscode.extensions.getExtension("moovendhan-the-cybertechmind.md2magic").activate();
+  const { onMessage, onAnswer, files } = await vscode.extensions.getExtension("moovendhan-the-cybertechmind.md2magic").activate();
+  // Its icon in the sidebar lists the files.
+  await vscode.commands.executeCommand("md2magic.files.focus");
+  assert.deepEqual((await files()).map((u) => u.path.split("/").pop()), ["runbook.md", "shop.md"]);
   const said = [];
   onMessage((m) => said.push(m));
   const answers = [];

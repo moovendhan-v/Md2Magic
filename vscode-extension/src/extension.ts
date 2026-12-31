@@ -1,6 +1,9 @@
+import { FilesView, findFiles } from "@md2magic/vscode/files-view";
 import * as vscode from "vscode";
 import { edit } from "./apps";
 import { Canvases, VIEW } from "./canvas";
+
+const GLOB = "**/*.{md,markdown,arch,dbml}";
 
 /** From a menu there is a file; from the command list or a key, it is the one that is open. */
 function target(uri: unknown): vscode.Uri | undefined {
@@ -11,8 +14,10 @@ function target(uri: unknown): vscode.Uri | undefined {
 
 export function activate(context: vscode.ExtensionContext) {
   const canvases = new Canvases(context.extensionUri);
+  const files = new FilesView("md2magic", GLOB, () => findFiles(GLOB));
   context.subscriptions.push(
     canvases,
+    files,
     vscode.window.registerCustomEditorProvider(VIEW, canvases, { webviewOptions: { retainContextWhenHidden: true } }),
     vscode.commands.registerCommand("md2magic.open", async (uri?: unknown) => {
       const file = target(uri);
@@ -24,5 +29,5 @@ export function activate(context: vscode.ExtensionContext) {
       if (file) await edit("text", await vscode.workspace.openTextDocument(file));
     }),
   );
-  return { onMessage: canvases.onMessage, onAnswer: canvases.onAnswer };
+  return { onMessage: canvases.onMessage, onAnswer: canvases.onAnswer, files: () => files.getChildren() };
 }

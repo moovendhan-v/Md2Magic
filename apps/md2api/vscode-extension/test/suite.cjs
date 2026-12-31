@@ -13,7 +13,10 @@ async function until(what, check, ms = 30_000) {
 exports.run = async () => {
   const folder = vscode.workspace.workspaceFolders[0].uri;
   const uri = vscode.Uri.joinPath(folder, "openapi.yaml");
-  const { onMessage, onAnswer, isShown, send } = await vscode.extensions.getExtension("moovendhan-the-cybertechmind.md2api").activate();
+  const { onMessage, onAnswer, isShown, send, files } = await vscode.extensions.getExtension("moovendhan-the-cybertechmind.md2api").activate();
+  // Its icon in the sidebar lists the files.
+  await vscode.commands.executeCommand("md2api.files.focus");
+  assert.deepEqual((await files()).map((u) => u.path.split("/").pop()), ["openapi.yaml"]);
   const said = [];
   onMessage((m) => said.push(m));
   const answers = [];

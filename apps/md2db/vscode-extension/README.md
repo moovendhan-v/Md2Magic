@@ -4,7 +4,7 @@ Opens the file of a database as docs, beside the text you write: why every table
 
 ![The diagram of a database beside its text](https://raw.githubusercontent.com/moovendhan-v/Md2Magic/main/apps/md2db/.github/media/vscode.png)
 
-Open a `.dbml` or `.sql` file and press the button at the top right, or `Ctrl+K Shift+D` (`Cmd+K Shift+D` on a Mac). **md2db: Find the Databases in This Folder** looks for the file for you.
+Open a `.dbml` or `.sql` file and press the button at the top right, or `Ctrl+K Shift+D` (`Cmd+K Shift+D` on a Mac). The md2db icon in the sidebar lists the databases of the folder.
 
 - **Write beside it.** The page and the diagram follow while you type. A mistake is shown with its line, and a click takes you there.
 - **Know why.** Each table says why it is there and what points to it. Tables without a reason are listed, and **Write it** goes to their line.

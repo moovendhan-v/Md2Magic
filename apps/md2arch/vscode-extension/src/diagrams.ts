@@ -16,6 +16,9 @@ export function blocksOf(document: vscode.TextDocument): Block[] {
   return blocks;
 }
 
+/** Whether a file that is not open has a diagram. */
+export const mayHold = (text: string, path: string) => /\.arch$/i.test(path) || blocksIn(text, "").length > 0;
+
 const lengthOf = (b: Block) => b.source.replace(/\n$/, "").split("\n").length;
 /** The diagram this line is in, with its backticks; -1 where there is none. */
 export const blockAt = (document: vscode.TextDocument, line: number) => blocksOf(document).findIndex((b) => line >= b.start - 1 && line <= b.start + lengthOf(b));
