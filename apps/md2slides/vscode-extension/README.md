@@ -104,7 +104,7 @@ AWS Cloud Developer · Full-Stack Engineer · Builder of CyberTechMind
 Developer-focused tool converting Markdown into polished documents and PDFs.
 
 :::terminal zsh
-$ npx -y github:moovendhan-v/md2Docs architecture.md -t modern
+$ npx -y @cybertechmind/md2magic-docs architecture.md -t modern
 Successfully created: architecture.docx
 :::
 

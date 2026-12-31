@@ -38,6 +38,8 @@ At [marketplace.visualstudio.com/manage](https://marketplace.visualstudio.com/ma
    npx npm@11 publish ./FOLDER --access public
    ```
 
+   Or publish an almost empty `package.json` with the name and version 0.0.1, and let the workflow publish the real one. npm may hold a first version as `0.0.0-stage`, until you approve it under *Staged Packages* on npmjs.com.
+
 ## Our other repositories
 
 [npm-package.yml](workflows/npm-package.yml) publishes a package of another repository that uses npm and has a `package-lock.json`. Such a repository calls it from its own `.github/workflows/publish-npm.yml`:

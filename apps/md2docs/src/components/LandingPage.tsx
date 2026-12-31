@@ -257,7 +257,7 @@ function VsCode() {
           </ul>
           <a href={VSCODE} className={`${MAIN_BUTTON} mt-6`}>Install in VS Code <ArrowUpRight className="h-4 w-4" /></a>
           <p className="mt-6 text-zinc-400">In a terminal:</p>
-          <code className="mt-2 block rounded-lg bg-zinc-900 p-4 font-mono text-[13px] leading-relaxed text-zinc-200 [overflow-wrap:anywhere]">npx -y github:moovendhan-v/md2Docs report.md -o report.docx</code>
+          <code className="mt-2 block rounded-lg bg-zinc-900 p-4 font-mono text-[13px] leading-relaxed text-zinc-200 [overflow-wrap:anywhere]">npx -y @cybertechmind/md2magic-docs report.md -o report.docx</code>
         </div>
       </div>
     </Section>

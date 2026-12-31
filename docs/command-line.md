@@ -3,10 +3,10 @@
 ## Markdown to Word in a terminal
 
 ```bash
-npx -y github:moovendhan-v/md2Docs report.md -o report.docx
+npx -y @cybertechmind/md2magic-docs report.md -o report.docx
 ```
 
-The first run takes a little longer. Keep the `github:` part: the package called `md2docs` on npm is by somebody else, and does something different.
+Use the full name: the package called `md2docs` on npm is by somebody else, and does something different.
 
 | Option | Does |
 | --- | --- |

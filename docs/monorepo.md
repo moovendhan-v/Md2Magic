@@ -134,7 +134,7 @@ A new dependency: write it into the `package.json` of the project that imports i
 - **Releases.** `.github/PUBLISHING.md`. md2slides gave its packages a new version by itself after each change, and `package.json` stayed behind: 0.2.0 here, 0.2.51 on npm. The numbers are now those of npm and the Marketplace, and a version is raised by hand as for all others. If md2slides' old repository publishes again before the merge, take over its new numbers.
 - **Not taken over:** the tokens `VSCE_PAT` and `OVSX_PAT` of md2slides' workflow. No extension of ours is on Open VSX, so nothing is lost.
 - **Terraform of md2docs** ran `apply` after each push to `main` that touched `terraform/`. Here it only runs by hand, and `plan` is the default. A pull request checks the files without secrets.
-- **Links** go to Md2Magic. Nothing here loads from the old repositories any more, except the command line of md2docs until `@cybertechmind/md2magic-docs` is on npm:
+- **Links** go to Md2Magic. Nothing here loads from the old repositories any more:
   - Pictures come from `raw.githubusercontent.com` and the film from md2slides' own website. jsDelivr stops at 150 MB for a repository, and this one has 146 MB, half of it `video/`.
   - The example of md2api is read at the commit it had when it moved here, because GitHub finds its earlier versions only there. That commit is in the history of this repository.
   - **`md2magic-obsidian` has to stay**, as Obsidian's directory installs the plugin from it. So has each old repository whose Worker or npm package is still connected to it.
