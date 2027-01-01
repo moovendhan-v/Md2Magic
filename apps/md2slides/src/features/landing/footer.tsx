@@ -6,6 +6,7 @@ import { WIDE } from "./parts";
 const LINKS = [
   ["https://youtu.be/2PVrCLR6hVQ", "Watch the film"],
   ["https://md2magic.cybertechmind.com/docs/slides", "Documentation"],
+  ["/markdown-to-slides", "Markdown to slides"],
   ["/playground", "Diagram playground"],
   ["/contributors", "Contributors"],
   ["/llms-full.txt", "Syntax reference"],

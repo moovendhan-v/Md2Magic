@@ -39,3 +39,9 @@ test("a page without a description, or a changed index.html, stops the build", (
 test("a summary ends with a whole sentence", () => {
   assert.equal(summary(`[![Badge](b.svg)](x)\n\nOne. ${"Two ".repeat(60)}.`), "One.");
 });
+
+test("the front page says what the app is, and its words can't end the script", () => {
+  const html = build({ name: "a</script>" })["index.html"];
+  const data = JSON.parse(/<script type="application\/ld\+json">(.*?)<\/script>/.exec(html)[1]);
+  assert.deepEqual([data["@type"], data.name, data.description, data.offers.price], ["WebApplication", "a</script>", 'Say "hi"', 0]);
+});

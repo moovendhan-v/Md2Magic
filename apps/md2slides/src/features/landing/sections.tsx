@@ -178,11 +178,11 @@ export function BuiltInTheOpen() {
   );
 }
 
-export function Questions() {
+export function Questions({ items = FAQ }: { items?: [string, string][] }) {
   return (
     <section id="faq" className={`${WIDE} grid scroll-mt-4 gap-8 pt-20 sm:pt-28 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] lg:gap-12`}>
       <h2 className="font-display text-3xl font-extrabold tracking-tight text-balance sm:text-4xl">Good to know</h2>
-      <div className="divide-y divide-zinc-800 border-y border-zinc-800">{FAQ.map(([q, a]) => <Question key={q} title={q} text={a} />)}</div>
+      <div className="divide-y divide-zinc-800 border-y border-zinc-800">{items.map(([q, a]) => <Question key={q} title={q} text={a} />)}</div>
     </section>
   );
 }
