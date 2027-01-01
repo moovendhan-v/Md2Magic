@@ -9,6 +9,9 @@ const about = {
   description: "Convert Markdown to Word (.docx) and PDF in the browser.",
   applicationCategory: "BusinessApplication",
   operatingSystem: "Any",
+  isAccessibleForFree: true,
+  offers: { "@type": "Offer", price: 0, priceCurrency: "USD" },
+  license: "https://opensource.org/license/mit",
   author: { "@type": "Person", "@id": "https://profile.cybertechmind.com/#person", name: "Moovendhan V", url: "https://profile.cybertechmind.com" },
 };
 

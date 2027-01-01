@@ -119,6 +119,8 @@ export function overview(api: Api): string {
     Object.keys(api.models).length > 0 && `Models: ${Object.keys(api.models).join(", ")}`,
   ].filter(Boolean).join("\n\n");
 }
+/** All of it in one text: the overview, and then each endpoint. */
+export const wholeApi = (api: Api): string => [overview(api), ...api.operations.map((o) => endpoint(api, o, "##"))].join("\n\n") + "\n";
 export function model(api: Api, name: string): string {
   const s = shapeOf(api.root, api.models[name]);
   const uses = usesOf(api, name);

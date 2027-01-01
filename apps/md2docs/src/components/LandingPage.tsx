@@ -265,7 +265,7 @@ function VsCode() {
 }
 
 /** Opens smoothly in every browser, which <details> does not. */
-function Question({ title, text }: { title: string; text: string }) {
+export function Question({ title, text }: { title: string; text: string }) {
   const [open, setOpen] = useState(false);
   const id = useId();
   return (
@@ -283,7 +283,7 @@ function Question({ title, text }: { title: string; text: string }) {
 }
 
 function Footer() {
-  const own = [["/about", "About"], ["https://youtu.be/2PVrCLR6hVQ", "Watch the film"], [DOCS, "Documentation"], ["/llms-full.txt", "Syntax reference"], ["https://md2magic.cybertechmind.com/docs/command-line", "GitHub Action"], [VSCODE, "VS Code"], [REPO, "GitHub"], ["https://github.com/moovendhan-v/Md2Magic/issues/new/choose", "Give feedback"]];
+  const own = [["/markdown-to-word", "Markdown to Word"], ["/markdown-to-pdf", "Markdown to PDF"], ["/about", "About"], ["https://youtu.be/2PVrCLR6hVQ", "Watch the film"], [DOCS, "Documentation"], ["/llms-full.txt", "Syntax reference"], ["https://md2magic.cybertechmind.com/docs/command-line", "GitHub Action"], [VSCODE, "VS Code"], [REPO, "GitHub"], ["https://github.com/moovendhan-v/Md2Magic/issues/new/choose", "Give feedback"]];
   const suite = [["https://md2magic.cybertechmind.com", "Md2Magic"], ["https://md2slides.cybertechmind.com", "md2slides"], ["https://md2arch.cybertechmind.com", "md2arch"], ["https://md2db.cybertechmind.com", "md2db"], ["https://md2api.cybertechmind.com", "md2api"], ["https://md2video.cybertechmind.com", "md2video"], ["https://md2image.cybertechmind.com", "md2image"]];
   return (
     <footer className="border-t border-zinc-800">
@@ -292,7 +292,7 @@ function Footer() {
           <span className="text-zinc-50"><Name /></span>
           <p>Built by <a href="https://profile.cybertechmind.com" className="text-zinc-50 underline underline-offset-4">Moovendhan V</a></p>
         </div>
-        <div className="space-y-1">
+        <div className="min-w-0 space-y-1 lg:max-w-[75%]">
           {[["md2docs", own], ["Md2Magic apps", suite]].map(([name, links]) => (
             <nav key={name as string} aria-label={name as string} className="flex flex-wrap gap-x-6 lg:justify-end">
               {(links as string[][]).map(([href, text]) => <a key={href} href={href} className={`rounded py-2 hover:text-zinc-50 ${FOCUS}`}>{text}</a>)}

@@ -13,6 +13,12 @@ export interface Page {
   /** The page that says the same and is the one to find. */
   same?: string;
 }
+/** A page for one thing that people look for. The app shows the same words. */
+export interface Need { path: string; title: string; description: string; heading: string; text: string; points: [string, string][]; faq: [string, string][] }
+export const pageOf = ({ path, title, description, heading, text, points, faq }: Need): Page => ({
+  path, title, description,
+  text: [`# ${heading}`, text, ...[...points, ...faq].map(([name, about]) => `## ${name}\n\n${about}`)].join("\n\n"),
+});
 interface Site {
   /** Its address, without a slash at the end. */
   site: string;
@@ -23,6 +29,8 @@ interface Site {
   text: string;
   /** Where the links to files lead in the text of the front page. In other texts, they lead to the page beside it. */
   files: string;
+  /** What kind of app it is, in the words of schema.org. */
+  category?: string;
   pages?: Page[];
 }
 
@@ -69,7 +77,7 @@ export function forReaders(file: string | URL) {
  * its description, its one address, the picture for links, and its text for those who don't run scripts. It also writes robots.txt
  * and sitemap.xml.
  */
-export function found({ site, name, picture, text, files, pages = [] }: Site): Plugin {
+export function found({ site, name, picture, text, files, category = "DeveloperApplication", pages = [] }: Site): Plugin {
   const page = (html: string, { path, title, description, text, same }: Page) => {
     const [url, about] = [site + (same ?? path), escape(description || summary(text ?? ""))];
     if (!about) throw new Error(`${path} has no description`);
@@ -78,6 +86,8 @@ export function found({ site, name, picture, text, files, pages = [] }: Site): P
       ...Object.entries({ type: "website", site_name: name, url, title: escape(title), description: about, image: site + picture, "image:width": 1200, "image:height": 630, "image:alt": escape(`${name}: what it makes`) }).map(([key, value]) => `<meta property="og:${key}" content="${value}" />`),
       `<meta name="twitter:card" content="summary_large_image" />`,
     ];
+    // For search engines: what the app is. The < can't end the script.
+    if (path === "/") head.push(`<script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", "@type": "WebApplication", name, url, description: read(about), image: site + picture, applicationCategory: category, operatingSystem: "Any", isAccessibleForFree: true, offers: { "@type": "Offer", price: 0, priceCurrency: "USD" }, license: "https://opensource.org/license/mit", author: { "@type": "Person", "@id": "https://profile.cybertechmind.com/#person", name: "Moovendhan V", url: "https://profile.cybertechmind.com" } }).replaceAll("<", "\\u003c")}</script>`);
     const put = (from: RegExp, to: string) => {
       if (!from.test(html)) throw new Error(`index.html has no ${from}`);
       html = html.replace(from, () => to);

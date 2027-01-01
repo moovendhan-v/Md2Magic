@@ -62,7 +62,7 @@ export function Home({ wrong }: { wrong?: boolean }) {
   const old = draft();
   useDarkPage();
   useEffect(() => {
-    document.title = "md2db · Know why every table is there";
+    document.title = "md2db: database docs and ER diagrams from SQL or DBML";
     // Text that is pasted anywhere on the page, but not into the field.
     const paste = (e: ClipboardEvent) => {
       const text = e.clipboardData?.getData("text") ?? "";
@@ -98,7 +98,7 @@ export function Home({ wrong }: { wrong?: boolean }) {
         <Closing title="Start with the file you have"><To to={EXAMPLE} className={MAIN_BUTTON}>See the example <ArrowRight className="size-4" /></To></Closing>
       </main>
       <Tour here="md2db" stops={STOPS}><To to={EXAMPLE} className={MAIN_BUTTON}>See the example <ArrowRight className="size-4" /></To></Tour>
-      <Footer name="md2db" links={[["https://youtu.be/2PVrCLR6hVQ", "Watch the film"], ["/docs", "Documentation"], ["/llms.txt", "For AI"], [VSCODE, "VS Code"], [REPO, "GitHub"]]} />
+      <Footer name="md2db" links={[["https://youtu.be/2PVrCLR6hVQ", "Watch the film"], ["/docs", "Documentation"], ["/sql-to-er-diagram", "SQL to ER diagram"], ["/llms.txt", "For AI"], [VSCODE, "VS Code"], [REPO, "GitHub"]]} />
     </div>
   );
 }

@@ -83,7 +83,7 @@ export function Home({ wrong }: { wrong?: boolean }) {
   const old = draft();
   useDarkPage();
   useEffect(() => {
-    document.title = "md2api · API docs from the file you have";
+    document.title = "md2api: API docs from OpenAPI and Swagger files";
     // Text that is pasted anywhere on the page, but not into the field.
     const paste = (e: ClipboardEvent) => {
       const text = e.clipboardData?.getData("text") ?? "";
@@ -122,7 +122,7 @@ export function Home({ wrong }: { wrong?: boolean }) {
         <Closing title="Start with the file you have"><To to={SAMPLE} className={MAIN_BUTTON}>See the example <ArrowRight className="size-4" /></To></Closing>
       </main>
       <Tour here="md2api" stops={STOPS}><To to={SAMPLE} className={MAIN_BUTTON}>See the example <ArrowRight className="size-4" /></To></Tour>
-      <Footer name="md2api" links={[["https://youtu.be/2PVrCLR6hVQ", "Watch the film"], ["/docs", "Documentation"], ["/llms.txt", "For AI"], [VSCODE, "VS Code"], [REPO, "GitHub"]]} />
+      <Footer name="md2api" links={[["https://youtu.be/2PVrCLR6hVQ", "Watch the film"], ["/docs", "Documentation"], ["/openapi-to-markdown", "OpenAPI to Markdown"], ["/llms.txt", "For AI"], [VSCODE, "VS Code"], [REPO, "GitHub"]]} />
     </div>
   );
 }

@@ -6,6 +6,8 @@ import { Docs } from "@/pages/docs";
 import { Embed } from "@/pages/embed";
 import { Database } from "@/pages/database";
 import { Home } from "@/pages/home";
+import { NEED } from "@/lib/need";
+import { NeedPage } from "@/pages/need";
 
 export function App() {
   const href = useHref();
@@ -15,6 +17,7 @@ export function App() {
   useSmooth(path !== "/embed", !address.place);
   if (path === "/about") return <About />;
   if (path === "/docs") return <Docs />;
+  if (path === NEED.path) return <NeedPage />;
   if (path === "/embed") return <Embed />;
   return address.place ? <Database address={address} place={address.place} /> : <Home wrong={address.wrong} />;
 }

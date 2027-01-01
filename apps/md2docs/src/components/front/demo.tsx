@@ -10,7 +10,7 @@ const SHOWN = 5200;
 const ICONS: Record<DemoIcon, typeof BookOpen> = { proposal: FileSignature, report: TrendingUp, runbook: BookOpen, paper: Sigma, flow: GitBranch };
 
 /** Markdown on the left, the page it becomes on the right. Both are real, and so is the Word file. */
-export function Demo({ onOpen }: { onOpen: (text: string) => void }) {
+export function Demo({ onOpen, pdf }: { onOpen: (text: string) => void; /** The page is about PDF, which is made in the editor. */ pdf?: boolean }) {
   const [active, setActive] = useState(0);
   const [texts, setTexts] = useState<Record<number, string>>({});
   /** They follow each other until someone chooses or writes something. */
@@ -85,8 +85,10 @@ export function Demo({ onOpen }: { onOpen: (text: string) => void }) {
               ))}
             </div>
             <div className="flex flex-wrap items-center gap-2">
-              <button type="button" onClick={() => onOpen(text)} className="flex h-11 items-center gap-1.5 rounded-lg px-3 font-medium underline-offset-4 outline-none hover:underline focus-visible:ring-[3px] focus-visible:ring-white">Open in the editor <ArrowRight className="h-4 w-4" /></button>
-              <SaveWord text={text} name={demo.file.replace(".md", "")} />
+              {pdf ? <button type="button" onClick={() => onOpen(text)} className={FIELD_BUTTON}>Open it and save as PDF <ArrowRight className="h-4 w-4" /></button> : <>
+                <button type="button" onClick={() => onOpen(text)} className="flex h-11 items-center gap-1.5 rounded-lg px-3 font-medium underline-offset-4 outline-none hover:underline focus-visible:ring-[3px] focus-visible:ring-white">Open in the editor <ArrowRight className="h-4 w-4" /></button>
+                <SaveWord text={text} name={demo.file.replace(".md", "")} />
+              </>}
             </div>
           </div>
         </div>
