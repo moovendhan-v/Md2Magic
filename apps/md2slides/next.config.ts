@@ -1,11 +1,21 @@
 import path from "node:path";
 import type { NextConfig } from "next";
+import { pageDates } from "../../common/scripts/page-dates.mjs";
 
 // Commit of this build, named in crash reports (Cloudflare and GitHub each have their own variable).
 const commit = process.env.WORKERS_CI_COMMIT_SHA || process.env.GITHUB_SHA || "dev";
 
 const nextConfig: NextConfig = {
-  env: { NEXT_PUBLIC_VERSION: commit.slice(0, 7) },
+  env: {
+    NEXT_PUBLIC_VERSION: commit.slice(0, 7),
+    PAGE_DATES: pageDates({
+      "/": ["src/app/page.tsx", "src/features/landing"],
+      "/markdown-to-slides": ["src/app/markdown-to-slides", "src/features/landing/need-page.tsx"],
+      "/playground": ["src/app/playground", "src/features/playground/playground-page.tsx"],
+      "/contributors": ["src/app/contributors"],
+      "/about": ["src/app/about"],
+    }),
+  },
   output: "standalone",
   // The whole repository: Rush keeps the packages in common/temp.
   outputFileTracingRoot: path.join(__dirname, "../.."),

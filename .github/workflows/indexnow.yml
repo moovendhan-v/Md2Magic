@@ -1,0 +1,26 @@
+# Tells Bing and other search engines which pages of the websites changed. Google reads the sitemaps itself.
+name: Tell search engines
+
+on:
+  schedule:
+    - cron: "23 2 * * *"
+  workflow_dispatch:
+    inputs:
+      all:
+        description: Send every page, and not only those that changed in the last day
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  tell:
+    if: github.repository == 'moovendhan-v/Md2Magic'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - run: node common/scripts/indexnow.mjs ${{ inputs.all && '--all' || '' }}

@@ -20,7 +20,7 @@ export default defineConfig({
       files: "https://github.com/moovendhan-v/Md2Magic/blob/main/apps/md2db/",
       pages: [
         pageOf(NEED),
-        { path: "/docs", title: "Documentation · md2db", text: readFileSync("docs/guide.md", "utf8") },
+        { path: "/docs", title: "Documentation · md2db", text: readFileSync("docs/guide.md", "utf8"), from: ["docs/guide.md"] },
         aboutPage("md2db"),
       ],
     }),

@@ -1,6 +1,10 @@
 import { readFileSync } from "node:fs";
 import { marked, type Tokens } from "marked";
 import type { Plugin } from "vite";
+import { changedOn } from "../../../common/scripts/page-dates.mjs";
+import { PERSON } from "./about.ts";
+
+export { aboutPage } from "./about.ts";
 
 export interface Page {
   /** Its address, such as "/docs". */
@@ -14,34 +18,14 @@ export interface Page {
   same?: string;
   /** What it is, in the words of schema.org. */
   data?: object;
+  /** The files it is made from. They say when it changed, in sitemap.xml. */
+  from?: string[];
 }
 /** A page for one thing that people look for. The app shows the same words. */
 export interface Need { path: string; title: string; description: string; heading: string; text: string; points: [string, string][]; faq: [string, string][] }
 export const pageOf = ({ path, title, description, heading, text, points, faq }: Need): Page => ({
-  path, title, description,
+  path, title, description, from: ["src/lib/need.ts"],
   text: [`# ${heading}`, text, ...[...points, ...faq].map(([name, about]) => `## ${name}\n\n${about}`)].join("\n\n"),
-});
-/** Who makes the apps. Each website points to this one person, so that searches for the name find them all. */
-const PERSON = {
-  "@type": "Person", "@id": "https://profile.cybertechmind.com/#person", name: "Moovendhan V", alternateName: ["Moovendhan", "CyberTechMind"], url: "https://profile.cybertechmind.com",
-  sameAs: ["https://github.com/moovendhan-v", "https://www.linkedin.com/in/moovendhanv", "https://www.youtube.com/@CyberTechMind", "https://www.cybertechmind.com/"],
-};
-/** The page at /about, for the app with this name. */
-export const aboutPage = (name: string): Page => ({
-  path: "/about",
-  title: `About ${name} and who makes it: Moovendhan V`,
-  description: `${name} is made by Moovendhan V, who writes the CyberTechMind blog about AWS, security and backend development.`,
-  text: `# Built by Moovendhan V
-
-[Moovendhan V](https://profile.cybertechmind.com/about) is an AWS Cloud and Backend Engineer in Puducherry, India, also known as CyberTechMind. ${name} is one of the apps that Moovendhan makes. They are free and open source.
-
-- [Profile](https://profile.cybertechmind.com/about)
-- [CyberTechMind, the blog](https://www.cybertechmind.com/)
-- [GitHub](https://github.com/moovendhan-v)
-- [LinkedIn](https://www.linkedin.com/in/moovendhanv)
-- [YouTube](https://www.youtube.com/@CyberTechMind)
-- [Md2Magic, all the apps](https://md2magic.cybertechmind.com/)`,
-  data: { "@type": "AboutPage", name: `About ${name}`, mainEntity: PERSON },
 });
 interface Site {
   /** Its address, without a slash at the end. */
@@ -56,6 +40,8 @@ interface Site {
   /** What kind of app it is, in the words of schema.org. */
   category?: string;
   pages?: Page[];
+  /** The files that the front page is made from. */
+  from?: string[];
 }
 
 const escape = (s: string) => s.replaceAll("&", "&amp;").replaceAll('"', "&quot;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
@@ -101,7 +87,7 @@ export function forReaders(file: string | URL) {
  * its description, its one address, the picture for links, and its text for those who don't run scripts. It also writes robots.txt
  * and sitemap.xml.
  */
-export function found({ site, name, picture, text, files, category = "DeveloperApplication", pages = [] }: Site): Plugin {
+export function found({ site, name, picture, text, files, category = "DeveloperApplication", pages = [], from = ["README.md", "index.html", "src/pages/home.tsx"] }: Site): Plugin {
   const page = (html: string, { path, title, description, text, same, data }: Page) => {
     const [url, about] = [site + (same ?? path), escape(description || summary(text ?? ""))];
     if (!about) throw new Error(`${path} has no description`);
@@ -138,7 +124,10 @@ export function found({ site, name, picture, text, files, category = "DeveloperA
         index.source = page(html, { path: "/", title: get(/<title>([^<]*)/), description: get(/<meta name="description" content="([^"]*)"/), text });
         for (const p of pages) this.emitFile({ type: "asset", fileName: `${p.path.slice(1)}.html`, source: page(html, p) });
         this.emitFile({ type: "asset", fileName: "robots.txt", source: `User-agent: *\nAllow: /\nDisallow: /api/\n\nSitemap: ${site}/sitemap.xml\n` });
-        this.emitFile({ type: "asset", fileName: "sitemap.xml", source: `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${["/", ...pages.filter((p) => !p.same).map((p) => p.path)].map((path) => `  <url><loc>${site}${path}</loc></url>\n`).join("")}</urlset>\n` });
+        this.emitFile({ type: "asset", fileName: "sitemap.xml", source: `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${[{ path: "/", from }, ...pages.filter((p) => !p.same)].map((p) => {
+          const date = p.from && changedOn(...p.from);
+          return `  <url><loc>${site}${p.path}</loc>${date ? `<lastmod>${date}</lastmod>` : ""}</url>\n`;
+        }).join("")}</urlset>\n` });
       },
     },
   };
