@@ -1,6 +1,6 @@
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
-import { forReaders, found } from "@md2magic/core/found";
+import { aboutPage, forReaders, found } from "@md2magic/core/found";
 import { fresh } from "@md2magic/core/fresh";
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
@@ -51,7 +51,7 @@ export default defineConfig({
           const text = readFileSync(path.join(DOCS, `${name || DOC_ORDER[0]}.md`), "utf8");
           return { path: name ? `/docs/${name}` : "/docs", title: `${/^# (.+)$/m.exec(text)![1]} · Md2Magic documentation`, text, ...(!name && { same: `/docs/${DOC_ORDER[0]}` }) };
         }),
-        { path: "/about", title: "About Md2Magic and who makes it", description: "Md2Magic is made by Moovendhan V, who writes the CyberTechMind blog about AWS, security and backend development." },
+        aboutPage("Md2Magic"),
       ],
     }),
   ],

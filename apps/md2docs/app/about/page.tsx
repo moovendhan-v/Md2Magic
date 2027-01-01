@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import AboutPage from "./about-page";
 
-const title = "About md2docs and who makes it";
+const title = "About md2docs and who makes it: Moovendhan V";
 const description = "md2docs is made by Moovendhan V, who writes the CyberTechMind blog about AWS, security and backend development.";
 
 export const metadata: Metadata = {

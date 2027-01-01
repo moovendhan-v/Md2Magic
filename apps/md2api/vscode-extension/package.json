@@ -3,6 +3,7 @@
   "displayName": "md2api: API Docs from OpenAPI and Swagger",
   "description": "Opens an OpenAPI or Swagger file as API docs: every endpoint in plain words, code in nine languages, Try it without CORS, and what changed in every commit.",
   "version": "0.2.0",
+  "author": { "name": "Moovendhan V", "url": "https://profile.cybertechmind.com" },
   "license": "MIT",
   "publisher": "moovendhan-the-cybertechmind",
   "homepage": "https://md2api.cybertechmind.com",

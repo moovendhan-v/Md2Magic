@@ -14,7 +14,7 @@ nums: true
 <!-- layout: image-top; image: https://md2slides.cybertechmind.com/images/moovendhan_v_cybertechmind.png; shade: 0; align: center; titleSize: 7 -->
 ^ www.cybertechmind.com
 # Moovendhan v
-AWS Cloud Developer · Full-Stack Engineer · Builder of CyberTechMind
+AWS Cloud & Backend Engineer · CyberTechMind
 
 ---
 
@@ -24,7 +24,7 @@ AWS Cloud Developer · Full-Stack Engineer · Builder of CyberTechMind
 :::flow style=pipeline
 - clock | Started journey | 2022
 - clock | Building seriously | 2025
-- clock | AWS Cloud Developer | 2026
+- clock | AWS Cloud & Backend Engineer | 2026
 :::
 
 > [!NOTE] The journey started in 2022, with a stronger focus on building real-world systems from 2025 onward.`
@@ -104,7 +104,7 @@ Successfully created: architecture.docx
 <!-- layout: center -->
 ^ Get in Touch
 # Let's build something together
-Moovendhan V · AWS Cloud Developer & Full-Stack Engineer
+Moovendhan V · AWS Cloud & Backend Engineer
 
 :::cards style=outline cols=2
 - globe | CyberTechMind | cybertechmind.com

@@ -79,6 +79,7 @@ test("a comment pushed by someone else meanwhile is kept", async ({ page, github
   github.files["decks/plan.md"] = DECK;
   await openDeck(page, "decks/plan.md");
   await page.keyboard.press("Control+Alt+m");
+  await expect(page.getByLabel("Write a comment…")).toBeFocused();
   await page.keyboard.type("Mine");
   await page.keyboard.press("Control+Enter");
   await expect(source(page)).toHaveValue(/Mine/);

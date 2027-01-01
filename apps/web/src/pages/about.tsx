@@ -42,7 +42,7 @@ export function AboutPage() {
   const signedIn = !!useQuery(meQuery).data?.user;
   useEffect(() => {
     const before = document.title;
-    document.title = "About · Md2Magic";
+    document.title = "About Md2Magic and who makes it: Moovendhan V";
     return () => { document.title = before; };
   }, []);
   return (

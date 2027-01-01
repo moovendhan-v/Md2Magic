@@ -416,7 +416,7 @@ export const TEMPLATES = {
   },
 };
 
-export const DEFAULT_MD = `# Moovendhan V | Backend & DevOps Cloud Engineer
+export const DEFAULT_MD = `# Moovendhan V | AWS Cloud & Backend Engineer
 
 ![Profile Banner](https://raw.githubusercontent.com/moovendhan-v/Md2Magic/main/apps/md2docs/vscode-extension/assets/moovendhan_banner.png)
 

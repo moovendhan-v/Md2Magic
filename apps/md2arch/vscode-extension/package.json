@@ -3,6 +3,7 @@
   "displayName": "md2arch: Architecture Diagrams",
   "description": "Architecture diagrams as text in your Markdown files: drawn while you type, presented step by step, and shown with live traffic.",
   "version": "0.3.0",
+  "author": { "name": "Moovendhan V", "url": "https://profile.cybertechmind.com" },
   "license": "MIT",
   "publisher": "moovendhan-the-cybertechmind",
   "homepage": "https://md2arch.cybertechmind.com",

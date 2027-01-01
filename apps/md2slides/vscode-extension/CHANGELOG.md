@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.56 — 2027-01-01
+
+- This page and the sample deck say who makes md2slides, with a link to the profile.
+
 ## 0.3.55 — 2026-12-31
 
 - The example in the sample deck uses the new command `npx -y @cybertechmind/md2magic-docs`.

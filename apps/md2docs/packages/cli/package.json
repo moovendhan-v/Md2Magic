@@ -1,6 +1,7 @@
 {
   "name": "@cybertechmind/md2magic-docs",
   "version": "0.1.0",
+  "author": { "name": "Moovendhan V", "url": "https://profile.cybertechmind.com" },
   "license": "MIT",
   "description": "Turns a Markdown file into a styled Word document, in a terminal. Runs on your computer.",
   "keywords": [

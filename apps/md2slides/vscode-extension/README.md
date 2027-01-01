@@ -68,7 +68,7 @@ nums: true
 <!-- layout: image-top; image: https://md2slides.cybertechmind.com/images/moovendhan_v_cybertechmind.png -->
 ^ www.cybertechmind.com
 # Moovendhan V
-AWS Cloud Developer · Full-Stack Engineer · Builder of CyberTechMind
+AWS Cloud & Backend Engineer · CyberTechMind
 
 ---
 
@@ -78,7 +78,7 @@ AWS Cloud Developer · Full-Stack Engineer · Builder of CyberTechMind
 :::flow style=pipeline
 - clock | Started journey | 2022
 - clock | Building seriously | 2025
-- cloud | AWS Cloud Developer | 2026
+- cloud | AWS Cloud & Backend Engineer | 2026
 :::
 
 > [!NOTE] Focused on building resilient cloud architecture and developer tooling.
@@ -113,7 +113,7 @@ Successfully created: architecture.docx
 <!-- layout: arch -->
 ^ Get in Touch
 # Let's Build Something Together
-Moovendhan V · AWS Cloud Developer & Full-Stack Engineer
+Moovendhan V · AWS Cloud & Backend Engineer
 
 :::cards style=outline cols=2
 - globe | CyberTechMind | cybertechmind.com
@@ -171,5 +171,5 @@ Customize individual slides using HTML comment directives:
 ---
 
 ## 👨‍💻 Created by
-**Moovendhan V** — AWS Cloud Developer & Full-Stack Engineer  
-🌐 [CyberTechMind](https://cybertechmind.com) · 🐙 [GitHub](https://github.com/moovendhan-v)
+**[Moovendhan V](https://profile.cybertechmind.com/about)** — AWS Cloud & Backend Engineer  
+🌐 [CyberTechMind](https://www.cybertechmind.com/) · 🐙 [GitHub](https://github.com/moovendhan-v)

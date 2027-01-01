@@ -2,6 +2,7 @@
   "name": "@cybertechmind/md2magic-api",
   "version": "0.1.3",
   "description": "Your OpenAPI or Swagger file as docs, a mock server, a check for breaking changes, and an MCP server for your AI.",
+  "author": { "name": "Moovendhan V", "url": "https://profile.cybertechmind.com" },
   "license": "MIT",
   "type": "module",
   "bin": { "md2api": "dist/index.js", "md2magic-api": "dist/index.js" },

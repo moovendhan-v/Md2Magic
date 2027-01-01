@@ -199,7 +199,7 @@ export function Footer({ name, links }: { name: string; links: [string, string][
   return (
     <footer className="border-t border-zinc-800">
       <div className={`${WIDE} flex flex-wrap items-center justify-between gap-x-12 gap-y-6 py-8 text-sm text-zinc-400`}>
-        <div className="space-y-2"><Name name={name} /><p>Built by <a href="https://profile.cybertechmind.com" className="text-zinc-50 underline underline-offset-4">Moovendhan V</a></p></div>
+        <div className="space-y-2"><Name name={name} /><p>Built by <a href="/about" className="text-zinc-50 underline underline-offset-4">Moovendhan V</a></p></div>
         <div className="space-y-1">{([[name, [...links, FEEDBACK]], ["Md2Magic apps", suite]] as const).map(([label, some]) => <nav key={label} aria-label={label} className="flex flex-wrap gap-x-6 lg:justify-end">{some.map(([href, text]) => <a key={href} href={href} className={`rounded py-2 hover:text-zinc-50 ${FOCUS}`}>{text}</a>)}</nav>)}</div>
       </div>
     </footer>

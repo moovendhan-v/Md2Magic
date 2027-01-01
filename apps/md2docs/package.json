@@ -1,6 +1,7 @@
 {
   "name": "md2docs",
   "version": "0.1.0",
+  "author": { "name": "Moovendhan V", "url": "https://profile.cybertechmind.com" },
   "license": "MIT",
   "type": "module",
   "scripts": {

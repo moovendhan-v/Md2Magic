@@ -2,6 +2,7 @@
   "name": "@cybertechmind/md2magic-image",
   "version": "0.1.4",
   "description": "One Markdown file becomes images for LinkedIn, Instagram, YouTube and more, on your own computer. With diagrams, slides and code, and an MCP server for your AI.",
+  "author": { "name": "Moovendhan V", "url": "https://profile.cybertechmind.com" },
   "license": "MIT",
   "type": "module",
   "bin": { "md2image": "dist/index.js", "md2magic-image": "dist/index.js" },
