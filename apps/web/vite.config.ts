@@ -45,11 +45,12 @@ export default defineConfig({
       picture: "/_md2magic/og.png",
       text: forReaders(path.resolve(import.meta.dirname, "../../README.md")),
       files: "https://github.com/moovendhan-v/Md2Magic/blob/main/",
+      from: ["../../README.md", "index.html", "src/pages/landing.tsx"],
       pages: [
         // /docs opens the first page.
         ...["", ...DOC_ORDER].map((name) => {
           const text = readFileSync(path.join(DOCS, `${name || DOC_ORDER[0]}.md`), "utf8");
-          return { path: name ? `/docs/${name}` : "/docs", title: `${/^# (.+)$/m.exec(text)![1]} · Md2Magic documentation`, text, ...(!name && { same: `/docs/${DOC_ORDER[0]}` }) };
+          return { path: name ? `/docs/${name}` : "/docs", title: `${/^# (.+)$/m.exec(text)![1]} · Md2Magic documentation`, text, from: [path.join(DOCS, `${name || DOC_ORDER[0]}.md`)], ...(!name && { same: `/docs/${DOC_ORDER[0]}` }) };
         }),
         aboutPage("Md2Magic"),
       ],

@@ -6,7 +6,7 @@ const HTML = `<head><meta name="description" content="Say &quot;hi&quot;" /><tit
 function build(options, html = HTML) {
   const files = {};
   const bundle = { "index.html": { type: "asset", source: html } };
-  found({ site: "https://a.example", name: "a", picture: "/og.png", text: "# A", files: "https://github.com/x/y/blob/main/", ...options }).generateBundle.handler.call({ emitFile: (f) => { files[f.fileName] = f.source; }, error: (m) => { throw new Error(m); } }, {}, bundle);
+  found({ site: "https://a.example", name: "a", from: ["package.json"], picture: "/og.png", text: "# A", files: "https://github.com/x/y/blob/main/", ...options }).generateBundle.handler.call({ emitFile: (f) => { files[f.fileName] = f.source; }, error: (m) => { throw new Error(m); } }, {}, bundle);
   return { ...files, "index.html": bundle["index.html"].source };
 }
 
