@@ -34,7 +34,7 @@ const LINK = `inline-flex min-h-10 items-center gap-1.5 rounded font-medium unde
 
 export function About() {
   useDarkPage();
-  useEffect(() => { document.title = "About · md2db"; }, []);
+  useEffect(() => { document.title = "About md2db and who makes it: Moovendhan V"; }, []);
   return (
     <div className="min-h-dvh bg-zinc-950 text-base text-zinc-50">
       <Nav name="md2db" github="https://github.com/moovendhan-v/Md2Magic/tree/main/apps/md2db" links={[["/", "Home"], ["/docs", "Documentation"]]} />

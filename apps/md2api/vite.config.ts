@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { forReaders, found, pageOf } from "@md2magic/core/found";
+import { aboutPage, forReaders, found, pageOf } from "@md2magic/core/found";
 import { fresh } from "@md2magic/core/fresh";
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
@@ -21,7 +21,7 @@ export default defineConfig({
       pages: [
         pageOf(NEED),
         { path: "/docs", title: "Documentation · md2api", text: readFileSync("docs/guide.md", "utf8") },
-        { path: "/about", title: "About · md2api", description: "md2api is made by Moovendhan V, who writes the CyberTechMind blog about AWS, security and backend development." },
+        aboutPage("md2api"),
       ],
     }),
   ],

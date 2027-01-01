@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { found, summary } from "../src/found-plugin.ts";
+import { aboutPage, found, summary } from "../src/found-plugin.ts";
 
 const HTML = `<head><meta name="description" content="Say &quot;hi&quot;" /><title>One &amp; two</title></head><body><div id="root"></div></body>`;
 function build(options, html = HTML) {
@@ -44,4 +44,11 @@ test("the front page says what the app is, and its words can't end the script", 
   const html = build({ name: "a</script>" })["index.html"];
   const data = JSON.parse(/<script type="application\/ld\+json">(.*?)<\/script>/.exec(html)[1]);
   assert.deepEqual([data["@type"], data.name, data.description, data.offers.price], ["WebApplication", "a</script>", 'Say "hi"', 0]);
+});
+
+test("the about page says who makes the app, also without scripts", () => {
+  const html = build({ pages: [aboutPage("md2db")] })["about.html"];
+  const data = JSON.parse(/<script type="application\/ld\+json">(.*?)<\/script>/.exec(html)[1]);
+  assert.deepEqual([data["@type"], data.url, data.mainEntity.name], ["AboutPage", "https://a.example/about", "Moovendhan V"]);
+  assert.match(html, /<noscript>[^]*href="https:\/\/profile\.cybertechmind\.com\/about">Moovendhan V<\/a>/);
 });

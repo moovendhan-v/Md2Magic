@@ -3,6 +3,7 @@
   "displayName": "md2db: Database Docs from DBML and SQL",
   "description": "Opens a DBML, SQL or Markdown file as database docs: why every table is there, a diagram of all of them, and what changed in every commit.",
   "version": "0.2.0",
+  "author": { "name": "Moovendhan V", "url": "https://profile.cybertechmind.com" },
   "license": "MIT",
   "publisher": "moovendhan-the-cybertechmind",
   "homepage": "https://md2db.cybertechmind.com",

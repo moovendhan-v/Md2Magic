@@ -9,6 +9,7 @@
   "engines": { "node": ">=18.17" },
   "repository": { "type": "git", "url": "git+https://github.com/moovendhan-v/Md2Magic.git", "directory": "apps/md2slides/packages/mcp" },
   "homepage": "https://github.com/moovendhan-v/Md2Magic/tree/main/apps/md2slides/packages/mcp",
+  "author": { "name": "Moovendhan V", "url": "https://profile.cybertechmind.com" },
   "license": "MIT",
   "scripts": {
     "prepublishOnly": "node build.mjs"
