@@ -14,9 +14,25 @@
   "5-infographic": {
     "about": "Trace an online purchase across services in one long system design infographic."
   },
+  "Backend/api-pagination-checklist": {
+    "about": "Ship reliable paginated API endpoints with hard limit caps, deterministic sort tie-breakers, and clear next-page metadata.",
+    "like": "API pagination checklist; max limit; tie-breaker; total count slow; REST best practices"
+  },
   "Backend/circuit-breaker-pattern": {
     "about": "Explain closed, open, and half-open circuit breaker states to stop cascading microservice failures.",
     "like": "resilience; cascading failure; fail fast; timeout; retry storm; fallback; distributed systems"
+  },
+  "Backend/event-driven-vs-sync-api": {
+    "about": "Decide when a service should make a synchronous HTTP call versus publishing an asynchronous queue event.",
+    "like": "sync vs async; event-driven architecture; REST vs queue; coupling; microservices"
+  },
+  "Backend/graphql-dataloader-batching": {
+    "about": "Batch and cache nested GraphQL resolver lookups per request using DataLoader to eliminate N+1 database calls.",
+    "like": "GraphQL DataLoader; N+1 resolvers; batching; per-request cache; GraphQL performance"
+  },
+  "Backend/hexagonal-architecture": {
+    "about": "Isolate domain logic from HTTP frameworks and databases using Hexagonal (Ports & Adapters) architecture.",
+    "like": "hexagonal architecture; ports and adapters; clean architecture; testable domain logic"
   },
   "Backend/http-status-codes": {
     "about": "Map API errors to accurate 4xx and 5xx HTTP status codes instead of returning 200 OK for failures.",
@@ -34,12 +50,56 @@
     "about": "Show how to verify webhook HMAC signatures on raw request bytes using constant-time comparison.",
     "like": "HMAC SHA256; timingSafeEqual; replay attack; raw body; webhook security; Stripe webhooks"
   },
+  "Cloud/aws-cloudfront-caching": {
+    "about": "Tune CloudFront cache keys, TTLs, and versioned assets so edge hit ratios stay high and origins stay quiet.",
+    "like": "CloudFront CDN; cache key; TTL; cache-control; invalidation; edge caching; AWS"
+  },
+  "Cloud/aws-eventbridge-vs-sns-sqs": {
+    "about": "Choose between EventBridge, SNS, and SQS on AWS for point-to-point queues, fan-out, and event routing.",
+    "like": "EventBridge vs SNS vs SQS; AWS messaging; fan-out; event bus; async queue"
+  },
+  "Cloud/aws-route53-routing": {
+    "about": "Pick the right Amazon Route 53 DNS routing policy: simple, weighted, latency, failover, or geolocation.",
+    "like": "Route 53 routing policy; DNS failover; weighted routing; latency routing; AWS DNS"
+  },
+  "Cloud/aws-secrets-vs-ssm": {
+    "about": "Compare AWS Secrets Manager and SSM Parameter Store on rotation, encryption, cost, and config usage.",
+    "like": "Secrets Manager vs SSM; Parameter Store; secret rotation; KMS; AWS config"
+  },
   "Cloud/aws-vpc-subnets": {
     "about": "Map load balancers, app containers, and databases across public and private AWS VPC subnets.",
     "like": "AWS networking; NAT Gateway; Internet Gateway; Security Group; RDS private subnet"
   },
+  "Cloud/docker-layer-caching": {
+    "about": "Speed up Docker builds by ordering Dockerfile instructions from least-changed to most-changed for cache hits.",
+    "like": "Dockerfile layer cache; COPY package.json first; build speed; .dockerignore; BuildKit"
+  },
+  "Cloud/k8s-requests-vs-limits": {
+    "about": "Stop OOMKills and CPU throttling by sizing Kubernetes requests and limits accurately for production pods.",
+    "like": "Kubernetes requests limits; OOMKilled; CPU throttling; QoS Guaranteed Burstable; k8s"
+  },
   "Crafts/sew-a-button": {
     "about": "Teach a clothing repair from the supply list through the final fit check."
+  },
+  "Databases/acid-properties-summary": {
+    "about": "Explain Atomicity, Consistency, Isolation, and Durability with concrete payment transfer examples.",
+    "like": "ACID database; atomicity; consistency; isolation; durability; SQL transactions"
+  },
+  "Databases/database-sharding-vs-replicas": {
+    "about": "Scale databases in order: indexing first, read replicas second, partitioning third, sharding last.",
+    "like": "read replica vs sharding; database scaling; horizontal partitioning; vertical scaling"
+  },
+  "Databases/postgres-n-plus-one": {
+    "about": "Spot and eliminate N+1 database query loops using SQL JOINs, IN batching, or eager loading.",
+    "like": "N+1 query problem; ORM loop; eager loading; SQL JOIN; slow endpoint; Postgres"
+  },
+  "Databases/postgres-vacuum-bloat": {
+    "about": "Understand PostgreSQL MVCC dead tuples, why autovacuum matters, and how to inspect table bloat safely.",
+    "like": "PostgreSQL VACUUM; MVCC; dead tuples; autovacuum; table bloat; database maintenance"
+  },
+  "Databases/sql-joins-visual-guide": {
+    "about": "Quick cheat sheet comparing INNER, LEFT, RIGHT, and FULL OUTER SQL joins with null behavior.",
+    "like": "SQL JOIN cheat sheet; INNER JOIN; LEFT JOIN; FULL OUTER JOIN; relational database"
   },
   "Design/focus-ring": {
     "about": "Show a CSS focus outline and invite a keyboard navigation check."
@@ -48,9 +108,29 @@
     "about": "Speed up slow CI pipelines with lockfile caching, parallel jobs, path filters, and stale-run cancellation.",
     "like": "GitHub Actions speed; slow CI; build cache; cancel-in-progress; test sharding"
   },
+  "DevOps/conventional-commits-semver": {
+    "about": "Turn Git commit history into automatic changelogs and semantic version bumps with Conventional Commits.",
+    "like": "Conventional Commits; SemVer; feat fix BREAKING CHANGE; changelog automation"
+  },
   "DevOps/git-rebase-vs-merge": {
     "about": "Compare merge commits, squash merges, and rebasing so teams keep Git history readable and safe.",
     "like": "force-with-lease; squash merge; linear history; PR merge strategy; git workflow"
+  },
+  "DevOps/github-actions-security": {
+    "about": "Harden GitHub Actions workflows with minimal permissions, SHA-pinned actions, and safe pull_request_target handling.",
+    "like": "GitHub Actions security; pin SHA; GITHUB_TOKEN permissions; script injection; CI security"
+  },
+  "DevOps/helm-vs-kustomize": {
+    "about": "Compare Helm charts and Kustomize overlays for managing Kubernetes YAML across dev, staging, and prod.",
+    "like": "Helm vs Kustomize; Kubernetes manifests; GitOps; YAML overlays; ArgoCD"
+  },
+  "DevOps/incident-postmortem-template": {
+    "about": "Run blameless incident postmortems with timeline, impact, contributing factors, and concrete action items.",
+    "like": "incident postmortem; blameless review; root cause; SRE; outage report; action items"
+  },
+  "DevOps/terraform-module-structure": {
+    "about": "Organize reusable Terraform modules with clear inputs, outputs, pinned providers, and separate environment roots.",
+    "like": "Terraform module structure; variables.tf; outputs.tf; versions.tf; IaC layout"
   },
   "Engineering/api-migration": {
     "about": "Guide clients through a versioned API field rename with compatibility tests and a retirement checklist.",
@@ -100,6 +180,18 @@
   "Science/mars-year": {
     "about": "Explain orbital periods with a planet comparison and a birthday calculation."
   },
+  "Security/api-key-storage-best-practices": {
+    "about": "Design customer API keys like Stripe and GitHub: prefix for scanning, show once, hash at rest, and revoke cleanly.",
+    "like": "API key storage; secret prefix; SHA-256 hash; show once; key rotation; developer API"
+  },
+  "Security/mtls-zero-trust": {
+    "about": "Explain mutual TLS (mTLS) where both client and server verify X.509 certificates for zero-trust service calls.",
+    "like": "mTLS; mutual TLS; zero trust; service mesh; client certificate; microservices security"
+  },
+  "Security/oauth2-pkce-flow": {
+    "about": "Secure single-page apps and mobile OAuth2 logins with Authorization Code + PKCE instead of the implicit flow.",
+    "like": "OAuth2 PKCE; code_verifier; code_challenge; SPA login; implicit flow deprecated"
+  },
   "Security/owasp-top-checks": {
     "about": "Give backend developers a five-point pre-deploy checklist covering access control, injection, and headers.",
     "like": "OWASP; IDOR; broken access control; CORS; HSTS; dependency audit; appsec"
@@ -107,6 +199,14 @@
   "Security/secrets-in-git": {
     "about": "Walk through emergency steps after committing an API key: rotate first, check logs, and clean history.",
     "like": "leaked API key; secret committed; git filter-repo; gitleaks; push protection; incident"
+  },
+  "Security/supply-chain-lockfiles": {
+    "about": "Reduce npm and dependency supply chain risk with lockfiles, npm ci, pinned versions, and install script checks.",
+    "like": "supply chain security; npm ci; lockfile; dependabot; postinstall scripts; CI security"
+  },
+  "Security/tls-certificate-rotation": {
+    "about": "Stop surprise HTTPS outages by automating TLS certificate issuance, renewal, and expiry alerting.",
+    "like": "TLS certificate expiration; cert-manager; ACM; Let's Encrypt; HTTPS renewal; SRE"
   },
   "Sports/beat-the-press": {
     "about": "Introduce a football tactics video about finding a free teammate under pressure."

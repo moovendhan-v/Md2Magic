@@ -6,6 +6,10 @@
     "about": "Replace slow offset pagination with keyset cursor queries that stay fast on deep pages.",
     "like": "keyset pagination; infinite scroll; OFFSET LIMIT slow; SQL pagination; nextCursor"
   },
+  "Backend/graceful-shutdown-nodejs": {
+    "about": "Stop dropping in-flight HTTP requests during container deploys by handling SIGTERM and draining connections.",
+    "like": "graceful shutdown; SIGTERM; zero downtime deploy; Node.js close server; Kubernetes preStop"
+  },
   "Backend/idempotency-keys": {
     "about": "Prevent duplicate charges when clients retry payment requests using database-backed idempotency keys.",
     "like": "double charge; safe retries; Idempotency-Key header; payment API; duplicate POST"
@@ -14,9 +18,41 @@
     "about": "Move JWT session tokens from localStorage into HTTP-only Secure cookies with safe CSRF defaults.",
     "like": "JWT auth; XSS token theft; HttpOnly cookie; SameSite; session security; login flow"
   },
+  "Backend/outbox-pattern-events": {
+    "about": "Avoid lost events or phantom messages by writing domain events to a database outbox table inside the same transaction.",
+    "like": "transactional outbox; dual write problem; Kafka SQS reliable events; event-driven; Postgres"
+  },
   "Backend/redis-cache-aside": {
     "about": "Speed up hot reads with the Redis cache-aside pattern, TTL jitter, and safe fallback on failure.",
     "like": "caching; cache miss; thundering herd; TTL jitter; Redis performance; invalidation"
+  },
+  "Backend/retry-exponential-backoff": {
+    "about": "Retry transient network errors safely using capped exponential backoff and full jitter to prevent retry storms.",
+    "like": "exponential backoff; full jitter; retry storm; 429 retry; transient errors; resilience"
+  },
+  "Backend/sse-vs-websockets": {
+    "about": "Choose between polling, Server-Sent Events (SSE), and WebSockets for live dashboards, AI streams, and chat.",
+    "like": "SSE vs WebSockets; EventSource; streaming AI response; real-time updates; HTTP polling"
+  },
+  "Cloud/aws-ecs-fargate-scaling": {
+    "about": "Configure ECS Fargate target tracking autoscaling on CPU or SQS depth so traffic spikes stay healthy.",
+    "like": "ECS Fargate autoscaling; target tracking; cooldown; min max tasks; AWS containers"
+  },
+  "Cloud/aws-iam-least-privilege": {
+    "about": "Replace overly broad wildcard IAM policies with action- and resource-scoped least-privilege permissions.",
+    "like": "IAM least privilege; wildcard policy; Access Analyzer; security policy; S3 ARN; AWS"
+  },
+  "Cloud/aws-lambda-cold-starts": {
+    "about": "Cut AWS Lambda cold start latency by moving SDK clients outside the handler and slimming bundles.",
+    "like": "Lambda cold start; serverless latency; arm64 Graviton; SnapStart; init phase; AWS"
+  },
+  "Cloud/aws-s3-presigned-urls": {
+    "about": "Upload large files directly from the browser to private Amazon S3 buckets using short-lived presigned URLs.",
+    "like": "S3 presigned URL; direct upload; private bucket; file upload API; PUT signed URL; AWS"
+  },
+  "Cloud/aws-sqs-dlq-retries": {
+    "about": "Isolate failing SQS jobs with a dead-letter queue and maxReceiveCount so poison messages stop blocking workers.",
+    "like": "SQS DLQ; dead-letter queue; poison pill message; visibility timeout; redrive policy; AWS"
   },
   "Cloud/docker-multi-stage": {
     "about": "Cut Docker image size dramatically with multi-stage builds and a non-root runtime user.",
@@ -26,12 +62,56 @@
     "about": "Deploy from GitHub Actions to AWS using short-lived OIDC role credentials instead of static access keys.",
     "like": "keyless CI/CD; AWS STS; IAM trust policy; AssumeRoleWithWebIdentity; remove AWS secrets"
   },
+  "Cloud/k8s-pod-disruption-budgets": {
+    "about": "Protect availability during Kubernetes node upgrades and drains using PodDisruptionBudgets.",
+    "like": "PodDisruptionBudget; PDB; kubectl drain; node upgrade; voluntary disruption; Kubernetes"
+  },
   "Cloud/kubernetes-liveness-readiness": {
     "about": "Configure Kubernetes startup, readiness, and liveness probes without triggering restart storms.",
     "like": "k8s probes; crash loop; healthz; readyz; livez; pod restarts; zero downtime rollout"
   },
   "Coding/bug-fix": {
     "about": "Explain why a JavaScript default overwrites zero and verify the fix with edge-case assertions."
+  },
+  "Databases/dynamodb-single-table-keys": {
+    "about": "Model one-to-many access patterns in DynamoDB using composite partition and sort keys instead of scans.",
+    "like": "DynamoDB keys; PK SK; single table design; partition key; sort key; NoSQL modeling; AWS"
+  },
+  "Databases/postgres-connection-pooling": {
+    "about": "Prevent too-many-connections outages in PostgreSQL by routing serverless and app pools through PgBouncer.",
+    "like": "PgBouncer; RDS Proxy; max_connections; connection pooling; Postgres; serverless DB"
+  },
+  "Databases/postgres-partial-indexes": {
+    "about": "Keep PostgreSQL indexes tiny and fast by indexing only the hot subset of rows with a WHERE clause.",
+    "like": "partial index; PostgreSQL index size; active rows; WHERE index; write overhead"
+  },
+  "Databases/postgres-transactions-isolation": {
+    "about": "Choose between Read Committed, Repeatable Read, and Serializable in PostgreSQL to prevent race conditions.",
+    "like": "isolation levels; Read Committed; Repeatable Read; Serializable; lost update; Postgres"
+  },
+  "Databases/redis-distributed-lock": {
+    "about": "Coordinate short-lived jobs across workers with Redis SET NX EX and a unique token checked on release.",
+    "like": "Redis distributed lock; SET NX EX; Lua unlock; cron lock; duplicate job; concurrency"
+  },
+  "DevOps/blue-green-deployments": {
+    "about": "Ship new releases with instant rollback by running identical blue and green environments behind a load balancer.",
+    "like": "blue-green deployment; zero downtime deploy; instant rollback; load balancer switch; DevOps"
+  },
+  "DevOps/feature-flags-rollout": {
+    "about": "Decouple code deployment from feature launch using percentage rollouts and kill switches.",
+    "like": "feature flags; progressive delivery; kill switch; trunk-based development; canary feature"
+  },
+  "DevOps/opentelemetry-tracing": {
+    "about": "Find which microservice or query causes tail latency using OpenTelemetry distributed traces and spans.",
+    "like": "OpenTelemetry; distributed tracing; spans; traceId; Jaeger; Tempo; microservices latency"
+  },
+  "DevOps/prometheus-golden-signals": {
+    "about": "Build noisy-free production alerts around the four golden signals: latency, traffic, errors, and saturation.",
+    "like": "golden signals; SRE monitoring; Prometheus alerts; p95 latency; error rate; saturation"
+  },
+  "DevOps/structured-json-logging": {
+    "about": "Replace unstructured console.log strings with queryable JSON logs containing request IDs and latency.",
+    "like": "structured logging; JSON logs; pino; correlation ID; requestId; observability"
   },
   "DevOps/terraform-state-locking": {
     "about": "Prevent concurrent Terraform applies from corrupting state using S3 versioning and DynamoDB locking.",
@@ -86,9 +166,29 @@
   "Science/moon-phases": {
     "about": "Explain a repeating natural phenomenon and guide viewers through a hands-on science demonstration."
   },
+  "Security/content-security-policy": {
+    "about": "Roll out a Content-Security-Policy header safely using Report-Only mode before enforcing strict script rules.",
+    "like": "CSP header; Content-Security-Policy; XSS mitigation; Report-Only; script-src nonce"
+  },
+  "Security/cors-preflight-explained": {
+    "about": "Debug browser CORS preflight OPTIONS failures cleanly without falling back to Access-Control-Allow-Origin wildcard.",
+    "like": "CORS error; preflight OPTIONS; Access-Control-Allow-Origin; credentials; browser security"
+  },
+  "Security/csrf-samesite-tokens": {
+    "about": "Stop cross-site request forgery on cookie-authenticated APIs with SameSite cookies and Origin verification.",
+    "like": "CSRF protection; SameSite Lax; Origin header; anti-CSRF token; cookie security"
+  },
+  "Security/password-hashing-argon2": {
+    "about": "Store user passwords safely with Argon2id and unique salts instead of fast hashes like MD5 or SHA-256.",
+    "like": "Argon2id; bcrypt; password hashing; salt; SHA-256 insecure; auth security"
+  },
   "Security/sql-injection-fix": {
     "about": "Fix SQL injection in Node.js by replacing string interpolation with parameterized $1 queries.",
     "like": "SQLi; parameterized query; prepared statement; pg pool; input sanitization; database security"
+  },
+  "Security/ssrf-metadata-protection": {
+    "about": "Defend URL-fetching endpoints against SSRF attacks targeting AWS instance metadata by enforcing IMDSv2 and private IP blocks.",
+    "like": "SSRF; IMDSv2; 169.254.169.254; AWS metadata; URL fetch security; cloud security"
   },
   "Sports/race-recap": {
     "about": "Recap a race with split times, key moves and a finish decided by a narrow margin."
