@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
+import { BRAND } from "@/lib/brand";
 import { AboutPage } from "./about-page";
 
 const aboutLd = {
   "@context": "https://schema.org",
   "@type": "AboutPage",
   name: "About md2slides",
-  url: "https://md2slides.cybertechmind.com/about",
+  url: new URL("/about", process.env.NEXT_PUBLIC_SITE_URL || BRAND.url).toString(),
   mainEntity: {
     "@type": "Person",
     "@id": "https://profile.cybertechmind.com/#person",

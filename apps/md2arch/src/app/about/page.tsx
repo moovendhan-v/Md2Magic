@@ -28,10 +28,14 @@ const aboutLd = {
   },
 };
 
+const title = "About md2arch and who makes it: Moovendhan V";
+const description = "md2arch is made by Moovendhan V, who writes the CyberTechMind blog about AWS, security and backend development.";
+
 export const metadata: Metadata = {
-  title: "About md2arch and who makes it: Moovendhan V",
-  description: "md2arch is made by Moovendhan V, who writes the CyberTechMind blog about AWS, security and backend development.",
+  title,
+  description,
   alternates: { canonical: "/about" },
+  openGraph: { title, description, url: "/about", siteName: "md2arch", type: "website", images: ["/opengraph-image.png"] },
 };
 
 export default function Page() {
