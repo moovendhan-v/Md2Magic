@@ -3,7 +3,22 @@ import type { Page } from "./found-plugin.ts";
 
 /** Who makes the apps. Each website points to this one person, so that searches for the name find them all. */
 export const PERSON = {
-  "@type": "Person", "@id": "https://profile.cybertechmind.com/#person", name: "Moovendhan V", alternateName: ["Moovendhan", "CyberTechMind"], url: "https://profile.cybertechmind.com",
+  "@type": "Person",
+  "@id": "https://profile.cybertechmind.com/#person",
+  name: "Moovendhan V",
+  alternateName: ["Moovendhan", "CyberTechMind", "moovendhan-v"],
+  url: "https://profile.cybertechmind.com/",
+  image: "https://profile.cybertechmind.com/images/hero.webp",
+  jobTitle: "AWS Cloud & Backend Engineer",
+  description: "Moovendhan V (CyberTechMind) is an AWS Cloud & Backend Engineer in Puducherry, India, who builds cloud infrastructure, APIs and developer tools.",
+  address: { "@type": "PostalAddress", addressLocality: "Puducherry", addressCountry: "IN" },
+  homeLocation: { "@type": "Place", name: "Puducherry, India" },
+  worksFor: { "@type": "Organization", name: "MeyiCloud" },
+  alumniOf: { "@type": "CollegeOrUniversity", name: "Pondicherry University" },
+  hasCredential: [
+    { "@type": "EducationalOccupationalCredential", name: "AWS Certified DevOps Engineer – Professional", credentialCategory: "certification", recognizedBy: { "@type": "Organization", name: "Amazon Web Services" } },
+    { "@type": "EducationalOccupationalCredential", name: "AWS Certified Solutions Architect – Associate", credentialCategory: "certification", recognizedBy: { "@type": "Organization", name: "Amazon Web Services" } },
+  ],
   sameAs: ["https://github.com/moovendhan-v", "https://www.linkedin.com/in/moovendhanv", "https://www.youtube.com/@CyberTechMind", "https://www.cybertechmind.com/"],
 };
 /** The page at /about, for the app with this name. */

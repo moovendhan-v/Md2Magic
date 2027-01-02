@@ -30,7 +30,7 @@ const BUILT = [
   ["md2image", "One Markdown file becomes every image.", "https://md2image.cybertechmind.com", "bg-[#a21caf] text-white"],
   ["TaskFlow", "Projects, sprints, chat and docs.", "https://taskflow.cybertechmind.com", "bg-[#c2410c] text-white lg:col-span-3"],
 ];
-const ELSEWHERE = [["GitHub", "https://github.com/moovendhan-v"], ["LinkedIn", "https://www.linkedin.com/in/moovendhanv"], ["YouTube", "https://www.youtube.com/@CyberTechMind/videos"]];
+const ELSEWHERE = [["GitHub", "https://github.com/moovendhan-v"], ["LinkedIn", "https://www.linkedin.com/in/moovendhanv"], ["YouTube", "https://www.youtube.com/@CyberTechMind"]];
 
 const WIDE = "mx-auto max-w-7xl px-4 sm:px-8";
 const FOCUS = "outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-background";

@@ -102,7 +102,7 @@ const md2Docs = {
 ## Contact & Links
 
 - **GitHub**: [github.com/moovendhan-v](https://github.com/moovendhan-v/Md2Magic/tree/main/apps/md2docs)
-- **Website**: [cybertechmind.com](https://cybertechmind.com)
+- **Website**: [cybertechmind.com](https://www.cybertechmind.com/)
 
 *Generated dynamically using MD → Docs.*
 *md2docs.cybertechmind.com*
