@@ -4,7 +4,7 @@ version: 1
 title: HTTP status codes done right
 sizes: linkedin, carousel
 theme: light
-accent: "#0f766e"
+accent: "#0e7490"
 background: paper
 font: clean
 ---

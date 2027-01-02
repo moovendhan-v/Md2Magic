@@ -19,8 +19,18 @@ export const EXAMPLES = Object.entries(files)
     return { id, title, genre, about: note.about, like, look, md, film };
   });
 
-export function templatesFor(words: string) {
-  if (!words.trim()) return EXAMPLES;
-  const hits = find(EXAMPLES, words);
-  return hits.filter((h) => h.score > 0 && h.score >= hits[0].score * 0.55).map((h) => h.item);
+export const GENRES = [...new Set(EXAMPLES.map((e) => e.genre))].sort((a, b) => a.localeCompare(b));
+
+export function templatesFor(words: string, opts?: { genre?: string; limit?: number; offset?: number }) {
+  const genre = opts?.genre?.trim().toLowerCase();
+  const pool = genre ? EXAMPLES.filter((e) => e.genre.toLowerCase() === genre) : EXAMPLES;
+  const matched = !words.trim()
+    ? pool
+    : (() => {
+        const hits = find(pool, words);
+        return hits.filter((h) => h.score > 0 && h.score >= hits[0].score * 0.55).map((h) => h.item);
+      })();
+  const start = Math.max(0, opts?.offset ?? 0);
+  const limit = opts?.limit !== undefined && opts.limit > 0 ? opts.limit : undefined;
+  return limit !== undefined ? matched.slice(start, start + limit) : matched.slice(start);
 }

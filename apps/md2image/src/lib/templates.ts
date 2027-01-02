@@ -19,6 +19,13 @@ export const EXAMPLES = Object.entries(files)
     return { id, title, genre, about: note.about, like, look, md, settings: doc.settings, count: shotsOf(doc).length };
   });
 
-export function templatesFor(words: string) {
-  return find(EXAMPLES, words);
+export const GENRES = [...new Set(EXAMPLES.map((e) => e.genre))].sort((a, b) => a.localeCompare(b));
+
+export function templatesFor(words: string, opts?: { genre?: string; limit?: number; offset?: number }) {
+  const genre = opts?.genre?.trim().toLowerCase();
+  const pool = genre ? EXAMPLES.filter((e) => e.genre.toLowerCase() === genre) : EXAMPLES;
+  const hits = find(pool, words);
+  const start = Math.max(0, opts?.offset ?? 0);
+  const limit = opts?.limit !== undefined && opts.limit > 0 ? opts.limit : undefined;
+  return limit !== undefined ? hits.slice(start, start + limit) : hits.slice(start);
 }

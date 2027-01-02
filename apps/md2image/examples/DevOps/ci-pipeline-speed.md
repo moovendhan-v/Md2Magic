@@ -4,7 +4,7 @@ version: 1
 title: Speed up slow CI pipelines
 sizes: linkedin, infographic
 theme: light
-accent: "#ea580c"
+accent: "#c2410c"
 background: grid
 font: bold
 ---

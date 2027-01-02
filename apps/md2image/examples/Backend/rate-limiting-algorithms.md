@@ -4,7 +4,7 @@ version: 1
 title: Rate limiting algorithms compared
 sizes: carousel
 theme: dark
-accent: "#2563eb"
+accent: "#1d4ed8"
 background: grid
 font: bold
 ---

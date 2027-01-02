@@ -1,4 +1,4 @@
-import { templatesFor } from "@/lib/templates";
+import { GENRES, templatesFor } from "@/lib/templates";
 import { ArrowUpRight, Circle, Images, Minus, Search, Square, Sparkles, X } from "lucide-react";
 import { useDeferredValue, useEffect, useMemo, useState } from "react";
 import { Few, Panel, Part, TILE, Words } from "@/components/controls";
@@ -75,17 +75,27 @@ export function Pictures({ where, onWhere, onPick }: { where: Where; onWhere: (w
   );
 }
 
+const READY_PAGE = 24;
+
 /** Whole posts to begin with. */
 export function Ready({ onPick, onCreate }: { onPick: (md: string) => void; onCreate: () => void }) {
   const [search, setSearch] = useState("");
-  const shown = templatesFor(search);
+  const [genre, setGenre] = useState("");
+  const [shownCount, setShownCount] = useState(READY_PAGE);
+  const all = templatesFor(search, { genre });
+  const shown = all.slice(0, shownCount);
+  const chip = (active: boolean) => `shrink-0 rounded-full border px-2.5 py-1 text-xs font-medium outline-none transition focus-visible:ring-2 focus-visible:ring-ring ${active ? "border-foreground bg-foreground text-background" : "bg-muted/40 text-muted-foreground hover:text-foreground"}`;
   return (
     <div className="h-[60dvh] overflow-y-auto p-3 lg:h-auto lg:min-h-0 lg:flex-1">
       <button type="button" onClick={onCreate} className="mb-3 flex w-full items-center gap-3 rounded-xl bg-field p-3.5 text-left text-white outline-none hover:bg-field/90 focus-visible:ring-3 focus-visible:ring-ring"><Sparkles className="size-5 shrink-0" /><span><span className="block text-sm font-semibold">From a blog post or an idea</span><span className="block text-xs text-white/85">Paste it, and it becomes images. Or ask your AI.</span></span></button>
-      <label className="mb-3 flex h-10 items-center gap-2 rounded-lg border bg-muted/40 px-3 focus-within:ring-2 focus-within:ring-ring">
+      <label className="mb-2 flex h-10 items-center gap-2 rounded-lg border bg-muted/40 px-3 focus-within:ring-2 focus-within:ring-ring">
         <Search className="size-4 shrink-0 text-muted-foreground" />
-        <input type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Problem, genre or size" aria-label="Find a design" className="min-w-0 flex-1 bg-transparent text-sm outline-none" />
+        <input type="search" value={search} onChange={(e) => { setSearch(e.target.value); setShownCount(READY_PAGE); }} placeholder="Problem, genre or size" aria-label="Find a design" className="min-w-0 flex-1 bg-transparent text-sm outline-none" />
       </label>
+      <div className="mb-3 flex gap-1.5 overflow-x-auto pb-1" role="group" aria-label="Filter by genre">
+        <button type="button" aria-pressed={!genre} onClick={() => { setGenre(""); setShownCount(READY_PAGE); }} className={chip(!genre)}>All</button>
+        {GENRES.map((g) => <button key={g} type="button" aria-pressed={genre === g} onClick={() => { setGenre(g); setShownCount(READY_PAGE); }} className={chip(genre === g)}>{g}</button>)}
+      </div>
       {!shown.length && <p className="text-sm text-muted-foreground">No designs found. Try another search.</p>}
       <ul className="grid grid-cols-2 gap-2.5">{shown.map((e) => (
         <li key={e.id} className="min-w-0"><button type="button" title={e.about} onClick={() => onPick(e.md)} className="h-full w-full overflow-hidden rounded-lg border bg-card text-left outline-none transition hover:border-foreground/40 focus-visible:ring-2 focus-visible:ring-ring">
@@ -98,7 +108,12 @@ export function Ready({ onPick, onCreate }: { onPick: (md: string) => void; onCr
           </span>
         </button></li>
       ))}</ul>
-      <p className="mt-3 text-xs text-muted-foreground">A design takes the place of what you have now. Undo brings it back.</p>
+      {shown.length < all.length && (
+        <div className="mt-3 flex justify-center">
+          <button type="button" onClick={() => setShownCount((n) => n + READY_PAGE)} className="rounded-lg border px-3 py-1.5 text-xs font-medium hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring">Show more ({all.length - shown.length} left)</button>
+        </div>
+      )}
+      <p className="mt-3 text-xs text-muted-foreground">Showing {shown.length} of {all.length}. A design takes the place of what you have now. Undo brings it back.</p>
     </div>
   );
 }

@@ -4,7 +4,7 @@ version: 1
 title: Stop SQL injection in Node.js
 format: tall
 theme: dark
-accent: "#dc2626"
+accent: "#be123c"
 transition: cut
 voice: am_michael
 music: none

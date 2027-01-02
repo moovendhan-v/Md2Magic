@@ -18,11 +18,18 @@ export const TOOLS: Tool[] = [
   { name: "find_layout", description: "Find the layouts that fit what an image should show. Each comes with an example that you can change.", args: { words: "What the image shows, such as: before and after" }, needs: ["words"], run: (a) => shown(layouts(a.words).slice(0, 4)) },
   {
     name: "find_image_template",
-    description: "Choose a complete image post or carousel by the problem to solve. Compare titles, use cases and theme settings, then call get_image_template with the best id.",
-    args: { words: "Situation and desired result, e.g. a Playwright test fails intermittently in CI. Omit to browse all templates." },
-    run: ({ words = "" }) => {
-      const hits = templatesFor(words);
-      return JSON.stringify((words.trim() ? hits.slice(0, 4) : hits).map(({ id, title, genre, about, look }) => ({ id, title, genre, description: about, look })));
+    description: "Choose a complete image post or carousel by the problem to solve. Compare titles, use cases and theme settings, then call get_image_template with the best id. Supports optional genre filtering and limit/offset pagination for large libraries.",
+    args: {
+      words: "Situation and desired result, e.g. a Playwright test fails intermittently in CI. Omit to browse templates.",
+      genre: "Optional genre filter (case-insensitive), e.g. Cloud, Backend, DevOps, Security, Engineering.",
+      limit: "Optional max number of results to return (e.g. 20).",
+      offset: "Optional number of results to skip for pagination (default 0).",
+    },
+    run: ({ words = "", genre, limit, offset }) => {
+      const lim = limit !== undefined && /^\d+$/.test(limit) ? Number(limit) : words.trim() ? 4 : undefined;
+      const off = offset !== undefined && /^\d+$/.test(offset) ? Number(offset) : 0;
+      const hits = templatesFor(words, { genre, limit: lim, offset: off });
+      return JSON.stringify(hits.map(({ id, title, genre: g, about, look }) => ({ id, title, genre: g, description: about, look })));
     },
   },
   {
