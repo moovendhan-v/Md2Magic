@@ -1,4 +1,240 @@
 {
+  "APIs/api-breaking-change-rules": {
+    "about": "Add optional fields freely; never rename, remove, or tighten existing response fields silently.",
+    "like": "breaking API change;OpenAPI diff;versioning"
+  },
+  "APIs/api-bulk-endpoints": {
+    "about": "Cap batch sizes strictly and respond with structured per-item success and error statuses.",
+    "like": "bulk API;batch endpoint;REST design"
+  },
+  "APIs/api-contract-testing": {
+    "about": "Run consumer-driven contract tests so microservice API mismatches fail in CI, not production.",
+    "like": "contract testing;Pact;microservices CI"
+  },
+  "APIs/api-date-iso8601": {
+    "about": "Emit standard ISO 8601 strings ending in Z for every timestamp across API responses.",
+    "like": "ISO 8601;UTC timestamp;JSON API"
+  },
+  "APIs/api-deprecation-sunset-headers": {
+    "about": "Send RFC Deprecation and Sunset headers so automated clients notice before old routes vanish.",
+    "like": "Sunset header;Deprecation header;API lifecycle"
+  },
+  "APIs/api-etag-conditional-get": {
+    "about": "Return an ETag hash on GET responses so clients receive tiny 304 Not Modified replies.",
+    "like": "ETag;If-None-Match;304 Not Modified;HTTP"
+  },
+  "APIs/api-field-expansion": {
+    "about": "Support ?include=author to avoid both over-fetching giant blobs and chatty extra calls.",
+    "like": "API include expand;over-fetching;REST"
+  },
+  "APIs/api-filtering-sorting": {
+    "about": "Validate filter operators and map sort names through an explicit whitelist dictionary.",
+    "like": "API filtering;sort allow-list;REST"
+  },
+  "APIs/api-graphql-depth-limit": {
+    "about": "Prevent deeply nested circular queries from exhausting CPU and database connections.",
+    "like": "GraphQL depthLimit;query complexity;security"
+  },
+  "APIs/api-graphql-errors-design": {
+    "about": "Return typed union results for validation or business rules so clients handle them cleanly.",
+    "like": "GraphQL error union;schema design;API"
+  },
+  "APIs/api-grpc-deadlines": {
+    "about": "Set explicit deadlines on every gRPC call so wasted work stops across the whole call tree.",
+    "like": "gRPC deadline;timeout;microservices"
+  },
+  "APIs/api-grpc-proto-evolution": {
+    "about": "Mark retired fields reserved so older and newer binaries never misread wire bytes.",
+    "like": "Protobuf;reserved field;gRPC backward compat"
+  },
+  "APIs/api-health-vs-ready": {
+    "about": "Keep /livez lightweight for process health and /readyz checking essential downstream connections.",
+    "like": "livez readyz;health check;Kubernetes API"
+  },
+  "APIs/api-http-compression": {
+    "about": "Negotiate Brotli or Gzip at your CDN or reverse proxy while skipping tiny responses.",
+    "like": "Brotli;Gzip;HTTP compression;API speed"
+  },
+  "APIs/api-idempotent-put-delete": {
+    "about": "Ensure repeating the same PUT or DELETE leaves server state identical every single time.",
+    "like": "HTTP idempotency;PUT DELETE;REST semantics"
+  },
+  "APIs/api-json-payload-limits": {
+    "about": "Configure tight per-route body size limits so abusive payloads fail fast with 413.",
+    "like": "body limit;413 Payload Too Large;Express security"
+  },
+  "APIs/api-keep-alive-pooling": {
+    "about": "Reuse pooled HTTP connections across external API calls instead of opening fresh sockets each time.",
+    "like": "HTTP keep-alive;connection pool;TLS latency"
+  },
+  "APIs/api-long-running-202": {
+    "about": "Return 202 Accepted immediately with a job status URL instead of holding sockets open for minutes.",
+    "like": "202 Accepted;async API;Location header"
+  },
+  "APIs/api-openapi-contract-first": {
+    "about": "Write the OpenAPI YAML before coding controllers so frontend and backend build in parallel.",
+    "like": "OpenAPI contract-first;Swagger;API design"
+  },
+  "APIs/api-query-method-guide": {
+    "about": "Use safe idempotent search semantics when complex filters outgrow URL query string length.",
+    "like": "HTTP QUERY;RFC 10008;search API"
+  },
+  "APIs/api-request-id-header": {
+    "about": "Accept or generate a request ID at ingress, echo it in responses, and attach it to every log line.",
+    "like": "X-Request-Id;correlation ID;debugging API"
+  },
+  "APIs/api-request-validation-zod": {
+    "about": "Parse body, params, and query strings with strict schemas and return clear 400 field errors.",
+    "like": "Zod validation;API security;TypeScript"
+  },
+  "APIs/api-rest-naming-rules": {
+    "about": "Keep endpoint paths consistent so developers guess your API accurately without reading every doc.",
+    "like": "REST URL naming;API conventions;plural nouns"
+  },
+  "APIs/api-rfc9457-problem-details": {
+    "about": "Return consistent type, title, status, detail, and instance fields on every error response.",
+    "like": "RFC 9457;Problem Details;API error format"
+  },
+  "APIs/api-sdk-generation": {
+    "about": "Run OpenAPI codegen in CI to keep TypeScript and Python API clients strictly in sync.",
+    "like": "openapi-typescript;SDK codegen;TypeScript API"
+  },
+  "APIs/api-strict-cors-config": {
+    "about": "Never expose privileged admin APIs broadly to browsers; keep origins explicit and minimal.",
+    "like": "CORS Vary Origin;API security;REST"
+  },
+  "APIs/api-timeouts-everywhere": {
+    "about": "Pass AbortSignal.timeout on every fetch call because defaults often wait far too long.",
+    "like": "AbortSignal.timeout;fetch timeout;Node.js"
+  },
+  "APIs/api-versioning-strategies": {
+    "about": "Compare path versioning (/v1), header versioning, and additive evolvable contracts.",
+    "like": "API versioning;URL vs header;REST"
+  },
+  "APIs/api-webhook-retries": {
+    "about": "Retry non-2xx webhook targets with exponential backoff and include a stable id for deduplication.",
+    "like": "outbound webhooks;retry backoff;HMAC"
+  },
+  "AWS/aws-alb-sticky-sessions": {
+    "about": "Avoid sticky sessions for stateless APIs and understand cookie stickiness when legacy apps need it.",
+    "like": "ALB sticky sessions;load balancing;stateless;ECS"
+  },
+  "AWS/aws-api-gateway-throttling": {
+    "about": "Configure rate and burst limits per API Gateway stage and usage plan to prevent runaway cost.",
+    "like": "API Gateway throttling;burst limit;usage plan;AWS"
+  },
+  "AWS/aws-cloudformation-drift": {
+    "about": "Run drift detection regularly to spot security groups or IAM rules edited outside templates.",
+    "like": "CloudFormation drift;IaC;AWS DevOps"
+  },
+  "AWS/aws-cloudtrail-audit-setup": {
+    "about": "Enable an organization CloudTrail trail writing encrypted, immutable logs to a central S3 bucket.",
+    "like": "CloudTrail;audit log;AWS security;compliance"
+  },
+  "AWS/aws-cloudwatch-logs-insights": {
+    "about": "Query structured JSON logs across Lambda and ECS using fast CloudWatch Logs Insights filters.",
+    "like": "CloudWatch Logs Insights;AWS logs;JSON query"
+  },
+  "AWS/aws-cognito-hosted-ui": {
+    "about": "Set safe defaults on Amazon Cognito user pools with SRP auth, optional MFA, and short access tokens.",
+    "like": "Cognito;AWS auth;user pool;MFA"
+  },
+  "AWS/aws-cost-explorer-tags": {
+    "about": "Apply mandatory Environment, Service, and Owner tags so Cost Explorer shows who spends what.",
+    "like": "AWS cost tags;FinOps;Cost Explorer;default_tags"
+  },
+  "AWS/aws-dynamodb-streams-cdc": {
+    "about": "Trigger search indexing or analytics updates reliably whenever items change in DynamoDB.",
+    "like": "DynamoDB Streams;CDC;event-driven;AWS"
+  },
+  "AWS/aws-dynamodb-ttl-expiry": {
+    "about": "Enable DynamoDB Time to Live on an epoch attribute so expired items purge automatically.",
+    "like": "DynamoDB TTL;auto expire;NoSQL;AWS"
+  },
+  "AWS/aws-ecr-image-scanning": {
+    "about": "Enable Amazon ECR enhanced scanning and immutable image tags to keep vulnerable images out of prod.",
+    "like": "ECR scanning;immutable tags;container security;AWS"
+  },
+  "AWS/aws-ecs-exec-debugging": {
+    "about": "Use ECS Exec with IAM permissions to open an interactive shell in a failing Fargate task.",
+    "like": "ECS Exec;Fargate debugging;AWS containers"
+  },
+  "AWS/aws-eventbridge-scheduler": {
+    "about": "Trigger Lambda, SQS, or ECS tasks reliably with timezone-aware EventBridge Scheduler rules.",
+    "like": "EventBridge Scheduler;cron;serverless;AWS"
+  },
+  "AWS/aws-guardduty-findings": {
+    "about": "Enable GuardDuty to analyze CloudTrail, VPC Flow, and DNS logs for anomalous behavior.",
+    "like": "GuardDuty;threat detection;AWS security;SIEM"
+  },
+  "AWS/aws-kms-envelope-encryption": {
+    "about": "Use KMS-generated data keys to encrypt payloads locally while keeping master keys protected.",
+    "like": "KMS;envelope encryption;data key;AWS security"
+  },
+  "AWS/aws-lambda-powertools": {
+    "about": "Use Lambda Powertools to standardize observability and idempotency across serverless handlers.",
+    "like": "Lambda Powertools;serverless observability;AWS"
+  },
+  "AWS/aws-privatelink-endpoints": {
+    "about": "Keep AWS service traffic on the private AWS network using Gateway and Interface VPC Endpoints.",
+    "like": "PrivateLink;VPC endpoint;NAT cost;private AWS"
+  },
+  "AWS/aws-rds-blue-green-upgrades": {
+    "about": "Clone production RDS into a green staging environment, validate upgrades, and switch over cleanly.",
+    "like": "RDS blue-green;Postgres upgrade;AWS database"
+  },
+  "AWS/aws-rds-multi-az-vs-replicas": {
+    "about": "Understand automatic failover with Multi-AZ standby versus asynchronous scaling with read replicas.",
+    "like": "RDS Multi-AZ;read replica;failover;PostgreSQL AWS"
+  },
+  "AWS/aws-route53-health-checks": {
+    "about": "Configure HTTPS health checks in Route 53 that point at a deep readiness endpoint.",
+    "like": "Route 53 health check;failover;AWS DR"
+  },
+  "AWS/aws-s3-lifecycle-tiers": {
+    "about": "Move aging logs and backups from S3 Standard into Infrequent Access and Glacier automatically.",
+    "like": "S3 lifecycle;Glacier;storage cost;FinOps AWS"
+  },
+  "AWS/aws-s3-object-lock": {
+    "about": "Protect database backups from accidental or malicious deletion using S3 Object Lock.",
+    "like": "S3 Object Lock;WORM;immutable backup;ransomware"
+  },
+  "AWS/aws-s3-replication-crr": {
+    "about": "Replicate versioned S3 objects asynchronously to a backup region for disaster recovery.",
+    "like": "S3 CRR;cross-region replication;disaster recovery;AWS"
+  },
+  "AWS/aws-savings-plans-basics": {
+    "about": "Commit baseline usage to flexible Compute Savings Plans while keeping spikes on On-Demand or Spot.",
+    "like": "Savings Plans;FinOps;AWS billing;compute discount"
+  },
+  "AWS/aws-ses-deliverability": {
+    "about": "Configure Amazon SES domain verification, DKIM signing, and bounce handling before sending mail.",
+    "like": "AWS SES;SPF;DKIM;DMARC;email deliverability"
+  },
+  "AWS/aws-sns-message-filtering": {
+    "about": "Use SNS filter policies so downstream queues skip irrelevant events without waking Lambda.",
+    "like": "SNS filter policy;fan-out;event filtering;AWS"
+  },
+  "AWS/aws-spot-instance-interruption": {
+    "about": "Listen for the two-minute Spot interruption warning to cordon nodes and flush queued work cleanly.",
+    "like": "EC2 Spot;interruption notice;AWS FinOps;batch"
+  },
+  "AWS/aws-ssm-session-manager": {
+    "about": "Connect to private EC2 instances through AWS Systems Manager with IAM auth and full session logs.",
+    "like": "SSM Session Manager;no SSH;port 22;AWS"
+  },
+  "AWS/aws-step-functions-retries": {
+    "about": "Coordinate payment, email, and rollback tasks in AWS Step Functions with built-in retry handling.",
+    "like": "Step Functions;orchestration;saga;AWS workflows"
+  },
+  "AWS/aws-vpc-peering-vs-tgw": {
+    "about": "Compare point-to-point VPC Peering with hub-and-spoke Transit Gateway for scaling AWS accounts.",
+    "like": "VPC peering;Transit Gateway;multi-VPC;AWS networking"
+  },
+  "AWS/aws-waf-rate-rules": {
+    "about": "Block abusive IPs automatically using AWS WAF rate-based rules attached to CloudFront or ALB.",
+    "like": "AWS WAF;rate limit;DDoS;ALB security"
+  },
   "Art/print-studio": {
     "about": "Run a craft workshop with a materials checklist, a technique demonstration and two results to compare."
   },
@@ -73,9 +309,117 @@
   "Coding/bug-fix": {
     "about": "Explain why a JavaScript default overwrites zero and verify the fix with edge-case assertions."
   },
+  "Databases/db-read-your-writes": {
+    "about": "Prevent users from seeing stale saves on read replicas by pinning post-write reads to the primary.",
+    "like": "read after write;replica lag;consistency"
+  },
   "Databases/dynamodb-single-table-keys": {
     "about": "Model one-to-many access patterns in DynamoDB using composite partition and sort keys instead of scans.",
     "like": "DynamoDB keys; PK SK; single table design; partition key; sort key; NoSQL modeling; AWS"
+  },
+  "Databases/mysql-utf8mb4": {
+    "about": "Use utf8mb4 character sets instead of legacy 3-byte utf8 to support every Unicode character.",
+    "like": "MySQL utf8mb4;emoji bug;collation"
+  },
+  "Databases/pg-advisory-locks": {
+    "about": "Use pg_try_advisory_lock to prevent duplicate scheduled jobs without adding Redis.",
+    "like": "advisory lock;pg_try_advisory_lock;Postgres"
+  },
+  "Databases/pg-backup-restore-drill": {
+    "about": "Schedule automated backup restores into a throwaway database and verify row counts and checksums.",
+    "like": "pg_restore;backup drill;RPO RTO;Postgres"
+  },
+  "Databases/pg-brin-timeseries": {
+    "about": "Use BRIN indexes on append-only time-series tables where physical row order matches timestamps.",
+    "like": "BRIN index;time-series;audit logs;Postgres"
+  },
+  "Databases/pg-composite-index-order": {
+    "about": "Put equality predicates before range columns so PostgreSQL uses every key in a composite index.",
+    "like": "composite index;B-tree order;equality range;Postgres"
+  },
+  "Databases/pg-covering-index-include": {
+    "about": "Add extra selected columns in INCLUDE so Postgres answers hot queries straight from the index.",
+    "like": "INCLUDE index;covering index;Index Only Scan;Postgres"
+  },
+  "Databases/pg-create-index-concurrently": {
+    "about": "Create and drop large PostgreSQL indexes without holding write locks on active tables.",
+    "like": "CREATE INDEX CONCURRENTLY;zero lock;Postgres"
+  },
+  "Databases/pg-ctes-materialized": {
+    "about": "Use AS NOT MATERIALIZED when you want predicates pushed inside a readable WITH query.",
+    "like": "CTE materialized;WITH query;PostgreSQL"
+  },
+  "Databases/pg-deadlock-prevention": {
+    "about": "Stop mutual lock cycles by sorting updated row IDs consistently before running updates.",
+    "like": "deadlock;40P01;FOR UPDATE;Postgres"
+  },
+  "Databases/pg-explain-buffers": {
+    "about": "Always add BUFFERS to EXPLAIN ANALYZE so cache warmth never disguises an expensive query.",
+    "like": "EXPLAIN ANALYZE BUFFERS;shared hit;query tuning"
+  },
+  "Databases/pg-foreign-key-indexes": {
+    "about": "PostgreSQL does not auto-index foreign keys — index them manually to speed joins and deletes.",
+    "like": "foreign key index;Postgres;slow delete"
+  },
+  "Databases/pg-gin-jsonb-index": {
+    "about": "Create a GIN index on JSONB columns queried with containment operators like @>.",
+    "like": "GIN index;JSONB;jsonb_path_ops;Postgres"
+  },
+  "Databases/pg-key-value-eav-antipattern": {
+    "about": "Skip fragile key-value EAV schemas that force ugly self-joins and break database types.",
+    "like": "EAV anti-pattern;JSONB;schema design;SQL"
+  },
+  "Databases/pg-not-null-constraint": {
+    "about": "Validate nulls asynchronously using a NOT VALID check constraint before setting NOT NULL.",
+    "like": "NOT VALID;NOT NULL migration;Postgres lock"
+  },
+  "Databases/pg-numeric-for-money": {
+    "about": "Eliminate rounding bugs like 0.1 + 0.2 by storing currency amounts in BIGINT cents or NUMERIC.",
+    "like": "money SQL;NUMERIC;BIGINT cents;float bug"
+  },
+  "Databases/pg-partition-by-month": {
+    "about": "Use declarative range partitioning on created_at so old partitions detach in milliseconds.",
+    "like": "table partitioning;RANGE;PostgreSQL"
+  },
+  "Databases/pg-returning-clause": {
+    "about": "Append RETURNING to INSERT, UPDATE, or DELETE instead of issuing a follow-up SELECT.",
+    "like": "RETURNING;PostgreSQL;atomic update"
+  },
+  "Databases/pg-row-level-security": {
+    "about": "Use Row-Level Security policies as a safety net so missing WHERE tenant_id clauses never leak data.",
+    "like": "Row Level Security;RLS;multi-tenant;Postgres"
+  },
+  "Databases/pg-skip-locked-queue": {
+    "about": "Use FOR UPDATE SKIP LOCKED when polling a small Postgres jobs table concurrently.",
+    "like": "SKIP LOCKED;Postgres queue;FOR UPDATE"
+  },
+  "Databases/pg-soft-deletes-tradeoffs": {
+    "about": "Keep unique constraints working with partial indexes when using soft deletes, or move old rows out.",
+    "like": "soft delete;deleted_at;unique index;Postgres"
+  },
+  "Databases/pg-stat-statements": {
+    "about": "Enable pg_stat_statements to spot small frequent queries consuming the most CPU overall.",
+    "like": "pg_stat_statements;slow query;Postgres tuning"
+  },
+  "Databases/pg-statement-timeout": {
+    "about": "Apply sane statement and lock timeouts per application role so bad queries fail fast.",
+    "like": "statement_timeout;lock_timeout;Postgres"
+  },
+  "Databases/pg-timestamptz-always": {
+    "about": "Store UTC instants in TIMESTAMPTZ and format local time zones only at the presentation edge.",
+    "like": "TIMESTAMPTZ;timezone bug;PostgreSQL"
+  },
+  "Databases/pg-upsert-on-conflict": {
+    "about": "Use INSERT ... ON CONFLICT DO UPDATE so concurrent writers stay race-free.",
+    "like": "ON CONFLICT;UPSERT;PostgreSQL;race condition"
+  },
+  "Databases/pg-uuid-v7-keys": {
+    "about": "Use time-sorted UUIDv7 or BIGSERIAL keys for high-insert PostgreSQL primary keys.",
+    "like": "UUIDv7;UUIDv4;B-tree fragmentation;primary key"
+  },
+  "Databases/pg-window-functions": {
+    "about": "Replace correlated subqueries with ROW_NUMBER and PARTITION BY for readable analytics SQL.",
+    "like": "window function;ROW_NUMBER;PARTITION BY;SQL"
   },
   "Databases/postgres-connection-pooling": {
     "about": "Prevent too-many-connections outages in PostgreSQL by routing serverless and app pools through PgBouncer.",
@@ -93,9 +437,77 @@
     "about": "Coordinate short-lived jobs across workers with Redis SET NX EX and a unique token checked on release.",
     "like": "Redis distributed lock; SET NX EX; Lua unlock; cron lock; duplicate job; concurrency"
   },
+  "Databases/sql-count-estimates": {
+    "about": "Use pg_class reltuples estimates when users only need an approximate total row count.",
+    "like": "COUNT(*);reltuples;Postgres performance"
+  },
   "DevOps/blue-green-deployments": {
     "about": "Ship new releases with instant rollback by running identical blue and green environments behind a load balancer.",
     "like": "blue-green deployment; zero downtime deploy; instant rollback; load balancer switch; DevOps"
+  },
+  "DevOps/devops-artifact-promotion": {
+    "about": "Build once, tag by immutable commit SHA, test in staging, and promote the exact same image to prod.",
+    "like": "build once deploy many;artifact promotion;CI/CD"
+  },
+  "DevOps/devops-branch-protection": {
+    "about": "Require passing tests, code review approval, and linear up-to-date branches on main.",
+    "like": "branch protection;GitHub;CI gates"
+  },
+  "DevOps/devops-canary-rollout": {
+    "about": "Shift a small slice of live traffic to the new version, watch errors and latency, then promote.",
+    "like": "canary deployment;progressive delivery;rollback"
+  },
+  "DevOps/devops-codeowners": {
+    "about": "Add a .github/CODEOWNERS file so sensitive directories auto-request the right team on PRs.",
+    "like": "CODEOWNERS;GitHub PR review;ownership"
+  },
+  "DevOps/devops-disaster-recovery-rpo-rto": {
+    "about": "Agree how much data loss (RPO) and downtime (RTO) a service tolerates before designing DR.",
+    "like": "RPO RTO;disaster recovery;DR"
+  },
+  "DevOps/devops-gha-matrix-builds": {
+    "about": "Define a GitHub Actions strategy.matrix to test OS and runtime combos simultaneously.",
+    "like": "GitHub Actions matrix;CI parallel"
+  },
+  "DevOps/devops-gha-path-filters": {
+    "about": "Avoid running full Docker and database tests when a pull request only edits Markdown docs.",
+    "like": "GitHub Actions paths-ignore;CI speed"
+  },
+  "DevOps/devops-git-bisect": {
+    "about": "Use git bisect with an automated test command to locate regressions effortlessly.",
+    "like": "git bisect;regression;debugging git"
+  },
+  "DevOps/devops-git-reflog": {
+    "about": "Check git reflog to jump back to any commit SHA Git touched in the last thirty days.",
+    "like": "git reflog;recover commit;reset hard"
+  },
+  "DevOps/devops-git-worktree": {
+    "about": "Check out a second branch into a sibling folder sharing the same Git history and objects.",
+    "like": "git worktree;hotfix;productivity"
+  },
+  "DevOps/devops-oncall-handoff": {
+    "about": "End every rotation with a 15-minute review of pages fired, noisy alerts deleted, and open risks.",
+    "like": "on-call handoff;SRE;alert fatigue"
+  },
+  "DevOps/devops-pr-description": {
+    "about": "Give reviewers the goal, key trade-offs, rollback plan, and proof of verification up front.",
+    "like": "PR template;code review;engineering"
+  },
+  "DevOps/devops-renovate-grouping": {
+    "about": "Group related npm or Docker patch updates so CI runs once and reviewers stay happy.",
+    "like": "Renovate;Dependabot;dependency noise"
+  },
+  "DevOps/devops-runbook-as-code": {
+    "about": "Store concise runbooks right in the repo with exact commands, checks, and escalation contacts.",
+    "like": "incident runbook;on-call;SRE"
+  },
+  "DevOps/devops-semantic-releases": {
+    "about": "Generate tags, changelogs, and release notes straight from merged PRs in CI.",
+    "like": "semantic-release;automated changelog;DevOps"
+  },
+  "DevOps/devops-trunk-based-dev": {
+    "about": "Merge small, reversible commits behind feature flags to eliminate painful merge conflicts.",
+    "like": "trunk-based development;small PRs;CI/CD"
   },
   "DevOps/feature-flags-rollout": {
     "about": "Decouple code deployment from feature launch using percentage rollouts and kill switches.",
@@ -120,6 +532,110 @@
   "DevOps/zero-downtime-migrations": {
     "about": "Change production database schemas safely with the four-deploy expand and contract workflow.",
     "like": "database migration; drop column safely; dual write; backfill; schema change; zero downtime"
+  },
+  "Docker/docker-alpine-vs-slim": {
+    "about": "Know when musl-based Alpine shines and when glibc-based Debian Slim prevents subtle Python bugs.",
+    "like": "Alpine vs slim;musl;glibc;Docker base image"
+  },
+  "Docker/docker-buildkit-secrets": {
+    "about": "Use BuildKit --mount=type=secret so registry tokens never persist inside Docker image history.",
+    "like": "BuildKit secret;private npm;Docker history;security"
+  },
+  "Docker/docker-buildx-multiarch": {
+    "about": "Publish one manifest supporting both linux/amd64 and linux/arm64 using Docker Buildx.",
+    "like": "buildx;multi-arch;arm64;amd64;Docker"
+  },
+  "Docker/docker-cache-mounts": {
+    "about": "Mount persistent package caches during Docker builds without copying cache bytes into the image.",
+    "like": "BuildKit cache mount;Docker speed;npm cache"
+  },
+  "Docker/docker-combine-run-layers": {
+    "about": "Chain apt-get install and cache cleanup inside a single RUN instruction so junk never commits.",
+    "like": "Docker RUN layer;apt-get cleanup;image size"
+  },
+  "Docker/docker-compose-healthchecks": {
+    "about": "Replace naive depends_on with service_healthy conditions so containers stop crashing on boot.",
+    "like": "docker-compose;healthcheck;service_healthy;pg_isready"
+  },
+  "Docker/docker-compose-watch": {
+    "about": "Use Docker Compose watch mode to hot-reload source files without rebuilding the whole image.",
+    "like": "compose watch;Docker dev;hot reload"
+  },
+  "Docker/docker-copy-vs-add": {
+    "about": "Use COPY for local files and reserve ADD only when you explicitly need tar extraction.",
+    "like": "COPY vs ADD;Dockerfile best practices"
+  },
+  "Docker/docker-cosign-signing": {
+    "about": "Sign built images keylessly via GitHub OIDC and Cosign so registries reject tampered tags.",
+    "like": "Cosign;Sigstore;image signing;supply chain"
+  },
+  "Docker/docker-distroless-images": {
+    "about": "Run compiled apps on Google Distroless base images to shrink size and eliminate shell exploits.",
+    "like": "distroless;Docker security;minimal container"
+  },
+  "Docker/docker-env-file-handling": {
+    "about": "Use env_file or orchestrator secrets at startup instead of hardcoding values inside Dockerfiles.",
+    "like": "Docker env;runtime config;12-factor app"
+  },
+  "Docker/docker-exec-vs-attach": {
+    "about": "Always use docker exec to open a debugging shell; docker attach hijacks the main process stream.",
+    "like": "docker exec;docker attach;debugging"
+  },
+  "Docker/docker-ignore-secrets": {
+    "about": "Create a strict .dockerignore file before building so local keys never bake into image layers.",
+    "like": ".dockerignore;Docker security;.env leak;build context"
+  },
+  "Docker/docker-layer-inspect-dive": {
+    "about": "Use docker history to pinpoint oversized layers before guessing how to slim an image.",
+    "like": "docker history;layer size;slim container"
+  },
+  "Docker/docker-log-rotation": {
+    "about": "Configure json-file max-size and max-file globally so long-running containers never eat 100% disk.",
+    "like": "Docker log rotation;max-size;disk full"
+  },
+  "Docker/docker-memory-cpu-caps": {
+    "about": "Pass --memory and --cpus flags to docker run when testing heavy services locally.",
+    "like": "Docker memory limit;CPU limit;local testing"
+  },
+  "Docker/docker-network-modes": {
+    "about": "Use custom bridge networks so containers resolve each other by service name with automatic DNS.",
+    "like": "Docker networking;bridge network;container DNS"
+  },
+  "Docker/docker-non-root-user": {
+    "about": "Create or reuse an unprivileged user inside every Dockerfile instead of defaulting to UID 0.",
+    "like": "Docker non-root;USER directive;container security"
+  },
+  "Docker/docker-pin-digests": {
+    "about": "Lock production base images to exact SHA256 digests instead of mutable tags like node:22.",
+    "like": "Docker digest;SHA256;reproducible build;supply chain"
+  },
+  "Docker/docker-prune-safely": {
+    "about": "Remove unused containers, networks, and build cache without accidentally deleting live volumes.",
+    "like": "docker prune;disk cleanup;docker system df"
+  },
+  "Docker/docker-read-only-mode": {
+    "about": "Combine --read-only with --tmpfs /tmp to harden standalone services against runtime writes.",
+    "like": "Docker read-only;tmpfs;hardening"
+  },
+  "Docker/docker-restart-policies": {
+    "about": "Set explicit restart policies on standalone containers so crashes recover without infinite loops.",
+    "like": "Docker restart policy;unless-stopped;reliability"
+  },
+  "Docker/docker-sbom-generation": {
+    "about": "Create a Software Bill of Materials on every release so you can answer CVE questions in seconds.",
+    "like": "SBOM;SPDX;container security;supply chain"
+  },
+  "Docker/docker-scout-cve": {
+    "about": "Inspect image layers and base OS packages for known CVEs before pushing to production registries.",
+    "like": "Docker Scout;CVE scan;vulnerability;container"
+  },
+  "Docker/docker-signal-tini": {
+    "about": "Avoid shell-form CMD so SIGTERM reaches your Node or Python process instead of hanging 10 seconds.",
+    "like": "PID 1;SIGTERM;tini;exec form CMD;Docker"
+  },
+  "Docker/docker-volumes-vs-binds": {
+    "about": "Pick named volumes for database state and bind mounts for host source files during development.",
+    "like": "Docker volume;bind mount;persistence"
   },
   "Engineering/api-migration": {
     "about": "Migrate clients to a renamed API field while keeping the old response working during the transition.",
@@ -154,11 +670,831 @@
   "Food/recipe": {
     "about": "Teach a recipe with measured ingredients, prep steps and a bottom-to-top assembly sequence."
   },
+  "Frontend/fe-aspect-ratio-cls": {
+    "about": "Set aspect-ratio on cards and video embeds so text never jumps while media downloads.",
+    "like": "aspect-ratio;CLS;object-fit;CSS"
+  },
+  "Frontend/fe-css-clamp-type": {
+    "about": "Use clamp(min, preferred, max) so headings look crisp on phones, tablets, and wide monitors.",
+    "like": "CSS clamp;fluid typography;responsive"
+  },
+  "Frontend/fe-css-grid-vs-flex": {
+    "about": "Stop fighting margin hacks — let Grid handle page tracks and Flexbox handle bars and items.",
+    "like": "CSS Grid vs Flexbox;responsive layout"
+  },
+  "Frontend/fe-dark-mode-no-flash": {
+    "about": "Set data-theme on <html> before CSS paints so dark-mode visitors never get blinded by a white flash.",
+    "like": "dark mode flash;FOUC;theme script"
+  },
+  "Frontend/fe-defer-preload-lcp": {
+    "about": "Load critical LCP assets eagerly with fetchpriority=high and keep non-essential scripts deferred.",
+    "like": "fetchpriority;defer;LCP;web performance"
+  },
+  "Frontend/fe-dvh-mobile-height": {
+    "about": "Replace 100vh with 100dvh (dynamic viewport height) on full-screen app shells and modals.",
+    "like": "100dvh vs 100vh;mobile CSS;viewport"
+  },
+  "Frontend/fe-focus-visible-css": {
+    "about": "Never remove outline: none globally — style crisp :focus-visible indicators instead.",
+    "like": "focus-visible;outline none;a11y CSS"
+  },
+  "Frontend/fe-form-validation-ux": {
+    "about": "Validate on submit or blur (not every keystroke) and link error text right to the input.",
+    "like": "form validation UX;aria-describedby;a11y"
+  },
+  "Frontend/fe-intersection-observer": {
+    "about": "Trigger lazy images or reveal effects cleanly without firing math on every scroll pixel.",
+    "like": "IntersectionObserver;scroll perf;lazy load"
+  },
+  "Frontend/fe-localstorage-limits": {
+    "about": "Keep localStorage strictly for tiny non-sensitive UI preferences like theme or sidebar width.",
+    "like": "localStorage security;theme;XSS"
+  },
+  "Frontend/fe-overflow-wrap": {
+    "about": "Fix horizontal overflow caused by long tokens, code paths, or URLs inside narrow flex/grid items.",
+    "like": "overflow-wrap;min-w-0;CSS overflow"
+  },
+  "Frontend/fe-prefers-reduced-motion": {
+    "about": "Disable jarring parallax and bounce effects automatically when users enable reduced motion.",
+    "like": "prefers-reduced-motion;CSS a11y;animation"
+  },
+  "Frontend/fe-semantic-html": {
+    "about": "Wrap pages in header, nav, main, article, section, and footer elements instead of nested divs.",
+    "like": "semantic HTML;landmarks;SEO;a11y"
+  },
+  "Frontend/fe-webp-avif-images": {
+    "about": "Export hero photos as WebP or AVIF with sensible max widths instead of raw 4MB camera PNGs.",
+    "like": "WebP AVIF;image optimization;LCP"
+  },
+  "JavaScript/js-abort-controller": {
+    "about": "Pass AbortController.signal to fetch so outdated responses cancel cleanly instead of overwriting new state.",
+    "like": "AbortController;cancel fetch;race condition JS"
+  },
+  "JavaScript/js-async-for-each-trap": {
+    "about": "forEach ignores returned promises, letting outer functions finish before async work completes.",
+    "like": "forEach async bug;for of;Promise.all"
+  },
+  "JavaScript/js-closures-stale-state": {
+    "about": "A closure captures the lexical binding — watch loops, callbacks, and React effects holding old values.",
+    "like": "JavaScript closure;lexical scope;stale closure"
+  },
+  "JavaScript/js-debounce-vs-throttle": {
+    "about": "Debounce waits until typing pauses; throttle fires at most once per interval during continuous motion.",
+    "like": "debounce vs throttle;JavaScript performance"
+  },
+  "JavaScript/js-equality-coercion": {
+    "about": "Stick to strict equality (===) and handle explicit conversions clearly at input boundaries.",
+    "like": "=== vs ==;type coercion;JavaScript"
+  },
+  "JavaScript/js-esm-vs-cjs": {
+    "about": "Set type module intentionally, keep extensions explicit in relative ESM imports, and know interop limits.",
+    "like": "ESM vs CJS;type module;Node imports"
+  },
+  "JavaScript/js-event-loop-microtasks": {
+    "about": "Understand call stack, microtask queue, and timer queue so async ordering bugs make instant sense.",
+    "like": "event loop;microtask;macrotask;Promise;JavaScript"
+  },
+  "JavaScript/js-floating-point-math": {
+    "about": "IEEE 754 binary floats cannot represent tenths exactly — keep money and totals in integers.",
+    "like": "0.1 + 0.2;IEEE 754;JavaScript float"
+  },
+  "JavaScript/js-generators-lazy": {
+    "about": "Use generator functions and async generators to stream paginated or large datasets cleanly.",
+    "like": "JavaScript generator;async generator;lazy"
+  },
+  "JavaScript/js-immutable-array-methods": {
+    "about": "Prefer ES2023 non-mutating array helpers so shared state stays predictable everywhere.",
+    "like": "toSorted;toReversed;immutable JS;ES2023"
+  },
+  "JavaScript/js-intl-formatting": {
+    "about": "Use built-in Intl.NumberFormat and Intl.DateTimeFormat for accurate global currency and dates.",
+    "like": "Intl.NumberFormat;Intl.DateTimeFormat;JavaScript"
+  },
+  "JavaScript/js-map-vs-object": {
+    "about": "Use plain objects for JSON records and Map for frequent additions, deletions, or dynamic keys.",
+    "like": "Map vs Object;JavaScript data structures"
+  },
+  "JavaScript/js-nullish-coalescing": {
+    "about": "Use nullish coalescing (??) so defaults trigger only for null or undefined, never falsy values.",
+    "like": "nullish coalescing;?? vs ||;JavaScript"
+  },
+  "JavaScript/js-object-groupby": {
+    "about": "Group records by category or status cleanly using built-in Object.groupBy or Map.groupBy.",
+    "like": "Object.groupBy;reduce replacement;JavaScript"
+  },
+  "JavaScript/js-promise-allsettled": {
+    "about": "Use Promise.allSettled when one failing request should not discard results from healthy siblings.",
+    "like": "Promise.allSettled;Promise.all;async JavaScript"
+  },
+  "JavaScript/js-proxy-avoid-overuse": {
+    "about": "Reserve Proxy for small framework abstractions and avoid wrapping tight loops or giant datasets.",
+    "like": "JavaScript Proxy;Object.freeze;performance"
+  },
+  "JavaScript/js-set-deduplication": {
+    "about": "Convert lookup lists to Set for instant membership checks and clean one-line deduplication.",
+    "like": "JavaScript Set;deduplicate array;O(1) lookup"
+  },
+  "JavaScript/js-structured-clone": {
+    "about": "Use built-in structuredClone to copy Dates, Maps, Sets, and circular objects accurately.",
+    "like": "structuredClone;deep copy;JavaScript"
+  },
+  "JavaScript/js-temporal-dates": {
+    "about": "JavaScript Date mutates in place — copy timestamps carefully or adopt modern immutable date libraries.",
+    "like": "JavaScript Date bug;mutation;timezone"
+  },
+  "JavaScript/js-try-catch-finally": {
+    "about": "Empty catch blocks hide outages and turn clear crashes into mysterious downstream state bugs.",
+    "like": "error cause;catch block;JavaScript"
+  },
+  "JavaScript/js-url-builder": {
+    "about": "Use URL and URLSearchParams so spaces, symbols, and unicode encode accurately every time.",
+    "like": "URLSearchParams;new URL;JavaScript"
+  },
+  "JavaScript/js-weakmap-memory": {
+    "about": "Store per-object caches inside WeakMap so garbage collection reclaims entries automatically.",
+    "like": "WeakMap;garbage collection;memory leak JS"
+  },
+  "Kubernetes/k8s-configmap-vs-secret": {
+    "about": "Mount ConfigMaps for non-sensitive settings and encrypt Secrets at rest or via External Secrets.",
+    "like": "ConfigMap;Secret;External Secrets;Kubernetes"
+  },
+  "Kubernetes/k8s-cronjob-safety": {
+    "about": "Configure concurrencyPolicy and history limits on CronJobs so slow runs never pile up.",
+    "like": "CronJob;concurrencyPolicy;Kubernetes batch"
+  },
+  "Kubernetes/k8s-daemonset-use-cases": {
+    "about": "Use DaemonSets for log shippers, metric exporters, CNI plugins, and security agents.",
+    "like": "DaemonSet;log collector;Kubernetes nodes"
+  },
+  "Kubernetes/k8s-debug-crashloopbackoff": {
+    "about": "Inspect previous container logs, describe events, and exit codes to diagnose CrashLoopBackOff.",
+    "like": "CrashLoopBackOff;kubectl debug;exit 137;Kubernetes"
+  },
+  "Kubernetes/k8s-debug-pending-pods": {
+    "about": "Diagnose Pending pods by checking insufficient CPU/memory, unbound PVCs, and node selectors.",
+    "like": "Pending pod;kubectl describe;scheduler;Kubernetes"
+  },
+  "Kubernetes/k8s-deployment-strategies": {
+    "about": "Tune maxSurge and maxUnavailable so rolling deploys never overload nodes or starve traffic.",
+    "like": "RollingUpdate;maxSurge;maxUnavailable;Kubernetes"
+  },
+  "Kubernetes/k8s-dns-ndots-latency": {
+    "about": "Tune dnsConfig ndots when pods call many external APIs to cut CoreDNS load and tail latency.",
+    "like": "CoreDNS;ndots;DNS latency;Kubernetes"
+  },
+  "Kubernetes/k8s-ephemeral-debug": {
+    "about": "Inspect minimal or distroless production pods safely using ephemeral debug containers.",
+    "like": "kubectl debug;ephemeral container;distroless"
+  },
+  "Kubernetes/k8s-headless-service": {
+    "about": "Set clusterIP to None so DNS returns every pod IP for StatefulSets and gRPC load balancing.",
+    "like": "headless service;clusterIP None;Kubernetes DNS"
+  },
+  "Kubernetes/k8s-hpa-custom-metrics": {
+    "about": "Configure HorizontalPodAutoscaler with target utilization and stabilization windows.",
+    "like": "HPA;HorizontalPodAutoscaler;Kubernetes scaling"
+  },
+  "Kubernetes/k8s-ingress-tls-setup": {
+    "about": "Route multiple subdomains through one Ingress controller with automatic TLS certificates.",
+    "like": "Kubernetes Ingress;TLS;Gateway API;cert-manager"
+  },
+  "Kubernetes/k8s-init-containers": {
+    "about": "Use init containers to block main app startup until config files or databases are ready.",
+    "like": "initContainers;Kubernetes startup;wait for db"
+  },
+  "Kubernetes/k8s-kubeconfig-safety": {
+    "about": "Color-code prompts, isolate kubeconfig files, and double-check context before mutating prod.",
+    "like": "kubectx;kubeconfig;prod safety;Kubernetes"
+  },
+  "Kubernetes/k8s-namespace-hygiene": {
+    "about": "Structure namespaces cleanly so RBAC, quotas, and network policies align with ownership.",
+    "like": "Kubernetes namespaces;cluster hygiene;multi-team"
+  },
+  "Kubernetes/k8s-networkpolicy-default-deny": {
+    "about": "Start each namespace with a default-deny NetworkPolicy and allow only required service paths.",
+    "like": "NetworkPolicy;default deny;Kubernetes security"
+  },
+  "Kubernetes/k8s-pod-security-standards": {
+    "about": "Enforce Kubernetes Pod Security Admission labels to reject root and privileged pods automatically.",
+    "like": "Pod Security Admission;restricted;Kubernetes"
+  },
+  "Kubernetes/k8s-pvc-reclaim-policy": {
+    "about": "Use Retain instead of Delete on production StorageClasses so deleted claims keep underlying disks.",
+    "like": "PVC reclaimPolicy;StorageClass;Kubernetes storage"
+  },
+  "Kubernetes/k8s-rbac-least-privilege": {
+    "about": "Grant namespace-scoped Roles and dedicated ServiceAccounts instead of broad ClusterRoleBindings.",
+    "like": "Kubernetes RBAC;ServiceAccount;least privilege"
+  },
+  "Kubernetes/k8s-read-only-rootfs": {
+    "about": "Mount the container root filesystem read-only and grant emptyDir only for /tmp scratch space.",
+    "like": "readOnlyRootFilesystem;container hardening;Kubernetes"
+  },
+  "Kubernetes/k8s-resource-quota": {
+    "about": "Enforce hard CPU, memory, and pod count caps per namespace using ResourceQuota.",
+    "like": "ResourceQuota;LimitRange;multi-tenant Kubernetes"
+  },
+  "Kubernetes/k8s-rollout-undo": {
+    "about": "Inspect rollout history and revert immediately to the last healthy ReplicaSet revision.",
+    "like": "kubectl rollout undo;rollback;Kubernetes"
+  },
+  "Kubernetes/k8s-seccomp-default": {
+    "about": "Set seccompProfile RuntimeDefault at the pod spec level to restrict dangerous kernel calls.",
+    "like": "seccomp;RuntimeDefault;Kubernetes security"
+  },
+  "Kubernetes/k8s-service-types": {
+    "about": "Pick ClusterIP for internal traffic, Ingress/LoadBalancer for external users, avoid NodePort in prod.",
+    "like": "ClusterIP;NodePort;LoadBalancer;Kubernetes service"
+  },
+  "Kubernetes/k8s-sidecar-native": {
+    "about": "Use restartable init containers so sidecars start before the app and stop after Jobs finish.",
+    "like": "sidecar container;Kubernetes 1.29;restartPolicy Always"
+  },
+  "Kubernetes/k8s-statefulset-vs-deployment": {
+    "about": "Use Deployments for stateless APIs and StatefulSets when pods need stable names and volumes.",
+    "like": "StatefulSet;Deployment;Kubernetes workloads"
+  },
+  "Kubernetes/k8s-taints-tolerations": {
+    "about": "Combine node taints with pod tolerations and affinity rules to isolate noisy workloads.",
+    "like": "taints;tolerations;nodeAffinity;Kubernetes scheduling"
+  },
+  "Kubernetes/k8s-termination-grace": {
+    "about": "Wait a few seconds in preStop so load balancers finish dropping the pod endpoint before SIGTERM.",
+    "like": "preStop hook;502 deploy;Kubernetes graceful"
+  },
+  "Kubernetes/k8s-topology-spread": {
+    "about": "Use topologySpreadConstraints so pods distribute evenly across availability zones.",
+    "like": "topologySpreadConstraints;multi-AZ;Kubernetes"
+  },
+  "Linux/linux-bash-strict-mode": {
+    "about": "Add strict flags at line 2 of every shell script so errors, unset vars, and pipe failures stop immediately.",
+    "like": "set -euo pipefail;bash strict mode;shell"
+  },
+  "Linux/linux-cron-gotchas": {
+    "about": "Cron runs with a tiny environment — always wrap jobs in flock and log stdout/stderr explicitly.",
+    "like": "cron flock;PATH;Linux automation"
+  },
+  "Linux/linux-curl-debug": {
+    "about": "Pass a write-out format to curl to see exactly which phase stalled an HTTP request.",
+    "like": "curl timing;TTFB;DNS TLS debug"
+  },
+  "Linux/linux-dig-dns-check": {
+    "about": "Query authoritative nameservers with dig instead of blaming your browser cache.",
+    "like": "dig DNS;TXT CAA;Linux networking"
+  },
+  "Linux/linux-disk-full-du": {
+    "about": "Check df -h, locate top folders via du, and look for unlinked giant files held open with lsof.",
+    "like": "df du lsof;disk full;Linux"
+  },
+  "Linux/linux-file-permissions": {
+    "about": "Use 600 for private keys, 644 for configs, and 755 for executables owned by the right user.",
+    "like": "chmod 600;no 777;Linux permissions"
+  },
+  "Linux/linux-journalctl-logs": {
+    "about": "Use journalctl --since and -p err to jump straight to relevant failures during server triage.",
+    "like": "journalctl;systemd logs;Linux debugging"
+  },
+  "Linux/linux-jq-json-cli": {
+    "about": "Pipe curl or log files into jq instead of writing throwaway scripts to inspect payloads.",
+    "like": "jq;JSON CLI;Linux terminal"
+  },
+  "Linux/linux-oom-killer-check": {
+    "about": "Read kernel ring buffer logs to confirm Out-Of-Memory kills (exit code 137) right away.",
+    "like": "OOM killer;exit 137;dmesg;Linux"
+  },
+  "Linux/linux-rsync-safe": {
+    "about": "Use rsync -avh --dry-run with trailing slashes checked carefully before executing real syncs.",
+    "like": "rsync dry-run;trailing slash;Linux"
+  },
+  "Linux/linux-ss-ports": {
+    "about": "Use ss -tulpn to spot bound ports, owning PIDs, and stray dev servers in milliseconds.",
+    "like": "ss -tulpn;port in use;Linux networking"
+  },
+  "Linux/linux-ssh-hardening": {
+    "about": "Enforce key-only SSH login and Ed25519 keys — or drop port 22 completely with SSM/Tailscale.",
+    "like": "SSH hardening;PermitRootLogin;Linux security"
+  },
+  "Linux/linux-systemd-service": {
+    "about": "Write a minimal systemd unit file with Restart=on-failure, User=, and MemoryMax= limits.",
+    "like": "systemd unit;journalctl;Linux service"
+  },
+  "Linux/linux-tar-archives": {
+    "about": "Create compressed backups safely and always list contents before extracting untrusted archives.",
+    "like": "tar czf;tar tzf;Linux backup"
+  },
   "Mystery/night-train": {
     "about": "Turn conflicting testimony and a timetable into a mystery that pauses for viewers to solve."
   },
+  "Nextjs/next-app-router-metadata": {
+    "about": "Export generateMetadata from dynamic App Router routes so search engines and previews stay crisp.",
+    "like": "Next.js generateMetadata;SEO;App Router"
+  },
+  "Nextjs/next-bundle-analyzer": {
+    "about": "Run the bundle analyzer before shipping to spot huge icon packs, moment.js, or server leaks.",
+    "like": "Next.js bundle analyzer;JS size;perf"
+  },
+  "Nextjs/next-cache-function": {
+    "about": "Wrap data getters in React cache() so layout, page, and metadata share one single DB query.",
+    "like": "React cache;Next.js metadata;dedup"
+  },
+  "Nextjs/next-cache-revalidation": {
+    "about": "Tag cached fetches and invalidate only affected pages when content changes in your CMS or DB.",
+    "like": "revalidateTag;Next.js caching;ISR"
+  },
+  "Nextjs/next-dynamic-imports": {
+    "about": "Load browser-only heavy components with ssr: false inside client boundaries for smaller initial JS.",
+    "like": "next/dynamic;ssr false;Next.js perf"
+  },
+  "Nextjs/next-env-public-trap": {
+    "about": "Only prefix genuinely public values with NEXT_PUBLIC_; keep API keys strictly server-only.",
+    "like": "NEXT_PUBLIC_;server-only;Next.js security"
+  },
+  "Nextjs/next-error-boundaries": {
+    "about": "Add error.tsx inside App Router segments and global-error.tsx at root for graceful recovery.",
+    "like": "Next.js error.tsx;recovery UI"
+  },
+  "Nextjs/next-font-optimization": {
+    "about": "Load Inter or Geist through next/font to eliminate FOIT flashes and external privacy requests.",
+    "like": "next/font;CLS;web fonts;Next.js"
+  },
+  "Nextjs/next-headers-security": {
+    "about": "Configure response headers once in next.config so every route inherits strong browser defaults.",
+    "like": "Next.js security headers;nosniff"
+  },
+  "Nextjs/next-image-lcp": {
+    "about": "Set width, height, and priority on above-the-fold hero images while lazy-loading everything below.",
+    "like": "next/image;LCP;CLS;Core Web Vitals"
+  },
+  "Nextjs/next-json-ld-escape": {
+    "about": "Always replace < with \\u003c before rendering JSON-LD via dangerouslySetInnerHTML.",
+    "like": "JSON-LD XSS;Next.js SEO;structured data"
+  },
+  "Nextjs/next-middleware-limits": {
+    "about": "Edge middleware runs on every matched request — restrict matcher paths and keep logic lightweight.",
+    "like": "Next.js middleware;matcher;edge"
+  },
+  "Nextjs/next-not-found-seo": {
+    "about": "Call notFound() when dynamic slugs miss in the database and style a helpful not-found.tsx page.",
+    "like": "Next.js notFound;soft 404;SEO"
+  },
+  "Nextjs/next-parallel-fetch": {
+    "about": "Kick off user, posts, and stats queries together instead of awaiting them one after another.",
+    "like": "Next.js waterfall;Promise.all;TTFB"
+  },
+  "Nextjs/next-redirects-permanent": {
+    "about": "Configure permanent redirects in next.config so backlinks pass authority straight to the new path.",
+    "like": "Next.js redirects;301;SEO"
+  },
+  "Nextjs/next-route-groups": {
+    "about": "Wrap folder names in parentheses like (marketing) to share layouts without changing the URL.",
+    "like": "Next.js route groups;layout.tsx"
+  },
+  "Nextjs/next-route-handlers": {
+    "about": "Keep REST handlers thin: parse with Zod, call a domain service, and return proper status codes.",
+    "like": "Next.js route.ts;API handler;App Router"
+  },
+  "Nextjs/next-server-actions-auth": {
+    "about": "Server Actions are public HTTP POST endpoints — validate input and verify user auth inside every one.",
+    "like": "Server Actions security;Next.js auth"
+  },
+  "Nextjs/next-server-vs-client": {
+    "about": "Keep data fetching, secrets, and heavy markdown parsers inside Server Components to shrink client JS.",
+    "like": "Next.js Server Components;use client;RSC"
+  },
+  "Nextjs/next-sitemap-robots": {
+    "about": "Generate XML sitemaps and robots.txt directly from App Router route handlers with true dates.",
+    "like": "Next.js sitemap.ts;robots.ts;SEO"
+  },
+  "Nextjs/next-static-params": {
+    "about": "Enumerate static paths at build time so content pages serve straight from edge cache.",
+    "like": "generateStaticParams;SSG;Next.js"
+  },
+  "Nextjs/next-streaming-loading": {
+    "about": "Add loading.tsx skeletons and Suspense boundaries so navigation feels immediate.",
+    "like": "Next.js loading.tsx;streaming SSR;App Router"
+  },
+  "NoSQL/cache-invalidation-tags": {
+    "about": "Bump a tenant or list version prefix instead of hunting down thousands of individual cache keys.",
+    "like": "cache invalidation;versioned key;Redis"
+  },
+  "NoSQL/dynamodb-batch-retries": {
+    "about": "Always loop and retry UnprocessedItems returned by BatchWriteItem with exponential backoff.",
+    "like": "DynamoDB BatchWrite;UnprocessedItems;retry"
+  },
+  "NoSQL/dynamodb-conditional-writes": {
+    "about": "Use ConditionExpression to enforce optimistic concurrency or attribute_not_exists on inserts.",
+    "like": "DynamoDB ConditionExpression;optimistic locking"
+  },
+  "NoSQL/dynamodb-sparse-index": {
+    "about": "Include a GSI key attribute only on matching items so DynamoDB keeps the index tiny.",
+    "like": "DynamoDB sparse index;GSI;cost optimization"
+  },
+  "NoSQL/dynamodb-write-sharding": {
+    "about": "Append a small random suffix to partition keys on high-write buckets and scatter-gather reads.",
+    "like": "DynamoDB write sharding;hot partition;throttling"
+  },
+  "NoSQL/es-alias-zero-downtime": {
+    "about": "Write new mappings to a timestamped index, backfill data, and flip the read alias atomically.",
+    "like": "Elasticsearch alias;reindex;zero downtime"
+  },
+  "NoSQL/es-bulk-indexing": {
+    "about": "Send NDJSON chunks via _bulk instead of firing thousands of single HTTP PUT requests.",
+    "like": "Elasticsearch bulk;NDJSON;indexing speed"
+  },
+  "NoSQL/es-filter-vs-query": {
+    "about": "Move status, tenantId, and date filters into bool.filter so Elasticsearch caches bitsets automatically.",
+    "like": "Elasticsearch filter vs query;bitset cache"
+  },
+  "NoSQL/mongo-avoid-unbounded-arrays": {
+    "about": "Do not push endless logs or comments inside one MongoDB document; cap or bucket them instead.",
+    "like": "MongoDB unbounded array;bucket pattern;16MB"
+  },
+  "NoSQL/mongo-compound-index": {
+    "about": "Order fields by equality match, then sort, then range to stop in-memory sorts in MongoDB.",
+    "like": "MongoDB ESR rule;compound index;query tuning"
+  },
+  "NoSQL/mongo-lean-mongoose": {
+    "about": "Call .lean() on read endpoints when you do not need Mongoose save methods or getters.",
+    "like": "Mongoose lean;MongoDB performance;Node.js"
+  },
+  "NoSQL/mongo-projection-fields": {
+    "about": "Always pass a field projection on large documents instead of pulling megabyte nested arrays.",
+    "like": "MongoDB projection;performance;security"
+  },
+  "NoSQL/mongo-schema-validation": {
+    "about": "Attach $jsonSchema validators on collections so typos never pollute production documents.",
+    "like": "MongoDB schema validation;jsonSchema;NoSQL"
+  },
+  "NoSQL/mongo-transactions-when": {
+    "about": "Prefer single-document atomic updates in MongoDB and use transactions only for multi-doc invariants.",
+    "like": "MongoDB transaction;atomic update;NoSQL"
+  },
+  "NoSQL/mongo-ttl-collection": {
+    "about": "Create a TTL index on a Date field so MongoDB removes expired documents in the background.",
+    "like": "MongoDB TTL index;session expiry;NoSQL"
+  },
+  "NoSQL/nosql-vs-sql-choice": {
+    "about": "Compare relational integrity, query flexibility, and scale patterns before picking a database.",
+    "like": "SQL vs NoSQL;database choice;architecture"
+  },
+  "NoSQL/redis-big-key-danger": {
+    "about": "Use redis-cli --bigkeys to catch oversized values that block Redis during reads or deletes.",
+    "like": "Redis bigkeys;UNLINK;memory stall"
+  },
+  "NoSQL/redis-cache-stampede": {
+    "about": "Stop hundreds of simultaneous requests from hammering Postgres the second a hot cache key expires.",
+    "like": "cache stampede;single flight;thundering herd;Redis"
+  },
+  "NoSQL/redis-data-structures": {
+    "about": "Go beyond plain GET/SET strings to cut memory usage and simplify atomic operations in Redis.",
+    "like": "Redis data structures;Sorted Set;Hash;Set"
+  },
+  "NoSQL/redis-eviction-policies": {
+    "about": "Configure explicit eviction rules so Redis never crashes writes or drops critical queue keys.",
+    "like": "Redis eviction;allkeys-lru;maxmemory;noeviction"
+  },
+  "NoSQL/redis-lua-rate-limit": {
+    "about": "Bundle multi-step check-and-increment logic in Lua so Redis executes it atomically.",
+    "like": "Redis Lua;atomic INCR;EXPIRE;rate limit"
+  },
+  "NoSQL/redis-negative-caching": {
+    "about": "Store a short-TTL sentinel for not-found records to protect your database from brute-force misses.",
+    "like": "negative caching;cache penetration;Redis"
+  },
+  "NoSQL/redis-pipelining": {
+    "about": "Use Redis pipelines to eliminate per-command network round-trip overhead in loops.",
+    "like": "Redis pipeline;batch commands;latency"
+  },
+  "NoSQL/redis-scan-not-keys": {
+    "about": "Replace O(N) blocking KEYS commands with cursor-based SCAN to keep production responsive.",
+    "like": "Redis SCAN;KEYS *;production safety"
+  },
+  "NoSQL/redis-streams-consumers": {
+    "about": "Use Redis Streams instead of Pub/Sub when dropped messages during restarts are unacceptable.",
+    "like": "Redis Streams;consumer group;Pub/Sub"
+  },
+  "NoSQL/redis-write-through": {
+    "about": "Understand latency and durability trade-offs between cache-aside, write-through, and write-behind.",
+    "like": "write-through;write-behind;cache pattern;Redis"
+  },
+  "Node/node-async-local-storage": {
+    "about": "Store request IDs and tenant context in AsyncLocalStorage so loggers read them automatically.",
+    "like": "AsyncLocalStorage;correlation ID;Node.js"
+  },
+  "Node/node-backpressure-drain": {
+    "about": "Wait for the drain event when writing fast streams to avoid ballooning Node heap memory.",
+    "like": "Node drain event;backpressure;stream write"
+  },
+  "Node/node-cpu-profiling": {
+    "about": "Capture a V8 CPU profile during a load test and open the flamegraph in DevTools.",
+    "like": "node --cpu-prof;flamegraph;V8 profiler"
+  },
+  "Node/node-crypto-random": {
+    "about": "Use crypto.randomBytes or crypto.randomUUID for every security-sensitive identifier.",
+    "like": "crypto.randomBytes;Math.random insecure;Node"
+  },
+  "Node/node-engines-nvmrc": {
+    "about": "Commit .nvmrc and package.json engines fields so laptops, Docker, and CI run identical Node majors.",
+    "like": "engines;.nvmrc;Node version pinning"
+  },
+  "Node/node-env-loading": {
+    "about": "Use built-in --env-file flag in Node 20.6+ for simpler local development scripts.",
+    "like": "node --env-file;dotenv;Node.js 22"
+  },
+  "Node/node-error-cause": {
+    "about": "Pass { cause: err } when wrapping low-level errors so debugging keeps the full failure chain.",
+    "like": "Error cause;Node.js debugging;stack trace"
+  },
+  "Node/node-event-loop-lag": {
+    "about": "Monitor monitorEventLoopDelay() and expose p99 lag as a metric alongside HTTP latency.",
+    "like": "monitorEventLoopDelay;Node performance;lag"
+  },
+  "Node/node-fs-promises": {
+    "about": "Replace readFileSync with async fs/promises inside every HTTP route and background worker.",
+    "like": "fs/promises;readFileSync;Node blocking"
+  },
+  "Node/node-memory-heapsnapshot": {
+    "about": "Take snapshots before and after repeating load to spot unbounded Maps, arrays, or listeners.",
+    "like": "Node memory leak;heap snapshot;Chrome DevTools"
+  },
+  "Node/node-package-exports": {
+    "about": "Define an exports map so consumers cannot import private src files you plan to refactor.",
+    "like": "package.json exports;Node library;API surface"
+  },
+  "Node/node-path-join-resolve": {
+    "about": "Use path.join and path.resolve so code works cleanly on Linux containers, macOS, and Windows.",
+    "like": "path.join;import.meta.dirname;Node.js"
+  },
+  "Node/node-pino-fast-logs": {
+    "about": "Use Pino with redaction paths so structured logs never stall the event loop or leak tokens.",
+    "like": "Pino logger;redact;Node.js logging"
+  },
+  "Node/node-signal-graceful": {
+    "about": "Share one idempotent shutdown routine so duplicate signals never crash or skip pool teardown.",
+    "like": "SIGTERM SIGINT;Node shutdown;unref"
+  },
+  "Node/node-single-flight-cache": {
+    "about": "Keep a Map of active promises so bursty callers trigger only one upstream fetch.",
+    "like": "single flight;promise dedup;Node.js"
+  },
+  "Node/node-streams-pipeline": {
+    "about": "Use stream pipeline() so Node streams chunks with automatic backpressure and error cleanup.",
+    "like": "Node streams;pipeline;backpressure;OOM"
+  },
+  "Node/node-test-runner": {
+    "about": "Leverage node --test and node:assert/strict for lightweight libraries, CLIs, and backend services.",
+    "like": "node:test;node:assert;Node.js testing"
+  },
+  "Node/node-undici-fetch": {
+    "about": "Pass a shared Undici dispatcher to avoid exhausting ephemeral sockets on heavy outbound workloads.",
+    "like": "Undici Agent;Node fetch;keep-alive"
+  },
+  "Node/node-unhandled-rejections": {
+    "about": "Attach unhandledRejection and uncaughtException handlers so crashes trigger clean restarts.",
+    "like": "unhandledRejection;Node crash;process.exit"
+  },
+  "Node/node-watch-mode": {
+    "about": "Run node --watch during development to restart automatically whenever imported files change.",
+    "like": "node --watch;nodemon;Node dev"
+  },
+  "Node/node-worker-threads": {
+    "about": "Move heavy synchronous CPU loops off the single event loop into Node worker_threads.",
+    "like": "worker_threads;Node event loop;CPU bound"
+  },
+  "Node/node-zero-copy-buffer": {
+    "about": "Use Buffer.subarray() for views and validate encoding explicitly when converting to strings.",
+    "like": "Buffer subarray;Node memory;binary"
+  },
+  "Observability/obs-alert-burn-rates": {
+    "about": "Combine short and long rolling windows so pages fire only when error budget is draining fast.",
+    "like": "SLO burn rate;alerting;SRE"
+  },
+  "Observability/obs-cardinality-metrics": {
+    "about": "High-cardinality labels explode time-series memory and crash monitoring stacks.",
+    "like": "high cardinality;Prometheus labels;metrics"
+  },
+  "Observability/obs-continuous-profiling": {
+    "about": "Run eBPF or language profilers continuously to spot regressions shipped in last week's deploy.",
+    "like": "continuous profiling;Pyroscope;flamegraph"
+  },
+  "Observability/obs-correlate-three-pillars": {
+    "about": "Embed traceId in logs, exemplars in metrics, and deploy versions in all three pillars.",
+    "like": "logs metrics traces;exemplars;MTTR"
+  },
+  "Observability/obs-dashboard-design": {
+    "about": "Order every dashboard top-to-bottom: traffic/errors, latency, dependencies, then CPU/RAM.",
+    "like": "dashboard design;Grafana;incident response"
+  },
+  "Observability/obs-log-levels-discipline": {
+    "about": "Stop logging expected 404s or validation errors at ERROR level so real bugs stand out.",
+    "like": "log levels;observability;ERROR vs WARN"
+  },
+  "Observability/obs-log-sampling": {
+    "about": "Skip /healthz access logs and sample routine successes while keeping 100% of warnings and errors.",
+    "like": "log sampling;observability cost;healthz"
+  },
+  "Observability/obs-otel-collector": {
+    "about": "Send OTLP traces and metrics to a local collector that batches, scrubs PII, and exports flexibly.",
+    "like": "OTel Collector;OTLP;observability pipeline"
+  },
+  "Observability/obs-percentiles-not-avg": {
+    "about": "A 50ms average can easily hide 10% of users waiting four full seconds for checkout.",
+    "like": "p99 latency;percentiles vs average;observability"
+  },
+  "Observability/obs-red-vs-use": {
+    "about": "Monitor Rate, Errors, Duration on APIs and Utilization, Saturation, Errors on CPUs, disks, and pools.",
+    "like": "RED method;USE method;dashboards"
+  },
+  "Observability/obs-rum-core-vitals": {
+    "about": "Collect lightweight field metrics via web-vitals because fast laptops lie about real phone speed.",
+    "like": "Core Web Vitals;RUM;LCP INP CLS"
+  },
+  "Observability/obs-slo-error-budgets": {
+    "about": "Track remaining monthly error budget so teams ship fast when healthy and harden when burning fast.",
+    "like": "SLO;error budget;SLI;SRE"
+  },
+  "Observability/obs-synthetic-canaries": {
+    "about": "Run scripted synthetic probes externally so real user-facing outages trigger before complaints arrive.",
+    "like": "synthetic monitoring;canary check;uptime"
+  },
+  "Observability/obs-tail-sampling": {
+    "about": "Sample boring fast 200 OK traces lightly while keeping 100% of errors and high-latency outliers.",
+    "like": "tail sampling;tracing cost;OpenTelemetry"
+  },
+  "Observability/obs-trace-context-w3c": {
+    "about": "Propagate standard W3C traceparent headers through API calls, SQS messages, and cron jobs.",
+    "like": "W3C traceparent;OpenTelemetry;tracing"
+  },
   "Product/product-launch": {
     "about": "Introduce a product by showing a familiar mix-up, how the product prevents it and what to try first."
+  },
+  "Python/py-asyncio-gather": {
+    "about": "Use asyncio.gather or TaskGroup so multiple network calls overlap safely on the event loop.",
+    "like": "asyncio.gather;TaskGroup;Python async"
+  },
+  "Python/py-context-managers": {
+    "about": "Wrap files, DB cursors, and temp dirs in with statements so resources never leak on errors.",
+    "like": "Python context manager;with statement;encoding"
+  },
+  "Python/py-dataclasses-slots": {
+    "about": "Use frozen slotted dataclasses for immutable value objects with clear __repr__ and equality.",
+    "like": "Python dataclass;slots;frozen"
+  },
+  "Python/py-dict-get-setdefault": {
+    "about": "Use .get(), collections.Counter, and defaultdict to remove verbose key-existence checks.",
+    "like": "Python Counter;defaultdict;dict.get"
+  },
+  "Python/py-enumerate-zip": {
+    "about": "Use enumerate() for indices and zip(..., strict=True) to pair matching sequences safely.",
+    "like": "enumerate;zip strict;Python"
+  },
+  "Python/py-exception-specific": {
+    "about": "Name the exact exception classes you expect so unexpected bugs crash loudly and visibly.",
+    "like": "Python bare except;specific exception"
+  },
+  "Python/py-fastapi-depends": {
+    "about": "Inject authenticated users and scoped DB sessions cleanly with FastAPI dependency injection.",
+    "like": "FastAPI Depends;dependency injection;Python"
+  },
+  "Python/py-generators-memory": {
+    "about": "Yield one row at a time with generator expressions instead of loading entire files into lists.",
+    "like": "Python generator;yield;memory"
+  },
+  "Python/py-logging-not-print": {
+    "about": "Configure Python logging or structlog with JSON output so ops tools index every field.",
+    "like": "Python logging;structlog;no print"
+  },
+  "Python/py-lru-cache": {
+    "about": "Decorate pure deterministic helpers with @functools.lru_cache(maxsize=...) while bounding memory.",
+    "like": "lru_cache;functools;Python performance"
+  },
+  "Python/py-mutable-default-arg": {
+    "about": "Default lists evaluate once at definition time and leak state across every call.",
+    "like": "mutable default argument;Python bug;Ruff"
+  },
+  "Python/py-pathlib-paths": {
+    "about": "Use Path division operators and .read_text(encoding='utf-8') for readable cross-platform code.",
+    "like": "pathlib;os.path;Python"
+  },
+  "Python/py-pydantic-settings": {
+    "about": "Parse env vars into one validated BaseSettings class so missing secrets fail fast at boot.",
+    "like": "Pydantic Settings;Python env;FastAPI"
+  },
+  "Python/py-pytest-fixtures": {
+    "about": "Use scoped pytest fixtures with yield teardown so tests stay isolated and concise.",
+    "like": "pytest fixture;yield;Python testing"
+  },
+  "Python/py-ruff-lint-format": {
+    "about": "Use Ruff to replace flake8, isort, black, and pyupgrade with a single fast binary.",
+    "like": "Ruff;Python linter;formatter"
+  },
+  "Python/py-secrets-module": {
+    "about": "Use Python's built-in secrets module whenever predicting a value would break security.",
+    "like": "Python secrets;compare_digest;security"
+  },
+  "Python/py-sql-placeholders": {
+    "about": "Pass query parameters as a tuple to cursor.execute instead of using f-strings.",
+    "like": "psycopg parameterized;SQL injection Python"
+  },
+  "Python/py-subprocess-safe": {
+    "about": "Never pass shell=True with formatted strings to subprocess.run; always pass explicit argv lists.",
+    "like": "Python subprocess;shell=True;security"
+  },
+  "Python/py-type-hints-strict": {
+    "about": "Add explicit type annotations on function signatures so IDE refactors and CI catch mismatches early.",
+    "like": "Python type hints;mypy;pyright"
+  },
+  "Python/py-venv-uv-fast": {
+    "about": "Use uv to manage Python versions, virtual environments, and deterministic lockfiles across CI.",
+    "like": "uv Python;lockfile;pip replacement"
+  },
+  "React/react-accessible-buttons": {
+    "about": "Native buttons include Enter/Space handling, focus rings, and proper ARIA roles automatically.",
+    "like": "React accessibility;button vs div;a11y"
+  },
+  "React/react-avoid-unnecessary-effects": {
+    "about": "Skip storing filtered lists or full names in separate state synced via useEffect.",
+    "like": "you might not need useEffect;derived state;React"
+  },
+  "React/react-composition-children": {
+    "about": "Use layout slots and children composition before reaching for global state libraries.",
+    "like": "React composition;children;prop drilling"
+  },
+  "React/react-context-splitting": {
+    "about": "Separate frequently changing state from stable dispatch functions into distinct contexts.",
+    "like": "React Context performance;split context"
+  },
+  "React/react-controlled-vs-uncontrolled": {
+    "about": "Use controlled state for live validation and uncontrolled FormData or React Hook Form for big forms.",
+    "like": "controlled vs uncontrolled;FormData;React"
+  },
+  "React/react-custom-hooks": {
+    "about": "Group stateful behavior inside focused use* functions instead of duplicating effect boilerplate.",
+    "like": "React custom hook;useDebounce;reuse"
+  },
+  "React/react-error-boundaries": {
+    "about": "Wrap major route sections and widgets in Error Boundaries so one error never breaks the whole app.",
+    "like": "ErrorBoundary;React crash;fallback UI"
+  },
+  "React/react-functional-state-update": {
+    "about": "Pass an updater function (prev => ...) when new state depends on the previous state value.",
+    "like": "setState updater;stale state;React"
+  },
+  "React/react-key-prop-bugs": {
+    "about": "Avoid using array index as key on lists that reorder, filter, or delete items.",
+    "like": "React key prop;index key bug;reconciliation"
+  },
+  "React/react-lazy-code-split": {
+    "about": "Lazy-load rarely visited views so initial page load stays fast on slow mobile networks.",
+    "like": "React.lazy;code splitting;bundle size"
+  },
+  "React/react-lifting-state": {
+    "about": "Keep state local first, lift only to the closest shared parent, and co-locate updates.",
+    "like": "lifting state;state colocation;React"
+  },
+  "React/react-memo-props-trap": {
+    "about": "Inline object and arrow props create fresh references every render, bypassing React.memo.",
+    "like": "React.memo;shallow compare;inline props"
+  },
+  "React/react-optimistic-ui": {
+    "about": "Show the expected state right away and roll back automatically if the server rejects it.",
+    "like": "useOptimistic;optimistic UI;React 19"
+  },
+  "React/react-portal-modals": {
+    "about": "Mount overlays into document.body with createPortal so z-index stacking always works cleanly.",
+    "like": "createPortal;modal clipping;z-index;React"
+  },
+  "React/react-server-state-query": {
+    "about": "Use TanStack Query or SWR for caching, deduplication, background refetch, and retries.",
+    "like": "TanStack Query;server state;React"
+  },
+  "React/react-stale-fetch-race": {
+    "about": "Combine AbortController with a cleanup function inside useEffect so old queries never win.",
+    "like": "React fetch race;AbortController;search"
+  },
+  "React/react-strict-mode-why": {
+    "about": "React StrictMode double-invokes effects only in dev to expose leaks before production.",
+    "like": "React StrictMode;double mount;cleanup"
+  },
+  "React/react-suspense-loading": {
+    "about": "Place Suspense boundaries around independent panels so fast data renders while slow panels stream.",
+    "like": "React Suspense;skeleton;loading UX"
+  },
+  "React/react-useeffect-cleanup": {
+    "about": "Return a cleanup function from useEffect whenever subscribing to events, sockets, or timers.",
+    "like": "useEffect cleanup;memory leak;React"
+  },
+  "React/react-useid-a11y": {
+    "about": "Use React's useId instead of random counters so server and client HTML attributes match.",
+    "like": "React useId;label htmlFor;SSR hydration"
+  },
+  "React/react-usememo-wisely": {
+    "about": "Avoid wrapping every tiny expression in useMemo; profile first with React DevTools Profiler.",
+    "like": "useMemo;React performance;Profiler"
+  },
+  "React/react-useref-dom-values": {
+    "about": "Put mutable values in useRef when changing them should not trigger another React render.",
+    "like": "React useRef;DOM focus;mutable value"
   },
   "Sci-fi/signal": {
     "about": "Build a science fiction cliffhanger from a strange signal, a lost crew and a radio exchange."
@@ -182,6 +1518,118 @@
     "about": "Store user passwords safely with Argon2id and unique salts instead of fast hashes like MD5 or SHA-256.",
     "like": "Argon2id; bcrypt; password hashing; salt; SHA-256 insecure; auth security"
   },
+  "Security/sec-audit-log-events": {
+    "about": "Emit tamper-evident audit logs answering who did what, when, and from which context.",
+    "like": "audit log;security logging;compliance"
+  },
+  "Security/sec-clickjacking-headers": {
+    "about": "Set CSP frame-ancestors 'none' so external pages cannot trick users into blind clicks.",
+    "like": "clickjacking;frame-ancestors;X-Frame-Options"
+  },
+  "Security/sec-command-injection": {
+    "about": "Never concatenate user input into shell commands; prefer native libraries or parameterized execFile.",
+    "like": "command injection;execFile;Node security"
+  },
+  "Security/sec-csp-nonce-setup": {
+    "about": "Create a fresh random nonce per response and match it on trusted script tags and CSP headers.",
+    "like": "CSP nonce;strict CSP;XSS defense"
+  },
+  "Security/sec-db-least-privilege": {
+    "about": "Stop web apps from connecting as postgres superuser so SQL flaws cannot drop tables.",
+    "like": "DB least privilege;app_rw;Postgres security"
+  },
+  "Security/sec-dependency-pinning": {
+    "about": "Enable automated update PRs and inspect diff spikes when a tiny package adds new sub-dependencies.",
+    "like": "lockfile-lint;typosquatting;npm security"
+  },
+  "Security/sec-dns-caa-records": {
+    "about": "Publish DNS CAA records so rogue certificate authorities cannot mint certs for your domain.",
+    "like": "DNS CAA;TLS security;certificate authority"
+  },
+  "Security/sec-env-validation-boot": {
+    "about": "Check required secrets and minimum lengths at process boot so insecure defaults never slip live.",
+    "like": "env validation;no default secret;boot check"
+  },
+  "Security/sec-graphql-introspection": {
+    "about": "Avoid exposing internal mutation names and comments to anonymous scanners in production.",
+    "like": "GraphQL introspection;schema security"
+  },
+  "Security/sec-hsts-header": {
+    "about": "Send HSTS so browsers automatically refuse plain HTTP connections after the first visit.",
+    "like": "HSTS;Strict-Transport-Security;HTTPS"
+  },
+  "Security/sec-http-cookies-prefix": {
+    "about": "Prefix session cookies with __Host- so browsers enforce Secure, Path=/, and no Domain attribute.",
+    "like": "__Host- cookie;cookie prefix;session security"
+  },
+  "Security/sec-idor-prevention": {
+    "about": "Never trust URL IDs alone — scope every database read and write to the authenticated user or org.",
+    "like": "IDOR;broken access control;OWASP;multi-tenant"
+  },
+  "Security/sec-jwt-alg-none": {
+    "about": "Always pass explicit algorithms, issuer, and audience options when verifying JSON Web Tokens.",
+    "like": "JWT verify;algorithms RS256;auth security"
+  },
+  "Security/sec-mass-assignment": {
+    "about": "Never pass raw request bodies directly into ORM create or update calls.",
+    "like": "mass assignment;req.body spread;ORM security"
+  },
+  "Security/sec-mfa-recovery-codes": {
+    "about": "Generate high-entropy recovery codes, store only hashes, and invalidate immediately on use.",
+    "like": "MFA recovery codes;2FA;auth UX"
+  },
+  "Security/sec-open-redirect": {
+    "about": "Never pass raw query string redirect targets directly to res.redirect after login.",
+    "like": "open redirect;login next param;phishing"
+  },
+  "Security/sec-path-traversal": {
+    "about": "Guard file download and upload handlers against ../ sequences escaping intended storage folders.",
+    "like": "path traversal;dot-dot-slash;file security"
+  },
+  "Security/sec-prototype-pollution": {
+    "about": "Guard deep merge helpers or use Object.create(null) and strict schema validation.",
+    "like": "prototype pollution;__proto__;JS security"
+  },
+  "Security/sec-rate-limit-auth": {
+    "about": "Apply tighter per-IP and per-account rate limits on login, password reset, and OTP verification.",
+    "like": "brute force;credential stuffing;login rate limit"
+  },
+  "Security/sec-regex-dos": {
+    "about": "Replace vulnerable exponential regexes with simple linear checks or safe validator libraries.",
+    "like": "ReDoS;regex backtracking;DoS;Node security"
+  },
+  "Security/sec-secure-file-uploads": {
+    "about": "Never trust file extensions or Content-Type headers when storing and serving user uploads.",
+    "like": "file upload security;magic bytes;SVG XSS"
+  },
+  "Security/sec-security-txt": {
+    "about": "Add a standard security.txt file listing your contact email and expiry date so reports reach you fast.",
+    "like": "security.txt;RFC 9116;responsible disclosure"
+  },
+  "Security/sec-session-rotation": {
+    "about": "Issue a brand-new session identifier on login, MFA verification, and password reset.",
+    "like": "session fixation;rotate session;auth"
+  },
+  "Security/sec-ssrf-ip-check": {
+    "about": "Validate parsed DNS results against private CIDR ranges before issuing outbound server fetches.",
+    "like": "SSRF CIDR;private IP block;cloud security"
+  },
+  "Security/sec-timing-safe-compare": {
+    "about": "Replace === with crypto.timingSafeEqual whenever comparing secrets, signatures, or reset codes.",
+    "like": "timingSafeEqual;timing attack;crypto Node"
+  },
+  "Security/sec-user-enumeration": {
+    "about": "Prevent attackers from harvesting valid customer emails via password reset or login error text.",
+    "like": "user enumeration;auth privacy;OWASP"
+  },
+  "Security/sec-webhook-replay-window": {
+    "about": "Verify both HMAC signature and event timestamp so captured requests cannot replay hours later.",
+    "like": "webhook replay;timestamp tolerance;HMAC"
+  },
+  "Security/sec-xss-output-encoding": {
+    "about": "Trust framework auto-escaping and sanitize HTML explicitly with DOMPurify only when rich text is required.",
+    "like": "XSS;DOMPurify;dangerouslySetInnerHTML;security"
+  },
   "Security/sql-injection-fix": {
     "about": "Fix SQL injection in Node.js by replacing string interpolation with parameterized $1 queries.",
     "like": "SQLi; parameterized query; prepared statement; pg pool; input sanitization; database security"
@@ -193,8 +1641,336 @@
   "Sports/race-recap": {
     "about": "Recap a race with split times, key moves and a finish decided by a narrow margin."
   },
+  "SystemDesign/sd-backpressure-queues": {
+    "about": "Put explicit max depths on queues and worker pools so slow dependencies shed excess load safely.",
+    "like": "backpressure;bounded queue;load shedding"
+  },
+  "SystemDesign/sd-bloom-filters": {
+    "about": "Use Bloom filters in caches, databases, and blocklists to short-circuit negative lookups cheaply.",
+    "like": "Bloom filter;probabilistic DS;caching"
+  },
+  "SystemDesign/sd-bulkhead-isolation": {
+    "about": "Split pools per external dependency so one stalled email provider never starves checkout traffic.",
+    "like": "bulkhead pattern;resilience;isolation"
+  },
+  "SystemDesign/sd-cap-theorem-practical": {
+    "about": "During a split, choose rejecting writes (CP) for balances or accepting divergent writes (AP) for carts.",
+    "like": "CAP theorem;CP vs AP;distributed systems"
+  },
+  "SystemDesign/sd-cdn-edge-caching": {
+    "about": "Put a CDN in front of S3, images, and public API GETs to slash origin load and RTT.",
+    "like": "CDN;edge caching;CloudFront;TTFB"
+  },
+  "SystemDesign/sd-consistent-hashing": {
+    "about": "Use a hash ring with virtual nodes so scaling a cluster from 4 to 5 nodes avoids wiping every key.",
+    "like": "consistent hashing;virtual nodes;sharding"
+  },
+  "SystemDesign/sd-cqrs-when": {
+    "about": "Keep one model for normal CRUD; split read projections only when reporting or search needs different layouts.",
+    "like": "CQRS;read model;eventual consistency"
+  },
+  "SystemDesign/sd-eventual-consistency": {
+    "about": "Accept brief sync lag on search, feeds, and emails while keeping financial writes strictly atomic.",
+    "like": "eventual consistency;strong consistency;CAP"
+  },
+  "SystemDesign/sd-fanout-write-vs-read": {
+    "about": "Push normal users' posts into follower inboxes on write; merge celebrity posts dynamically on read.",
+    "like": "fan-out on write;fan-out on read;newsfeed"
+  },
+  "SystemDesign/sd-leader-election": {
+    "about": "Ensure only one node acts as active leader at a time using monotonic fencing tokens on writes.",
+    "like": "leader election;fencing token;split brain"
+  },
+  "SystemDesign/sd-load-shedding": {
+    "about": "Reject optional recommendations or exports first while keeping checkout and login healthy.",
+    "like": "load shedding;graceful degradation;SRE"
+  },
+  "SystemDesign/sd-monotonic-time": {
+    "about": "Use performance.now() or time.monotonic() for elapsed durations; reserve wall clocks for timestamps.",
+    "like": "monotonic clock;performance.now;duration"
+  },
+  "SystemDesign/sd-rate-limit-distributed": {
+    "about": "Keep rate limit counters in Redis rather than local RAM so horizontal scaling never multiplies quotas.",
+    "like": "distributed rate limit;Redis;global quota"
+  },
+  "SystemDesign/sd-saga-pattern": {
+    "about": "Break cross-service orders into local transactions paired with explicit undo steps on failure.",
+    "like": "Saga pattern;compensating transaction;microservices"
+  },
+  "Terraform/tf-checkov-security-scan": {
+    "about": "Add static IaC security scanning in CI so misconfigurations fail before apply.",
+    "like": "Trivy;Checkov;Terraform security;IaC scan"
+  },
+  "Terraform/tf-data-source-lookups": {
+    "about": "Use data sources for AMIs, AZs, and caller identity so modules stay portable across accounts.",
+    "like": "Terraform data source;aws_caller_identity;portable"
+  },
+  "Terraform/tf-drift-detection-cron": {
+    "about": "Run terraform plan -detailed-exitcode nightly and post diffs to Slack without auto-applying.",
+    "like": "Terraform drift;detailed-exitcode;GitOps"
+  },
+  "Terraform/tf-dynamic-blocks": {
+    "about": "Use dynamic blocks when inputs are genuinely variable lists while keeping plain blocks readable.",
+    "like": "Terraform dynamic block;ingress;HCL"
+  },
+  "Terraform/tf-ephemeral-values": {
+    "about": "Use ephemeral resources in modern Terraform so short-lived secrets never get written to tfstate.",
+    "like": "Terraform ephemeral;write-only;state security"
+  },
+  "Terraform/tf-fmt-validate-precommit": {
+    "about": "Run terraform fmt -check and validate automatically on every pull request and local commit.",
+    "like": "terraform fmt;validate;pre-commit;IaC"
+  },
+  "Terraform/tf-for-each-vs-count": {
+    "about": "Use for_each with map keys so removing one subnet or queue never recreates all siblings.",
+    "like": "for_each vs count;Terraform;resource keys"
+  },
+  "Terraform/tf-ignore-changes": {
+    "about": "Use ignore_changes on task desired_count or image tags managed by deployment pipelines.",
+    "like": "ignore_changes;Terraform;ECS autoscaling"
+  },
+  "Terraform/tf-import-blocks": {
+    "about": "Use declarative import blocks and generate config instead of error-prone manual state imports.",
+    "like": "Terraform import block;legacy infra;IaC"
+  },
+  "Terraform/tf-locals-readability": {
+    "about": "Compute prefixes, tags, and conditional flags in locals instead of duplicating string interpolation.",
+    "like": "Terraform locals;HCL readability;IaC"
+  },
+  "Terraform/tf-moved-blocks": {
+    "about": "Use moved blocks when reorganizing modules or resource names so live infrastructure stays untouched.",
+    "like": "Terraform moved block;refactor;state address"
+  },
+  "Terraform/tf-multi-region-providers": {
+    "about": "Define aliased AWS providers to create global edge certs and DR buckets in one stack.",
+    "like": "Terraform provider alias;multi-region;us-east-1"
+  },
+  "Terraform/tf-native-tests": {
+    "about": "Use .tftest.hcl files with mock providers to verify module logic automatically in CI.",
+    "like": "terraform test;tftest;IaC testing"
+  },
+  "Terraform/tf-output-contracts": {
+    "about": "Export clear ARNs, IDs, and URLs with descriptions instead of dumping entire resource objects.",
+    "like": "Terraform outputs;module contract;IaC"
+  },
+  "Terraform/tf-plan-artifact-ci": {
+    "about": "Generate tfplan on pull requests or pre-apply jobs and execute that exact artifact on approval.",
+    "like": "terraform plan -out;CI/CD;IaC deploy"
+  },
+  "Terraform/tf-preconditions-postconditions": {
+    "about": "Attach precondition and postcondition blocks to fail fast with readable error messages.",
+    "like": "Terraform precondition;postcondition;lifecycle"
+  },
+  "Terraform/tf-prevent-destroy": {
+    "about": "Add lifecycle prevent_destroy on RDS, S3 buckets, and KMS keys so bad refactors fail safely.",
+    "like": "prevent_destroy;Terraform lifecycle;RDS safety"
+  },
+  "Terraform/tf-provider-lockfile": {
+    "about": "Check in the provider dependency lock file so upgrades happen intentionally in PRs.",
+    "like": "Terraform lockfile;provider pinning;IaC"
+  },
+  "Terraform/tf-remote-backend-bootstrap": {
+    "about": "Separate state bucket creation from app stacks so your backend stays protected from destroys.",
+    "like": "Terraform bootstrap;state bucket;prevent_destroy"
+  },
+  "Terraform/tf-removed-blocks": {
+    "about": "Use declarative removed blocks to stop managing a resource while keeping it alive in AWS.",
+    "like": "Terraform removed block;state rm;safe handoff"
+  },
+  "Terraform/tf-s3-native-locking": {
+    "about": "Check modern Terraform S3 backend lockfile support to reduce DynamoDB table boilerplate.",
+    "like": "Terraform use_lockfile;S3 state lock;AWS"
+  },
+  "Terraform/tf-sensitive-outputs": {
+    "about": "Flag secret variables and outputs sensitive and avoid storing raw secrets in state when possible.",
+    "like": "Terraform sensitive;secret leak;state security"
+  },
+  "Terraform/tf-separate-stateful": {
+    "about": "Split long-lived databases and VPCs into separate Terraform roots from fast-changing app services.",
+    "like": "Terraform split state;stateful vs stateless;IaC"
+  },
+  "Terraform/tf-target-avoid": {
+    "about": "Fix root dependencies instead of relying on -target, reserving it strictly for emergency recovery.",
+    "like": "terraform -target;anti-pattern;state consistency"
+  },
+  "Terraform/tf-variable-validation": {
+    "about": "Write variable validation blocks so typos get caught locally during terraform validate.",
+    "like": "Terraform validation;variables;IaC quality"
+  },
+  "Terraform/tf-version-constraints": {
+    "about": "Use pessimistic version constraints inside required_providers so major bumps wait for review.",
+    "like": "Terraform version pin;required_providers;IaC"
+  },
+  "Terraform/tf-workspaces-vs-dirs": {
+    "about": "Prefer separate root directories per environment when blast radius and IAM roles differ.",
+    "like": "Terraform workspaces;env dirs;blast radius"
+  },
+  "Testing/test-aaa-pattern": {
+    "about": "Separate setup, execution, and assertions with blank lines so reviewers spot intent instantly.",
+    "like": "AAA pattern;unit test structure;testing"
+  },
+  "Testing/test-accessibility-axe": {
+    "about": "Run automated axe checks inside Playwright tests to catch common accessibility issues continuously.",
+    "like": "axe-core;Playwright a11y;accessibility"
+  },
+  "Testing/test-behavior-not-impl": {
+    "about": "Assert public outputs and user-visible outcomes instead of private helper call counts.",
+    "like": "test behavior;mock overuse;testing"
+  },
+  "Testing/test-ci-shard-e2e": {
+    "about": "Split E2E specs into matrix shards so every PR gets full browser feedback fast.",
+    "like": "Playwright shard;fast CI;E2E parallel"
+  },
+  "Testing/test-clock-mocking": {
+    "about": "Inject clocks or use fake timers so expiry, billing, and midnight tests pass every day of the year.",
+    "like": "fake timers;Vitest;flaky time test"
+  },
+  "Testing/test-coverage-focus": {
+    "about": "Track branch coverage on payments, auth, permissions, and core algorithms instead of vanity metrics.",
+    "like": "code coverage;branch coverage;testing"
+  },
+  "Testing/test-edge-cases-table": {
+    "about": "Parametrize one test template across dozens of inputs instead of copy-pasting ten tests.",
+    "like": "table-driven test;test.each;edge cases"
+  },
+  "Testing/test-isolation-state": {
+    "about": "Reset databases, global singletons, and env vars cleanly between tests so order never matters.",
+    "like": "test isolation;shuffle order;flaky CI"
+  },
+  "Testing/test-load-k6-baseline": {
+    "about": "Script realistic traffic ramps in k6 with hard p95 thresholds checked against staging.",
+    "like": "k6 load test;p95 threshold;performance"
+  },
+  "Testing/test-migration-roundtrip": {
+    "about": "Apply all schema migrations from scratch and run smoke queries on every pull request.",
+    "like": "migration test;CI;database schema"
+  },
+  "Testing/test-mock-boundary-only": {
+    "about": "Stub Stripe, SMTP, and third-party HTTP via MSW or fakes — avoid mocking your own pure functions.",
+    "like": "MSW;mock network;testing boundaries"
+  },
+  "Testing/test-mutation-testing": {
+    "about": "Run Stryker or mutmut occasionally on critical logic to spot assertions that pass unconditionally.",
+    "like": "mutation testing;Stryker;test quality"
+  },
+  "Testing/test-playwright-locators": {
+    "about": "Query buttons and inputs by ARIA role and accessible label instead of fragile DOM selectors.",
+    "like": "Playwright getByRole;E2E locators"
+  },
+  "Testing/test-pyramid-balance": {
+    "about": "Keep business logic in fast unit tests, DB/API checks in integration tests, critical flows in E2E.",
+    "like": "testing pyramid;unit integration E2E"
+  },
+  "Testing/test-regression-bug-first": {
+    "about": "Reproduce the reported bug in an automated test, watch it fail, then apply the minimal fix.",
+    "like": "regression test;bug fix;TDD"
+  },
+  "Testing/test-seed-deterministic": {
+    "about": "Seed random generators and print the failing seed so any CI failure replays identically locally.",
+    "like": "deterministic seed;property testing;fast-check"
+  },
+  "Testing/test-snapshot-discipline": {
+    "about": "Reserve snapshots for tiny serialized structures; avoid auto-updating huge UI dumps without reading.",
+    "like": "snapshot testing;anti-pattern;testing"
+  },
+  "Testing/test-testcontainers-db": {
+    "about": "Spin up a disposable real PostgreSQL container inside integration tests instead of mocking SQL.",
+    "like": "Testcontainers;Postgres integration test"
+  },
   "Travel/city-walk": {
     "about": "Plan a walking itinerary with timed stops, photo prompts and a choice of return routes."
+  },
+  "TypeScript/ts-as-const-tuples": {
+    "about": "Mark constant lists as const so one source drives both runtime checks and compile-time unions.",
+    "like": "TypeScript as const;readonly tuple;union from array"
+  },
+  "TypeScript/ts-branded-types": {
+    "about": "Tag primitive strings with phantom brand symbols so mismatched domain IDs fail at compile time.",
+    "like": "TypeScript branded types;opaque type;domain modeling"
+  },
+  "TypeScript/ts-declaration-merging": {
+    "about": "Use module augmentation in a dedicated .d.ts file instead of sprinkling casts across controllers.",
+    "like": "TypeScript module augmentation;Express Request"
+  },
+  "TypeScript/ts-discriminated-unions": {
+    "about": "Replace messy optional boolean flags with one tagged union type TypeScript narrows automatically.",
+    "like": "TypeScript discriminated union;tagged union;narrowing"
+  },
+  "TypeScript/ts-enums-vs-unions": {
+    "about": "Use plain string literal unions or as const objects instead of runtime TypeScript enums.",
+    "like": "TypeScript enum vs union;erasableSyntaxOnly"
+  },
+  "TypeScript/ts-exhaustive-never": {
+    "about": "Add a never check in default branches so adding a new enum member lights up every missing handler.",
+    "like": "TypeScript never;exhaustive switch;type safety"
+  },
+  "TypeScript/ts-function-overloads": {
+    "about": "Use concise overload signatures or discriminated options objects instead of giant union returns.",
+    "like": "TypeScript overloads;API ergonomics"
+  },
+  "TypeScript/ts-generics-constraints": {
+    "about": "Add extends constraints to generic parameters so functions safely access required properties.",
+    "like": "TypeScript generics;extends constraint"
+  },
+  "TypeScript/ts-infer-keyword": {
+    "about": "Use conditional types with infer to inspect nested generic shapes automatically.",
+    "like": "TypeScript infer;conditional types"
+  },
+  "TypeScript/ts-json-parse-boundary": {
+    "about": "Remember JSON.parse returns any by default — always assign to unknown and validate at runtime.",
+    "like": "JSON.parse unknown;Zod;TypeScript"
+  },
+  "TypeScript/ts-mapped-types": {
+    "about": "Iterate over keys of an interface using mapped types to keep parallel objects strictly aligned.",
+    "like": "TypeScript mapped types;keyof"
+  },
+  "TypeScript/ts-no-floating-promises": {
+    "about": "Turn on @typescript-eslint/no-floating-promises so forgotten await keywords fail CI immediately.",
+    "like": "no-floating-promises;ESLint;TypeScript async"
+  },
+  "TypeScript/ts-no-unchecked-index": {
+    "about": "Enable noUncheckedIndexedAccess so indexing objects and arrays always forces a missing-value check.",
+    "like": "noUncheckedIndexedAccess;TypeScript"
+  },
+  "TypeScript/ts-readonly-immutability": {
+    "about": "Mark function input arrays and objects readonly so helpers never mutate caller state unexpectedly.",
+    "like": "TypeScript readonly;immutability"
+  },
+  "TypeScript/ts-result-pattern": {
+    "about": "Return discriminated ok/error tuples for expected failures instead of throwing hidden exceptions.",
+    "like": "Result type;TypeScript error handling"
+  },
+  "TypeScript/ts-satisfies-operator": {
+    "about": "Use satisfies instead of explicit type annotations to preserve autocomplete and literal inference.",
+    "like": "TypeScript satisfies;literal types;inference"
+  },
+  "TypeScript/ts-strict-tsconfig": {
+    "about": "Enable strict, noUncheckedIndexedAccess, and exactOptionalPropertyTypes on new TypeScript projects.",
+    "like": "tsconfig strict;noUncheckedIndexedAccess;TypeScript"
+  },
+  "TypeScript/ts-template-literals": {
+    "about": "Combine string literal unions to restrict prefixes, suffixes, and dot-separated event keys.",
+    "like": "TypeScript template literal types;events"
+  },
+  "TypeScript/ts-type-only-imports": {
+    "about": "Use import type so bundlers and Node strip types cleanly without circular runtime imports.",
+    "like": "import type;verbatimModuleSyntax;TypeScript"
+  },
+  "TypeScript/ts-type-predicates": {
+    "about": "Return value is Type predicates so .filter() drops nullish entries with accurate narrowed types.",
+    "like": "TypeScript type predicate;is guard;filter null"
+  },
+  "TypeScript/ts-unknown-over-any": {
+    "about": "Type external JSON and caught errors as unknown so TypeScript forces explicit narrowing before use.",
+    "like": "TypeScript unknown vs any;type guards;strict"
+  },
+  "TypeScript/ts-utility-types": {
+    "about": "Transform existing interfaces using built-in TypeScript utility types so schemas stay synced.",
+    "like": "TypeScript utility types;Pick;Omit;Partial;Record"
+  },
+  "TypeScript/ts-zod-infer-schema": {
+    "about": "Define one Zod schema and derive the static TypeScript type instead of writing both by hand.",
+    "like": "Zod z.infer;TypeScript runtime validation"
   },
   "Wellness/sound-break": {
     "about": "Lead a quiet listening exercise with timed pauses for noticing sounds near and far."
