@@ -10,6 +10,9 @@ export const metadata: Metadata = {
   metadataBase: new URL("https://md2arch.cybertechmind.com"),
   title: "md2arch",
   description: "Diagrams as code, generated from your repositories and synced to GitHub.",
+  authors: [{ name: "Moovendhan V", url: "https://profile.cybertechmind.com/" }],
+  openGraph: { title: "md2arch", description: "Diagrams as code, generated from your repositories and synced to GitHub.", siteName: "md2arch", type: "website" },
+  twitter: { card: "summary_large_image" },
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {

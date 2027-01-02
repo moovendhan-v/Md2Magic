@@ -103,7 +103,7 @@ const md2Docs = {
 ![Author Profile](https://raw.githubusercontent.com/moovendhan-v/Md2Magic/main/apps/md2docs/vscode-extension/assets/moovendhan_banner.png) 
 
 - **GitHub**: [github.com/moovendhan-v](https://github.com/moovendhan-v/Md2Magic/tree/main/apps/md2docs)
-- **Website**: [cybertechmind.com](https://cybertechmind.com)
+- **Website**: [cybertechmind.com](https://www.cybertechmind.com/)
 
 *Generated dynamically using MD → Docs.*
 *md2docs.cybertechmind.com*
