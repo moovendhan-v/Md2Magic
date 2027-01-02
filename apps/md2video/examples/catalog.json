@@ -2,8 +2,44 @@
   "Art/print-studio": {
     "about": "Run a craft workshop with a materials checklist, a technique demonstration and two results to compare."
   },
+  "Backend/cursor-pagination": {
+    "about": "Replace slow offset pagination with keyset cursor queries that stay fast on deep pages.",
+    "like": "keyset pagination; infinite scroll; OFFSET LIMIT slow; SQL pagination; nextCursor"
+  },
+  "Backend/idempotency-keys": {
+    "about": "Prevent duplicate charges when clients retry payment requests using database-backed idempotency keys.",
+    "like": "double charge; safe retries; Idempotency-Key header; payment API; duplicate POST"
+  },
+  "Backend/jwt-httponly-cookies": {
+    "about": "Move JWT session tokens from localStorage into HTTP-only Secure cookies with safe CSRF defaults.",
+    "like": "JWT auth; XSS token theft; HttpOnly cookie; SameSite; session security; login flow"
+  },
+  "Backend/redis-cache-aside": {
+    "about": "Speed up hot reads with the Redis cache-aside pattern, TTL jitter, and safe fallback on failure.",
+    "like": "caching; cache miss; thundering herd; TTL jitter; Redis performance; invalidation"
+  },
+  "Cloud/docker-multi-stage": {
+    "about": "Cut Docker image size dramatically with multi-stage builds and a non-root runtime user.",
+    "like": "Dockerfile optimization; slim image; alpine; build cache; container security; non-root"
+  },
+  "Cloud/github-oidc-aws": {
+    "about": "Deploy from GitHub Actions to AWS using short-lived OIDC role credentials instead of static access keys.",
+    "like": "keyless CI/CD; AWS STS; IAM trust policy; AssumeRoleWithWebIdentity; remove AWS secrets"
+  },
+  "Cloud/kubernetes-liveness-readiness": {
+    "about": "Configure Kubernetes startup, readiness, and liveness probes without triggering restart storms.",
+    "like": "k8s probes; crash loop; healthz; readyz; livez; pod restarts; zero downtime rollout"
+  },
   "Coding/bug-fix": {
     "about": "Explain why a JavaScript default overwrites zero and verify the fix with edge-case assertions."
+  },
+  "DevOps/terraform-state-locking": {
+    "about": "Prevent concurrent Terraform applies from corrupting state using S3 versioning and DynamoDB locking.",
+    "like": "tfstate; state lock; LockID; remote backend; concurrent apply; Terraform CI"
+  },
+  "DevOps/zero-downtime-migrations": {
+    "about": "Change production database schemas safely with the four-deploy expand and contract workflow.",
+    "like": "database migration; drop column safely; dual write; backfill; schema change; zero downtime"
   },
   "Engineering/api-migration": {
     "about": "Migrate clients to a renamed API field while keeping the old response working during the transition.",
@@ -49,6 +85,10 @@
   },
   "Science/moon-phases": {
     "about": "Explain a repeating natural phenomenon and guide viewers through a hands-on science demonstration."
+  },
+  "Security/sql-injection-fix": {
+    "about": "Fix SQL injection in Node.js by replacing string interpolation with parameterized $1 queries.",
+    "like": "SQLi; parameterized query; prepared statement; pg pool; input sanitization; database security"
   },
   "Sports/race-recap": {
     "about": "Recap a race with split times, key moves and a finish decided by a narrow margin."

@@ -55,6 +55,16 @@ Search by the problem, too. Try `intermittent CI failure` or `query latency`. Wi
 | Engineering | [Clean up a React listener](examples/Engineering/memory-leak.md) | Show how to remove a React event listener and check for callbacks after unmount. | linkedin, blog |
 | Engineering | [Roll back a checkout release](examples/Engineering/rollback.md) | Give responders a one-page checklist for reversing a checkout rollout and verifying payment recovery. | slide, square |
 | Engineering | [Speed up an orders query](examples/Engineering/slow-query.md) | Diagnose a slow PostgreSQL orders query and compare execution plans before and after adding a composite index. | infographic, carousel |
+| Backend | [Circuit breaker pattern explained](examples/Backend/circuit-breaker-pattern.md) | Explain closed, open, and half-open circuit breaker states to stop cascading microservice failures. | carousel |
+| Backend | [HTTP status codes done right](examples/Backend/http-status-codes.md) | Map API errors to accurate 4xx and 5xx HTTP status codes instead of returning 200 OK for failures. | linkedin, carousel |
+| Backend | [Rate limiting algorithms compared](examples/Backend/rate-limiting-algorithms.md) | Compare fixed window, sliding log, and token bucket rate limiters with code and response headers. | carousel |
+| Backend | [REST vs GraphQL vs gRPC](examples/Backend/rest-vs-graphql-vs-grpc.md) | Compare REST, GraphQL, and gRPC side by side so teams pick the right API style for each caller. | carousel, slide |
+| Backend | [Verify webhook signatures with HMAC](examples/Backend/webhook-signature-verify.md) | Show how to verify webhook HMAC signatures on raw request bytes using constant-time comparison. | carousel, blog |
+| Cloud | [AWS VPC public vs private subnets](examples/Cloud/aws-vpc-subnets.md) | Map load balancers, app containers, and databases across public and private AWS VPC subnets. | infographic, carousel |
+| DevOps | [Speed up slow CI pipelines](examples/DevOps/ci-pipeline-speed.md) | Speed up slow CI pipelines with lockfile caching, parallel jobs, path filters, and stale-run cancellation. | linkedin, infographic |
+| DevOps | [Git merge vs squash vs rebase](examples/DevOps/git-rebase-vs-merge.md) | Compare merge commits, squash merges, and rebasing so teams keep Git history readable and safe. | linkedin, x |
+| Security | [Five OWASP checks before deploy](examples/Security/owasp-top-checks.md) | Give backend developers a five-point pre-deploy checklist covering access control, injection, and headers. | carousel |
+| Security | [Leaked secret in Git response](examples/Security/secrets-in-git.md) | Walk through emergency steps after committing an API key: rotate first, check logs, and clean history. | story, instagram |
 | Crafts | [Sew on a button](examples/Crafts/sew-a-button.md) | Teach a clothing repair from the supply list through the final fit check. | infographic, carousel |
 | Design | [Make focus visible](examples/Design/focus-ring.md) | Show a CSS focus outline and invite a keyboard navigation check. | blog, linkedin |
 | Events | [Poetry after dark](examples/Events/open-mic.md) | Announce a poetry night with a stage schedule and instructions for performers. | instagram, story |

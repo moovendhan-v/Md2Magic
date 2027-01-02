@@ -14,11 +14,43 @@
   "5-infographic": {
     "about": "Trace an online purchase across services in one long system design infographic."
   },
+  "Backend/circuit-breaker-pattern": {
+    "about": "Explain closed, open, and half-open circuit breaker states to stop cascading microservice failures.",
+    "like": "resilience; cascading failure; fail fast; timeout; retry storm; fallback; distributed systems"
+  },
+  "Backend/http-status-codes": {
+    "about": "Map API errors to accurate 4xx and 5xx HTTP status codes instead of returning 200 OK for failures.",
+    "like": "REST API errors; 401 vs 403; 422; 429; error JSON; monitoring; status codes"
+  },
+  "Backend/rate-limiting-algorithms": {
+    "about": "Compare fixed window, sliding log, and token bucket rate limiters with code and response headers.",
+    "like": "429 Too Many Requests; token bucket; sliding window; Retry-After; API throttling; burst"
+  },
+  "Backend/rest-vs-graphql-vs-grpc": {
+    "about": "Compare REST, GraphQL, and gRPC side by side so teams pick the right API style for each caller.",
+    "like": "API design; protobuf; over-fetching; public API vs microservices; API comparison"
+  },
+  "Backend/webhook-signature-verify": {
+    "about": "Show how to verify webhook HMAC signatures on raw request bytes using constant-time comparison.",
+    "like": "HMAC SHA256; timingSafeEqual; replay attack; raw body; webhook security; Stripe webhooks"
+  },
+  "Cloud/aws-vpc-subnets": {
+    "about": "Map load balancers, app containers, and databases across public and private AWS VPC subnets.",
+    "like": "AWS networking; NAT Gateway; Internet Gateway; Security Group; RDS private subnet"
+  },
   "Crafts/sew-a-button": {
     "about": "Teach a clothing repair from the supply list through the final fit check."
   },
   "Design/focus-ring": {
     "about": "Show a CSS focus outline and invite a keyboard navigation check."
+  },
+  "DevOps/ci-pipeline-speed": {
+    "about": "Speed up slow CI pipelines with lockfile caching, parallel jobs, path filters, and stale-run cancellation.",
+    "like": "GitHub Actions speed; slow CI; build cache; cancel-in-progress; test sharding"
+  },
+  "DevOps/git-rebase-vs-merge": {
+    "about": "Compare merge commits, squash merges, and rebasing so teams keep Git history readable and safe.",
+    "like": "force-with-lease; squash merge; linear history; PR merge strategy; git workflow"
   },
   "Engineering/api-migration": {
     "about": "Guide clients through a versioned API field rename with compatibility tests and a retirement checklist.",
@@ -67,6 +99,14 @@
   },
   "Science/mars-year": {
     "about": "Explain orbital periods with a planet comparison and a birthday calculation."
+  },
+  "Security/owasp-top-checks": {
+    "about": "Give backend developers a five-point pre-deploy checklist covering access control, injection, and headers.",
+    "like": "OWASP; IDOR; broken access control; CORS; HSTS; dependency audit; appsec"
+  },
+  "Security/secrets-in-git": {
+    "about": "Walk through emergency steps after committing an API key: rotate first, check logs, and clean history.",
+    "like": "leaked API key; secret committed; git filter-repo; gitleaks; push protection; incident"
   },
   "Sports/beat-the-press": {
     "about": "Introduce a football tactics video about finding a free teammate under pressure."

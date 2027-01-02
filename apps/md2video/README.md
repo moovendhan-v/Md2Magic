@@ -67,6 +67,16 @@ Search by the problem, too. Try `intermittent CI failure` or `query latency`. Wi
 | Engineering | [Find a memory leak](examples/Engineering/memory-leak.md) | Trace a browser memory leak to a lingering event listener and verify that closed panels are released. | wide |
 | Engineering | [Roll back a canary](examples/Engineering/rollback.md) | Walk responders through a failed canary release, safe traffic rollback and checks for recovery. | tall |
 | Engineering | [Speed up a slow query](examples/Engineering/slow-query.md) | Investigate a slow PostgreSQL query and compare execution plans before and after adding a composite index. | wide |
+| Backend | [Cursor vs offset pagination](examples/Backend/cursor-pagination.md) | Replace slow offset pagination with keyset cursor queries that stay fast on deep pages. | square |
+| Backend | [Prevent double charges with idempotency keys](examples/Backend/idempotency-keys.md) | Prevent duplicate charges when clients retry payment requests using database-backed idempotency keys. | wide |
+| Backend | [Secure JWT auth with HTTP-only cookies](examples/Backend/jwt-httponly-cookies.md) | Move JWT session tokens from localStorage into HTTP-only Secure cookies with safe CSRF defaults. | wide |
+| Backend | [Cache-aside pattern with Redis](examples/Backend/redis-cache-aside.md) | Speed up hot reads with the Redis cache-aside pattern, TTL jitter, and safe fallback on failure. | wide |
+| Cloud | [Shrink Docker images with multi-stage builds](examples/Cloud/docker-multi-stage.md) | Cut Docker image size dramatically with multi-stage builds and a non-root runtime user. | tall |
+| Cloud | [GitHub Actions to AWS with OIDC](examples/Cloud/github-oidc-aws.md) | Deploy from GitHub Actions to AWS using short-lived OIDC role credentials instead of static access keys. | wide |
+| Cloud | [Kubernetes probes explained](examples/Cloud/kubernetes-liveness-readiness.md) | Configure Kubernetes startup, readiness, and liveness probes without triggering restart storms. | square |
+| DevOps | [Terraform state locking explained](examples/DevOps/terraform-state-locking.md) | Prevent concurrent Terraform applies from corrupting state using S3 versioning and DynamoDB locking. | wide |
+| DevOps | [Zero-downtime database migrations](examples/DevOps/zero-downtime-migrations.md) | Change production schemas safely with the four-deploy expand and contract workflow. | wide |
+| Security | [Stop SQL injection in Node.js](examples/Security/sql-injection-fix.md) | Fix SQL injection in Node.js by replacing string interpolation with parameterized $1 queries. | tall |
 | Art | [One leaf, two prints](examples/Art/print-studio.md) | Run a craft workshop with a materials checklist, a technique demonstration and two results to compare. | wide |
 | Coding | [The missing zero](examples/Coding/bug-fix.md) | Explain why a JavaScript default overwrites zero and verify the fix with edge-case assertions. | wide |
 | Events | [Rooftop Shorts](examples/Events/film-festival.md) | Promote a local event with a programme, screening times and instructions for getting tickets. | square |
